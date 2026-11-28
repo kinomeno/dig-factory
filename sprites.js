@@ -280,6 +280,7 @@ window.DF_SPRITES = {
   ],
   "museum": [
    "................",
+   "................",
    "......kkkk......",
    "....kkssSSkk....",
    "..kksssyysssSk..",
@@ -293,8 +294,7 @@ window.DF_SPRITES = {
    "..ws.ws..ws.ws..",
    ".kSSSSSSSSSSSSk.",
    "kSSSSSSSSSSSSSSk",
-   "kkkkkkkkkkkkkkkk",
-   "................"
+   "kkkkkkkkkkkkkkkk"
   ],
   "drawer": [
    "................",
