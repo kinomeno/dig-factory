@@ -1,11 +1,11 @@
-// ほりほり工場 / Dig Factory Tycoon v2.20（作業フォルダ名：採掘ゲーム）
+// ほりほり工場 / Dig Factory Tycoon v2.21（作業フォルダ名：採掘ゲーム）
 // 画面をマス目に割り、地形・設備を描く。資源だけは別レイヤーで、マスに縛られず自由に動く。
 // 横は固定の列数、縦（深さ）は無制限。拡大縮小・上下移動できる。
 // 地上の事務所から作業員がドリル・機械へ歩いて行って操作する。
 (() => {
 'use strict';
 
-const VERSION = '2.20';
+const VERSION = '2.21';
 const NOTE_URL = 'https://note.com/kinomeno/n/n8ecbf906a59a';   // 紹介記事
 const X_URL = '';   // キノメノのX（決まったら入れる。空の間はXのボタンを出さない）
 // テスト用の管理メニュー：実機テストのため、当面は公開版でも出す（キノメノ指示 2026-11-23）。
@@ -4045,6 +4045,7 @@ ${T.pw[g]} ${unit(lvVal(g, lv))}` + (cost !== null ? ` → ${unit(lvVal(g, lv + 
   if (t !== 'truck' && t.type === 'drill') { $('popAction').textContent = t.off ? T.drillOff : T.drillOn; $('popAction').classList.toggle('active', !t.off); }
   else $('popAction').classList.remove('active');
 }
+const popLive = t => !!t && t !== 'truck' && (t.type === 'machine' || t.type === 'drill' || t.type === 'fac' || (t.type === 'lamp' && !!(t.vend || (S.vends || {})[key(t.c, t.r)])));   // v2.21：時間を止めないメニュー（コンベア・資源・重なりの選択などは止める）
 function closePop() { popTarget = null; $('pop').hidden = true; if (cutBub && cutBub.kind === 'fac') { cutBub = null; $('cutBub').hidden = true; } }
 function placePop() {
   if (!popTarget) return;
@@ -8031,7 +8032,7 @@ function frame(now) {
   if (noDraw || autoBusy) { requestAnimationFrame(frame); return; }   // 画面表示カット
   fpsTick(dt);
   const sp = speeds(); if (speedIdx >= sp.length) speedIdx = sp.length - 1;
-  if (running && !inTitle && !launchT && !adBusy && !popTarget) {   // 16：タップメニューを開いている間は止める（閉じると再開）   // 発進〜宇宙の間・広告の間（56）は、ゲームを止める
+  if (running && !inTitle && !launchT && !adBusy && !(popTarget && !popLive(popTarget))) {   // v2.21：機械・ドリル・施設・自販機コーナーのメニューでは止めない（中の様子と数字がそのまま動く）   // 16：タップメニューを開いている間は止める（閉じると再開）   // 発進〜宇宙の間・広告の間（56）は、ゲームを止める
     const gdt = dt * sp[speedIdx] * (Date.now() < S.boost.speedUntil ? 10 : 1);
     drawDt = gdt;
     const tS = performance.now(); sim(gdt); fpsMs('sim', performance.now() - tS);
