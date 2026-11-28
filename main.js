@@ -1,11 +1,11 @@
-// ほりほり工場 / Dig Factory Tycoon v2.19（作業フォルダ名：採掘ゲーム）
+// ほりほり工場 / Dig Factory Tycoon v2.20（作業フォルダ名：採掘ゲーム）
 // 画面をマス目に割り、地形・設備を描く。資源だけは別レイヤーで、マスに縛られず自由に動く。
 // 横は固定の列数、縦（深さ）は無制限。拡大縮小・上下移動できる。
 // 地上の事務所から作業員がドリル・機械へ歩いて行って操作する。
 (() => {
 'use strict';
 
-const VERSION = '2.19';
+const VERSION = '2.20';
 const NOTE_URL = 'https://note.com/kinomeno/n/n8ecbf906a59a';   // 紹介記事
 const X_URL = '';   // キノメノのX（決まったら入れる。空の間はXのボタンを出さない）
 // テスト用の管理メニュー：実機テストのため、当面は公開版でも出す（キノメノ指示 2026-11-23）。
@@ -379,7 +379,7 @@ const TXT = {
       wage0: ['給料カット（1年）', '1年の間、給料が0になります。', '給料0'], speed10: ['速さ10倍（10分）', '10分の間、時間が10倍の速さで進みます。', '速さ×10'] },
     adWait: n => `CMを再生中…あと${n}秒`, adDummy: 'CM（準備中）', dealGot: n => `取引：${n}`, leftT: t => `あと${t}`, leftM: n => `あと${n}か月`,
     fac: { spa: '温泉', power: '発電所', refinery: '製油所', vend: '自販機コーナー', hc: 'ホームセンター' }, facRes: 'この施設を地上に建てられるようになります。', resFac: '地上の施設',
-    facDesc: { hc: 'フォークリフトが、地上に出てきた製品とヤードの製品を店の前まで運び、棚に並べます（種類ごとに10個まで。いっぱいの物はヤードへ）。お客さんが車で来て、出荷の1.5倍で買っていきます。', vend: '作業員の休憩が少し速くなります（1台ごとに+10%・3台まで）。休み明けの人が1本買います（100）。', spa: 'お湯を使って、お客さんが車で来ます。帰る時にその場で料金。', power: 'お湯（地熱）か石油で発電して、その場で売電。', refinery: '石油2つから燃料1つ。燃料はヤードからトラックで売ります。' },
+    facDesc: { hc: 'フォークリフトが、地上に出てきた製品とヤードの製品を店の前まで運び、棚に並べます（袋はそのまま袋で。種類ごとに10個まで。いっぱいの物はヤードへ）。お客さんが車で来て、出荷の1.5倍で買っていきます。', vend: '作業員の休憩が少し速くなります（1台ごとに+10%・3台まで）。休み明けの人が1本買います（100）。', spa: 'お湯を使って、お客さんが車で来ます。帰る時にその場で料金。', power: 'お湯（地熱）か石油で発電して、その場で売電。', refinery: '石油2つから燃料1つ。燃料はヤードからトラックで売ります。' },
     facNoOp: '作業員なし（とても遅い）', facBuilt: n => `${n}を建設`, guests: n => `お客さん ${n}組`, tankOil: '石油', tankHot: 'お湯',
     pipe: 'パイプライン', pipeDesc: '湧き口から地上の施設まで、管でつなぎます。掘ってあるマスなら、コンベアや機械の上にも重ねて置けます。施設の真下（地下1段目）まで届くとつながります。1本の管には、お湯か石油の片方だけ流せます。', pipex: 'パイプの交差', pipexDesc: '縦の管と横の管を、つながずに交差させます（お湯と石油の管を横切らせる時に）。', pipeMix: 'お湯と石油が混ざるので、つなげません', pipeDug: 'パイプは掘ってあるマスにだけ置けます', pipeFlow: '流れています', pipeIdle: '流れていません', pipeRm: 'パイプを撤去', facLiqNone: 'パイプがつながっていません（湧き口から施設の真下までつなぐ）',
     wellName: { oil: '油井', hot: '温泉の湧き口' }, wellDesc: { oil: '石油が湧き続けます（1秒に0.5）。', hot: 'お湯が湧き続けます（1秒に1）。' },
@@ -676,7 +676,7 @@ const TXT = {
       wage0: ['Wage cut (1 year)', 'Wages are zero for a year.', 'Wages 0'], speed10: ['Speed ×10 (10 min)', 'Time runs ten times faster for 10 minutes.', 'Speed×10'] },
     adWait: n => `Playing ad… ${n}s left`, adDummy: 'Ad (coming soon)', dealGot: n => `Deal: ${n}`, leftT: t => `${t} left`, leftM: n => `${n} mo left`,
     fac: { spa: 'Hot spring', power: 'Power plant', refinery: 'Refinery', vend: 'Vending corner', hc: 'Home center' }, facRes: 'Lets you build this facility on the surface.', resFac: 'Surface facilities',
-    facDesc: { hc: 'Forklifts bring products (fresh from the mine and from the yard) to the store and shelve them (up to 10 of each; extras go to the yard). Customers drive in and pay 1.5x the shipping price.', vend: 'Workers rest a little faster (+10% each, up to 3). A worker buys a drink after each break (100).', spa: 'Uses hot water. Guests come by car and pay when they leave.', power: 'Burns hot water (geothermal) or oil and sells the power on the spot.', refinery: '2 oil make 1 fuel. Fuel goes to the yard and sells by truck.' },
+    facDesc: { hc: 'Forklifts bring products (fresh from the mine and from the yard) to the store and shelve them (bags stay bags; up to 10 of each; extras go to the yard). Customers drive in and pay 1.5x the shipping price.', vend: 'Workers rest a little faster (+10% each, up to 3). A worker buys a drink after each break (100).', spa: 'Uses hot water. Guests come by car and pay when they leave.', power: 'Burns hot water (geothermal) or oil and sells the power on the spot.', refinery: '2 oil make 1 fuel. Fuel goes to the yard and sells by truck.' },
     facNoOp: 'No worker (very slow)', facBuilt: n => `Built ${n}`, guests: n => `${n} guests`, tankOil: 'Oil', tankHot: 'Hot water',
     pipe: 'Pipeline', pipeDesc: 'Connects a source to a surface facility. Can be laid on any dug cell, even over conveyors and machines. It connects once it reaches the cell right below the facility (first underground row). One pipe network carries only hot water or only oil.', pipex: 'Pipe crossing', pipexDesc: 'Lets a vertical and a horizontal pipe cross without joining.', pipeMix: 'Hot water and oil would mix, so they cannot be joined', pipeDug: 'Pipes can only go on dug cells', pipeFlow: 'Flowing', pipeIdle: 'Not flowing', pipeRm: 'Remove pipe', facLiqNone: 'No pipe connected (pipe from a source to the cell below this facility)',
     wellName: { oil: 'Oil well', hot: 'Hot spring source' }, wellDesc: { oil: 'Oil keeps flowing (0.5/s).', hot: 'Hot water keeps flowing (1/s).' },
@@ -1620,15 +1620,19 @@ function pickDock(f) {
   return best;
 }
 // v2.19 ホームセンター：フォークリフトが製品を店の前まで運ぶ（地上に出てきた物も、ヤードの物も）。いっぱいの物はヤードへ
-const hcProd = k => !RAW_KINDS.has(k) && k !== 'bag' && !isRare(k) && k !== 'fuel';
+// v2.20：袋は「袋（中身）」という別の商品として並べて売る（中身が製品の袋だけ）。棚の名前は 'bag:中身'
+const hcKey = it => it.k === 'bag' ? (it.of ? 'bag:' + it.of : '') : it.k;
+const hcProd = k => !!k && (k.startsWith('bag:') ? !!ITEMS[k.slice(4)] && hcProd(k.slice(4)) : (!RAW_KINDS.has(k) && k !== 'bag' && !isRare(k) && k !== 'fuel'));
+const hcItem = k => k.startsWith('bag:') ? { k: 'bag', of: k.slice(4), v: ITEMS[k.slice(4)].v * 5 * 1.2 } : { k };
+const hcName = k => { const T = tx(); return k.startsWith('bag:') ? `${T.items.bag}（${T.items[k.slice(4)]}）` : T.items[k]; };
 function hcFor(k, load) {   // その製品をまだ置けるホームセンター（load：もう積んでいる物も数える）
   if (!hcProd(k)) return null;
-  const extra = (load || []).filter(it => it.k === k).length;
+  const extra = (load || []).filter(it => hcKey(it) === k).length;
   return S.fac.find(h => h.f === 'hc' && ((h.stock || {})[k] || 0) + extra < 10) || null;
 }
-const hcYardJob = () => YARD_C >= 0 && S.fac.some(h => h.f === 'hc') && S.yard.some(it => hcFor(it.k));
+const hcYardJob = () => YARD_C >= 0 && S.fac.some(h => h.f === 'hc') && S.yard.some(it => hcFor(hcKey(it)));
 function hcAfterLoad(f) {   // 積み終わったら：店に置ける物があれば店へ、無ければヤードへ
-  const it = f.load.find(x => hcFor(x.k)), h = it && hcFor(it.k);
+  const it = f.load.find(x => hcFor(hcKey(x))), h = it && hcFor(hcKey(it));
   if (h) { f.hcC = h.c; f.state = 'toHc'; } else f.state = 'toYard';
 }
 function updateForks(dt) {
@@ -1679,10 +1683,10 @@ function updateForks(dt) {
       const h = S.fac.find(x => x.f === 'hc' && x.c === f.hcC), st = h ? (h.stock || (h.stock = {})) : null;
       f.acc += dt * FORK.rate * 1.5;
       while (st && f.acc >= 1) {
-        const i = f.load.findIndex(it => hcProd(it.k) && (st[it.k] || 0) < 10); if (i < 0) break;
-        const it = f.load.splice(i, 1)[0]; st[it.k] = (st[it.k] || 0) + 1; f.acc--;
+        const i = f.load.findIndex(it => hcProd(hcKey(it)) && (st[hcKey(it)] || 0) < 10); if (i < 0) break;
+        const k = hcKey(f.load.splice(i, 1)[0]); st[k] = (st[k] || 0) + 1; f.acc--;
       }
-      if (!st || !f.load.some(it => hcProd(it.k) && (st[it.k] || 0) < 10)) { f.hcC = null; f.state = f.load.length ? 'toYard' : 'idle'; }
+      if (!st || !f.load.some(it => hcProd(hcKey(it)) && (st[hcKey(it)] || 0) < 10)) { f.hcC = null; f.state = f.load.length ? 'toYard' : 'idle'; }
       continue;
     }
     if (f.state === 'toYardPick') { if (YARD_C < 0) { f.state = 'idle'; continue; } if (move(YARD_C + 0.5)) { f.state = 'yardLoad'; f.acc = 0; } continue; }
@@ -1690,10 +1694,10 @@ function updateForks(dt) {
       f.acc += dt * FORK.rate;
       let more = true;
       while (f.acc >= 1 && f.load.length < valOf(f)) {
-        const i = S.yard.findIndex(it => hcFor(it.k, f.load)); if (i < 0) { more = false; break; }
+        const i = S.yard.findIndex(it => hcFor(hcKey(it), f.load)); if (i < 0) { more = false; break; }
         const it = S.yard.splice(i, 1)[0]; f.load.push({ k: it.k, v: it.v, of: it.of }); f.acc--;
       }
-      if (!more || f.load.length >= valOf(f) || !S.yard.some(it => hcFor(it.k, f.load))) { if (f.load.length) hcAfterLoad(f); else f.state = 'idle'; }
+      if (!more || f.load.length >= valOf(f) || !S.yard.some(it => hcFor(hcKey(it), f.load))) { if (f.load.length) hcAfterLoad(f); else f.state = 'idle'; }
       continue;
     }
   }
@@ -1796,7 +1800,7 @@ function updateFacs(dt) {
       if (f.cr) delete f.cr;   // v2.19：店員の運び込みはやめた（フォークリフトが店の前まで運ぶ）
       if (f.t >= 8) {
         const ks = Object.keys(st).filter(k => st[k] > 0);
-        if (ks.length && visitors(f) < 3) { f.t -= 8; const k = ks[Math.floor(Math.random() * ks.length)]; st[k]--; S.cars.push({ f: f.c, x: -1.2, st: 'in', t: 0, fee: Math.round(itemVal({ k }) * 1.5), col: CAR_COLS[Math.floor(Math.random() * CAR_COLS.length)] }); }
+        if (ks.length && visitors(f) < 3) { f.t -= 8; const k = ks[Math.floor(Math.random() * ks.length)]; st[k]--; S.cars.push({ f: f.c, x: -1.2, st: 'in', t: 0, fee: Math.round(itemVal(hcItem(k)) * 1.5), col: CAR_COLS[Math.floor(Math.random() * CAR_COLS.length)] }); }
         else f.t = 8;
       }
     } else if (f.f === 'museum') {
@@ -4005,7 +4009,7 @@ function updatePop() {
     if (t.type === 'fac') {
       const ws = facWorkers(t), col = S.museum || {};
       const extra = t.f === 'museum' ? `${T.museumCol(Object.keys(col).length, RARE.length)}\n${Object.entries(col).map(([k2, n]) => `${T.items[k2]}×${n}`).join('　') || '-'}\n${T.guests(visitors(t))}` : `${tanks}` + (t.f === 'spa' ? `\n${T.guests(visitors(t))}` : '');
-      $('popInfo').innerText = t.f === 'hc' ? `${T.facDesc.hc}\n${Object.entries(t.stock || {}).filter(([, n]) => n > 0).map(([k2, n]) => `${T.items[k2]} ${n}/10`).join('　') || T.hcEmpty}\n${T.guests(visitors(t))}\n${ws.length ? T.facStaff(ws.length, BAL.facSlots) : T.facNoOp}` : t.f === 'vend' ? `${T.facDesc.vend}\n${T.vendN(Math.min(3, S.fac.filter(f2 => f2.f === 'vend').length))}` : `${T.facDesc[t.f]}\n${extra}\n${ws.length ? T.facStaff(ws.length, BAL.facSlots) : T.facNoOp}`;   // 自販機は人がいらない
+      $('popInfo').innerText = t.f === 'hc' ? `${T.facDesc.hc}\n${Object.entries(t.stock || {}).filter(([, n]) => n > 0).map(([k2, n]) => `${hcName(k2)} ${n}/10`).join('　') || T.hcEmpty}\n${T.guests(visitors(t))}\n${ws.length ? T.facStaff(ws.length, BAL.facSlots) : T.facNoOp}` : t.f === 'vend' ? `${T.facDesc.vend}\n${T.vendN(Math.min(3, S.fac.filter(f2 => f2.f === 'vend').length))}` : `${T.facDesc[t.f]}\n${extra}\n${ws.length ? T.facStaff(ws.length, BAL.facSlots) : T.facNoOp}`;   // 自販機は人がいらない
     }
     else if (t.type === 'well') { const n = wellNet(findKey(t)); $('popInfo').innerText = `${T.wellDesc[t.kind]}\n${n && n.facs.length ? T.wellOn : T.wellOff}`; }
     else { const n = pipeNetAt(key(t.c, t.r)), cr = pipeAt(key(t.c, t.r)) && pipeAt(key(t.c, t.r)).x; $('popInfo').innerText = `${cr ? T.pipexDesc : T.pipeDesc}\n${n && n.mixed ? T.pipeMix : n && n.kind ? (n.kind === 'oil' ? T.tankOil : T.tankHot) + '：' + (n.flow ? T.pipeFlow : T.pipeIdle) : T.pipeIdle}`; }
@@ -4312,7 +4316,7 @@ function drawFacView(cv2, f) {
         for (let lv = 0; lv < 3; lv++) { const y = floor - 2 - lv * 17; g.fillRect(x, y, w, 2); for (let q = 0; q < per; q++) slots.push([[1, 0, 2][lv], q, i, x + 7 + q * 11, y - 6]); }
       }
       slots.sort((p1, p2) => p1[0] - p2[0] || p1[1] - p2[1] || p1[2] - p2[2]);
-      slots.forEach((sl, q) => { if (q < list.length) drawItemShape({ k: list[q] }, sl[3], sl[4], 0.95); });
+      slots.forEach((sl, q) => { if (q < list.length) drawItemShape(hcItem(list[q]), sl[3], sl[4], 0.95); });
       g.fillStyle = '#c9b48a'; g.fillRect(W - 44, floor - 14, 26, 14); g.fillStyle = '#5e6168'; g.fillRect(W - 38, floor - 21, 11, 7); g.fillStyle = '#7ad07a'; g.fillRect(W - 36, floor - 19, 7, 2);   // レジ
     } else if (f.f === 'refinery') {   // タンク（中の石油の量）
       for (let i = 0; i < 3; i++) { const x = 18 + i * (W - 36) / 3, th = 40, lv = Math.min(1, (f.liq || 0) / (BAL.tankCap || 100)); g.fillStyle = '#8a8478'; g.fillRect(x, floor - th, 30, th); g.fillStyle = '#2a2420'; g.fillRect(x + 3, floor - 3 - (th - 6) * lv, 24, (th - 6) * lv); }
