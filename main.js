@@ -1,11 +1,11 @@
-// ほりほり工場 / Dig Factory Tycoon v2.16（作業フォルダ名：採掘ゲーム）
+// ほりほり工場 / Dig Factory Tycoon v2.17（作業フォルダ名：採掘ゲーム）
 // 画面をマス目に割り、地形・設備を描く。資源だけは別レイヤーで、マスに縛られず自由に動く。
 // 横は固定の列数、縦（深さ）は無制限。拡大縮小・上下移動できる。
 // 地上の事務所から作業員がドリル・機械へ歩いて行って操作する。
 (() => {
 'use strict';
 
-const VERSION = '2.16';
+const VERSION = '2.17';
 const NOTE_URL = 'https://note.com/kinomeno/n/n8ecbf906a59a';   // 紹介記事
 const X_URL = '';   // キノメノのX（決まったら入れる。空の間はXのボタンを出さない）
 // テスト用の管理メニュー：実機テストのため、当面は公開版でも出す（キノメノ指示 2026-11-23）。
@@ -2900,7 +2900,15 @@ function deserialize(json) {
     for (const t of ['fdrill', 'adrill', 'tee', 'cross', 'pipe', 'elev', 'lab', ...FAC_IDS]) if ((d.unlock && d.unlock[t]) || t === 'lab') d.seen[t] = 1;
   }
   if (d.seenRes === undefined) d.seenRes = null;   // null＝次に研究を開いた時、今ある研究を見たことにする
-  for (const id of [...Object.keys(RESEARCH_MACH).map(m => 'm:' + m), ...Object.keys(RESEARCH_TOOL).map(t => 't:' + t)]) if (isGrant(id) && (d.stage || 1) >= (RES_STAGE[id] || 1)) { d.unlock = d.unlock || {}; d.unlock[id.slice(2)] = true; }   // v0.59：付与
+  { // v2.17：前は読み込むたびに「深さ」で機械・道具を出していた（v0.59 の名残り）。深さの表に無い組立機・化学プラントは、会社レベル1でも出ていた。
+    // 今は会社レベルだけで出す（grantCheck）。読み込みの時に、会社レベルが足りないのに出ている物は引っ込める（もう置いてある物・研究で取った物は残す）
+    const co0 = ((d.office && d.office.lv) || 0) + 1, placed = new Set(); for (const v of d.st.values()) if (v && v.type === 'machine') placed.add('m:' + v.m); else if (v && v.type) placed.add('t:' + v.type);
+    const researched = new Set((d.researchedIds || []));
+    for (const id of [...Object.keys(RESEARCH_MACH).map(m => 'm:' + m), ...Object.keys(RESEARCH_TOOL).map(t => 't:' + t)]) {
+      if (!isGrant(id) || !d.unlock || !d.unlock[id.slice(2)] || placed.has(id) || researched.has(id)) continue;
+      if (co0 < (CO_UNLOCK[id] || 2)) delete d.unlock[id.slice(2)];
+    }
+  }   // v0.59：付与
   d.researches = d.researches || (d.research ? [d.research] : []); delete d.research;   // v0.52：研究は並べて進む
   if (d.office && d.office.lv >= 1) { d.skills = d.skills || {}; d.skills.digLv = Math.max(d.skills.digLv || 0, 1); }
   for (const s2 of d.st.values()) {   // v0.49：レベルの上限が変わった（機械5・横穴3・コンベア4＝Lv5）
