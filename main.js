@@ -1,11 +1,11 @@
-// ほりほり工場 / Dig Factory Tycoon v2.15（作業フォルダ名：採掘ゲーム）
+// ほりほり工場 / Dig Factory Tycoon v2.16（作業フォルダ名：採掘ゲーム）
 // 画面をマス目に割り、地形・設備を描く。資源だけは別レイヤーで、マスに縛られず自由に動く。
 // 横は固定の列数、縦（深さ）は無制限。拡大縮小・上下移動できる。
 // 地上の事務所から作業員がドリル・機械へ歩いて行って操作する。
 (() => {
 'use strict';
 
-const VERSION = '2.15';
+const VERSION = '2.16';
 const NOTE_URL = 'https://note.com/kinomeno/n/n8ecbf906a59a';   // 紹介記事
 const X_URL = '';   // キノメノのX（決まったら入れる。空の間はXのボタンを出さない）
 // テスト用の管理メニュー：実機テストのため、当面は公開版でも出す（キノメノ指示 2026-11-23）。
@@ -7238,7 +7238,7 @@ $('tradeBtn').addEventListener('click', () => togglePanel('tradePanel'));
 $('skillBtn').addEventListener('click', () => { if (S.lab.built) togglePanel('skillPanel'); });
 $('helpBtn').addEventListener('click', () => togglePanel('help'));
 $('moneyHud').addEventListener('click', () => { let open = false; try { open = localStorage.getItem('dfMoneyOpen') === '1'; localStorage.setItem('dfMoneyOpen', open ? '0' : '1'); } catch (e) { } updateUI(); });   // 7：資金をタップで開く／畳む
-const setHideUI = on => { document.body.classList.toggle('hideUI', on); $('unhideBtn').hidden = !on; closePanels(); closePop(); openCat = null; renderSub(); resize(); updateUI(); };
+const setHideUI = on => { document.body.classList.toggle('hideUI', on); $('unhideBtn').hidden = !on; if (!on) fitHeader(); closePanels(); closePop(); openCat = null; renderSub(); resize(); updateUI(); };   // v2.16：戻した瞬間に、ヘッダーを詰め直す
 $('hideBtn').addEventListener('click', () => setHideUI(true));
 $('unhideBtn').addEventListener('click', () => setHideUI(false));
 { let taps = []; $('tVer').addEventListener('click', () => {   // 管理モードの入り口（ふつうの人は押さない所）
@@ -7274,6 +7274,7 @@ window.addEventListener('resize', resize);
 // ヘッダーがはみ出していたら、段階的に詰める（画面幅の決め打ちではなく、実際に測る）
 function fitHeader() {
   const h = $('hdr'), rows = [...h.querySelectorAll('.hrow')];
+  if (document.body.classList.contains('hideUI') || h.offsetParent === null && getComputedStyle(h).display === 'none') return;   // v2.16：隠れている間は測らない（測れずに詰めた形が外れ、戻った瞬間ずれていた）
   const over = () => rows.some(r => r.scrollWidth > r.clientWidth + 1);
   h.classList.remove('c1', 'c2', 'c3', 'c4', 'c5');
   for (const c of ['c1', 'c2', 'c3', 'c4', 'c5']) { if (!over()) break; h.classList.add(c); }   // c4：「ズーム」の字と区切りを消す・c5：さらに詰める

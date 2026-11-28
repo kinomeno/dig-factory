@@ -268,7 +268,7 @@ for (const lg of ['ja', 'en']) {
 // sitemap.xml（日誌は1本ずつ）
 let diaries = []; try { diaries = JSON.parse(fs.readFileSync(path.join(app, 'diary', 'list.json'), 'utf8')); } catch (e) { }
 const today = new Date().toISOString().slice(0, 10);
-const urls = ['/', ...out, '/diary/', '/privacy/'];
+const urls = ['/', ...out, '/diary/', ...diaries.map((d, i) => `/diary/${i + 1}/`), '/privacy/'];   // 日誌は1本ずつのページも
 const sm = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${SITE}${u}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`;
 fs.writeFileSync(path.join(app, 'sitemap.xml'), sm);
 console.log('pages:', out.length, 'products:', nProducts, 'machines:', nMach, 'diaries:', diaries.length);
