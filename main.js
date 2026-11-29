@@ -1,11 +1,11 @@
-// ほりほり工場 / Dig Factory Tycoon v2.24（作業フォルダ名：採掘ゲーム）
+// ほりほり工場 / Dig Factory Tycoon v2.25（作業フォルダ名：採掘ゲーム）
 // 画面をマス目に割り、地形・設備を描く。資源だけは別レイヤーで、マスに縛られず自由に動く。
 // 横は固定の列数、縦（深さ）は無制限。拡大縮小・上下移動できる。
 // 地上の事務所から作業員がドリル・機械へ歩いて行って操作する。
 (() => {
 'use strict';
 
-const VERSION = '2.24';
+const VERSION = '2.25';
 const NOTE_URL = 'https://note.com/kinomeno/n/n8ecbf906a59a';   // 紹介記事
 const X_URL = '';   // キノメノのX（決まったら入れる。空の間はXのボタンを出さない）
 // テスト用の管理メニュー：実機テストのため、当面は公開版でも出す（キノメノ指示 2026-11-23）。
@@ -3829,28 +3829,24 @@ function groupTargets(g) {
 }
 function groupCost(g) { return groupTargets(g).reduce((a, t) => a + nextCost(t), 0); }
 // v2.24：まとめて強化は「いちばん高いレベルにそろえる」。低いものから1つずつ上げ、高いものは他が追いつくまで上げない
-//   全部そろっていたら、全部を+1。お金が足りなければ、足りるところまで
+//   全部そろっていたら、全部を+1。v2.25：1回押すと、いちばん低い物だけ1段
 function batchTop(g) {
   const ts = groupTargets(g); if (!ts.length) return null;
   const all = g === 'truck' ? ['truck'] : g === 'fork' ? S.forks : [...S.st.values()].filter(s => grpOf(s) === g);
   const top = Math.max(...all.map(lvOf));
   return ts.some(t => lvOf(t) < top) ? top : top + 1;
 }
-function batchCost(g) {   // そろえるのに要る合計
-  const top = batchTop(g); if (top === null) return 0;
-  let sum = 0; for (const t of groupTargets(g)) { const gg = grpOf(t); for (let l = lvOf(t); l < Math.min(top, capOf(t)); l++) sum += lvCost(gg, l); }
-  return sum;
+// v2.25：1回押すと1段だけ。いちばん低いレベルの物だけが+1（全部そろっていたら全部+1）
+function batchStep(g) {
+  const top = batchTop(g); if (top === null) return [];
+  const ts = groupTargets(g).filter(t => lvOf(t) < top); if (!ts.length) return [];
+  const low = Math.min(...ts.map(lvOf));
+  return ts.filter(t => lvOf(t) === low).sort((a, b) => nextCost(a) - nextCost(b));
 }
+function batchCost(g) { return batchStep(g).reduce((a, t) => a + nextCost(t), 0); }   // この1段に要る合計
 function levelUpAll(g) {
-  const top = batchTop(g); if (top === null) return;
   let n = 0;
-  for (let guard = 0; guard < 5000; guard++) {
-    const ts = groupTargets(g).filter(t => lvOf(t) < top);
-    if (!ts.length) break;
-    ts.sort((a, b) => (lvOf(a) - lvOf(b)) || (nextCost(a) - nextCost(b)));
-    if (S.money < nextCost(ts[0])) break;
-    if (!levelUp(ts[0])) break; n++;
-  }
+  for (const t of batchStep(g)) { if (S.money < nextCost(t)) break; if (!levelUp(t)) break; n++; }   // 足りなければ、安い物から足りる分だけ
   if (!n) say(tx().noMoney);
 }
 
@@ -4719,7 +4715,7 @@ function renderPanel(id) {
     for (const g of ['truck', 'drill', 'belt', 'machine', 'fork']) {
       if (g === 'drill') { if (!S.unlock.batch) break; box = foldSec(box0, 'pBatch', T.secBatch, 'powerPanel', true); }
       if (g !== 'truck' && !S.unlock.batch) continue;
-      const ts = groupTargets(g), total = batchCost(g), first = ts.length ? Math.min(...ts.map(nextCost)) : 0;   // v2.24：そろえる値段（足りなくても、足りる分だけ上がる）
+      const ts = groupTargets(g), stp = batchStep(g), total = batchCost(g), first = stp.length ? nextCost(stp[0]) : 0;   // v2.25：この1段の値段（足りなくても、足りる分だけ上がる）
       const name = g === 'truck' ? `${T.grp.truck}　${T.lv(S.truck.lv)}` : T.allUp(T.grp[g], ts.length);
       const spec = g === 'truck' ? `${T.pw.truck} ${T.pwUnit.truck(valOf('truck'))}` : (ts.length ? '' : T.none);
       let btn;
