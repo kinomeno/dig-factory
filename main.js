@@ -1,11 +1,11 @@
-// ほりほり工場 / Dig Factory Tycoon v2.32（作業フォルダ名：採掘ゲーム）
+// ほりほり工場 / Dig Factory Tycoon v2.33（作業フォルダ名：採掘ゲーム）
 // 画面をマス目に割り、地形・設備を描く。資源だけは別レイヤーで、マスに縛られず自由に動く。
 // 横は固定の列数、縦（深さ）は無制限。拡大縮小・上下移動できる。
 // 地上の事務所から作業員がドリル・機械へ歩いて行って操作する。
 (() => {
 'use strict';
 
-const VERSION = '2.32';
+const VERSION = '2.33';
 const NOTE_URL = 'https://note.com/kinomeno/n/n8ecbf906a59a';   // 紹介記事
 const X_URL = '';   // キノメノのX（決まったら入れる。空の間はXのボタンを出さない）
 // テスト用の管理メニュー：実機テストのため、当面は公開版でも出す（キノメノ指示 2026-11-23）。
@@ -32,7 +32,7 @@ const BAL = {
   priceUpMul: 1.15, priceCostG: 1.6,
   ironP5: 0.17, ironP10: 0.33, goldP10: 0.05, goldP30: 0.12, diaP30: 0.045, diaP50: 0.11, oilP: 0.012, hotP: 0.03,   // v0.72：鉄・金・ダイヤを出やすく（×1.4）
   offCostG: 3, offCapG: 1.18, capMax: 200, brandMul: 1.1, labAlone: 0.25, beltManned: 1.5, elevSpeed: 6, rareP: 0.006, museumFee: 60, truckAdd0: 8000, truckAddG: 2.5,
-  resGrow: 1.04, conneP: 0.1, lampMul: 1.15, awayExact: 120, awayStep: 0.05, awayRatio: 0.02, awayMax: 300, itemHp: 2, itemMax: 110, zoneHard: 0.35, restMin: 3, clayP: 0.14, copperP: 0.1, coalP: 0.09, quartzP: 0.05, silverP: 0.06,
+  resGrow: 1.04, conneP: 0.1, lampMul: 1.15, awayExact: 120, awayStep: 0.05, awayRatio: 0.02, awayMax: 300, itemHp: 2, emitExp: 0.8, itemMax: 110, zoneHard: 0.35, restMin: 3, clayP: 0.14, copperP: 0.1, coalP: 0.09, quartzP: 0.05, silverP: 0.06,
   bossFatPer: 0.13, bossFatRate: 0.0001, beltSlowPow: 3, beltSlowMin: 0.02, truckWait: 180, gift: 1000,
 };
 const COST = { lamp: 200, drill: 50, fdrill: 120, adrill: 150, conv: 5, sort: 20, sort2: 40, tee: 15, cross: 15, tri: 25, branch: 20, vend: 600, hc: 30000, lab: 200, pipe: 8, pipex: 15, dc_fan: 300, dc_board: 2500, dc_flag: 100, dc_sign: 150, dc_plant: 120, dc_bench: 200, dc_photo: 250, dc_ore: 400, dc_cart: 300, dc_elight: 150, dc_ladder: 100, dc_fence: 80, spa: 800, power: 1000, refinery: 1500, museum: 20000, elev: 30, yard: 500 };
@@ -1075,6 +1075,8 @@ const newTruck = phase => ({ type: 'truck', op: null, load: 0, value: 0, phase, 
 // 岩盤と岩盤の間の地面：上の岩盤と同じ硬さから始まり、次の岩盤の真上で約19倍まで（BAL.zoneHard）、だんだん硬くなる
 const ROCK_HP0 = 56, ROCK_G = 4300;   // v1.08：岩盤を20秒で破るドリルで、次の岩盤は約24時間（約21レベル）に戻す   // v1.04：次の岩盤は約17倍（ドリルで約7レベル）。前は4300倍（約21レベル・同じドリルで24時間）   // v0.95：ドリルLv3（作業員つき）で岩盤0が約20秒になるように
 const rockHp = n => ROCK_HP0 * Math.pow(ROCK_G, n - 1);   // 岩盤（中の番号n：1＝5m）
+const itemHpAt = d => { const hp = cellHp(Math.max(0, d)) * TUNE.hard; return hp / Math.min(BAL.itemMax, Math.max(14, Math.round(hp / BAL.itemHp))); };   // v2.33：その深さの普通の地面で、1個出すのに要る力（makeBlock と同じ数え方）
+const emitHp = d => BAL.itemHp * TUNE.hard * (d < 5 ? 1 : Math.pow(ROCK_G, BAL.emitExp * (d - 5) / 6));   // v2.33：資源1個ぶんの力。深さで伸びるが、硬さ（岩盤ごとに4300倍）よりゆるやか
 function cellHp(d) {
   if (d < layerDepth(1)) return 14 * Math.pow(40 / 14, d / layerDepth(1));   // 最初の岩盤まで：やわらかい
   let n = 1; while (layerDepth(n + 1) <= d) n++;
@@ -2534,13 +2536,13 @@ function drillHit(k, s) {
   const pw = drillPw(s);
   g.p += pw;
   let n2 = 0;
-  while (g.p >= g.h && g.left > 0 && n2 < 1) { g.p -= g.h; g.left--; n2++; emitOre(c, r, s, oreFrom(g)); }   // 1回で出せるのは2つまで
+  while (g.p >= g.h && g.left > 0 && n2 < 1) { g.p -= g.h; g.left--; n2++; }   // 掘り進む（マスの硬さどおり）
   if (n2 >= 1) g.p = Math.min(g.p, g.h * 0.99);   // 強すぎる分は捨てる（1マスに最低の時間がかかる）
-  if (g.mat === 'rock') {   // 岩盤を叩いている間も、すぐ上の地面と同じ速さで資源が出る（破れなくても稼ぎは止まらない）
-    const he = BAL.itemHp * TUNE.hard;   // 普通の地面と同じ出方（ドリルの力で決まる）
-    s.racc = Math.min((s.racc || 0) + pw, he * 3);
-    let n3 = 0; while (s.racc >= he && n3 < 1) { s.racc -= he; n3++; emitOre(c, r, s, oreFrom(g)); }
-  }
+  // v2.33：資源の出方は、掘り進む速さと分けた。地面も岩盤も、その深さの「1個ぶんの力」（emitHp）ごとに1個（1回に1個まで）。
+  // 前は地面は硬さどおり（深いと1個に何分も）、岩盤だけ浅い土と同じ基準で、岩盤の前のドリルからだけバンバン出ていた
+  const he = Math.min(g.mat === 'rock' ? itemHpAt(tr - SKY - 1) : g.h, emitHp(tr - SKY));   // 浅い所は今までどおり（マスの硬さの方が小さい）。岩盤は、すぐ上の地面と同じ
+  s.racc = Math.min((s.racc || 0) + pw, he * 3);
+  let n3 = 0; while (s.racc >= he && n3 < 1) { s.racc -= he; n3++; emitOre(c, r, s, oreFrom(g)); }
   if (!S.rockSeen && g.mat === 'rock' && !autoBusy && !catchBusy) { S.rockSeen = 1; if (!S.tutDone && S.tut2) S.tutRockPend = 1; else say(tx().tut2.bedrock, 8000, 'info', { c, r }); }   // v1.90：初めて岩盤に当たった時だけ説明（毎回の「とても硬い」はやめた）   // 岩盤が硬い：ドリルを強化しよう
   if (g.left <= 0 && g.mat !== 'rock') {   // まれに珍しい物を掘り当てる（深いほど種類が増える）
     const d = tr - SKY, can = RARE.filter(([, md]) => d >= md);   // v2.28：深いほど出やすい（出始めから12段ごとに+1倍・最大5倍。博物館が空のままだった）
@@ -8298,7 +8300,7 @@ const BAL_GROUP = { ITEMS: '資源・製品', MACHINES: '機械', LV: 'レベル
   PRICE_BASE: '売値アップ1回目の値段', FORK: 'フォークリフト', WELL_RATE: '湧き口が1秒に出す量', TUNE: '全体の倍率（前からの「調整」）', AI_W: 'AIのお金の使い方', BAL: 'その他（単独の数字・式の中の数字）' };
 const BAL_WORD = { v: '売値', cost: '値段', time: '加工の時間（秒）', n: '使う数', recipes: '作り方', val: '値', v0: '最初の値', vg: '値の伸び（倍）', c0: '最初の値段', cg: '値段の伸び（倍）',
   cap: '上限', rest: '休憩の速さ', forks: 'フォークリフトの台数', months: 'か月', max: '上限', speed: '速さ', rate: '積みおろしの速さ', ins: '材料',
-  tankCap: '施設のタンクの容量', facSlow: '作業員なしの施設の速さ', drillHit: 'ドリルが1回削る間隔（秒）', grav: '資源が落ちる強さ', loadRate: 'トラックに積む速さ（個/秒）',
+  emitExp: '資源1個ぶんの力の深さでの伸び（硬さの何乗か）', tankCap: '施設のタンクの容量', facSlow: '作業員なしの施設の速さ', drillHit: 'ドリルが1回削る間隔（秒）', grav: '資源が落ちる強さ', loadRate: 'トラックに積む速さ（個/秒）',
   walkH: '歩く速さ（横）', walkV: 'はしごの速さ（縦）', restSec: '休みきるまでの秒', valueUp: '機械レベルごとの売値の倍率（付加価値）', loan: '銀行の融資の額', loanMax: '融資の上限',
   advLv: '研究所・運転に要る作業員のレベル', facSlots: '地上施設で働ける人数', aditMax: '横穴のレベルアップ回数', aditMaxSpeed: '横穴の最大レベルの速さ（倍）',
   hireFee0: '契約金（基本）', hireFeeLv: '契約金（レベルごと）', wage0: '給料（基本）', wageLv: '給料（レベルごと）', forkSpd0: 'フォークリフトの速さ（基本）',
