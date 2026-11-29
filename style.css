@@ -767,3 +767,5 @@ body.noTrade [data-open="tradePanel"], body.noTrade #tradeBtn, body.noTrade #tra
 .abRow .abHead { background: transparent; color: inherit; border: 1px solid var(--sub, #888); font-weight: bold; }
 .abRow .abHead.active { background: var(--ink, #333); color: #fff; border-color: transparent; }
 .abRow .abNone { font-size: 11px; color: var(--sub, #888); }
+/* v2.27：ヘッダーのいちばん狭い形（ひらがな＋幅320）。上の #hdr .icon より後に置く */
+#hdr.c6 .title { font-size: 11px; } #hdr.c6 .hrow { gap: 3px; } #hdr.c6 .icon, #hdr.c6 #infoBtn, #hdr.c6 #helpBtn, #hdr.c6 #adminBtn { width: 26px; height: 26px; }

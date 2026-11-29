@@ -6044,12 +6044,12 @@ function drawWorkerHead(x, y, st, w2) {
 function bubble(o, text, sec = 2.2) { o.bub = { text, until: performance.now() + sec * 1000 }; }
 function drawBubble(x, y, text) {   // x,y＝吹き出しのしっぽの先（画面座標）
   const fs = Math.round(clamp(cp * 0.22, 9, 13)); ctx.font = `bold ${fs}px sans-serif`;   // v2.22：少し小さく
-  const w = ctx.measureText(text).width + fs * 0.9, h = fs * 1.5, bx = x - w / 2, by = y - h - fs * 0.45;
+  const w = ctx.measureText(text).width + fs * 0.9, h = fs * 1.5, bx = clamp(x - w / 2, 3, Math.max(3, cw - w - 3)), by = y - h - fs * 0.45;   // v2.27：画面の端で切れないように（しっぽは頭のまま）
   ctx.fillStyle = '#fff'; ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.lineWidth = 1.2;
   ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx, by, w, h, h * 0.35) : ctx.rect(bx, by, w, h); ctx.fill(); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(x - fs * 0.3, by + h - 0.5); ctx.lineTo(x, y); ctx.lineTo(x + fs * 0.3, by + h - 0.5); ctx.fill();
   ctx.beginPath(); ctx.moveTo(x - fs * 0.3, by + h); ctx.lineTo(x, y); ctx.lineTo(x + fs * 0.3, by + h); ctx.stroke();
-  ctx.fillStyle = '#333'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, x, by + h / 2 + 0.5);
+  ctx.fillStyle = '#333'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, bx + w / 2, by + h / 2 + 0.5);
 }
 function drawWorker(x, y, w) {   // x,y＝マスの中心（画面座標）。小さく表示
   const tgt = S.time - (w.vT || -9) < 0.4 ? 0.5 : 0;   // 縦の移動中は、マスの右の線へ（なめらかに寄せる）。v1.71：左→右（作業で座る側と同じ）
@@ -7177,7 +7177,7 @@ function updateUI() {
   const mn = S.stats.cur.sale - S.stats.cur.cost, mh = $('monthHud');   // 今月の収支（リアルタイム）
   mh.textContent = `${T.monthNet} ${mn > 0 ? '+' : ''}${fmt(mn)}`; mh.className = mn > 0 ? 'pos' : mn < 0 ? 'neg' : '';
   const month = Math.floor(S.time / TUNE.month);
-  $('date').textContent = T.date(Math.floor(month / 12) + 1, month % 12 + 1);
+  { const dt = T.date(Math.floor(month / 12) + 1, month % 12 + 1), de = $('date'); if (de.textContent !== dt) { const grow = dt.length !== de.textContent.length; de.textContent = dt; if (grow) fitHeader(); } }   // v2.27：日付の字数が変わったら、ヘッダーのはみ出しを測り直す
   const pTxt = running ? T.pause : T.play; if ($('playBtn').textContent !== pTxt) { $('playBtn').textContent = pTxt; fitHeader(); }   // 字が変わったら、はみ出しを測り直す
   const spN = speedIdx + 1, spB = $('speedBtn');   // 速いほど ▶ が増える（数字は出さない）。文字だと iPhone で絵文字になって幅が変わるので、三角を描く
   if (spB.dataset.n !== String(spN)) { spB.dataset.n = spN; const W = 16, tw = 6, step = spN > 1 ? (W - tw) / (spN - 1) : 0, x0 = spN > 1 ? 0 : (W - tw) / 2;   // いつも同じ幅（16）に収める。数が多いほど詰める
@@ -7563,8 +7563,8 @@ function fitHeader() {
   const h = $('hdr'), rows = [...h.querySelectorAll('.hrow')];
   if (document.body.classList.contains('hideUI') || h.offsetParent === null && getComputedStyle(h).display === 'none') return;   // v2.16：隠れている間は測らない（測れずに詰めた形が外れ、戻った瞬間ずれていた）
   const over = () => rows.some(r => r.scrollWidth > r.clientWidth + 1);
-  h.classList.remove('c1', 'c2', 'c3', 'c4', 'c5');
-  for (const c of ['c1', 'c2', 'c3', 'c4', 'c5']) { if (!over()) break; h.classList.add(c); }   // c4：「ズーム」の字と区切りを消す・c5：さらに詰める
+  h.classList.remove('c1', 'c2', 'c3', 'c4', 'c5', 'c6');
+  for (const c of ['c1', 'c2', 'c3', 'c4', 'c5', 'c6']) { if (!over()) break; h.classList.add(c); }   // c4：「ズーム」の字と区切りを消す・c5：さらに詰める・c6：タイトルを小さく（v2.27：ひらがな＋幅320で足りなかった）
 }
 window.addEventListener('resize', fitHeader);
 for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, e => e.preventDefault(), { passive: false });   // iOS：ページ全体の拡大を止める
