@@ -1,11 +1,11 @@
-// ほりほり工場 / Dig Factory Tycoon v2.33（作業フォルダ名：採掘ゲーム）
+// ほりほり工場 / Dig Factory Tycoon v2.34（作業フォルダ名：採掘ゲーム）
 // 画面をマス目に割り、地形・設備を描く。資源だけは別レイヤーで、マスに縛られず自由に動く。
 // 横は固定の列数、縦（深さ）は無制限。拡大縮小・上下移動できる。
 // 地上の事務所から作業員がドリル・機械へ歩いて行って操作する。
 (() => {
 'use strict';
 
-const VERSION = '2.33';
+const VERSION = '2.34';
 const NOTE_URL = 'https://note.com/kinomeno/n/n8ecbf906a59a';   // 紹介記事
 const X_URL = '';   // キノメノのX（決まったら入れる。空の間はXのボタンを出さない）
 // テスト用の管理メニュー：実機テストのため、当面は公開版でも出す（キノメノ指示 2026-11-23）。
@@ -32,7 +32,7 @@ const BAL = {
   priceUpMul: 1.15, priceCostG: 1.6,
   ironP5: 0.17, ironP10: 0.33, goldP10: 0.05, goldP30: 0.12, diaP30: 0.045, diaP50: 0.11, oilP: 0.012, hotP: 0.03,   // v0.72：鉄・金・ダイヤを出やすく（×1.4）
   offCostG: 3, offCapG: 1.18, capMax: 200, brandMul: 1.1, labAlone: 0.25, beltManned: 1.5, elevSpeed: 6, rareP: 0.006, museumFee: 60, truckAdd0: 8000, truckAddG: 2.5,
-  resGrow: 1.04, conneP: 0.1, lampMul: 1.15, awayExact: 120, awayStep: 0.05, awayRatio: 0.02, awayMax: 300, itemHp: 2, emitExp: 0.8, itemMax: 110, zoneHard: 0.35, restMin: 3, clayP: 0.14, copperP: 0.1, coalP: 0.09, quartzP: 0.05, silverP: 0.06,
+  resGrow: 1.04, conneP: 0.1, lampMul: 1.15, awayExact: 120, awayStep: 0.05, awayRatio: 0.02, awayMax: 300, itemHp: 2, emitExp: 0.81, itemMax: 110, zoneHard: 0.35, restMin: 3, clayP: 0.14, copperP: 0.1, coalP: 0.09, quartzP: 0.05, silverP: 0.06,
   bossFatPer: 0.13, bossFatRate: 0.0001, beltSlowPow: 3, beltSlowMin: 0.02, truckWait: 180, gift: 1000,
 };
 const COST = { lamp: 200, drill: 50, fdrill: 120, adrill: 150, conv: 5, sort: 20, sort2: 40, tee: 15, cross: 15, tri: 25, branch: 20, vend: 600, hc: 30000, lab: 200, pipe: 8, pipex: 15, dc_fan: 300, dc_board: 2500, dc_flag: 100, dc_sign: 150, dc_plant: 120, dc_bench: 200, dc_photo: 250, dc_ore: 400, dc_cart: 300, dc_elight: 150, dc_ladder: 100, dc_fence: 80, spa: 800, power: 1000, refinery: 1500, museum: 20000, elev: 30, yard: 500 };
@@ -1050,7 +1050,7 @@ const lvOf = s => (s === 'truck' ? S.truck.lv : s.lv);
 const valOf = s => lvVal(grpOf(s), lvOf(s));
 const sk = id => (S.skills[id] || 0);
 const lvCap = g => (g === 'belt' ? BELT_CAP.length - 1 : LV[g].cap);   // レベルの上限
-const BELT_CAP = [1, 2, 5, 10, 100];   // v0.98：最大レベルも100まで（無制限はやめる）   // コンベア1マスに同時に乗る数（レベルごと。最大レベルは無制限）
+const BELT_CAP = [1, 2, 5, 10, 60];   // v2.34：最大レベルは60（100だと詰まりの悩みが無くなる）   // v0.98：最大レベルも100まで（無制限はやめる）   // コンベア1マスに同時に乗る数（レベルごと。最大レベルは無制限）
 const beltCap = s => BELT_CAP[Math.min(s.lv || 0, BELT_CAP.length - 1)];
 // 時間の速さ：最初は×1だけ。スキルで増える（管理メニューの×16はテスト用）
 function speeds() { const a = autoLive ? [1, 2, 4, 8] : [1, 1.5, 2, 2.5].slice(0, 1 + sk('speed')); if (S.adminFast || autoLive) a.push(16); return a; }   // v1.01：研究で手に入る速さは2.5倍まで（自動プレイを見る間は16倍まで）
