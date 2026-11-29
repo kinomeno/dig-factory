@@ -1140,7 +1140,7 @@ function makeBlock(r) {
   const hp = cellHp(d) * TUNE.hard * (stone ? 1.3 : 1), yN = Math.min(BAL.itemMax, Math.max(yieldN, Math.round(hp / BAL.itemHp)));   // 硬いマスほど、たくさん出る（稼ぎはドリルの力で決まる）
   const h = hp / yN;   // 1つ出すのに要る力
   const y2 = Math.random(), pocket = d > BR(4) && y2 < BAL.oilP * 1.6 * O ? 'oil' : d > BR(3) && y2 < BAL.hotP * O ? 'hot' : null;   // v1.48：温泉は岩盤3・石油は岩盤4の下から（石油は1.6倍出やすく）   // 掘り抜くと湧き口になる
-  return { mat: stone ? 'stone' : 'soil', ore, yieldN: yN, left: yN, h, p: 0, pocket, d };   // v2.23：深さも持つ（1個ごとに、その深さの資源を混ぜるため）
+  return { mat: stone ? 'stone' : 'soil', ore, yieldN: yN, left: yN, h, p: 0, pocket, d, sd: Math.random() };   // v2.23：深さとマスの個性（sd）も持つ（1個ごとに、その層で出る物すべてを混ぜるため）
 }
 // その深さで鉱石が入っているか（入っていなければ null）
 // 段階1(〜10m)：鉄が少し／段階2(10〜30m)：鉄が多く・金が少し／段階3(30〜50m)：金が多く・ダイヤが少し／段階4(50m〜)：ダイヤが多く
@@ -1169,10 +1169,39 @@ function oreFrom(b) {
   }
   const share = { iron: 0.6, gold: 0.5, dia: 0.4, clay: 0.6, copper: 0.55, coal: 0.6, quartz: 0.4, silver: 0.45 };   // v0.72：鉱石のマスから出る鉱石の割合を多く
   if (b.d === undefined) return b.ore && Math.random() < share[b.ore] ? b.ore : b.mat;   // 深さを持たない古いマス（念のため）
-  // v2.23：1個ごとに選ぶ。マスの主な鉱石（6割の重み）＋その深さで出る物すべて（2割の確率で、深さの割合どおり）＋残りは土か石
-  if (b.ore && Math.random() < share[b.ore] * 0.6) return b.ore;
-  if (Math.random() < 0.2) { const o = oreRoll(b.d); if (o) return o; }
+  const mx = cellMixOf(b); let x = Math.random() * mx.sum;
+  for (const [k, w] of mx.ws) { if (x < w) return k; x -= w; }
   return b.mat;
+}
+// v2.23：マスの中身の割合（その層で出る物は全部入る。割合はマスごとにばらつく）
+// 例：土50%・鉄30%・石10%・銅5%・石炭2%・金やダイヤ・珍品は1%以下
+const mixCache = new WeakMap();
+function cellMixOf(b) {
+  let m = mixCache.get(b); if (m) return m;
+  const d = b.d, O = TUNE.ore, sd = b.sd === undefined ? (b.sd = Math.random()) : b.sd;
+  const rnd = i => { const v = Math.sin((sd * 997 + i * 31.7) * 12.9898) * 43758.5453; return v - Math.floor(v); };   // マスごとに決まった乱数
+  const share = { iron: 0.6, gold: 0.5, dia: 0.4, clay: 0.6, copper: 0.55, coal: 0.6, quartz: 0.4, silver: 0.45 };
+  const P = { dia: (d <= BR(7) ? 0 : d <= BR(9) ? BAL.diaP30 : BAL.diaP50) * (1 + 0.1 * sk('diaUp')), silver: d <= BR(6) ? 0 : BAL.silverP,
+    gold: (d <= BR(3) ? 0 : d <= BR(5) ? BAL.goldP10 : BAL.goldP30) * (1 + 0.1 * sk('goldUp')), quartz: d <= BR(5) ? 0 : BAL.quartzP,
+    copper: d <= BR(2) ? 0 : d <= BR(6) ? BAL.copperP : BAL.copperP / 2, coal: d <= BR(3) ? 0 : BAL.coalP,
+    iron: d <= BR(1) ? 0 : d <= BR(3) ? BAL.ironP5 : BAL.ironP10, clay: d > BR(1) && d <= BR(3) ? BAL.clayP : 0 };
+  const PREC = { dia: 1, gold: 1, silver: 1 };   // 貴重な物は少なめ
+  const ws = []; let i = 0, ores = 0;
+  for (const k of Object.keys(P)) {
+    i++; if (!(P[k] > 0)) continue;
+    let w = P[k] * O * (0.3 + 1.4 * rnd(i)) * 0.35 * (PREC[k] ? 0.5 : 1);   // その層の割合どおり（マスごとに0.3〜1.7倍）
+    w = Math.max(w, 0.004);                                                    // 出る層なら必ず少しは出る
+    if (k === b.ore) w += share[k] * 0.6;                                      // マスの主な鉱石は多め
+    ws.push([k, w]); ores += w;
+  }
+  const rares = RARE.filter(([, md]) => d >= md);
+  if (rares.length) for (const [k] of rares) ws.push([k, 0.001 / rares.length * (1 + 0.25 * sk('vein'))]);   // 珍品：合わせて0.1%
+  const rest = Math.max(0.15, 1 - ores), sp = d >= 5 ? clamp(0.04 + 0.02 * d, 0, 0.6) : 0;   // 残りは土と石（石のマスは石が多め）
+  const stoneW = rest * (b.mat === 'stone' ? Math.max(0.5, sp) : sp * 0.5);
+  if (stoneW > 0) ws.push(['stone', stoneW]);
+  ws.push(['soil', rest - stoneW]);
+  m = { ws, sum: ws.reduce((a, [, w]) => a + w, 0) };
+  mixCache.set(b, m); return m;
 }
 // 鉱脈：これから作る地面の少し先まで、鉱脈の中心を決めておく（10段に1つくらい）
 function makeVeins(upto) {
@@ -8320,7 +8349,7 @@ window.__game = { specDump: () => {   // 開発用：今の仕様（解放の順
   get S() { return S; }, draw: () => draw(), openPop: t => openPop(t), launchAt: e => { launchT = performance.now() - e * 1000; }, tutTarget: () => tutTarget(), closePop: () => closePop(), tripStart: () => tripStart(), cappedAllDone: () => cappedAllDone(), TRIP_NEED, toggle: id => togglePanel(id), openCatT: c => { openCat = c; renderSub(); updateUI(); }, tutStart: () => startTutorial(), tutSet: st => tutSet(st), setNoDraw: v => { noDraw = !!v; }, BAL, openBalance, balChanged, TUNE, OFFICE_LV, AI_W, BELT_CAP, fpsCtl, row, canPlaceAt, officeUp, buyFork, finishResearch, sim, apply, gainSkill, startResearch, saveTo, loadFrom, speeds, bayTruck, levelUp, levelUpAll, departNow, cam, diggable, hire,
   setTool: t => setTool(t), setDir: d => { dir = d; }, pause: () => { running = false; },
   checkStage, resAvail, buildCost, allResIds, resDef, autoSave, catchUp, showTitle, leaveTitle, autoPlay, autoStep, workNeed,
-  deserialize, serialize, newGame: () => newGame(), aiLearn, autoPlan, AUTO_LINES, autoDiagnose, setLive: v => { autoLive = v; showAiLog(); }, autoPipePath, setAutoBuild: v => { autoBuild = v; }, fmt, itemVal, placePend, priceUp, lvVal, lvCost, catalogIds,
+  deserialize, serialize, newGame: () => newGame(), aiLearn, autoPlan, AUTO_LINES, autoDiagnose, setLive: v => { autoLive = v; showAiLog(); }, autoPipePath, setAutoBuild: v => { autoBuild = v; }, fmt, itemVal, placePend, priceUp, lvVal, lvCost, catalogIds, makeBlock, oreFrom, BR,
 };
 requestAnimationFrame(frame);
 })();
