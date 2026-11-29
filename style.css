@@ -748,3 +748,15 @@ body.tutSkipOn .panel:not(.bottom) { top: calc(var(--hdr) + var(--edge) + 34px);
 #timeGroup .icon svg { display: block; }
 /* v2.15：取引メニューは管理モードの時だけ */
 body.noTrade [data-open="tradePanel"], body.noTrade #tradeBtn, body.noTrade #tradePanel { display: none !important; }
+
+/* v2.23：タップメニューの上の帯（名前・撤去・×）はスクロールしても残る。仕分けの選んだ物は×付きで並べる */
+#pop > .head { position: sticky; top: -8px; z-index: 3; margin: -8px -10px 0; padding: 8px 10px 6px; background: var(--paper2, #fbfaf7); }
+.pfSel { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 4px; }
+.pfSel button { font-size: 12px; padding: 2px 8px; background: var(--accent, #d0661f); color: #fff; border-color: transparent; }
+.pfSel.none { font-size: 11px; color: var(--sub, #888); }
+
+/* v2.23：設置メニューが画面からはみ出さない（行は画面の幅まで・種類の並びは残りの幅で折り返す）。作り方は改行して読む */
+#subMenu .brow { max-width: 100%; }
+.brow .types { flex: 1 1 0; min-width: 0; }
+#subMenu .si .rec { white-space: pre-line; }
+#subMenu { flex-wrap: nowrap; }   /* v2.23：高さが足りない時に横の列へ折り返さない（縦にスクロール） */

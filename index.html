@@ -33,7 +33,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=2.15">
+<link rel="stylesheet" href="style.css?v=2.23">
 <!-- 広告（準備だけ。まだ動かしていない）：Google の H5 ゲーム広告を使う時に、下のコメントを外し、ca-pub-XXXX を自分の番号にする。main.js の AD_ON も true に
 <script async data-ad-client="ca-pub-8328461906614341" data-adbreak-test="on" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js" crossorigin="anonymous"></script>
 <script>window.adsbygoogle = window.adsbygoogle || []; var adBreak = adConfig = function (o) { adsbygoogle.push(o); }; adConfig({ preloadAdBreaks: 'on', sound: 'on' });</script>
@@ -224,6 +224,8 @@
 <!-- 置いた物をタップしたときのメニュー -->
 <div id="pop" class="float" hidden>
   <div class="head"><span id="popTitle"></span><button id="popRemove" data-t="remove">撤去</button><button id="popClose" class="x">✕</button></div>
+  <div id="popLevel" class="sub lvline"></div>
+  <button id="popLvUp" class="wide"></button>
   <canvas id="popView" class="cutaway" hidden></canvas>
   <div id="popDirs" class="prow labeled"><span class="lab" data-t="dir">向き</span><span class="opts">
     <button data-pdir="left">←</button>
@@ -236,13 +238,11 @@
     <span class="opts"><button data-pinv="0" data-t="sortOnly">選んだ物のみ</button><button data-pinv="1" data-t="sortExcept">選んだ物以外</button></span>
   </div>
   <div id="popSideRow" class="prow labeled"><span class="lab" data-t="side">出す側</span>
-    <span class="opts"><button data-ps="left" data-t="left">左</button><button data-ps="right" data-t="right">右</button></span>
+    <span class="opts"><button data-ps="left" data-t="left">左</button><button data-ps="both" data-t="both">両側</button><button data-ps="right" data-t="right">右</button></span>
   </div>
   <div id="popPrioRow" class="prow labeled"><span class="lab" data-t="prio">優先度</span>
     <span class="opts"><button data-pp="0" data-t="pLow">低</button><button data-pp="1" data-t="pMid">普通</button><button data-pp="2" data-t="pHigh">高</button></span>
   </div>
-  <div id="popLevel" class="sub lvline"></div>
-  <button id="popLvUp" class="wide"></button>
   <button id="popEject" class="wide" hidden></button>
   <button id="popAction" class="wide"></button>
   <div id="popInfo" class="sub"></div>
@@ -311,8 +311,8 @@
 
 <script>/* 共通のアクセス計測（開いた数・どこから来たか・案内を終えた数）。本番のアドレスで、管理モードでない時だけ */
 (function () { try { if (location.hostname !== 'horihori.kinomeno.com' || localStorage.getItem('dfAdminMode') === '1' || /[?&]dev/.test(location.search)) return; var e = document.createElement('script'); e.src = 'js/kn-track.js?v=1'; e.setAttribute('data-kn-app', 'horihori'); document.head.appendChild(e); } catch (e) { } })();</script>
-<script src="sprites.js?v=2.22"></script>
-<script src="main.js?v=2.22"></script>
+<script src="sprites.js?v=2.23"></script>
+<script src="main.js?v=2.23"></script>
 <noscript><p>ほりほり工場（Dig Factory Tycoon）は、ドリルで掘って、コンベアで運び、機械で加工して売る、無料のブラウザ採掘・工場経営ゲームです。遊ぶには JavaScript を有効にしてください。<a href="guide/">遊び方ガイド</a> / <a href="en/guide/">English guide</a></p></noscript>
 <script src="js/pv.js?v=1" defer></script>
 </body>
