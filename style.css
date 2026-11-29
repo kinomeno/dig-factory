@@ -771,3 +771,6 @@ body.noTrade [data-open="tradePanel"], body.noTrade #tradeBtn, body.noTrade #tra
 #hdr.c6 .title { font-size: 11px; } #hdr.c6 .hrow { gap: 3px; } #hdr.c6 .icon, #hdr.c6 #infoBtn, #hdr.c6 #helpBtn, #hdr.c6 #adminBtn { width: 26px; height: 26px; }
 /* v2.28：タイトルの「ガイド」「制作日誌」「ホーム画面に追加」は、縦長の画面では1つずつ改行 */
 @media (orientation: portrait) { #title .tlinks { flex-direction: column; align-items: center; gap: 8px; } #title .tlinks a, #title .tlinks button { min-width: 11em; text-align: center; } }
+
+/* v2.29：幅320前後で、ひらがなの「パワーアップ」が2行に割れていた。せまい画面だけ字を少し小さくして1行に */
+@media (max-width: 340px) { #dash .dtab b { white-space: nowrap; letter-spacing: 0; font-size: 12px; } }
