@@ -625,6 +625,7 @@ body.hideUI #hdr, body.hideUI #dash, body.hideUI #catBar, body.hideUI #menuBtn, 
 @keyframes tutTabRing { 0% { transform: scale(1.12); opacity: .35; } 100% { transform: scale(1); opacity: 1; } }
 /* v1.41 会社レベルのカード：画面の真ん中・大きい✕・にこにこの秘書 */
 #unlockCard { top: 50% !important; transform: translate(-50%, -50%) !important; max-height: calc(100vh - 80px); z-index: 48; }
+#unlockCard { max-height: calc(100dvh - 80px); }   /* v2.35：下のURL欄の分（見えている高さで） */
 #unlockCard .ulHead { gap: 8px; justify-content: flex-start; }
 #unlockCard .ulHead b { flex: 1; }
 #unlockFace { width: 36px; height: 36px; image-rendering: pixelated; border-radius: 6px; background: #eef1f4; flex: none; }
@@ -777,3 +778,5 @@ body.noTrade [data-open="tradePanel"], body.noTrade #tradeBtn, body.noTrade #tra
 
 /* v2.35：案内中（スキップが出ている間）は、会社レベルのカードもスキップの下から出す（iPhoneで ✕ とスキップが重なり、スキップを押して案内が終わっていた） */
 body.tutSkipOn #unlockCard { top: calc(var(--hdr) + 40px) !important; transform: translateX(-50%) !important; max-height: calc(100vh - var(--hdr) - 130px); }
+/* v2.35：スマホのブラウザは下にURL欄がある。100vh はそれを含んだ高さなので、見えている高さ（dvh）で下のタブ＋すき間の上までにおさめる（中はスクロール） */
+body.tutSkipOn #unlockCard { max-height: calc(100dvh - var(--hdr) - 40px - var(--dash) - 24px); }
