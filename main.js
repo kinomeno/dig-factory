@@ -3210,6 +3210,7 @@ function stationKey(s) {
 }
 
 // 1マスずつ歩く（横は速く、縦ははしごでゆっくり）
+const inLift = w => w.elevT !== undefined && S.time - w.elevT <= 0.25;   // v2.28：いまエレベーターで縦に動いている（体力が減らない）
 function walk(w, dt) {
   while (w.path.length && dt > 0) {
     const k = w.path[0], tx_ = cOf(k) + 0.5, ty = rOf(k) + 0.5;
@@ -3324,7 +3325,7 @@ function updateWorkers(dt) {
         break;
       }
       case 'toWork': {
-        w.stamina = Math.max(0, w.stamina - dt * 0.3 * drainMul());
+        if (!inLift(w)) w.stamina = Math.max(0, w.stamina - dt * 0.3 * drainMul());   // v2.28：エレベーターに乗っている間は疲れない
         const stK = postKey(w.target);
         if (w.target.type === 'truck' && w.target.phase !== 'here') { goRest(w); break; }   // トラックが出てしまった
         if (walk(w, dt)) {
@@ -3340,7 +3341,7 @@ function updateWorkers(dt) {
           walk(w, dt);
         }
         w.target.op = w.id;
-        w.stamina -= dt * drainMul() * decoCalm(w);   // v1.79：近くに飾りがあると、少し減りにくい
+        if (!inLift(w)) w.stamina -= dt * drainMul() * decoCalm(w);   // v1.79：近くに飾りがあると、少し減りにくい・v2.28：エレベーターに乗っている間は疲れない
         if (wKey(w) === stK && (w.target === S.lab ? S.researches.length > 0 : workNeed(w.target) > 0)) gainExp(w, dt);   // 着いていて、仕事がある時だけ
         if (w.stamina <= 0) { w.stamina = 0; goRest(w); break; }
         if (w.target === S.lab && S.workers.filter(o => o.target === S.lab && o.state === 'work').length > labSeats()) { leavePost(w); break; }   // 研究が減って席が余った
