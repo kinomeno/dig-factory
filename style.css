@@ -760,3 +760,10 @@ body.noTrade [data-open="tradePanel"], body.noTrade #tradeBtn, body.noTrade #tra
 .brow .types { flex: 1 1 0; min-width: 0; }
 #subMenu .si .rec { white-space: pre-line; }
 #subMenu { flex-wrap: nowrap; }   /* v2.23：高さが足りない時に横の列へ折り返さない（縦にスクロール） */
+
+/* v2.23：両側振り分けコンベア（A口・B口） */
+.abRow { align-items: center; padding: 3px; border-radius: 6px; }
+.abRow.on { background: rgba(208, 102, 31, 0.10); }
+.abRow .abHead { background: transparent; color: inherit; border: 1px solid var(--sub, #888); font-weight: bold; }
+.abRow .abHead.active { background: var(--ink, #333); color: #fff; border-color: transparent; }
+.abRow .abNone { font-size: 11px; color: var(--sub, #888); }
