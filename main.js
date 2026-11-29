@@ -1,11 +1,11 @@
-// ほりほり工場 / Dig Factory Tycoon v2.30（作業フォルダ名：採掘ゲーム）
+// ほりほり工場 / Dig Factory Tycoon v2.32（作業フォルダ名：採掘ゲーム）
 // 画面をマス目に割り、地形・設備を描く。資源だけは別レイヤーで、マスに縛られず自由に動く。
 // 横は固定の列数、縦（深さ）は無制限。拡大縮小・上下移動できる。
 // 地上の事務所から作業員がドリル・機械へ歩いて行って操作する。
 (() => {
 'use strict';
 
-const VERSION = '2.30';
+const VERSION = '2.32';
 const NOTE_URL = 'https://note.com/kinomeno/n/n8ecbf906a59a';   // 紹介記事
 const X_URL = '';   // キノメノのX（決まったら入れる。空の間はXのボタンを出さない）
 // テスト用の管理メニュー：実機テストのため、当面は公開版でも出す（キノメノ指示 2026-11-23）。
@@ -1230,7 +1230,16 @@ function gainExp(w, dt) {
   if (w.lv < maxWorkerLv() && w.exp >= expNeed(w.lv)) { w.lv++; w.stamina = Math.min(w.stamina + 10, maxStamina(w)); bubble(w, 'Lv' + w.lv + '!'); }   // v0.97：頭の上に吹き出し
 }
 
+// v2.32：ゲームの状態を丸ごと入れ替えた時（新しく始める・つづきから・ロード・読み込み）、控えを全部捨てる。
+// 控えは「置いた物の数と変更回数」で作り直しを決めていたので、同じセーブを読み直すと数字がそろってしまい、前の工場の控えが残っていた
+// （つづきからでドリルが止まり、作業員が事務所に帰り、資源が減っていった）
+function resetCaches() {
+  typeLists = { stamp: '', mach: [], drill: [] }; stKeyMap = new Map(); stKeyStamp = '';
+  litKey = ''; lampVer++; boardCache = { sig: '', set: new Set() }; pipeVer++; pnCache = { sig: '', nets: [], at: new Map(), wells: new Map() };
+  netCache = { ver: -1, info: new Map() }; pathCache.ver = -1; digCache.ver = -1;
+}
 function newGame() {
+  resetCaches();
   S = {
     rows: new Map(),
     st: new Map(),      // 設備：key -> {type:'drill'|'conv'|'sort'|'machine', dir, lv, op?, ...}
@@ -3058,7 +3067,7 @@ function loadFrom(n) {
   try { j = localStorage.getItem(SAVE_KEY(n)); } catch (e) { say(tx().saveNG); return; }
   if (!j) return;
   askConfirm(tx().confirmLoad, () => {
-    S = deserialize(j);
+    S = deserialize(j); resetCaches();
     pathCache.ver = -1; digCache.ver = -1; speedIdx = 0;
     closePop(); closePanels(); updateUI(); say(tx().loaded);
   });
@@ -4973,7 +4982,7 @@ function checkSave(text) {   // ほりほり工場のセーブの形をしてい
 function importSave(text) {
   const st = checkSave(text); if (!st) { say(tx().badSave, 3500); return; }
   askConfirm(tx().confirmLoad, () => {
-    S = st; pathCache.ver = -1; digCache.ver = -1; speedIdx = 0; pipeVer++;
+    S = st; resetCaches(); pathCache.ver = -1; digCache.ver = -1; speedIdx = 0; pipeVer++;
     if (inTitle) leaveTitle();
     closePop(); closePanels(); autoSave(); updateUI(); say(tx().loaded);
   });
@@ -5666,7 +5675,7 @@ function rockTex(v) {
 function etaText(sec) {
   const T = tx();
   if (!isFinite(sec)) return '--';
-  if (sec >= 360000) return T.etaD(Math.round(sec / 86400));
+  if (sec >= 360000) { const d = Math.round(sec / 86400); return T.etaD(d > 999 ? '999+' : d); }   // v2.32：岩盤の前では何千億日にもなり、画面からはみ出していた
   if (sec >= 3600) { const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60); return `${h}:${String(m).padStart(2, '0')}`; }
   if (sec >= 60) return T.etaM(Math.ceil(sec / 60));
   return T.etaS(Math.max(1, Math.ceil(sec)));
@@ -8048,6 +8057,7 @@ $('tCont').addEventListener('click', () => {
   const j = savedJson(); if (!j) return;
   let at = 0;
   try { S = deserialize(j); at = JSON.parse(j).at || 0; } catch (e) { say(tx().saveNG); return; }
+  resetCaches();   // v2.32
   pathCache.ver = -1; digCache.ver = -1; speedIdx = 0;
   leaveTitle(); ura.start('cont');
   const gone = at ? Math.min((Date.now() - at) / 1000, awayLimit()) : 0;
@@ -8091,7 +8101,7 @@ window.addEventListener('pagehide', autoSave);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { autoSave(); hiddenAt = Date.now(); return; }
   const gone = hiddenAt ? (Date.now() - hiddenAt) / 1000 : 0; hiddenAt = 0;
-  last0 = last = performance.now();   // 画面のすき間の検出と、二重に計算しないように
+  last0 = last = performance.now(); lastWall = Date.now();   // 画面のすき間の検出と、二重に計算しないように
   if (gone >= AWAY_MIN && !inTitle && S && !autoBusy) catchUp(Math.min(gone, awayLimit()));
 });
 setInterval(autoSave, 30000);
@@ -8195,11 +8205,12 @@ function fpsTick(dt) {
 let last = performance.now(), panelTick = 0;
 // スリープ・ほかのアプリを見ていた間も放置あつかい（20秒以上あいたら、戻った時にまとめて計算）
 const AWAY_MIN = 20;
-let last0 = performance.now(), hiddenAt = 0;
+let last0 = performance.now(), hiddenAt = 0, lastWall = Date.now();   // v2.31：lastWall＝実際の時刻（スマホのスリープ中は、描画の時刻が止まることがある）
 let noDraw = false;   // 試走用：画面を描かず計算だけ（自動プレイ10分・60分の間も描かない）
 function frame(now) {
   const dt = Math.min(now - last, 250) / 1000; last = now;
-  const gap0 = now - last0; last0 = now;
+  const wall = Date.now(), gapW = wall - lastWall; lastWall = wall;
+  const gap0 = Math.max(now - last0, gapW); last0 = now;   // v2.31：描画の時刻と実際の時刻の、大きい方のすき間
   if (catchBusy) { requestAnimationFrame(frame); return; }   // 放置の計算中は、何も描かない（バーだけ）
   if (gap0 > AWAY_MIN * 1000 && !inTitle && !autoBusy && !document.hidden) { catchUp(Math.min(gap0 / 1000, awayLimit())); requestAnimationFrame(frame); return; }   // スリープ解除など
   if (noDraw || autoBusy) { requestAnimationFrame(frame); return; }   // 画面表示カット
