@@ -1,11 +1,11 @@
-// ほりほり工場 / Dig Factory Tycoon v2.26（作業フォルダ名：採掘ゲーム）
+// ほりほり工場 / Dig Factory Tycoon v2.27（作業フォルダ名：採掘ゲーム）
 // 画面をマス目に割り、地形・設備を描く。資源だけは別レイヤーで、マスに縛られず自由に動く。
 // 横は固定の列数、縦（深さ）は無制限。拡大縮小・上下移動できる。
 // 地上の事務所から作業員がドリル・機械へ歩いて行って操作する。
 (() => {
 'use strict';
 
-const VERSION = '2.26';
+const VERSION = '2.27';
 const NOTE_URL = 'https://note.com/kinomeno/n/n8ecbf906a59a';   // 紹介記事
 const X_URL = '';   // キノメノのX（決まったら入れる。空の間はXのボタンを出さない）
 // テスト用の管理メニュー：実機テストのため、当面は公開版でも出す（キノメノ指示 2026-11-23）。
@@ -269,7 +269,7 @@ const SKILLS = {
   yardPlus: { max: 1, cost: [1500], months: [2] },
   land:     { max: LAND_MAX, cost: k => Math.round(BAL.landCost0 * Math.pow(BAL.landCostG, k) / 100) * 100, months: k => 2 + k },   // 土地買収：左右に1マスずつ広がる（研究ごとにどんどん高い）
   auto:     { max: 3, cost: [5000, 40000, 300000], months: [2, 4, 6] },   // v1.05：自動化：人がいない機械・フォークリフトがわずかに動く（×0.02→0.035→0.05）
-  away:     { max: 23, cost: k => Math.round(BAL.awayCost0 * Math.pow(BAL.awayCostG, k) / 10) * 10, months: k => 1 + Math.floor(k / 8) },   // 放置できる時間 +30分ずつ（最大1日）
+  away:     { max: 12, cost: k => Math.round(BAL.awayCost0 * (Math.pow(BAL.awayCostG, 2 * k) + Math.pow(BAL.awayCostG, 2 * k + 1)) / 10) * 10, months: k => 1 + Math.floor(k / 4) },   // v2.27：放置できる時間 +2時間ずつ・段は半分（12段で1日）。値段は前の2段ぶん
 };
 const SKILL_ORDER = Object.keys(SKILLS);
 const skCost = (id, lv) => { const c = SKILLS[id].cost; return Math.round((typeof c === 'function' ? c(lv) : c[lv]) * TUNE.resCost / 10) * 10; };
@@ -404,7 +404,7 @@ const TXT = {
       beltMax: ['コンベア最高速アップ', 'コンベアのレベル上限が1つ上がります。'],
       yardPlus: ['ヤード拡張', 'トラックへの積み込みが2倍速くなり、ヤードに同時に入れるトラックが1台増えます（3台→4台）。'],
       saveSlot: ['セーブ枠の追加', 'セーブできる場所が1つ増えます。'],
-      auto: ['自動化', '人がいない機械とフォークリフトも、わずかに動くようになります（×0.02 → ×0.035 → ×0.05）。人がいると、ずっと速く動きます。'], away: ['放置時間延長', '留守の間も工場が動く時間が、30分のびます（最初は30分・最大1日）。'],
+      auto: ['自動化', '人がいない機械とフォークリフトも、わずかに動くようになります（×0.02 → ×0.035 → ×0.05）。人がいると、ずっと速く動きます。'], away: ['放置時間延長', '留守の間も工場が動く時間が、2時間のびます（最初は1時間・最大1日）。'],
     },
     needDig: n => `掘削レベル${n}が必要です（スキル）`,
     rockHint: n => `硬い岩盤：掘削レベル${n}が無いと、とても遅くしか掘れません（研究所で研究）`,
@@ -556,7 +556,7 @@ const TXT = {
       beltMax: ['コンベア さいこうそく アップ', 'コンベアの レベルの さいだいが 1つ あがります。'],
       yardPlus: ['おきば かくちょう', 'トラックに つむのが 2ばい はやく なり、いっしょに はいれる トラックが 1だい ふえます。'],
       saveSlot: ['セーブわく ついか', 'セーブ できる ばしょが 1つ ふえます。'],
-      auto: ['じどうか', 'ひとが いない きかいと フォークリフトも、すこしだけ うごくように なります。'], away: ['るすばん じかん のばし', 'るすの あいだも こうじょうが うごく じかんが 30ぷん のびます（さいしょは 30ぷん・さいだい 1にち）。'],
+      auto: ['じどうか', 'ひとが いない きかいと フォークリフトも、すこしだけ うごくように なります。'], away: ['るすばん じかん のばし', 'るすの あいだも こうじょうが うごく じかんが 2じかん のびます（さいしょは 1じかん・さいだい 1にち）。'],
     },
     needDig: n => `あなほり レベル${n}が ひつよう です（スキル）`,
     rockHint: n => `かたい がんばん：あなほり レベル${n}が ないと、とても ゆっくりしか ほれません`,
@@ -701,7 +701,7 @@ const TXT = {
       beltMax: ['Conveyor top speed', 'Raises the conveyor level cap by one.'],
       yardPlus: ['Bigger yard', 'Trucks load twice as fast and one more truck fits in the yard (3 → 4).'],
       saveSlot: ['Extra save slot', 'Adds one more save slot.'],
-      auto: ['Automation', 'Unstaffed machines and forklifts move a little (x0.02 -> x0.035 -> x0.05). Staffed ones are much faster.'], away: ['Idle time', 'The factory keeps running 30 more minutes while you are away (starts at 30 min, up to 1 day).'],
+      auto: ['Automation', 'Unstaffed machines and forklifts move a little (x0.02 -> x0.035 -> x0.05). Staffed ones are much faster.'], away: ['Idle time', 'The factory keeps running 2 more hours while you are away (starts at 1 hour, up to 1 day).'],
     },
     needDig: n => `Needs dig level ${n} (skill)`,
     rockHint: n => `Hard bedrock: without dig level ${n} it is very slow (research it at the Lab)`,
@@ -1287,7 +1287,7 @@ function newGame() {
     yard: [],           // ヤードに溜まった資源：{k, v?, of?, rx, ry}
     money: TUNE.startMoney,
     truck: { lv: 0 }, fleet: [newTruck('here')],   // トラック（レベルは共通）
-    skills: {}, researches: [], opts: { autoConv: true }, office: { lv: 0 }, adminFast: false,
+    skills: {}, away2: 1, researches: [], opts: { autoConv: true }, office: { lv: 0 }, adminFast: false,
     workers: [], wid: 0, month: 0, elev: {}, lamps: {}, decos: {}, vends: {}, lids: {}, veins: [], veinTo: 0, museum: {}, seen: {}, seenRes: {}, seenIt: { soil: 1 },
     lab: { type: 'lab', built: false, op: null },   // 研究所
     unlock: { kiln: true },                         // 研究で使えるようになった物（クラッシャーは岩盤0を抜けると）
@@ -3046,6 +3046,7 @@ function deserialize(json) {
   YARD_C = BED = CAB = d.yardC;   // 読み込んだヤードの列
   d.opts = d.opts || {};
   if (d.skills && d.skills.away > 23) d.skills.away = 23;   // v0.61：放置時間は1時間ごと（最大23段）
+  if (!d.away2) { if (d.skills && d.skills.away) d.skills.away = Math.ceil(d.skills.away / 2); d.away2 = 1; }   // v2.27：2時間ずつの段に読みかえ（のびた時間は減らさない）
   if (!d.seenIt) {   // v0.96：前からのセーブは、今ある資源・売った物を「出た」ことにする
     d.seenIt = { soil: 1 };
     for (const k in d.sold || {}) if (ITEMS[k]) d.seenIt[k] = 1;
@@ -3114,7 +3115,7 @@ function savedJson() {
   try { return localStorage.getItem(AUTO_KEY) || localStorage.getItem(SAVE_KEY(1)); } catch (e) { return null; }
 }
 // 放置できる時間（秒）：最初は30分、研究「放置時間延長」で30分ずつ、最大1日
-const awayLimit = () => Math.min(86400, 3600 * (1 + sk('away')));   // 放置できる時間：1時間＋研究ごとに1時間（最大1日）
+const awayLimit = () => Math.min(86400, 3600 * (1 + 2 * sk('away')));   // v2.27：放置できる時間：1時間＋研究ごとに2時間（最大1日）
 const fmtDur = sec => { const m = Math.round(sec / 60), T = tx(); return T.dur(Math.floor(m / 60), m % 60); };
 // 留守の間を、本当に時間を進めて計算する（バーで進み具合を見せる）
 // 見積もりの間のドリル：ドリルの力で前のマスを順に削る。掘りきったら進む（普段と同じ動き）。出た資源は見積もったお金に入っている扱い
