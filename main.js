@@ -1,11 +1,11 @@
-// ほりほり工場 / Dig Factory Tycoon v2.42（作業フォルダ名：採掘ゲーム）
+// ほりほり工場 / Dig Factory Tycoon v2.43（作業フォルダ名：採掘ゲーム）
 // 画面をマス目に割り、地形・設備を描く。資源だけは別レイヤーで、マスに縛られず自由に動く。
 // 横は固定の列数、縦（深さ）は無制限。拡大縮小・上下移動できる。
 // 地上の事務所から作業員がドリル・機械へ歩いて行って操作する。
 (() => {
 'use strict';
 
-const VERSION = '2.42';
+const VERSION = '2.43';
 const NOTE_URL = 'https://note.com/kinomeno/n/n8ecbf906a59a';   // 紹介記事
 const X_URL = '';   // キノメノのX（決まったら入れる。空の間はXのボタンを出さない）
 // テスト用の管理メニュー：実機テストのため、当面は公開版でも出す（キノメノ指示 2026-11-23）。
@@ -303,7 +303,7 @@ const TXT = {
     filter: '選ぶ資源', side: '出す側', left: '左', right: '右', both: '両側', sortNone: '何も選んでいません（振り分けません）',
     sortInfo: '選んだ資源だけを横に出します。他はまっすぐ進みます。',
     kv: { rec: '作り方', out: '出す向き', inp: '材料', st: '状況', op: '作業員', none: 'なし（止まっています）', front: '前' }, making: '加工中', waiting: '材料待ち', 
-    truck: 'トラック', loaded: '積んだ数', worth: '売値', depart: '今すぐ出発', away: '出発中', yard: 'ヤード',
+    truck: 'トラック', loadedN: '積んだ数', worth: '売値', depart: '今すぐ出発', away: '出発中', yard: 'ヤード',
     lv: n => `レベル${n}`, levelUp: 'レベルアップ',
     pw: { drill: '掘る力', belt: '速さ', machine: '加工の速さ', truck: '積める数', fork: '積める数' },
     pwUnit: { drill: v => `×${v}`, belt: v => `${v}マス/秒`, machine: v => `×${v}`, truck: v => `${v}個`, fork: v => `${v}個` },
@@ -442,7 +442,7 @@ const TXT = {
     filter: 'えらぶ もの', side: 'だす ほう', left: 'ひだり', right: 'みぎ', both: 'りょうがわ', sortNone: 'なにも えらんで いません（ふりわけません）',
     sortInfo: 'えらんだ ものだけを よこに だします。ほかは まっすぐ すすみます。',
     kv: { rec: 'つくりかた', out: 'だす むき', inp: 'ざいりょう', st: 'ようす', op: 'さぎょういん', none: 'なし（とまっています）', front: 'まえ' }, making: 'つくっている', waiting: 'ざいりょう まち', 
-    truck: 'トラック', loaded: 'つんだ かず', worth: 'うりね', depart: 'いますぐ しゅっぱつ', away: 'しゅっぱつちゅう', yard: 'おきば',
+    truck: 'トラック', loadedN: 'つんだ かず', worth: 'うりね', depart: 'いますぐ しゅっぱつ', away: 'しゅっぱつちゅう', yard: 'おきば',
     lv: n => `レベル${n}`, levelUp: 'レベルアップ',
     pw: { drill: 'ほる ちから', belt: 'はやさ', machine: 'つくる はやさ', truck: 'つめる かず', fork: 'つめる かず' },
     pwUnit: { drill: v => `×${v}`, belt: v => `${v}マス/びょう`, machine: v => `×${v}`, truck: v => `${v}こ`, fork: v => `${v}こ` },
@@ -572,7 +572,7 @@ const TXT = {
     filter: 'Picks', side: 'Out to', left: 'Left', right: 'Right', both: 'Both', sortNone: 'Nothing picked (no sorting)',
     sortInfo: 'Sends the chosen item out to the side. Everything else goes straight.',
     kv: { rec: 'Recipes', out: 'Output', inp: 'Input', st: 'Status', op: 'Operator', none: 'None (stopped)', front: 'front' }, making: 'Working', waiting: 'Waiting', 
-    truck: 'Truck', loaded: 'Loaded', worth: 'Value', depart: 'Leave now', away: 'Away', yard: 'Yard',
+    truck: 'Truck', loadedN: 'Loaded', worth: 'Value', depart: 'Leave now', away: 'Away', yard: 'Yard',
     lv: n => `Lv ${n}`, levelUp: 'Level up',
     pw: { drill: 'Power', belt: 'Speed', machine: 'Work speed', truck: 'Capacity', fork: 'Capacity' },
     pwUnit: { drill: v => `×${v}`, belt: v => `${v} cells/s`, machine: v => `×${v}`, truck: v => `${v}`, fork: v => `${v}` },
@@ -692,7 +692,7 @@ const TXT = {
 const TXT_ADD = {
   kanji: {
     licGo: '教習所に出発！', licAll: '全員がフォークリフト免許を取得しました', licBack: '教習所から戻りました',
-    truckNo: n => `${n}号車`, tsLoad: '積み込み中', tsIdle: '待機中', tsGo: d => `輸送中（${d}へ）`, tsUnload: d => `荷下ろし中（${d}にて）`, tsBack: '帰社中', tsStandby: '車庫で待機', truckDest: ['みなと埠頭', '山田運輸', '中央センター', '北の港', 'ほりほり倉庫', '駅前市場'],
+    truckNo: n => `${n}号車`, driverOn: '運転手あり', tsLoad: '積み込み中', tsIdle: '待機中', tsGo: d => `輸送中（${d}へ）`, tsUnload: d => `荷下ろし中（${d}にて）`, tsBack: '帰社中', tsStandby: '車庫で待機', truckDest: ['みなと埠頭', '山田運輸', '中央センター', '北の港', 'ほりほり倉庫', '駅前市場'],
     vendHit: '当たった！', followB: 'ついていく', followOn: 'ついていきます（画面をなぞると終わり）', followTag: '観察中', followIn: n => `観察中：${n}の中`, followUp: '観察中：地上に着きました', workerName: '作業員', workerInfo: n => `体力 ${n}%`, statueDesc: '社長像：会社の顔。金色に光っている。……うつくしい', bossPoke1: ['なんかふとったかも', 'うーん', 'ん？', 'おつかれ'], bossPoke2: '連打が好き？', bossPoke3: 'いたいいたい', facOpenOn: '営業中', facOpenWait: '準備中（満タンで開店）',
     wellMix: '別の液体のパイプとつながっているので、流れていません（この湧き口は、別のパイプで施設へ）',
     officeLv: '会社', hOffice: n => `会社をレベル${n}に`, needLab: '研究所が必要です（会社レベル1で建てられます）',
@@ -778,7 +778,7 @@ const TXT_ADD = {
   },
   hira: {
     licGo: 'きょうしゅうじょに しゅっぱつ！', licAll: 'ぜんいんが フォークリフトの めんきょを とりました', licBack: 'きょうしゅうじょから もどりました',
-    truckNo: n => `${n}ごうしゃ`, tsLoad: 'つみこみ ちゅう', tsIdle: 'まち ちゅう', tsGo: d => `はこんでいる（${d}へ）`, tsUnload: d => `おろしている（${d}で）`, tsBack: 'かいしゃへ かえる', tsStandby: 'しゃこで まち', truckDest: ['みなとの ふとう', 'やまだ うんゆ', 'ちゅうおう センター', 'きたの みなと', 'ほりほり そうこ', 'えきまえ いちば'],
+    truckNo: n => `${n}ごうしゃ`, driverOn: 'うんてんしゅ あり', tsLoad: 'つみこみ ちゅう', tsIdle: 'まち ちゅう', tsGo: d => `はこんでいる（${d}へ）`, tsUnload: d => `おろしている（${d}で）`, tsBack: 'かいしゃへ かえる', tsStandby: 'しゃこで まち', truckDest: ['みなとの ふとう', 'やまだ うんゆ', 'ちゅうおう センター', 'きたの みなと', 'ほりほり そうこ', 'えきまえ いちば'],
     vendHit: 'あたった！', followB: 'ついていく', followOn: 'ついていきます（がめんを なぞると おわり）', followTag: 'かんさつちゅう', followIn: n => `かんさつちゅう：${n}の なか`, followUp: 'かんさつちゅう：ちじょうに つきました', workerName: 'さぎょういん', workerInfo: n => `たいりょく ${n}%`, statueDesc: 'しゃちょうぞう：かいしゃの かお。きんいろに ひかっている。……うつくしい', bossPoke1: ['なんか ふとったかも', 'うーん', 'ん？', 'おつかれ'], bossPoke2: 'れんだが すき？', bossPoke3: 'いたい いたい', facOpenOn: 'えいぎょう ちゅう', facOpenWait: 'じゅんび ちゅう（まんたんで かいてん）',
     wellMix: 'べつの えきたいの パイプと つながっているので、ながれていません（この わきぐちは、べつの パイプで しせつへ）',
     toolDesc: { dc_flag: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_sign: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_plant: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_bench: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_photo: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_ore: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_cart: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_elight: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_ladder: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_fence: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_fan: 'まわり 2マスで はたらく さぎょういんの たいりょくが、ほんの すこし へりにくく なります（せつび）。', drill: 'じめんを ほる ドリル。かたい じめんだと おそく なる。', fdrill: 'ふつうの ドリルより はやい。', adrill: 'ぶつかると じぶんで むきを かえる ドリル。', conv: 'しげんを はこびます。なぞって つづけて おけます。',
@@ -859,7 +859,7 @@ const TXT_ADD = {
   },
   en: {
     licGo: 'Off to driving school!', licAll: 'Everyone now has a forklift license', licBack: 'Back from driving school',
-    truckNo: n => `Truck ${n}`, tsLoad: 'Loading', tsIdle: 'Waiting', tsGo: d => `On the road (to ${d})`, tsUnload: d => `Unloading (at ${d})`, tsBack: 'Coming back', tsStandby: 'In the garage', truckDest: ['Harbor Pier', 'Yamada Freight', 'Central Depot', 'North Port', 'Horihori Warehouse', 'Station Market'],
+    truckNo: n => `Truck ${n}`, driverOn: 'Driver aboard', tsLoad: 'Loading', tsIdle: 'Waiting', tsGo: d => `On the road (to ${d})`, tsUnload: d => `Unloading (at ${d})`, tsBack: 'Coming back', tsStandby: 'In the garage', truckDest: ['Harbor Pier', 'Yamada Freight', 'Central Depot', 'North Port', 'Horihori Warehouse', 'Station Market'],
     vendHit: 'A winner!', followB: 'Follow', followOn: 'Following (drag the screen to stop)', followTag: 'Watching', followIn: n => `Watching: inside the ${n}`, followUp: 'Watching: reached the surface', workerName: 'Worker', workerInfo: n => `Stamina ${n}%`, statueDesc: 'Boss statue: the face of the company. Shining gold. ...Beautiful.', bossPoke1: ['Did I gain weight?', 'Hmm', 'Hm?', 'Good work'], bossPoke2: 'You like tapping?', bossPoke3: 'Ow, ow', facOpenOn: 'Open', facOpenWait: 'Preparing (opens when full)',
     wellMix: 'Joined to a pipe carrying the other liquid, so nothing flows from here (give this source its own pipe)',
     officeLv: 'Company', hOffice: n => `Company upgraded to level ${n}`, needLab: 'You need a Lab (available at company level 1)',
@@ -2734,6 +2734,16 @@ function payTruck(t) {
   S.stats.ships++;
   t.load = 0; t.value = 0; t.cargo = [];
 }
+function truckShown(x) {   // v2.43：一覧に出す積んだ数と売値（行き先で荷をおろした後は0。お金は帰ってから入る）
+  if (x.phase === 'returning' || x.phase === 'standby' || (x.phase === 'away' && x.t >= awayDur(x) / 2 + 0.8)) return { ld: 0, val: 0 };
+  return { ld: x.load || 0, val: Math.round(x.value || 0) };
+}
+const FACE_PIX = ['..hhhh..', '.hhhhhh.', 'hhhhhhhh', '.ssssss.', '.sesses.', '.ssssss.', '..ssss..'];
+function drawDriverFace(cv, kind) {   // v2.43：運転手の顔（ヘルメットと顔・目は2ドット。社長は赤いヘルメット。いない時はうすい影）
+  const g = cv.getContext('2d'); g.clearRect(0, 0, 8, 8);
+  const col = kind === 2 ? { h: '#d8402c', s: WORKER_COL.b, e: WORKER_COL.d } : kind === 1 ? { h: WORKER_COL.a, s: WORKER_COL.b, e: WORKER_COL.d } : { h: 'rgba(128,128,128,.28)', s: 'rgba(128,128,128,.18)', e: 'rgba(128,128,128,.18)' };
+  FACE_PIX.forEach((row, y) => [...row].forEach((ch, x2) => { const c2 = ch === 'h' ? col.h : ch === 's' ? col.s : ch === 'e' ? col.e : null; if (c2) { g.fillStyle = c2; g.fillRect(x2, y + 1, 1, 1); } }));
+}
 function truckStatus(x) {   // v2.40：いまの様子（行き先は順番に。効き目は同じ）
   const T = tx(), ds = T.truckDest, d = ds[(x.dest || 0) % ds.length];
   if (x.phase === 'here') return x.load > 0 ? T.tsLoad : T.tsIdle;
@@ -2786,7 +2796,7 @@ function truckReady(t) {
   if (!t || t.phase !== 'here' || !t.load) return false;
   return t.load >= truckCapOf(t) || (t.wait || 0) >= (S.tut ? 15 : BAL.truckWait);
 }
-function departNow() { const t = S.fleet.find(x => x.phase === 'here'); if (t && t.load > 0) { t.phase = 'leaving'; t.t = 0; } }
+function departNow() { let n = 0; for (const t of S.fleet) if (t.phase === 'here' && t.load > 0) { t.phase = 'leaving'; t.t = 0; t.wait = 0; t.drvWait = 0; S.destN = ((S.destN || 0) + 1) % 1000; t.dest = S.destN; n++; } return n; }   // v2.43：ヤードにいて積んでいる車が、一斉に出発
 
 // ---- 研究（研究所で：機械・まとめて強化・スキル） ----
 // 研究の中身：id は 'm:機械' / 'batch' / 'sk:スキル'
@@ -3914,7 +3924,7 @@ function levelUp(t) {
   return true;
 }
 function groupTargets(g) {
-  if (g === 'truck') return nextCost('truck') !== null ? ['truck'] : [];
+  if (g === 'truck') return S.fleet.filter(t => nextCost(t) !== null);   // v2.43：1台ずつ
   if (g === 'fork') return S.forks.filter(f => nextCost(f) !== null);
   return [...S.st.values()].filter(s => grpOf(s) === g && nextCost(s) !== null);
 }
@@ -3922,7 +3932,7 @@ function groupTargets(g) {
 //   全部そろっていたら、全部を+1。v2.25：1回押すと、いちばん低い物だけ1段
 function batchTop(g) {
   const ts = groupTargets(g); if (!ts.length) return null;
-  const all = g === 'truck' ? ['truck'] : g === 'fork' ? S.forks : [...S.st.values()].filter(s => grpOf(s) === g);
+  const all = g === 'truck' ? S.fleet : g === 'fork' ? S.forks : [...S.st.values()].filter(s => grpOf(s) === g);
   const top = Math.max(...all.map(lvOf));
   return ts.some(t => lvOf(t) < top) ? top : top + 1;
 }
@@ -4071,6 +4081,7 @@ function tutDirHide() { const t = popTarget; if (t && tutDirLock() && (t.type ==
 function openPop(t) { closePanels(); $('popInfo').dataset.sig = ''; if (cutBub && cutBub.kind === 'fac') { cutBub = null; $('cutBub').hidden = true; } popTarget = t; popAnchor = null; $('popView').hidden = true; buildPop(); $('pop').hidden = false; placePop(); }
 function buildPop() {
   $('popInfo').dataset.sig = '';
+  if ($('popTrucks')) { $('popTrucks').hidden = true; $('popTrucks').dataset.sig = ''; }   // v2.43：「どちらを選ぶ？」などに前のトラック一覧を残さない
   const t = popTarget, T = tx();
   const isTruck = t === 'truck', isFork = t.type === 'fork';
   if (t.type === 'elevPlace') {   // 物の上にエレベーターを置くか、下の物を見るか
@@ -4235,16 +4246,13 @@ const RAW_NOTE = { soil: 'soil', stone: 'stone', iron: 'iron', gold: 'gold', dia
 function popInfoText() {
   const t = popTarget, T = tx();
   if (t === 'truck') {
-    const tr = S.fleet.find(x => x.phase === 'here');
-    if (!tr) return T.away;
-    const d = opOf(tr);
-    const cnt = {}; for (const it of S.yard) cnt[it.k] = (cnt[it.k] || 0) + 1;
+    const cnt = {};   // v2.43：1号車だけの「積んだ数・売値・運転手」は消した（一覧の行ごとに出す） for (const it of S.yard) cnt[it.k] = (cnt[it.k] || 0) + 1;
     const has = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).slice(0, 5).map(k2 => `${T.items[k2]}×${cnt[k2]}`).join(' ');
-    return `${T.loaded} ${tr.load}/${truckCapOf(tr)}　${T.worth} ${fmt(tr.value)}\n${T.yardHas}：${has || '-'}\n${d ? T.driver(d.lv) : T.truckNoDriver}`;
+    return `${T.yardHas}：${has || '-'}`;
   }
   if (t.type === 'fork') {
     const d = opOf(t);
-    return `${T.loaded} ${t.load.length}/${valOf(t)}\n${d ? T.driver(d.lv) : T.noDriver}`;
+    return `${T.loadedN} ${t.load.length}/${valOf(t)}\n${d ? T.driver(d.lv) : T.noDriver}`;
   }
   if (t.type === 'sort') return T.sortInfo;
   if (t.type === 'sort2') return T.sort2Info;
@@ -4307,25 +4315,28 @@ function updatePop() {
       for (const [k2, v] of info.kv) { const a = document.createElement('span'); a.className = 'k'; a.textContent = k2; const cn = document.createElement('span'); cn.className = 'c'; cn.textContent = k2 ? '：' : ''; const b = document.createElement('span'); b.className = 'v'; b.textContent = v; if (k2) gr.append(a, cn, b); else { b.style.gridColumn = '1 / -1'; gr.append(b); } }   // 「：」は自分の列（位置がそろう）
       box.append(gr); }
   } else { $('popInfo').dataset.sig = ''; $('popInfo').innerText = info; }
-  {   // v2.40：ヤード：トラックの一覧（何号車・レベル・積んだ数・いまの様子・1台ずつのレベルアップ）
+  {   // v2.40：ヤード：トラックの一覧（v2.43：運転手の顔・積んだ数・売値・いまの様子を行ごとに。行の高さは様子が変わっても同じ）
     const tl = $('popTrucks');
     if (t !== 'truck') { tl.hidden = true; tl.dataset.sig = ''; }
     else {
       tl.hidden = false;
-      const rows = S.fleet.map((x, i) => ({ n: i + 1, lv: x.lv || 0, ld: x.load, cap: truckCapOf(x), st: truckStatus(x), c: nextCost(x), x }));
-      const sig = JSON.stringify(rows.map(r => [r.n, r.lv, r.ld, r.cap, r.st, r.c, r.c !== null && S.money >= r.c]));
+      const rows = S.fleet.map((x, i) => { const d = opOf(x), sh = truckShown(x); return { n: i + 1, lv: x.lv || 0, ld: sh.ld, val: sh.val, cap: truckCapOf(x), st: truckStatus(x), c: nextCost(x), drv: d ? (d.boss ? 2 : 1) : 0, x }; });
+      const sig = JSON.stringify(rows.map(r => [r.n, r.lv, r.ld, r.val, r.cap, r.st, r.c, r.drv, r.c !== null && S.money >= r.c]));
       if (tl.dataset.sig !== sig) {
         tl.dataset.sig = sig; tl.innerHTML = '';
         for (const r of rows) {
           const row = document.createElement('div'); row.className = 'trow';
-          const a = document.createElement('div'); a.className = 'tname'; a.textContent = `${T.truckNo(r.n)}　${T.lv(r.lv)}`;
-          const b = document.createElement('div'); b.className = 'tst'; b.textContent = `${r.ld}/${r.cap}　${r.st}`;
+          const face = document.createElement('canvas'); face.className = 'tface'; face.width = face.height = 8; drawDriverFace(face, r.drv); face.title = r.drv ? T.driverOn : T.truckNoDriver;
+          const a = document.createElement('div'); a.className = 'tname'; a.textContent = `${T.truckNo(r.n)}　${r.ld}/${r.cap}　${T.worth} ${fmt(r.val)}`;
+          const b = document.createElement('div'); b.className = 'tst'; b.textContent = `${T.lv(r.lv)}　${r.st}`;
           const tx2 = document.createElement('div'); tx2.className = 'ttx'; tx2.append(a, b);
           let btn; if (r.c === null) { btn = document.createElement('button'); btn.textContent = T.maxed; btn.disabled = true; }
           else { btn = costBtn(T.levelUp, r.c, () => { levelUp(r.x); updatePop(); updateUI(); }); btn.disabled = S.money < r.c; }
-          row.append(tx2, btn); tl.append(row);
+          row.append(face, tx2, btn); tl.append(row);
         }
       }
+      $('popLevel').hidden = true; $('popLvUp').hidden = true;   // v2.43：ヤードの窓のレベルアップは1号車しか上がらなかったので廃止（行ごとのボタンで）
+      $('popAction').disabled = !S.fleet.some(x => x.phase === 'here' && x.load > 0);   // 今すぐ出発：積んでいる車がいる時だけ
     }
   }
   const g = grpOf(t), lv = lvOf(t), cost = nextCost(t), unit = T.pwUnit[g];
@@ -4859,12 +4870,11 @@ function renderPanel(id) {
       box.append(rowEl(T.truckAddT, T.truckAddN(S.fleet.length), costBtn(T.truckAddB, tc, () => { addTruck(); renderPanel('powerPanel'); updateUI(); })));
       if (S.fleet.length > 1) { const sb = document.createElement('button'); sb.textContent = `${T.sellB} +${fmt(truckSellVal())}`; sb.addEventListener('click', () => { sellTruck(); renderPanel('powerPanel'); updateUI(); }); box.append(rowEl(T.sellTruck, '', sb)); }   // v2.23
     }
-    for (const g of ['truck', 'drill', 'belt', 'machine', 'fork']) {
-      if (g === 'drill') { if (!S.unlock.batch) break; box = psec('batch'); }
-      if (g !== 'truck' && !S.unlock.batch) continue;
+    if (S.unlock.batch) box = psec('batch');   // v2.43：トラックも「まとめて強化」に（研究前は車両の欄に置く）
+    for (const g of S.unlock.batch ? ['drill', 'belt', 'machine', 'fork', 'truck'] : ['truck']) {
       const ts = groupTargets(g), stp = batchStep(g), total = batchCost(g), first = stp.length ? nextCost(stp[0]) : 0;   // v2.25：この1段の値段（足りなくても、足りる分だけ上がる）
-      const name = g === 'truck' ? `${T.grp.truck}　${T.lv(S.truck.lv)}` : T.allUp(T.grp[g], ts.length);
-      const spec = g === 'truck' ? `${T.pw.truck} ${T.pwUnit.truck(valOf('truck'))}` : (ts.length ? '' : T.none);
+      const name = g === 'truck' ? T.allUp(T.grp.truck, S.fleet.length) : T.allUp(T.grp[g], ts.length);
+      const spec = g === 'truck' ? (() => { const l0 = Math.min(...S.fleet.map(x => x.lv || 0)), l1 = Math.max(...S.fleet.map(x => x.lv || 0)); return l0 === l1 ? T.lv(l0) : `${T.lv(l0)}〜${T.lv(l1)}`; })() : (ts.length ? '' : T.none);
       let btn;
       if (!ts.length) { btn = document.createElement('button'); btn.textContent = g === 'truck' ? T.maxed : '-'; btn.disabled = true; }
       else { btn = costBtn(T.levelUp, total, () => { levelUpAll(g); renderPanel('powerPanel'); updateUI(); }); btn.disabled = S.money < first; }
