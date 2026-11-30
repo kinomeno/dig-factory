@@ -801,3 +801,11 @@ body.tutSkipOn #unlockCard { max-height: calc(100dvh - var(--hdr) - 40px - var(-
 .irank .rname { flex: 1; min-width: 0; font-size: 13px; }
 .irank .rval { text-align: right; font-size: 13px; white-space: nowrap; }
 .irank .rval small { color: var(--sub); font-size: 10px; }
+
+/* v2.39：資金の行（--mb より上）には、窓・メッセージ・下の引き出しを重ねない（資金の下の情報は除く）。秘書のアイコンは窓やメニューの下に隠れる */
+.panel:not(.bottom) { top: max(calc(var(--hdr) + var(--edge) + 4px), var(--mb, 0px)); max-height: calc(100% - var(--mb, var(--hdr)) - 70px); }
+body.tutSkipOn .panel:not(.bottom) { top: max(calc(var(--hdr) + var(--edge) + 34px), var(--mb, 0px)); }
+body.dash .panel.bottom, body.dash #subMenu { max-height: calc(100% - var(--mb, var(--hdr)) - var(--dash) - 30px); }
+.msg { top: var(--mb, calc(var(--hdr) + 40px)) !important; left: auto !important; right: 8px; transform: none !important; max-width: min(92vw, 460px); animation: msgIn .28s cubic-bezier(.2, 1.4, .4, 1); }
+@keyframes msgIn { 0% { transform: translateX(60px); opacity: 0; } 100% { transform: translateX(0); opacity: 1; } }
+#secAdv, #secAdvBub { z-index: 9 !important; }
