@@ -843,3 +843,29 @@ body.dash .panel.bottom, body.dash #subMenu { max-height: calc(100% - var(--mb, 
 #popTrucks .tst { white-space: normal; overflow: visible; text-overflow: clip; margin: 1px 0 2px 22px; min-height: 1.35em; }
 #popTrucks .tl3 { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-left: 22px; }
 #popTrucks .tlv { font-size: 11px; color: var(--sub); }
+
+/* v2.46：新しい案内の枠。上に固定（ヘッダーの上に重ねる）。大きさは変えず、▼・OK・スキップの位置も固定。資金はこの間だけ枠の下へ */
+:root { --tfh: max(calc(var(--hdr) + 40px), 108px); }
+#tutTitle { display: none; }
+#tutMsg.frame { left: 0 !important; right: 0 !important; top: 0 !important; transform: none !important; width: auto !important; max-width: none !important; height: var(--tfh); box-sizing: border-box;
+  display: block !important; padding: 10px 14px 8px; border-radius: 0 !important; border: 0 !important; border-bottom: 3px solid #d0661f !important; background: #fbfaf7 !important; z-index: 46 !important; overflow: hidden; }
+#tutMsg.frame #tutTitle { display: block; font-size: 12px; color: #d0661f; letter-spacing: .04em; margin: 0 76px 6px 0; }
+#tutMsg.frame #tutText { display: block; font-size: 15px; line-height: 1.5; padding-right: 64px; white-space: pre-line; }
+#tutMsg.frame #tutNext, #tutMsg.frame #tutOk { position: absolute; right: 12px; bottom: 10px; margin: 0; }
+#tutMsg.frame #tutNext { font-size: 16px; }
+body.tutFrame #tutSkip { top: 8px !important; right: 10px !important; z-index: 50 !important; }
+body.tutFrame #moneyHud { top: calc(var(--tfh) + 6px); }
+body.tutFrame #tutGoal, body.tutFrame #tutDots { display: none !important; }
+/* v2.46：案内の枠は3行まで入る高さに。狭い画面は字を少し小さく */
+:root { --tfh: max(calc(var(--hdr) + 52px), 128px); }
+/* v2.46：案内の枠は画面の大きさに合わせて、なめらかに変わる（段の切り替えなし）。題と本文はひとまとまりで、いつも枠の中央 */
+:root { --tfh: clamp(128px, calc(12vh + 3vw + 40px), 240px); }
+#tutBody { display: contents; }
+#tutMsg.frame { display: block !important; padding: clamp(8px, 1.4vh, 18px) clamp(14px, 7vw, 140px) 8px !important; }
+#tutMsg.frame #tutBody { display: block; width: min(100%, 1000px); margin: 0 auto; text-align: left; }   /* 幅と上の位置は固定（文の長さで節のタイトルが動かない） */
+#tutMsg.frame #tutTitle { margin: 0 0 clamp(4px, 0.6vw, 10px); font-size: clamp(12px, calc(0.5vw + 10px), 19px); }
+#tutMsg.frame #tutText { padding-right: 0; font-size: clamp(14px, calc(1.3vw + 10px), 32px); line-height: 1.45; }
+#tutMsg.frame #tutNext { font-size: clamp(16px, calc(0.8vw + 12px), 26px); }
+#tutMsg.frame #tutOk { font-size: clamp(13px, calc(0.5vw + 11px), 20px); padding: 5px clamp(14px, 1.5vw, 22px); }
+/* v2.46：案内の枠が出ている間、会社レベルアップの知らせ（カード）は枠の下に出す */
+body.tutFrame #unlockCard { top: calc(var(--tfh) + 10px) !important; transform: translateX(-50%) !important; max-height: calc(100dvh - var(--tfh) - var(--dash, 64px) - 24px) !important; }
