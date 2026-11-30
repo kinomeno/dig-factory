@@ -2305,7 +2305,8 @@ const T3 = {
   r1: { sec: 7, pages: 'r1', hold: 1, then: 'r2' }, r2: { sec: 7, hold: 1, guide: 'resAuto' }, r3: { sec: 7, pages: 'r3', ok: 1, hold: 1, then: 'end2' },
 };
 const T3_URA = { hire1: 'hire', sell1: 'sell', co2: 'office', m1: 'kiln', m2: 'test', r1: 'research' };   // うらがわに送る段の名前
-const tutFrameOn = () => !!(S && !inTitle && ((S.co0 && S.tut && S.tut.step !== 'hello') || (S.t3 && (S.t3.p === 1 || ['r1', 'r2', 'r3'].includes(S.t3.step)))));
+const tutFrameOn = () => !!(S && !inTitle && ((S.co0 && S.tut && !['hello', 'walk', 'dig', 'carry', 'load', 'away', 'tired'].includes(S.tut.step)) ||   // v2.47：掘る所を選んでから「ですよね」までは、書くことが無いので枠を出さない（スキップは残す）
+ (S.t3 && (S.t3.p === 1 || ['r1', 'r2', 'r3'].includes(S.t3.step)))));
 const tutHold = () => !!(S && ((S.co0 && S.tut && ['pick', 'tired', 'yes', 'buy', 'easy'].includes(S.tut.step)) || (S.t3 && S.t3.hold)));
 const t3Def = () => (S && S.t3 && !S.tut ? T3[S.t3.step] : null);
 function t3Go(step) {
