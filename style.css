@@ -835,3 +835,11 @@ body.dash .panel.bottom, body.dash #subMenu { max-height: calc(100% - var(--mb, 
 #popTrucks .tface { flex: none; width: 16px; height: 16px; image-rendering: pixelated; }
 #popTrucks .tname, #popTrucks .tst { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.35; }
 #popTrucks button { white-space: nowrap; }
+
+/* v2.44：トラックの一覧は1台を3段に。様子は省略せず全部出す（長い時は折り返す） */
+#popTrucks .trow { display: block; min-height: 0; padding: 5px 0; }
+#popTrucks .tl1 { display: flex; align-items: center; gap: 6px; }
+#popTrucks .tl1 .tname { white-space: normal; overflow: visible; }
+#popTrucks .tst { white-space: normal; overflow: visible; text-overflow: clip; margin: 1px 0 2px 22px; min-height: 1.35em; }
+#popTrucks .tl3 { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-left: 22px; }
+#popTrucks .tlv { font-size: 11px; color: var(--sub); }

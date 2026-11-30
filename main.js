@@ -1,11 +1,11 @@
-// ほりほり工場 / Dig Factory Tycoon v2.43（作業フォルダ名：採掘ゲーム）
+// ほりほり工場 / Dig Factory Tycoon v2.44（作業フォルダ名：採掘ゲーム）
 // 画面をマス目に割り、地形・設備を描く。資源だけは別レイヤーで、マスに縛られず自由に動く。
 // 横は固定の列数、縦（深さ）は無制限。拡大縮小・上下移動できる。
 // 地上の事務所から作業員がドリル・機械へ歩いて行って操作する。
 (() => {
 'use strict';
 
-const VERSION = '2.43';
+const VERSION = '2.44';
 const NOTE_URL = 'https://note.com/kinomeno/n/n8ecbf906a59a';   // 紹介記事
 const X_URL = '';   // キノメノのX（決まったら入れる。空の間はXのボタンを出さない）
 // テスト用の管理メニュー：実機テストのため、当面は公開版でも出す（キノメノ指示 2026-11-23）。
@@ -4325,14 +4325,18 @@ function updatePop() {
       if (tl.dataset.sig !== sig) {
         tl.dataset.sig = sig; tl.innerHTML = '';
         for (const r of rows) {
-          const row = document.createElement('div'); row.className = 'trow';
+          const row = document.createElement('div'); row.className = 'trow';   // v2.44：3段（号車・積んだ数・売値／いまの様子／レベルとボタン）。省略しないで全部読める
           const face = document.createElement('canvas'); face.className = 'tface'; face.width = face.height = 8; drawDriverFace(face, r.drv); face.title = r.drv ? T.driverOn : T.truckNoDriver;
-          const a = document.createElement('div'); a.className = 'tname'; a.textContent = `${T.truckNo(r.n)}　${r.ld}/${r.cap}　${T.worth} ${fmt(r.val)}`;
-          const b = document.createElement('div'); b.className = 'tst'; b.textContent = `${T.lv(r.lv)}　${r.st}`;
-          const tx2 = document.createElement('div'); tx2.className = 'ttx'; tx2.append(a, b);
+          const l1 = document.createElement('div'); l1.className = 'tl1';
+          const a = document.createElement('span'); a.className = 'tname'; a.textContent = `${T.truckNo(r.n)}　${r.ld}/${r.cap}　${T.worth} ${fmt(r.val)}`;
+          l1.append(face, a);
+          const b = document.createElement('div'); b.className = 'tst'; b.textContent = r.st;
+          const l3 = document.createElement('div'); l3.className = 'tl3';
+          const lv = document.createElement('span'); lv.className = 'tlv'; lv.textContent = T.lv(r.lv);
           let btn; if (r.c === null) { btn = document.createElement('button'); btn.textContent = T.maxed; btn.disabled = true; }
           else { btn = costBtn(T.levelUp, r.c, () => { levelUp(r.x); updatePop(); updateUI(); }); btn.disabled = S.money < r.c; }
-          row.append(face, tx2, btn); tl.append(row);
+          l3.append(lv, btn);
+          row.append(l1, b, l3); tl.append(row);
         }
       }
       $('popLevel').hidden = true; $('popLvUp').hidden = true;   // v2.43：ヤードの窓のレベルアップは1号車しか上がらなかったので廃止（行ごとのボタンで）
