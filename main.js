@@ -696,7 +696,7 @@ const TXT_ADD = {
       pick: 'どこを掘りますか？', yes: 'ですよね', buy: 'ふつうはドリルをつかいます。', easy: 'これでどんどん掘れますね', hello: 'ほるぞ！', tired: 'しんどい・・・', buy2: '光っているところに置いてください。', yesBoss: 'はい', hire3: ['これで楽になるはずです。協力して出荷しましょう'],
       hire1: ['一人だと大変ですよね'], hire2: '事務所で人を雇えます',
       sell1: ['満タンのトラックが荷物を売りに出発しました'], sell2: '戻りを待ちましょう', sell3: ['やりました！なかなかの売り上げですね！'],
-      co1: ['ではこのお金で会社レベルを上げましょう', '足りないようなので、私がポケットマネーで補填してあげます'], co2: 'ではこのお金で会社レベルを上げましょう', co4: ['順調です、これで新しい機械が手に入りました'], pocket: '秘書のポケットマネー',
+      co1: ['ではこのお金で会社レベルを上げましょう', '足りないようなので、私がポケットマネーで補填してあげます'], co2: 'ではこのお金で会社レベルを上げましょう', co4: ['お祝いに、私からおこづかいをあげますね。', '順調です、これで新しい機械が手に入りました'], gift: '秘書からおこづかい', pocket: '秘書のポケットマネー',
       m0: 'さっそく置いてみましょう。', mSort: 'まず、機械用に分かれ道を作ります（仕分けコンベア）', mKiln: 'その横に、機械を設置します（レンガ焼成機）', mConv: '次に戻り道を作ります（コンベア）', mWait: '機械を置くために、ドリルがもう少し掘り進むのを待ちましょう', m2: 'ちょっと試してみましょう',
       m3: ['ばっちりです！ 土が機械を通るとレンガになって、高く売れます', '機械やコンベアは、タップしてレベルアップできます。レベルによってレンガの値段も、コンベアのスピードもアップしますよ！', 'それでは、がんばってくださいね！\n次は会社レベル2を目指すといいですね（あと{need}）'],
       r1: ['あ、すいません', '大事なことを忘れていました', 'このレベルから、研究ができます'], r2: 'やってみましょう（研究所 →「ドリル自動」）',
@@ -791,7 +791,7 @@ const TXT_ADD = {
       pick: 'どこを ほりますか？', yes: 'ですよね', buy: 'ふつうは ドリルを つかいます。', easy: 'これで どんどん ほれますね', hello: 'ほるぞ！', tired: 'しんどい・・・', buy2: 'ひかっている ところに おいてください。', yesBoss: 'はい', hire3: ['これで らくに なるはずです。きょうりょくして しゅっか しましょう'],
       hire1: ['ひとりだと たいへんですよね'], hire2: 'じむしょで ひとを やとえます',
       sell1: ['まんたんの トラックが にもつを うりに しゅっぱつしました'], sell2: 'もどりを まちましょう', sell3: ['やりました！ なかなかの うりあげですね！'],
-      co1: ['では この おかねで かいしゃの レベルを あげましょう', 'たりないようなので、わたしが ポケットマネーで たしてあげます'], co2: 'では この おかねで かいしゃの レベルを あげましょう', co4: ['じゅんちょうです。これで あたらしい きかいが てに はいりました'], pocket: 'ひしょの ポケットマネー',
+      co1: ['では この おかねで かいしゃの レベルを あげましょう', 'たりないようなので、わたしが ポケットマネーで たしてあげます'], co2: 'では この おかねで かいしゃの レベルを あげましょう', co4: ['おいわいに、わたしから おこづかいを あげますね。', 'じゅんちょうです。これで あたらしい きかいが てに はいりました'], gift: 'ひしょから おこづかい', pocket: 'ひしょの ポケットマネー',
       m0: 'さっそく おいて みましょう。', mSort: 'まず、きかいようの わかれみちを つくります（しわけコンベア）', mKiln: 'その よこに、きかいを おきます（レンガやき）', mConv: 'つぎに もどりみちを つくります（コンベア）', mWait: 'きかいを おくために、ドリルが もうすこし ほりすすむのを まちましょう', m2: 'ちょっと ためして みましょう',
       m3: ['ばっちりです！ つちが きかいを とおると レンガに なって、たかく うれます', 'きかいや コンベアは、タップして レベルアップ できます。レベルで レンガの ねだんも、コンベアの はやさも あがりますよ！', 'それでは、がんばって くださいね！\nつぎは かいしゃ レベル2を めざすと いいですね（あと{need}）'],
       r1: ['あ、すいません', 'だいじな ことを わすれていました', 'この レベルから、けんきゅうが できます'], r2: 'やって みましょう（けんきゅうじょ →「ドリル じどう」）',
@@ -881,7 +881,7 @@ const TXT_ADD = {
       pick: 'Where should we dig?', yes: 'Right?', buy: 'Normally, you use a drill.', easy: 'Now we can dig and dig', hello: "Let's dig!", tired: 'Exhausting...', buy2: 'Place it on a glowing spot.', yesBoss: 'Yes', hire3: ['That should make things easier. Work together to ship'],
       hire1: ['Doing it alone is hard, right?'], hire2: 'You can hire people at the office',
       sell1: ['A full truck has left to sell the load'], sell2: "Let's wait for it to come back", sell3: ['We did it! Nice sales!'],
-      co1: ["Let's use this money to raise the company level", "Looks like it's not enough, so I'll chip in from my own pocket"], co2: "Let's use this money to raise the company level", co4: ['Going well. You have a new machine now'], pocket: "Secretary's pocket money",
+      co1: ["Let's use this money to raise the company level", "Looks like it's not enough, so I'll chip in from my own pocket"], co2: "Let's use this money to raise the company level", co4: ["To celebrate, here's a little allowance from me.", 'Going well. You have a new machine now'], gift: 'Allowance from the secretary', pocket: "Secretary's pocket money",
       m0: "Let's place it right away.", mSort: 'First, make a fork for the machine (Sorting conveyor)', mKiln: 'Next to it, place the machine (Brick kiln)', mConv: 'Then make the way back (Conveyor)', mWait: 'To make room for the machine, let the drill dig a little deeper', m2: "Let's give it a try",
       m3: ['Perfect! Soil that goes through the machine becomes bricks, which sell for more', 'Tap machines and conveyors to level them up. Bricks sell for more and conveyors get faster!', 'Good luck!\nNext, aim for company level 2 ({need} to go)'],
       r1: ['Oh, sorry', 'I forgot something important', 'From this level, you can do research'], r2: 'Give it a try (Lab > "Drill auto")',
@@ -2326,6 +2326,7 @@ function t3Go(step) {
 function t3Tap() {   // ▼・OK
   const t = S.t3, d = t3Def(); if (!d || !d.pages) return;
   const pg = tx().t3[d.pages];
+  if (t.step === 'co4' && t.pg === 0 && !t.gift) { t.gift = 1; const g = BAL.co0Cost; S.money += g; pop('+' + fmt(g), OFFICE_C + 1, YARD_R, 'sale'); addHist(tx().t3.gift + ' ' + fmt(g)); }   // v2.47：会社レベル0→1のお祝いに、秘書から300（払った分がすぐ戻る）
   if (t.pg < pg.length - 1) { t.pg++; tutShow(); return; }
   if (t.step === 'co1') { const need = coCost(S.office.lv) - S.money; if (need > 0) { S.money += need; pop('+' + fmt(need), OFFICE_C + 1, YARD_R, 'sale'); addHist(tx().t3.pocket + ' ' + fmt(need)); } }   // 秘書のポケットマネー
   t3Go(d.then);
@@ -4941,7 +4942,11 @@ function cutTap(cv2, kind, e) {
   let L = rm.sleep ? (lang === 'en' ? ['zzz...', 'Mumble...', '...rocket...'] : ['zzz…', 'むにゃ…', '…ロケット…']) : T0.roomLines[rm.key] || [];
   if (!rm.sleep && rm.key === 'tech') { const ws = S.workers.filter(w => !w.boss), rest = ws.filter(w => w.state === 'rest').length; if (Math.random() < (ws.length && rest / ws.length > 0.3 ? 0.5 : 0.1)) L = T0.techTired; }   // v2.24：休む人が多い時は体の痛み
   if (!rm.sleep && rm.key === 'hr' && S.month % 12 === 11 && Math.random() < 0.4) L = T0.hrDec;   // v2.24：12月は年末調整
-  const text = rm.n || rm.exhibit ? (L.length ? pick(L) : '...') : T0.roomEmpty;
+  let text = rm.n || rm.exhibit ? (L.length ? pick(L) : '...') : T0.roomEmpty;
+  if (!rm.sleep && rm.key === 'boss' && rm.n) {   // v2.47：社長室を続けて押すと「連打が好き？」→「いたいいたい」（前は地図の社長）
+    const now = performance.now(); bossPokeN = now - bossPokeT < 1500 ? bossPokeN + 1 : 1; bossPokeT = now;
+    if (bossPokeN >= 3) text = T0.bossPoke3; else if (bossPokeN === 2) text = T0.bossPoke2; else if (Math.random() < 0.3) text = pick(T0.bossPoke1);
+  }
   const cons = rm.key === 'boss' && consultHere() && Math.random() < 0.5;   // v2.23：コンサルがいる時は半分の確率でコンサルがしゃべる
   if (cons && S.consultAt === undefined) S.consultAt = S.month;   // v2.24：はじめて会った月。半年たつと言うことが増える（きつくなる）
   const consT = cons ? (S.month - S.consultAt >= 6 && Math.random() < 0.6 ? pick(T0.consultMore) : T0.consultLine) : null;
@@ -7757,13 +7762,7 @@ if ($('followTag')) onTap($('followTag'), () => { followObj = null; followWait =
 function pokeAt(wx, wy) {
   const T = tx();
   if (sk('statue') && Math.abs(wx - (OFFICE_C + 0.846)) < 0.22 && wy > YARD_R + 0.5 && wy < YARD_R + 1.05) { say(T.statueDesc, 4500); return true; }
-  const b = bossOf();
-  if (b && b.state !== 'off' && Math.hypot(b.x - wx, b.y - wy) < 0.4) {
-    const now = performance.now(); bossPokeN = now - bossPokeT < 1500 ? bossPokeN + 1 : 1; bossPokeT = now;
-    bubble(b, bossPokeN >= 3 ? T.bossPoke3 : bossPokeN === 2 ? T.bossPoke2 : T.bossPoke1[Math.floor(Math.random() * T.bossPoke1.length)]);
-    return true;
-  }
-  return false;
+  return false;   // v2.47：地図で社長を押してもしゃべらない（社長が重なるマスで「どちらを選ぶ」が出なかった）。連打の「いたいいたい」は事務所の断面図の社長室だけ
 }
 function tapAt(p) {
   if (!S.tut && S.tut2 && S.tut2.step !== 'wait' && !$('tutNext').hidden && !tutInTarget(p.c, p.r)) { if (tutCell) tutShake(); tutPageNext(); return true; }   // v2.00：▼ が出ている時は、地図を押しても文字送り
