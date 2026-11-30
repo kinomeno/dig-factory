@@ -2297,7 +2297,7 @@ function tut2Update(dt) {
 // ==== v2.46 新しい案内（案内の仕様（決定）.txt）。S.co0＝新しい案内で始めたゲーム。0〜1は社長の手順（S.tut）、2〜6は S.t3 の一本道 ====
 // hold＝時間を止める。pages＝▼で送る文（最後が ok なら OK ボタン）。guide＝押す所を光らせて絞る
 const T3 = {
-  carry: { sec: 2 }, hire1: { sec: 3, pages: 'hire1', hold: 1, then: 'hire2' }, hire2: { sec: 3, hold: 1, guide: 'hire' }, hire3: { sec: 3, pages: 'hire3', hold: 1, then: 'sellW' },
+  carry: { sec: 2 }, hire1: { sec: 3, pages: 'hire1', hold: 1, then: 'hire1b' }, hire1b: { sec: 3, hold: 1 }, hire2: { sec: 3, hold: 1, guide: 'hire' }, hire3: { sec: 3, pages: 'hire3', hold: 1, then: 'sellW' },
   sellW: { sec: 4 }, sell1: { sec: 4, pages: 'sell1', hold: 1, then: 'sell2' }, sell2: { sec: 4 }, sell3: { sec: 4, pages: 'sell3', ok: 1, hold: 1, then: 'co1' },
   co1: { sec: 5, pages: 'co1', hold: 1, then: 'co2' }, co2: { sec: 5, hold: 1, guide: 'coUp' }, co3: { sec: 5, hold: 1 }, co4: { sec: 5, pages: 'co4', hold: 1, then: 'm1' },
   m1: { sec: 6, hold: 1, guide: 'mach' }, m2: { sec: 6 }, m3: { sec: 6, pages: 'm3', ok: 1, hold: 1, then: 'end1' },
@@ -2312,7 +2312,7 @@ function t3Go(step) {
   const t = S.t3; if (!t) return;
   if (step === 'end1') { S.tutDone = true; S.goalOff = true; ura.add('tu', 'end'); try { if (window.knTrack) window.knTrack('goal'); } catch (e) { } S.t3 = { p: 2, step: 'w600', at: performance.now() }; t3Frames = null; tutShow(); updateUI(); return; }
   if (step === 'end2') { try { ura.tu('end2'); } catch (e) { } S.t3 = null; tutShow(); updateUI(); return; }
-  if (t.yes) { const b = bossOf(); if (b && b.bub && b.bub.text === tx().t3.yesBoss) b.bub = null; t.yes = 0; }
+  t.yes = 0;
   t.step = step; t.pg = 0; t.at = performance.now(); t.hold = !!(T3[step] && T3[step].hold); t.paid = 0; t.brickT = 0;
   if (step === 'co1' && S.money >= coCost(S.office.lv)) { t3Go('co2'); return; }   // 足りていれば、補う文はとばす
   if (step === 'm1') { tutResv(); S.tutKilnGo = true; tut3Plan(); }
@@ -2336,7 +2336,7 @@ function t3Poll() {   // 毎フレーム（時間を止めていても）：で�
   const t = S && S.t3; if (!t || S.tut || inTitle) return;
   const now = performance.now(), age = now - (t.at || 0);
   const st = t.step;
-  if (st === 'hire1' && !t.yes && age > 650) { const b = bossOf(); if (b) { b.bub = { text: tx().t3.yesBoss, until: now + 600000 }; t.yes = 1; } }   // 「一人だと大変ですよね」のあと、ひと呼吸おいて社長が「はい」
+  if (st === 'hire1b') { if (!t.yes && age > 600) t.yes = 1; if (age > 1900) t3Go('hire2'); }   // v2.47：▼のあと、ひと呼吸おいて社長が「はい」→ 文と同時に消える
   if (st === 'carry') { const b = bossOf(); if (staffN() >= 1) t3Go('sellW'); else if ((b && b.state === 'drive' && b.target && b.target.type === 'fork' && b.target.load && b.target.load.length) || age > 25000) t3Go('hire1'); }
   else if (st === 'hire2') { if (staffN() >= 1) { closePanels(); t3Go('hire3'); } }
   else if (st === 'sellW') { if (S.fleet.some(x => x.load > 0 && ((x.phase === 'leaving' && x.t > animSec() * 0.45) || x.phase === 'away'))) { const s0 = t.ships0; t3Go('sell1'); S.t3.ships0 = s0 === undefined ? (S.stats.ships || 0) : s0; } }
@@ -2391,7 +2391,7 @@ function t3Render() {   // 案内の枠（上に固定。ヘッダーの上に�
   } else {
     const d = t3Def(); sec = d ? d.sec : 0;
     if (d && d.pages) { const pg = X[d.pages], last = S.t3.pg >= pg.length - 1; text = pg[Math.min(S.t3.pg, pg.length - 1)]; next = !(last && d.ok); ok = !!(last && d.ok); }
-    else { const st = S.t3.step; text = st === 'hire2' ? X.hire2 : st === 'sell2' ? X.sell2 : st === 'co2' ? X.co2 : st === 'm2' ? X.m2 : st === 'r2' ? X.r2 : st === 'm1' ? (!S.t3.plan ? X.mWait : { sort: X.m0 + '\n' + X.mSort, kiln: X.mKiln, conv: X.mConv }[t3Phase()] || '') : ''; }
+    else { const st = S.t3.step; text = st === 'hire1b' ? X.hire1[0] : st === 'hire2' ? X.hire2 : st === 'sell2' ? X.sell2 : st === 'co2' ? X.co2 : st === 'm2' ? X.m2 : st === 'r2' ? X.r2 : st === 'm1' ? (!S.t3.plan ? X.mWait : { sort: X.m0 + '\n' + X.mSort, kiln: X.mKiln, conv: X.mConv }[t3Phase()] || '') : ''; }
     if (text.includes('{need}')) { const need = coCost(S.office.lv) - S.money; text = need > 0 ? text.replace('{need}', fmt(need)) : text.replace(/[（(][^（(]*\{need\}[^）)]*[）)]/, ''); }
   }
   $('tutTitle').textContent = sec === undefined || !X.sec[sec] ? ' ' : `${sec}, ${X.sec[sec]}`;   // 0 は題なし（行は残す）
@@ -5978,6 +5978,10 @@ function draw() {
     }
   }
   drawSkyFliers();
+  if (S.t3 && S.t3.step === 'hire1b' && S.t3.yes) {   // v2.47：社長の「はい」（リフトに乗っていても・事務所の中でも、その場所に）
+    const b = bossOf(); if (b) { const v = b.state === 'drive' && b.target ? b.target : null; const inOff = ['rest', 'idle', 'off'].includes(b.state) && !v;
+      const x = v && v.x !== undefined ? v.x : inOff ? OFFICE_C + 1 : b.x, y = v ? YARD_R + 0.3 : inOff ? YARD_R + 0.2 : b.y - 0.2; bubbles.push([x * cp, y * cp, tx().t3.yesBoss]); }
+  }
   for (const [bx, by, bt] of bubbles) drawBubble(bx, by, bt);   // 吹き出し（いちばん前に）
   bubbles = [];
   const now = performance.now();
