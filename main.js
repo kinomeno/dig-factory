@@ -1,11 +1,11 @@
-// ほりほり工場 / Dig Factory Tycoon v2.36（作業フォルダ名：採掘ゲーム）
+// ほりほり工場 / Dig Factory Tycoon v2.37（作業フォルダ名：採掘ゲーム）
 // 画面をマス目に割り、地形・設備を描く。資源だけは別レイヤーで、マスに縛られず自由に動く。
 // 横は固定の列数、縦（深さ）は無制限。拡大縮小・上下移動できる。
 // 地上の事務所から作業員がドリル・機械へ歩いて行って操作する。
 (() => {
 'use strict';
 
-const VERSION = '2.36';
+const VERSION = '2.37';
 const NOTE_URL = 'https://note.com/kinomeno/n/n8ecbf906a59a';   // 紹介記事
 const X_URL = '';   // キノメノのX（決まったら入れる。空の間はXのボタンを出さない）
 // テスト用の管理メニュー：実機テストのため、当面は公開版でも出す（キノメノ指示 2026-11-23）。
@@ -28,11 +28,11 @@ const BAL = {
   tankCap: 100, facSlow: 0.1, drillHit: 0.6, grav: 14, loadRate: 10, walkH: 2.2, walkV: 1.2, restSec: 12,
   valueUp: 1.5, loan: 300, loanMax: 1500, advLv: 2, facSlots: 3, aditMax: 3, aditMaxSpeed: 0.5,
   hireFee0: 40, hireFeeLv: 30, wage0: 22, wageLv: 14, forkSpd0: 1.5, forkSpdG: 1.2, forkSpdMax: 3, forkBuy0: 300, forkBuyStep: 150,
-  digCost0: 250, digCostG: 2.8, digMon0: 10, digMonG: 3, landCost0: 150000, landCostG: 4, awayCost0: 300, awayCostG: 1.25,
+  digCost0: 250, digCostG: 2.8, digMon0: 10, digMonG: 3, landCost0: 15000000, landCostG: 4, awayCost0: 300, awayCostG: 1.25,
   priceUpMul: 1.15, priceCostG: 1.6,
-  ironP5: 0.17, ironP10: 0.33, goldP10: 0.05, goldP30: 0.12, diaP30: 0.045, diaP50: 0.11, oilP: 0.012, hotP: 0.03,   // v0.72：鉄・金・ダイヤを出やすく（×1.4）
+  ironP5: 0.17, ironP10: 0.33, goldP10: 0.035, goldP30: 0.08, diaP30: 0.045, diaP50: 0.11, oilP: 0.012, hotP: 0.03,   // v0.72：鉄・金・ダイヤを出やすく（×1.4）
   offCostG: 3, offCapG: 1.18, capMax: 200, brandMul: 1.1, labAlone: 0.25, beltManned: 1.5, elevSpeed: 6, rareP: 0.006, museumFee: 60, truckAdd0: 8000, truckAddG: 2.5,
-  resGrow: 1.04, conneP: 0.1, lampMul: 1.15, awayExact: 120, awayStep: 0.05, awayRatio: 0.02, awayMax: 300, itemHp: 2, emitExp: 0.81, itemMax: 110, zoneHard: 0.35, restMin: 3, clayP: 0.14, copperP: 0.1, coalP: 0.09, quartzP: 0.05, silverP: 0.06,
+  resGrow: 1.04, conneP: 0.1, lampMul: 1.15, awayExact: 120, awayStep: 0.05, awayRatio: 0.02, awayMax: 300, itemHp: 2, emitExp: 0.81, resMonthMul: 1.5, wageLateG: 1.25, wageLateFrom: 6, itemMax: 110, zoneHard: 0.35, restMin: 3, clayP: 0.14, copperP: 0.1, coalP: 0.09, quartzP: 0.05, silverP: 0.06,
   bossFatPer: 0.13, bossFatRate: 0.0001, beltSlowPow: 3, beltSlowMin: 0.02, truckWait: 180, gift: 1000,
 };
 const COST = { lamp: 200, drill: 50, fdrill: 120, adrill: 150, conv: 5, sort: 20, sort2: 40, tee: 15, cross: 15, tri: 25, branch: 20, vend: 600, hc: 30000, lab: 200, pipe: 8, pipex: 15, dc_fan: 300, dc_board: 2500, dc_flag: 100, dc_sign: 150, dc_plant: 120, dc_bench: 200, dc_photo: 250, dc_ore: 400, dc_cart: 300, dc_elight: 150, dc_ladder: 100, dc_fence: 80, spa: 800, power: 1000, refinery: 1500, museum: 20000, elev: 30, yard: 500 };
@@ -85,7 +85,7 @@ const LV = {
   machine: { v0: 1, vg: 1.3, c0: 100, cg: 2.5, cap: 5 },   // レベルアップは5回まで（強化だけで解決しないように。効率化・施設を生かす余地を残す）   // 強化の値段は1レベルごとに2.5倍（作った物の売値は1.5倍ずつ上がるので、伸びすぎないように）                                    // 加工の速さ（倍）
   truck:   { val: [5, 8, 12, 18, 26, 38, 55, 80],   // v1.05：最初から5個（序盤にヤードが山にならない）
              vg: 1.5, cost: [30, 80, 200, 450, 1000, 2000, 4000], cg: 2.1, cap: 80 },   // 積める数（最初は2個だけ）
-  fork:    { val: [2, 4, 6, 8, 10], vg: 2, cost: [60, 300, 1500, 7500], cg: 2.1, cap: 4 },   // v2.24：1台で多く運ぶ（台数を減らしても回るように）          // v0.98：積める数は4まで・速さはレベルで上がらない（台数を増やす意味を出す）
+  fork:    { val: [2, 4, 4, 5, 5], vg: 2, cost: [60, 300, 1500, 7500], cg: 2.1, cap: 4 },   // v2.37：最大5に（足りすぎていた。前は 2〜10）。序盤の2段は前のまま（減らすと序盤に詰まって進まなくなった）   // v2.24：1台で多く運ぶ（台数を減らしても回るように）          // v0.98：積める数は4まで・速さはレベルで上がらない（台数を増やす意味を出す）
 };
 function lvVal(g, lv) {
   const d = LV[g];
@@ -220,7 +220,7 @@ const stageOf = deepest => { let n = 1; while (deepest - SKY >= layerDepth(n)) n
 const OFFICE_LV = { rest: [1, 1.5, 2, 3, 4], cap: [3, 5, 8, 12, 16], forks: [2, 3, 4, 6, 8], cost: [600, 2000, 14000, 80000, 492000] };   // v1.98：レベル2は2000・3と4はなめらかに。5から先は前と同じ（492000から3倍ずつ）   // レベル2＝岩盤0を破れる・研究所。その先は4倍ずつ（会社レベルが大きな目標。インフレ）
 const LV_EXP = [180, 600, 1500, 3000, 5400, 9000, 14000, 21000];   // v0.72：上がりやすすぎたので3倍くらいに   // 働いた時間（秒）の合計でレベルアップ
 const HIRE_FEE = lv => BAL.hireFee0 + BAL.hireFeeLv * lv;                           // 雇うときの契約金
-const wageOf = w => (w.boss ? 0 : Math.round((BAL.wage0 + BAL.wageLv * w.lv * (1 + w.lv / 2)) * (1 + 0.2 * (S ? S.office.lv : 0)) * (1 + 1.2 * Math.max(0, (S ? S.office.lv + 1 : 1) - 2)) * (S && sk('consult') ? 0.995 : 1)));   // v2.23：会社レベル3から上がる（11で約12倍）・コンサルで0.5%減   // v1.06：給料（月）。上級ほど高く・会社が大きいほど高い。社長は0
+const wageOf = w => (w.boss ? 0 : Math.round((BAL.wage0 + BAL.wageLv * w.lv * (1 + w.lv / 2)) * (1 + 0.2 * (S ? S.office.lv : 0)) * (1 + 1.2 * Math.max(0, (S ? S.office.lv + 1 : 1) - 2)) * Math.pow(BAL.wageLateG, Math.max(0, (S ? S.office.lv + 1 : 1) - BAL.wageLateFrom)) * (S && sk('consult') ? 0.995 : 1)));   /* v2.37：会社Lv7から先は、1レベルごとに×1.25（序盤はそのまま。後半は給料がほとんど効いていなかった） */   // v2.23：会社レベル3から上がる（11で約12倍）・コンサルで0.5%減   // v1.06：給料（月）。上級ほど高く・会社が大きいほど高い。社長は0
 const staffN = () => S.workers.filter(w => !w.boss).length;     // 雇っている人数（社長は数えない）
 const forkSpeed = lv => Math.min(BAL.forkSpdMax, BAL.forkSpd0) * (S && sk('forkLic') ? 1.05 : 1);   // v2.24：免許で+5%   // v0.98：フォークリフトの速さはレベルで変わらない
 const FORK_BUY = n => BAL.forkBuy0 + BAL.forkBuyStep * (n - 1);                     // n台目のフォークリフトの値段
@@ -688,6 +688,7 @@ const TXT = {
 // ---- v0.40〜で増えた言葉（足りない言葉は、漢字の言葉をそのまま使う） ----
 const TXT_ADD = {
   kanji: {
+    facOpenOn: '営業中', facOpenWait: '準備中（満タンで開店）',
     wellMix: '別の液体のパイプとつながっているので、流れていません（この湧き口は、別のパイプで施設へ）',
     officeLv: '会社', hOffice: n => `会社をレベル${n}に`, needLab: '研究所が必要です（会社レベル1で建てられます）',
     forkMax: (n, m) => `${n}/${m}台（会社のレベルで増える）`, forkFull: 'これ以上は置けません（会社のレベルで増える）',
@@ -732,7 +733,7 @@ const TXT_ADD = {
     live10: '+10分', live60: '+60分',
     lt1m: '1分未満', durDHM: (d, h, m) => (d ? `${d}日` : '') + (d || h ? `${h}時間` : '') + `${m}分`,
     playTime: (mo, x1, others) => `ここまで：ゲーム内${mo}か月＝実際に遊ぶと ×1で${x1}（${others}）`,
-    aditRule: 'その深さの資源が出続ける（岩盤と岩盤の間に1つ・レベルアップは3回まで）', 
+    aditRule: 'その深さの資源が出続ける（岩盤の段にだけ・1段に1つ・レベルアップは3回まで）', 
     
     items: { clay: '粘土', copper: '銅', coal: '石炭', quartz: '水晶', silver: '銀', kawara: '瓦', pottery: '陶器', copperBar: '銅の延べ棒', silverBar: '銀の延べ棒', steel: '鋼', ironPlate: '鉄板', copperPlate: '銅板',
       glass: 'ガラス', luxGlass: '高級ガラス', ironPot: '鉄鍋', copperPot: '銅鍋', wireMesh: '金網', silverware: '銀食器', steelPart: '鋼の部品', concrete: 'コンクリートブロック', copperWire: '銅線', cable: '電線', goldTile: '金縁タイル', lens: 'レンズ', engine: '機械', switchboard: '配電盤', decoPanel: '装飾パネル', telescope: '望遠鏡', plastic: 'プラスチック', hose: 'ホース', bucket: 'バケツ', rcCar: 'ラジコン', decoGravel: '化粧砂利', rebar: '鉄筋', rcBlock: '鉄筋コンクリート', window: '窓ガラス', house: '家', kintsugi: '金継ぎの器', glasses: 'めがね',
@@ -771,6 +772,7 @@ const TXT_ADD = {
     help7: ['石油と温泉', '岩盤3より深い所では、掘り抜くと温泉が湧くことがあります（岩盤4より深いと石油も）。湧き口の上には何も置けません。湧き口はパイプラインでつなぎ、地下1段目まで届くと地上のタンクにたまります。\n地上には温泉（お客さんが車で来る）・発電所（地熱か石油で売電）・製油所（石油から燃料）を建てられます。地上の施設は作業員がいないととても遅くなります。土地が足りなければ、研究「土地買収」で左右に広げられます。'],
   },
   hira: {
+    facOpenOn: 'えいぎょう ちゅう', facOpenWait: 'じゅんび ちゅう（まんたんで かいてん）',
     wellMix: 'べつの えきたいの パイプと つながっているので、ながれていません（この わきぐちは、べつの パイプで しせつへ）',
     toolDesc: { dc_flag: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_sign: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_plant: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_bench: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_photo: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_ore: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_cart: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_elight: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_ladder: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_fence: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_fan: 'まわり 2マスで はたらく さぎょういんの たいりょくが、ほんの すこし へりにくく なります（せつび）。', drill: 'じめんを ほる ドリル。かたい じめんだと おそく なる。', fdrill: 'ふつうの ドリルより はやい。', adrill: 'ぶつかると じぶんで むきを かえる ドリル。', conv: 'しげんを はこびます。なぞって つづけて おけます。',
       sort: 'えらんだ しげんだけを よこへ だします。', sort2: 'えらんだ ものを Aぐち（ひだり）と Bぐち（みぎ）に ふりわけます。ほかは まっすぐ。', tee: 'まんなかで ひだりと みぎに ふりわけます。', cross: '2つの ながれを こうさ させます。', tri: 'まっすぐ・ひだり・みぎに、じゅんばんに おなじだけ わけます。', branch: 'まっすぐと よこに、じゅんばんに おなじだけ わけます（よこは ひだりか みぎを えらべます）。', pipe: 'わきぐちと ちじょうの しせつを つなぎます（ほってある マスなら なんの うえにも）。', pipex: 'たてと よこの くだを、つながずに こうさ させます。', elev: 'さぎょういん まちにまった いどうの せつび。のっている ときは つかれません。（ほかの ものの うえにも おけます）' },
@@ -802,7 +804,7 @@ const TXT_ADD = {
     greet: '「ほりほりこうじょう」で あそんでくれて、ありがとう ございます！　つくった キノメノです。\nじめんを ほって、はこんで、つくって、うる。ちいさな こうじょうを すこしずつ おおきく していく ゲームです。\nさいしょは、レンガづくりと、トラック・フォークリフトを つよく することを めざしてみてね。かいしゃ レベルを 2に すると 5mの がんばんを われて、あたらしい しげんが でてきます。\nまだ そだてている とちゅうの ゲームです。ゆっくり、ふかくまで ほってみてください。',
     drillOn: 'うごいている（おすと とめる）', drillOff: 'とまっている（おすと うごかす）', digUpTo: n => `（がんばん${n}まで ほれる）`,
     needDig: n => `がんばん${n}：ドリルを つよく すると われます（つよく できる さいだいは、かいしゃ レベルで あがります）`,
-    aditRule: 'その ふかさの ものが でつづける', 
+    aditRule: 'その ふかさの ものが でつづける（がんばんの だんに 1つだけ）', 
     help1: ['ほる', 'ドリルは おく ところを タップして、ほる むきを えらんで「おく」。ほった ものは ドリルの うしろに でます。\n5mに がんばん0、そのあとは 10mごとに かたい がんばんが あります。けんきゅうじょで「あなほり レベル」を けんきゅう しないと、とても ゆっくり です。5mより うえは つちしか でません。'],
     deal: { land: ['じあげ', '「とちを かう」の レベルが 1つ あがります。', 'じあげ'] },
     dealMax: 'もう いっぱい',
@@ -849,6 +851,7 @@ const TXT_ADD = {
     help7: ['せきゆと おんせん', 'がんばん3より ふかい ところでは、ほりぬくと おんせんが わくことが あります（がんばん4より ふかいと せきゆも）。わきぐちの うえには なにも おけません。わきぐちから パイプを、つかう しせつの まっした（ちか1だんめ）まで つなぐと、しせつに ながれます。パイプは ほってある ますなら、コンベアや きかいの うえにも おけます。1ぽんの くだには、おゆか せきゆの どちらかだけ。\nちじょうには おんせん・はつでんしょ・せいゆじょを たてられます。とちが たりなければ、けんきゅう「とちを かう」で ひろげられます。'],
   },
   en: {
+    facOpenOn: 'Open', facOpenWait: 'Preparing (opens when full)',
     wellMix: 'Joined to a pipe carrying the other liquid, so nothing flows from here (give this source its own pipe)',
     officeLv: 'Company', hOffice: n => `Company upgraded to level ${n}`, needLab: 'You need a Lab (available at company level 1)',
     forkMax: (n, m) => `${n}/${m} (more with company level)`, forkFull: 'No more forklifts (raise the company level)',
@@ -893,7 +896,7 @@ const TXT_ADD = {
     live10: '+10 min', live60: '+60 min',
     lt1m: '<1m', durDHM: (d, h, m) => (d ? `${d}d ` : '') + (d || h ? `${h}h ` : '') + `${m}m`,
     playTime: (mo, x1, others) => `So far: ${mo} months in game = ${x1} of real play at ×1 (${others})`,
-    aditRule: 'Keeps giving the resources of its depth (one between each pair of bedrocks)', 
+    aditRule: 'Keeps giving the resources of its depth (only on a bedrock row, one per row)', 
     
     items: { clay: 'Clay', copper: 'Copper', coal: 'Coal', quartz: 'Crystal', silver: 'Silver', kawara: 'Roof tile', pottery: 'Pottery', copperBar: 'Copper bar', silverBar: 'Silver bar', steel: 'Steel', ironPlate: 'Iron plate', copperPlate: 'Copper plate',
       glass: 'Glass', luxGlass: 'Fine glass', ironPot: 'Iron pot', copperPot: 'Copper pot', wireMesh: 'Wire mesh', silverware: 'Silverware', steelPart: 'Steel parts', concrete: 'Concrete block', copperWire: 'Copper wire', cable: 'Cable', goldTile: 'Gold-rim tile', lens: 'Lens', engine: 'Engine', switchboard: 'Switchboard', decoPanel: 'Deco panel', telescope: 'Telescope', plastic: 'Plastic', hose: 'Hose', bucket: 'Bucket', rcCar: 'RC car', decoGravel: 'Decorative gravel', rebar: 'Rebar', rcBlock: 'Reinforced concrete', window: 'Window', house: 'House', kintsugi: 'Kintsugi bowl', glasses: 'Glasses',
@@ -1298,6 +1301,7 @@ function canPlaceAt(c, r) {
   if (tool === 'lab') return r === YARD_R && surfaceFree(c) && !S.lab.built;
   if (isFacTool(tool)) return r === YARD_R && surfaceFree(c);
   if (!inB(c, r) || r < SKY) return false;
+  if (tool === 'machine' && machSel === 'adit' && (!layerAt(r - SKY) || !aditFree(c, r))) return false;   // v2.37：横穴掘削口は岩盤の段にだけ・1段に1つ（前は土を上書きして置くと何個でも置けた）
   { const rv = tutResv(); if (rv && c === rv.c && r === SKY && tool !== 'pipe' && tool !== 'pipex') return false; }   // v1.92：焼成機の置き場所に取っておく
   if (tool === 'pipe' || tool === 'pipex') { const w0 = S.st.get(key(c, r)); return blk(c, r) === null && !(w0 && w0.type === 'well'); }   // v1.72：パイプは掘ってあるマスだけ（ほかの物と重なってよい）
   const b = blk(c, r);
@@ -1345,22 +1349,31 @@ const SK_NEW_STAGE = { secAdv: 3, autoHire: 2, autoUpg: 3, autoPrice: 3, goldUp:
 const SK_STAGE = { speed: [3, 7, 9], welfare: [3, 7], hr: [4, 7], beltMax: [8, 9], labRoom: [3, 5, 7, 8, 9] };   // 段ごとに出てくる段階
 // v1.04：会社レベル（画面の数字）で出る物。機械・道具は研究なしで使えるようになり、ほかは研究に出る
 // 重要度の順に並べ、Lv2〜15に2つずつ（岩盤kの下の資源が出る会社レベルに、その資源の機械を合わせる）
-const CO_UNLOCK = { 'sk:drillAuto': 0,
-  'm:crusher': 2, 'm:adit': 2, 'sk:autoHire': 2,
-  'm:smelter': 3, 'm:sieve': 3, 'sk:hr': 3, 'sk:away': 3,
-  'm:bagger': 4, 't:tee': 4, 't:branch': 5, 't:tri': 6, 't:sort2': 6, 'sk:secAdv': 4, 'sk:bored': 4,
-  't:elev': 5, 'm:roller': 5, 'sk:land': 5, 'sk:autoUpg': 5,
-  't:lamp': 6, 'm:drawer': 6, 't:vend': 3, 'f:hc': 9, 'sk:autoPrice': 6, 'sk:vein': 6,
-  't:pipe': 5, 'm:factory': 7, 'f:spa': 7, 'sk:statue': 7, 'sk:consult': 9, 'sk:forkLic': 4,
-  'm:glassF': 8, 't:cross': 8, 'f:power': 8, 'sk:garden': 8, 'sk:conne': 8,
-  't:fdrill': 9, 'm:caster': 9, 'sk:goldUp': 9, 'sk:sortPlus': 9, 'sk:sortPlus2': 11,
-  'm:metalwork': 10, 'f:refinery': 10, 'sk:yardPlus': 10, 'sk:newTech': 10,
-  'm:washer': 11, 'm:cutter': 11, 'batch': 11, 'sk:treasure': 11,
-  't:adrill': 12, 'm:polisher': 12, 'f:museum': 12, 'sk:veteran': 12,
-  'sk:black': 13, 'sk:speeding': 13, 'sk:diaUp': 13,
-  'm:atelier': 14, 'sk:oilScan': 14, 'm:assembler': 13, 'm:chem': 11,
+const CO_UNLOCK = { 'sk:drillAuto': 0,   // v2.37：1レベルで「すぐ置ける物」2つ・研究2つまで（段ごとの研究も1つと数える）。会社Lv6までは加工機械は1つずつ。全部そろうのは会社Lv23
+  'm:adit': 2, 'sk:autoHire': 2,
+  'm:smelter': 3, 't:vend': 3, 'sk:away': 3, 'sk:hr': 3,
+  'm:sieve': 4, 't:tee': 4, 'sk:bored': 4, 'sk:forkLic': 4,
+  'm:crusher': 5, 't:branch': 5, 'sk:secAdv': 5, 'batch': 5,
+  'm:bagger': 6, 't:elev': 6, 'sk:autoUpg': 6, 'sk:land': 6,
+  'm:roller': 7, 't:pipe': 7, 'sk:autoPrice': 7,
+  'm:drawer': 8, 't:lamp': 8, 'sk:vein': 8,
+  't:sort2': 9, 't:tri': 9, 'f:spa': 9, 'sk:statue': 9,
+  'm:factory': 10, 'm:glassF': 10, 'f:power': 10,
+  't:cross': 11, 'm:caster': 11, 'sk:conne': 11,
+  't:fdrill': 12, 'm:metalwork': 12, 'f:hc': 12,
+  'm:chem': 13, 'm:washer': 13, 'sk:consult': 13, 'sk:goldUp': 13,
+  'm:cutter': 14, 't:adrill': 14, 'sk:sortPlus': 14,
+  'm:assembler': 15, 'f:refinery': 15,
+  'sk:newTech': 16, 'sk:yardPlus': 16,
+  'sk:sortPlus2': 17,
+  'sk:treasure': 18, 'f:museum': 18,
+  'm:polisher': 19, 'sk:veteran': 19,
+  'sk:black': 20,
+  'sk:diaUp': 21, 'sk:garden': 21,
+  'sk:speeding': 22, 'm:atelier': 22,
+  'sk:oilScan': 23,
 };
-const CO_SK = { auto: [4, 8, 12], speed: [2, 6, 10], hr: [3, 7], welfare: [6, 9], labRoom: [2, 5, 8] };   // 何段もある研究：段ごとの会社レベル
+const CO_SK = { auto: [4, 11, 20], speed: [2, 8, 17], hr: [3, 10], welfare: [6, 15], labRoom: [2, 7, 12] };   // v2.37：解放をばらした表に合わせる   // 何段もある研究：段ごとの会社レベル
 const coLv = () => S.office.lv + 1;
 const coNeedOf = id => { if (id.startsWith('sk:') && CO_SK[id.slice(3)]) { const a = CO_SK[id.slice(3)]; return a[Math.min(sk(id.slice(3)), a.length - 1)]; } return CO_UNLOCK[id] || 2; };
 function resAvail(id) {
@@ -1805,6 +1818,10 @@ const visitors = f => S.cars.filter(c => c.f === f.c).length;
 const CAR_COLS = ['#d8543c', '#3f7cc4', '#e8c34a', '#5aa36a', '#eeeeea', '#4a4a50'];
 function updateFacs(dt) {
   for (const f of S.fac) {
+    if (f.f === 'spa' || f.f === 'power') {   // v2.37：満タンで開店・0で閉店（開いている間も補給は効く）
+      if (!f.open && (f.liq || 0) >= BAL.tankCap - 0.01) f.open = true;
+      else if (f.open && (f.liq || 0) <= 0.01) f.open = false;
+    }
     f.t = (f.t || 0) + dt * facRate(f);
     if (f.f === 'refinery') {
       if (f.t >= 4) { if ((f.liq || 0) >= 2 && f.lk === 'oil') { f.t -= 4; f.liq -= 2; S.yard.push({ k: 'fuel', rx: Math.random(), ry: Math.random() }); } else f.t = 4; }
@@ -1812,7 +1829,7 @@ function updateFacs(dt) {
       while (f.t >= 1) {
         f.t -= 1;
         // v1.72：自分のタンクにある液体（つないだ管がお湯ならお湯、石油なら石油）
-        const src = (f.liq || 0) >= 1 ? f.lk : null;
+        const src = f.open && (f.liq || 0) >= 1 ? f.lk : null;   // v2.37：開店中だけ
         if (!src) { f.t = 0; break; }
         f.liq -= 1; f.acc = (f.acc || 0) + (src === 'oil' ? 4 : 2) * TUNE.price / 2.5;
         if (f.acc >= 20) { earn(Math.round(f.acc), f.c + 0.5, YARD_R - 0.2); f.acc = 0; }
@@ -1842,12 +1859,14 @@ function updateFacs(dt) {
         else f.t = 10;
       }
     } else if (f.f === 'spa') {
-      if ((f.liq || 0) > 0) f.liq = Math.max(0, f.liq - 0.4 * dt);   // v2.22：掛け流し（お湯が1秒に0.4ずつ流れ出る）
+      if (f.open && (f.liq || 0) > 0) f.liq = Math.max(0, f.liq - 0.4 * dt);   // v2.22：掛け流し（お湯が1秒に0.4ずつ流れ出る）。v2.37：開店中だけ
       // v2.24：お客さんは30人まで（1秒に1組くらい・作業員で速い）。入っている間、1人が1秒に0.15ずつお湯を使う → 湧き口が何本もあると混む
       const inside = S.cars.filter(c => c.f === f.c && c.st === 'inside').length;
       if (inside && f.lk === 'hot') f.liq = Math.max(0, (f.liq || 0) - 0.15 * inside * dt);
       if (f.t >= 1) {
-        if ((f.liq || 0) >= 3 && f.lk === 'hot' && visitors(f) < 30) { f.t -= 1; S.cars.push({ f: f.c, x: -1.2, st: 'in', t: 0, spa: 1, col: CAR_COLS[Math.floor(Math.random() * CAR_COLS.length)] }); }
+        // v2.37：お客さんの来方に波（数分の周期で、多い時と少ない時。前はずっと30人満員だった）
+        const wave = 0.5 + 0.45 * Math.sin(S.time / 45 + f.c * 1.7) + 0.05 * Math.sin(S.time / 7);
+        if (f.open && f.lk === 'hot' && visitors(f) < 30) { f.t -= 1; if (Math.random() < wave) S.cars.push({ f: f.c, x: -1.2, st: 'in', t: 0, spa: 1, col: CAR_COLS[Math.floor(Math.random() * CAR_COLS.length)] }); }
         else f.t = 1;
       }
     }
@@ -2686,13 +2705,15 @@ const resMul = () => Math.pow(BAL.resGrow, S.resN || 0);
 const resCounts = id => !id.startsWith('sk:') || (SKILLS[id.slice(3)] && SKILLS[id.slice(3)].max <= 3);
 const resNOf = d => Object.entries(d.unlock || {}).filter(([k2, v]) => v && (RESEARCH_MACH[k2] || RESEARCH_TOOL[k2] || RESEARCH_FAC[k2] || k2 === 'batch')).length
   + Object.entries(d.skills || {}).reduce((a, [k2, v]) => a + (SKILLS[k2] && SKILLS[k2].max <= 3 ? +v || 0 : 0), 0);
-function resDef(id) { const d = resDef0(id); d.cost = Math.round(d.cost * resMul() / 10) * 10; return d; }
+function resDef(id) { const d = resDef0(id); d.cost = Math.round(d.cost * resMul() / 10) * 10; if (id !== 'sk:labRoom') d.months = Math.max(1, Math.round(d.months * BAL.resMonthMul)); return d; }   // v2.37：研究の期間は1.5倍（研究室の増室はそのまま）
 function resDef0(id) {
   if (id.startsWith('m:')) {
+    if (!RESEARCH_MACH[id.slice(2)]) return { name: tx().mach[id.slice(2)], desc: '', cost: 0, months: 1, done: !!S.unlock[id.slice(2)] };   // v2.37：研究の無い機械（破砕機）も表に載るようになったので、落ちないように
     const m = id.slice(2), [c, mo] = RESEARCH_MACH[m];
     return { name: tx().mach[m], desc: tx().machRes, cost: Math.round(c * TUNE.resCost / 10) * 10, months: Math.max(1, Math.round(mo * TUNE.resTime)), done: !!S.unlock[m] };
   }
   if (id.startsWith('t:')) {
+    if (!RESEARCH_TOOL[id.slice(2)]) return { name: tx()[id.slice(2)] || id.slice(2), desc: '', cost: 0, months: 1, done: !!S.unlock[id.slice(2)] };   // v2.37：研究の無い道具でも落ちない
     const t = id.slice(2), [c, mo] = RESEARCH_TOOL[t];
     return { name: tx()[t], desc: tx().toolRes, cost: Math.round(c * TUNE.resCost / 10) * 10, months: Math.max(1, Math.round(mo * TUNE.resTime)), done: !!S.unlock[t] };
   }
@@ -3466,7 +3487,7 @@ function workNeed(st) {
     return n >= BELT_CAP[st.lv || 0] ? 7 + Math.max(0, 5 - (rOf(k2) - SKY) / 6) : 1;
   }
   // v2.30：温泉は、お湯が少しでもあるか、お客さんがいれば仕事あり（前は5以上。お客さんが使うので5にたまらず、作業員が来なくなっていた）
-  if (st.type === 'fac') return st.f === 'vend' ? -10 : st.f === 'hc' ? (Object.values(st.stock || {}).some(n => n > 0) ? 6 : -10) : (st.f === 'museum' ? Object.keys(S.museum || {}).length > 0 : st.f === 'refinery' ? (st.liq || 0) >= 2 : st.f === 'spa' ? ((st.liq || 0) >= 0.5 || S.cars.some(c2 => c2.spa && c2.f === st.c)) : (st.liq || 0) >= 1) ? 8 : -10;
+  if (st.type === 'fac') return st.f === 'vend' ? -10 : st.f === 'hc' ? (Object.values(st.stock || {}).some(n => n > 0) ? 6 : -10) : (st.f === 'museum' ? Object.keys(S.museum || {}).length > 0 : st.f === 'refinery' ? (st.liq || 0) >= 2 : st.f === 'spa' || st.f === 'power' ? !!st.open : (st.liq || 0) >= 1) ? 8 : -10;
   if (st.type === 'machine' && MACHINES[st.m] && MACHINES[st.m].src) return 1;   // v1.90：横穴は人がいなくても動くので、作業員は後回し
   if (st.type === 'machine') {
     const n = st.cur ? 3 : 0, b = Object.values(st.buf || {}).reduce((a, v) => a + v, 0) + Object.values(st.bags || {}).reduce((a, v) => a + v, 0);
@@ -4156,7 +4177,7 @@ function updatePop() {
   }
   if (t.type === 'fac' || t.type === 'well' || t.type === 'pipe') {
     document.querySelectorAll('#pop [data-pp]').forEach(b => b.classList.toggle('active', +b.dataset.pp === (t.prio === undefined ? 1 : t.prio)));
-    const tanks = t.type === 'fac' && LIQ_FAC[t.f] ? (t.liq > 0 || pipeNets().nets.some(n => n.facs.includes(t)) ? `${t.lk === 'oil' ? T.tankOil : T.tankHot} ${Math.floor(t.liq || 0)}/${BAL.tankCap}` : T.facLiqNone) : '';
+    const tanks = t.type === 'fac' && LIQ_FAC[t.f] ? (t.liq > 0 || pipeNets().nets.some(n => n.facs.includes(t)) ? `${t.lk === 'oil' ? T.tankOil : T.tankHot} ${Math.floor(t.liq || 0)}/${BAL.tankCap}` + ((t.f === 'spa' || t.f === 'power') ? `　${t.open ? T.facOpenOn : T.facOpenWait}` : '') : T.facLiqNone) : '';   // v2.37：営業中／準備中
     if (t.type === 'fac') {
       const ws = facWorkers(t), col = S.museum || {};
       const extra = t.f === 'museum' ? `${T.museumCol(Object.keys(col).length, RARE.length)}\n${Object.entries(col).map(([k2, n]) => `${T.items[k2]}×${n}`).join('　') || '-'}\n${T.guests(visitors(t))}` : `${tanks}` + (t.f === 'spa' ? `\n${T.guests(visitors(t))}` : '');
@@ -7839,7 +7860,7 @@ function autoAdit(drills) {
     const c = cOf(dk);
     for (let r = rOf(dk) - 2; r > SKY; r--) {   // 深い所から
       const sh = S.st.get(key(c, r));
-      if (!sh || sh.type !== 'conv' || sh.dir !== 'up' || !upToTop(c, r) || !aditFree(c, r)) continue;
+      if (!sh || sh.type !== 'conv' || sh.dir !== 'up' || !upToTop(c, r) || !aditFree(c, r) || !layerAt(r - SKY)) continue;
       for (const dx of [1, -1]) {
         const ac = c + dx, b = inB(ac, r) && blk(ac, r);
         if (!inB(ac, r) || drillCols.has(ac) || S.st.has(key(ac, r)) || b && b.mat === 'rock') continue;
@@ -8326,7 +8347,7 @@ const BAL_GROUP = { ITEMS: '資源・製品', MACHINES: '機械', LV: 'レベル
   PRICE_BASE: '売値アップ1回目の値段', FORK: 'フォークリフト', WELL_RATE: '湧き口が1秒に出す量', TUNE: '全体の倍率（前からの「調整」）', AI_W: 'AIのお金の使い方', BAL: 'その他（単独の数字・式の中の数字）' };
 const BAL_WORD = { v: '売値', cost: '値段', time: '加工の時間（秒）', n: '使う数', recipes: '作り方', val: '値', v0: '最初の値', vg: '値の伸び（倍）', c0: '最初の値段', cg: '値段の伸び（倍）',
   cap: '上限', rest: '休憩の速さ', forks: 'フォークリフトの台数', months: 'か月', max: '上限', speed: '速さ', rate: '積みおろしの速さ', ins: '材料',
-  emitExp: '資源1個ぶんの力の深さでの伸び（硬さの何乗か）', tankCap: '施設のタンクの容量', facSlow: '作業員なしの施設の速さ', drillHit: 'ドリルが1回削る間隔（秒）', grav: '資源が落ちる強さ', loadRate: 'トラックに積む速さ（個/秒）',
+  emitExp: '資源1個ぶんの力の深さでの伸び（硬さの何乗か）', resMonthMul: '研究の期間の倍率（研究室の増室は除く）', wageLateG: '後半の給料の伸び（会社1レベルごと・倍）', wageLateFrom: 'その伸びが始まる会社レベル（この次から）', tankCap: '施設のタンクの容量', facSlow: '作業員なしの施設の速さ', drillHit: 'ドリルが1回削る間隔（秒）', grav: '資源が落ちる強さ', loadRate: 'トラックに積む速さ（個/秒）',
   walkH: '歩く速さ（横）', walkV: 'はしごの速さ（縦）', restSec: '休みきるまでの秒', valueUp: '機械レベルごとの売値の倍率（付加価値）', loan: '銀行の融資の額', loanMax: '融資の上限',
   advLv: '研究所・運転に要る作業員のレベル', facSlots: '地上施設で働ける人数', aditMax: '横穴のレベルアップ回数', aditMaxSpeed: '横穴の最大レベルの速さ（倍）',
   hireFee0: '契約金（基本）', hireFeeLv: '契約金（レベルごと）', wage0: '給料（基本）', wageLv: '給料（レベルごと）', forkSpd0: 'フォークリフトの速さ（基本）',
