@@ -2673,7 +2673,7 @@ function bedBonus(c, g, s) {
 }
 // v2.41：普通のマスを掘り抜いた瞬間も、少しどどどと出る（メッセージなし。コンベアの上に濃淡ができる）
 function breakBurst(c, g, s) {
-  const d = rOf(stationKey(s)) - SKY, n = Math.round(clamp(d / 2, 2, BAL.breakBurst | 0)); if (!(BAL.breakBurst | 0) || !s) return;   // 浅い所は2個・深さ20で10個（浅いマスはすぐ抜けるので、序盤に荷おろし場があふれないように）
+  const d = rOf(stationKey(s)) - SKY, n = Math.round(clamp(d / 2, 1, BAL.breakBurst | 0)); if (!(BAL.breakBurst | 0) || !s) return;   // 浅い所は1個・深さ20で10個（キノメノ）（浅いマスはすぐ抜けるので、序盤に荷おろし場があふれないように）
   const kinds = Array.from({ length: n }, () => oreFrom(g));
   if (catchBusy || autoBusy) { bonusPile(c, kinds); return; }
   if (s.fever) s.fever.left.push(...kinds); else s.fever = { left: kinds, t: 0, w: 0, c };
