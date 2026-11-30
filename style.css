@@ -826,3 +826,6 @@ body.dash .panel.bottom, body.dash #subMenu { max-height: calc(100% - var(--mb, 
   #title .tlang { margin-top: 10px; }
   #title .tlinks { margin-top: 8px; }
 }
+/* v2.41：ついていく間の小さな札（下のメニューの少し上・左寄せ。押すとやめる。上は目標の帯と重なるので下に） */
+#followTag { position: fixed; left: 8px; bottom: calc(60px + env(safe-area-inset-bottom)); z-index: 30; font-size: 11px; padding: 3px 10px; border-radius: 999px; background: rgba(43,43,46,.72); color: #fff; border: 0; pointer-events: auto; }
+#followTag[hidden] { display: none; }
