@@ -1,11 +1,11 @@
-// ほりほり工場 / Dig Factory Tycoon v2.37（作業フォルダ名：採掘ゲーム）
+// ほりほり工場 / Dig Factory Tycoon v2.38（作業フォルダ名：採掘ゲーム）
 // 画面をマス目に割り、地形・設備を描く。資源だけは別レイヤーで、マスに縛られず自由に動く。
 // 横は固定の列数、縦（深さ）は無制限。拡大縮小・上下移動できる。
 // 地上の事務所から作業員がドリル・機械へ歩いて行って操作する。
 (() => {
 'use strict';
 
-const VERSION = '2.37';
+const VERSION = '2.38';
 const NOTE_URL = 'https://note.com/kinomeno/n/n8ecbf906a59a';   // 紹介記事
 const X_URL = '';   // キノメノのX（決まったら入れる。空の間はXのボタンを出さない）
 // テスト用の管理メニュー：実機テストのため、当面は公開版でも出す（キノメノ指示 2026-11-23）。
@@ -85,7 +85,7 @@ const LV = {
   machine: { v0: 1, vg: 1.3, c0: 100, cg: 2.5, cap: 5 },   // レベルアップは5回まで（強化だけで解決しないように。効率化・施設を生かす余地を残す）   // 強化の値段は1レベルごとに2.5倍（作った物の売値は1.5倍ずつ上がるので、伸びすぎないように）                                    // 加工の速さ（倍）
   truck:   { val: [5, 8, 12, 18, 26, 38, 55, 80],   // v1.05：最初から5個（序盤にヤードが山にならない）
              vg: 1.5, cost: [30, 80, 200, 450, 1000, 2000, 4000], cg: 2.1, cap: 80 },   // 積める数（最初は2個だけ）
-  fork:    { val: [2, 4, 4, 5, 5], vg: 2, cost: [60, 300, 1500, 7500], cg: 2.1, cap: 4 },   // v2.37：最大5に（足りすぎていた。前は 2〜10）。序盤の2段は前のまま（減らすと序盤に詰まって進まなくなった）   // v2.24：1台で多く運ぶ（台数を減らしても回るように）          // v0.98：積める数は4まで・速さはレベルで上がらない（台数を増やす意味を出す）
+  fork:    { val: [2, 4, 6, 6, 6], vg: 2, cost: [60, 300, 1500, 7500], cg: 2.1, cap: 4 },   // v2.38：最大6に（足りすぎていた。前は 2〜10）。3段目までは前のまま（減らすと序盤に荷おろし場が詰まり、会社Lv1から進まないことがあった）   // v2.24：1台で多く運ぶ（台数を減らしても回るように）          // v0.98：積める数は4まで・速さはレベルで上がらない（台数を増やす意味を出す）
 };
 function lvVal(g, lv) {
   const d = LV[g];
@@ -255,6 +255,7 @@ const SKILLS = {
   consult:  { max: 1, cost: [1e7], months: [3] },   // v2.26：3億→1千万（屋上庭園と同じ）
   forkLic:  { max: 1, cost: [20000], months: [2] },   // v2.24：フォークリフト免許（速さ+5%）   // v2.23：コンサルタント契約（社長室にたまに来る。人件費0.5%減・説明には書かない）      // 社長像（見た目）
   garden:   { max: 1, cost: [1e7], months: [3] },
+  techPlus: { max: 1, cost: [2e7], months: [3] },   // v2.38：技術部増員（技術部の強化が月に3か所→6か所）
   sortPlus: { max: 1, cost: [20000], months: [3] },
   sortPlus2: { max: 1, cost: [60000], months: [3] },   // v1.20：仕分けコンベア改良2（のみ／以外）   // 仕分けコンベア改良：選ぶ資源を複数にできる
   secAdv:   { max: 1, cost: [3000], months: [2] },   // v0.99：秘書の提案（右下の顔）
@@ -321,7 +322,7 @@ const TXT = {
     infoRows: { money: '資金', mSale: '今月の売上', mCost: '今月の経費', mNet: '今月の収支', lNet: '先月の収支',
       tSale: '売上の合計', tCost: '経費の合計', ships: '出荷した回数', deepest: 'いちばん深い所', drills: 'ドリル',
       machines: '機械', belts: 'コンベア・仕分け', workers: '作業員（作業中）', yard: 'ヤードの資源', loan: '借入（売上から返す）' },
-    infoGrp: ['お金', '累計', '現場'], rankT: 'よく売れている物（今年）', prevM: v => `去年 ${v}`, rankNone: 'まだありません',
+    infoGrp: ['お金', '累計', '現場'], rankTab: '売れ筋', rankT: 'よく売れている物（今年）', prevM: v => `去年 ${v}`, rankNone: 'まだありません',
     etaD: n => `${n}日`, etaM: n => `${n}分`, etaS: n => `${n}秒`, rockSlow: '岩盤がとても硬い。ドリルをタップして強化すると、速く掘れます', startResNow: '研究する（すぐ終わる）', drillAutoDone: 'ドリル自動：人がいなくても、ドリルが動くようになりました',
     coHud: n => `会社 Lv${n}`, secTrip: '社員旅行', tripBtn: '出発', tripBtnD: '作業員を全員事務所に呼び戻して、宇宙へ出発します', tripMat: (g, n) => `${g} / ${n}`, tripMatNote: '材料は事務所倉庫に集まります（社長が運ぶ・事務所の真下へのコンベアでも）',
     tripReady: '社員旅行の材料がそろいました。研究所で「建造」を研究できます', tripCall: '緊急連絡：従業員は全員事務所に戻ってください。', tripCount: (n, m) => `集合中 ${n}／${m}人`, tripQ: '全員そろいました。出発しますか？', tripGo: '緊急連絡：社員旅行に出発します',
@@ -396,7 +397,7 @@ const TXT = {
     },
     needDig: n => `掘削レベル${n}が必要です（スキル）`,
     quit: '給料が払えず、作業員が1人やめました', bonusName: 'ボーナス（6月・12月）', bonusOpt0: 'なし', bonusOpt1: 'ふつう', bonusOpt2: 'はずむ', bonusEst: v => `次の額：${v}`, bonusNow: ['今：少し元気がない（業績不振でボーナスが出なかった）', '今：ふつう', '今：元気（体力が少し多い）', '今：とても元気（体力が多く、歩くのも速い）'], bonusPaid: v => `ボーナス ${v} を支給しました`, bonusShort: '業績不振で、今回のボーナスは出ませんでした。作業員の元気が少し落ちました', bonusPop: 'ボーナス', bonusBub: 'ボーナス！',
-    homeAdd: 'ホーム画面に追加', guideLink: 'ガイド', diaryLink: '制作日誌', homeLead: 'ホーム画面に置くと、アプリのように全画面で遊べます（無料・インストール不要）。', homeDone: 'もうホーム画面から開いています。', homeInstallB: 'ホーム画面に追加する', homeSteps: { ios: ['Safari の下（または上）にある共有ボタン[share]を押す', '「ホーム画面に追加」を選ぶ', '右上の「追加」を押す'], android: ['Chrome の右上の[menu]（メニュー）を押す', '「ホーム画面に追加」または「アプリをインストール」を選ぶ', '「追加」（「インストール」）を押す'], pc: ['Chrome・Edge なら、アドレスバーの右にあるインストールの印を押す', 'または、メニューから「アプリとしてインストール」を選ぶ'] }, veinFound: '鉱脈だ！', planeLines: ['おう', 'やめて', 'あぶない', 'なに', 'びゅーん', 'さむい'], tutGoal: '目標：ドリルで資源を掘って、コンベアで地上に運ぼう', tutGoal2: '目標：お金をためて、会社レベルを上げよう', tutNeed: v => `（あと ${v}）`, tutCan: '（上げられます！事務所へ）', vendLine: 'ぷはー', vend: '自販機コーナー', vendDesc: '坑道の空いたマスか、坑道の横の土に置きます。近く（1マス以内）を通ったり働いたりする作業員が、疲れていたら寄って一息つき、1本買います（体力+25%・100）。一度に3人まで。同じ人は1分に1回まで。', vendN: n => `休憩の速さ +${n * 10}%`, hcEmpty: '棚はからっぽ（フォークリフトが製品を運んで来ると並びます）', sortInvL: '出す物', sortOnly: '選んだ物のみ', sortExcept: '選んだ物以外', unlockT: n => `会社レベル${n}　新しく使えるもの`, unlockUse: 'すぐ使えます（設置メニュー）', unlockRes: '研究所で研究できます', roomEmpty: '・・・しーん', roomLines: { exhibit: ["記念の品です", "ぴかぴか", "ほこりを払っとこ", "触らないでね"], boss: ["ふむ", "ちょっと休憩", "もっと掘れ！", "ふー", "はあ", "やれやれ", "おっ", "さてと", "わっはっは", "zzz", "うむっ", "今月の数字は…", "いい土だ"], sec: ["お茶です", "スケジュール通りです", "ぐーぐー", "すやすや", "はっ", "あ、こんにちは", "あれれ", "次の予定は", "♪", "社長、はんこを", "書類はこちらです", "電話、鳴りっぱなしです"], hr: ["面接中", "履歴書の山…", "カタカタ", "お昼まだかな", "ロッカーにお菓子あったな", "はいはい", "そうですねえ", "ぼー", "みんなわがままだ", "どうしよう", "足りない", "はいはい、あーご家族がねー", "またゆうきゅう", "平均55歳・・・", "怪我はやめてね", "採用！", "カタカタ、お祈りしますっと"], tech: ["油、差しとこ", "異音なし", "営業の若造・・・", "レンチもってこーい！", "1ミリたりない", "どうぐは大事に", "らくしょう！", "なせばなる", "まあな", "おらっ", "ヨシッ", "あーあ", "だんどり！", "安全第一", "ネジが1本あまった"], sales: ["売れました！", "値上げ交渉中です", "え！弊社の車が駐車場に3時間！？", "はいはいごめんなさい", "お世話になります！！！", "ぼー", "ぷるるるる（誰も出ない）", "また技術部にお願いすればいっか", "うぇーい", "はいっ！しょうちしました！", "がちゃん、ツーツーツー", "もしもし！今から行きます！", "もしもし！すみません！", "ケっ", "ちっ", "名刺が切れた"], rest: ["あと5分…", "おなかすいた", "ぐう", "・・・ぷ", "すやすや", "ｚｚｚ", "ピコピコ", "ぷはー", "もくもく", "疲れた…", "うっ", "ばたり"], lab: ["できた！…と思ったら", "メモメモ", "カチャカチャ", "いま、研究中です", "こんなものかな", "肩こった"], spaS: ["湯加減はいかがですか", "タオルはこちらです", "足元に気をつけてください", "掃除の時間です", "源泉かけ流しです", "お湯、熱すぎないかな", "のぼせないでくださいね"], spa: ["いい湯だな", "肩までつかろう", "極楽、極楽", "地下から湧いたお湯かあ", "のぼせそう", "かぽーん", "ばしゃー", "ざばー", "ふー", "はー", "らんらん", "最高", "あっつ！"], museumS: ["お手を触れないでください", "こちらが今日の目玉です", "解説しましょうか", "館内はお静かに", "売店もどうぞ", "フラッシュは禁止です"], museum: ["これ、どこで掘ったの？", "キラキラしてる", "写真いいですか", "ほー", "勉強になる", "これが見たかった", "こんなもんか", "すごーい", "……"], vend: ["ぷはー", "どれにしようかな", "当たりが出たら、もう一本", "つめたい！", "このボタン、押すのが好き", "あと少し、がんばろ", "小銭が無い…", "炭酸、しみる～", "おしるこ…？ ここに？", "いつもの、ください"], refinery: ["石油、よし", "燃料、できあがり", "においが すごい", "火気厳禁！", "温度よし、圧力よし", "パイプ、異常なし", "今日もよく流れてる", "こぼすなよー"], hcS: ["いらっしゃいませー", "品出し中です", "ポイントカードはお持ちですか", "レジはこちらへどうぞ", "掘りたて入荷しました", "台車はあちらです"], powerS: ["出力よし", "タービン、快調です", "燃料、残りどれくらいかな", "電気代、浮いてます", "ブーン……", "計器よし"], hc: ["棚、作ろうかな", "掘りたてって何？", "これ、あそこの工場の？", "レンガ、10個ください", "台車、どこ？", "セメントは重いなあ", "日曜大工の日", "ポイントカードありますか？", "これ、安い！", "ネジ、1本だけ欲しい"] }, elevOne: 'エレベーターは1本だけです（今ある列の上か下に足せます）', cellLook: '地面の中', otherMix: 'その他', fewMix: 'わずか', mixLine: (p, n) => `中身：${p}`, hDepth: '資源の出る深さ', dAlways: '最初から', dBelow: n => `岩盤${n}より下`, dWell: '温泉は岩盤3、石油は岩盤4より下で湧くことがあります。（1マス＝3m。岩盤0は15m、そのあとは18mごと）', colTitle: 'コレクション', col: { title: 'コレクション', 'p:worker': '作業員', 'p:boss': '社長', 'v:fork': 'フォークリフト', 'v:bossFork': '社長専用フォークリフト', 'v:truck': 'トラック', 'b:office': '事務所', 'p:sec': '秘書', 'p:hr': '人事部の人', 'p:tech': '技術部の人', 'p:sales': '営業部の人', 'p:guest': 'お客さん', 'p:consult': 'コンサルタント', 'p:bather': '温泉のお客さん', clothNm: ['赤い服', '青い服', '黄色い服', '緑の服', '紫の服'], carNm: ['赤', '青', '黄色', '緑', '白', '黒'], 'v:sedan': '社長の黒い車', 'v:kei': '社長の軽トラ', 'v:guestCar': 'お客さんの車', 'x:plane': '飛行機', 'x:birds': '鳥の群れ', 'x:stake': '土地の杭', 'x:rocket': '事務所ロケット', 'w:hot': '温泉の湧き口', 'w:oil': '油井', unknown: '？（まだ見ていません）', hint: 'タップで名前' }, bedBonus: (lv, n) => `岩盤${lv}を突破！ ご褒美の資源が${n}個、ドリルから出てきます`, coUnlock: (lv, n) => `会社レベル${lv}：${n} が使えるようになりました（研究所に出ている物もあります）`, sellB: '売る', sellFork: 'フォークリフトを1台売る（半額）', sellTruck: 'トラックを1台売る（半額）', truckSellNo: '止まっていて空のトラックがありません', consultLine: 'コンサル：人件費を削りましょう', consultMore: ['コンサル：あと一人減らしましょう', 'コンサル：あのポジション要らないね', 'コンサル：ベテランからさようなら', 'コンサル：まだ多い'], techTired: ['古傷がいたむ', '腰・・・', '肩・・・', '膝・・・'], hrDec: ['年末調整'], decoShort: { deco: '近くの作業員が疲れにくい（5%）', dc_fan: 'まわり2マスの作業員が少し疲れにくい', dc_board: 'まわり1マスの機械とコンベアが速い（10%）' }, autoConvOpt: 'コンベア自動設置', rocketOpt: '事務所のロケット飾り', secAdvOpt: '秘書の提案', coLvMsg: '会社レベルを上げられます（タップで事務所へ）',
+    homeAdd: 'ホーム画面に追加', guideLink: 'ガイド', diaryLink: '制作日誌', homeLead: 'ホーム画面に置くと、アプリのように全画面で遊べます（無料・インストール不要）。', homeDone: 'もうホーム画面から開いています。', homeInstallB: 'ホーム画面に追加する', homeSteps: { ios: ['Safari の下（または上）にある共有ボタン[share]を押す', '「ホーム画面に追加」を選ぶ', '右上の「追加」を押す'], android: ['Chrome の右上の[menu]（メニュー）を押す', '「ホーム画面に追加」または「アプリをインストール」を選ぶ', '「追加」（「インストール」）を押す'], pc: ['Chrome・Edge なら、アドレスバーの右にあるインストールの印を押す', 'または、メニューから「アプリとしてインストール」を選ぶ'] }, veinFound: '鉱脈だ！', planeLines: ['おう', 'やめて', 'あぶない', 'なに', 'びゅーん', 'さむい'], tutGoal: '目標：ドリルで資源を掘って、コンベアで地上に運ぼう', tutGoal2: '目標：お金をためて、会社レベルを上げよう', tutNeed: v => `（あと ${v}）`, tutCan: '（上げられます！事務所へ）', vendLine: 'ぷはー', vend: '自販機コーナー', vendDesc: '坑道の空いたマスか、坑道の横の土に置きます。近く（1マス以内）を通ったり働いたりする作業員が、疲れていたら寄って一息つき、1本買います（体力+25%・100）。一度に3人まで。同じ人は1分に1回まで。', vendN: n => `休憩の速さ +${n * 10}%`, hcEmpty: '棚はからっぽ（フォークリフトが製品を運んで来ると並びます）', sortInvL: '出す物', sortOnly: '選んだ物のみ', sortExcept: '選んだ物以外', unlockT: n => `会社レベル${n}　新しく使えるもの`, unlockUse: 'すぐ使えます（設置メニュー）', unlockRes: '研究所で研究できます', roomEmpty: '・・・しーん', roomLines: { exhibit: ["記念の品です", "ぴかぴか", "ほこりを払っとこ", "触らないでね"], boss: ["ふむ", "ちょっと休憩", "もっと掘れ！", "ふー", "はあ", "やれやれ", "おっ", "さてと", "わっはっは", "zzz", "うむっ", "今月の数字は…", "いい土だ"], sec: ["お茶です", "スケジュール通りです", "ぐーぐー", "すやすや", "はっ", "あ、こんにちは", "あれれ", "次の予定は", "♪", "社長、はんこを", "書類はこちらです", "電話、鳴りっぱなしです"], hr: ["面接中", "履歴書の山…", "カタカタ", "お昼まだかな", "ロッカーにお菓子あったな", "はいはい", "そうですねえ", "ぼー", "みんなわがままだ", "どうしよう", "足りない", "はいはい、あーご家族がねー", "またゆうきゅう", "平均55歳・・・", "怪我はやめてね", "採用！", "カタカタ、お祈りしますっと", "えっ、弊社に天下りたい！？", "カタカタ「さいていちんぎん　ごまかす方法」"], tech: ["油、差しとこ", "異音なし", "営業の若造・・・", "レンチもってこーい！", "1ミリたりない", "どうぐは大事に", "らくしょう！", "なせばなる", "まあな", "おらっ", "ヨシッ", "あーあ", "だんどり！", "安全第一", "ネジが1本あまった"], sales: ["売れました！", "値上げ交渉中です", "え！弊社の車が駐車場に3時間！？", "はいはいごめんなさい", "お世話になります！！！", "ぼー", "ぷるるるる（誰も出ない）", "また技術部にお願いすればいっか", "うぇーい", "はいっ！しょうちしました！", "がちゃん、ツーツーツー", "もしもし！今から行きます！", "もしもし！すみません！", "ケっ", "ちっ", "名刺が切れた"], rest: ["あと5分…", "おなかすいた", "ぐう", "・・・ぷ", "すやすや", "ｚｚｚ", "ピコピコ", "ぷはー", "もくもく", "疲れた…", "うっ", "ばたり"], lab: ["できた！…と思ったら", "メモメモ", "カチャカチャ", "いま、研究中です", "こんなものかな", "肩こった"], spaS: ["湯加減はいかがですか", "タオルはこちらです", "足元に気をつけてください", "掃除の時間です", "源泉かけ流しです", "お湯、熱すぎないかな", "のぼせないでくださいね"], spa: ["いい湯だな", "肩までつかろう", "極楽、極楽", "地下から湧いたお湯かあ", "のぼせそう", "かぽーん", "ばしゃー", "ざばー", "ふー", "はー", "らんらん", "最高", "あっつ！"], museumS: ["お手を触れないでください", "こちらが今日の目玉です", "解説しましょうか", "館内はお静かに", "売店もどうぞ", "フラッシュは禁止です"], museum: ["これ、どこで掘ったの？", "キラキラしてる", "写真いいですか", "ほー", "勉強になる", "これが見たかった", "こんなもんか", "すごーい", "……"], vend: ["ぷはー", "どれにしようかな", "当たりが出たら、もう一本", "つめたい！", "このボタン、押すのが好き", "あと少し、がんばろ", "小銭が無い…", "炭酸、しみる～", "おしるこ…？ ここに？", "いつもの、ください"], refinery: ["石油、よし", "燃料、できあがり", "においが すごい", "火気厳禁！", "温度よし、圧力よし", "パイプ、異常なし", "今日もよく流れてる", "こぼすなよー"], hcS: ["いらっしゃいませー", "品出し中です", "ポイントカードはお持ちですか", "レジはこちらへどうぞ", "掘りたて入荷しました", "台車はあちらです"], powerS: ["出力よし", "タービン、快調です", "燃料、残りどれくらいかな", "電気代、浮いてます", "ブーン……", "計器よし"], hc: ["棚、作ろうかな", "掘りたてって何？", "これ、あそこの工場の？", "レンガ、10個ください", "台車、どこ？", "セメントは重いなあ", "日曜大工の日", "ポイントカードありますか？", "これ、安い！", "ネジ、1本だけ欲しい"] }, elevOne: 'エレベーターは1本だけです（今ある列の上か下に足せます）', cellLook: '地面の中', otherMix: 'その他', fewMix: 'わずか', mixLine: (p, n) => `中身：${p}`, hDepth: '資源の出る深さ', dAlways: '最初から', dBelow: n => `岩盤${n}より下`, dWell: '温泉は岩盤3、石油は岩盤4より下で湧くことがあります。（1マス＝3m。岩盤0は15m、そのあとは18mごと）', colTitle: 'コレクション', col: { title: 'コレクション', 'p:worker': '作業員', 'p:boss': '社長', 'v:fork': 'フォークリフト', 'v:bossFork': '社長専用フォークリフト', 'v:truck': 'トラック', 'b:office': '事務所', 'p:sec': '秘書', 'p:hr': '人事部の人', 'p:tech': '技術部の人', 'p:sales': '営業部の人', 'p:guest': 'お客さん', 'p:consult': 'コンサルタント', 'b:statue': '社長像', 'p:bather': '温泉のお客さん', clothNm: ['赤い服', '青い服', '黄色い服', '緑の服', '紫の服'], carNm: ['赤', '青', '黄色', '緑', '白', '黒'], 'v:sedan': '社長の黒い車', 'v:kei': '社長の軽トラ', 'v:guestCar': 'お客さんの車', 'x:plane': '飛行機', 'x:birds': '鳥の群れ', 'x:stake': '土地の杭', 'x:rocket': '事務所ロケット', 'w:hot': '温泉の湧き口', 'w:oil': '油井', unknown: '？（まだ見ていません）', hint: 'タップで名前' }, bedBonus: (lv, n) => `岩盤${lv}を突破！ ご褒美の資源が${n}個、ドリルから出てきます`, coUnlock: (lv, n) => `会社レベル${lv}：${n} が使えるようになりました（研究所に出ている物もあります）`, sellB: '売る', sellFork: 'フォークリフトを1台売る（半額）', sellTruck: 'トラックを1台売る（半額）', truckSellNo: '止まっていて空のトラックがありません', consultLine: 'コンサル：人件費を削りましょう', consultMore: ['コンサル：あと一人減らしましょう', 'コンサル：あのポジション要らないね', 'コンサル：ベテランからさようなら', 'コンサル：まだ多い'], techTired: ['古傷がいたむ', '腰・・・', '肩・・・', '膝・・・'], hrDec: ['年末調整'], decoShort: { deco: '近くの作業員が疲れにくい（5%）', dc_fan: 'まわり2マスの作業員が少し疲れにくい', dc_board: 'まわり1マスの機械とコンベアが速い（10%）' }, autoConvOpt: 'コンベア自動設置', rocketOpt: '事務所のロケット飾り', secAdvOpt: '秘書の提案', coLvMsg: '会社レベルを上げられます（タップで事務所へ）',
     adv: { jam: 'コンベアが詰まっています。人をつけるか、強化しては？', buf: n => `${n}の中に材料が溜まっています`, coUp: '会社レベルを上げられます',
       truck: 'ヤードに資源が溜まっています。トラックを強化しては？', fork: '地上に資源が溜まっています。フォークリフトを増やしては？',
       useRes: (a, b) => `${a}は、${b}で加工できます`, next: '次へ', none: '今は、提案はありません',
@@ -460,7 +461,7 @@ const TXT = {
     infoRows: { money: 'おかね', mSale: 'こんげつ うれた', mCost: 'こんげつ つかった', mNet: 'こんげつの もうけ', lNet: 'せんげつの もうけ',
       tSale: 'うれた ごうけい', tCost: 'つかった ごうけい', ships: 'トラックで うりに いった かいすう', deepest: 'いちばん ふかい ところ', drills: 'ドリル',
       machines: 'きかい', belts: 'コンベア・しわけ', workers: 'さぎょういん（しごとちゅう）', yard: 'おきばの もの', loan: 'かりている おかね' },
-    infoGrp: ['おかね', 'ぜんぶで', 'げんば'], rankT: 'よく うれている もの（ことし）', prevM: v => `きょねん ${v}`, rankNone: 'まだ ありません',
+    infoGrp: ['おかね', 'ぜんぶで', 'げんば'], rankTab: 'うれすじ', rankT: 'よく うれている もの（ことし）', prevM: v => `きょねん ${v}`, rankNone: 'まだ ありません',
     etaD: n => `${n}にち`, etaM: n => `${n}ふん`, etaS: n => `${n}びょう`, rockSlow: 'がんばんが とても かたい。ドリルを タップして つよく すると、はやく ほれます', startResNow: 'けんきゅう する（すぐ おわる）', drillAutoDone: 'ドリル じどう：ひとが いなくても、ドリルが うごくように なったよ',
     coHud: n => `かいしゃ Lv${n}`, secTrip: 'しゃいん りょこう', tripBtn: 'しゅっぱつ', tripBtnD: 'さぎょういんを ぜんいん じむしょに よびもどして、うちゅうへ しゅっぱつ します', tripMat: (g, n) => `${g} / ${n}`, tripMatNote: 'ざいりょうは じむしょ そうこに あつまります',
     tripReady: 'しゃいん りょこうの ざいりょうが そろいました。けんきゅうしょで「ロケットづくり」が できます', tripCall: 'きんきゅう れんらく：さぎょういんは ぜんいん じむしょに もどって ください。', tripCount: (n, m) => `しゅうごう ちゅう ${n}／${m}にん`, tripQ: 'ぜんいん そろいました。しゅっぱつ しますか？', tripGo: 'きんきゅう れんらく：しゃいん りょこうに しゅっぱつ します',
@@ -533,7 +534,7 @@ const TXT = {
     },
     needDig: n => `あなほり レベル${n}が ひつよう です（スキル）`,
     quit: 'きゅうりょうが はらえず、さぎょういんが 1にん やめました', bonusName: 'ボーナス（6がつ・12がつ）', bonusOpt0: 'なし', bonusOpt1: 'ふつう', bonusOpt2: 'はずむ', bonusEst: v => `つぎの がく：${v}`, bonusNow: ['いま：すこし げんきが ない（ボーナスが でなかった）', 'いま：ふつう', 'いま：げんき（たいりょくが すこし おおい）', 'いま：とても げんき'], bonusPaid: v => `ボーナス ${v} を くばりました`, bonusShort: 'かいしゃの ちょうしが わるくて、ボーナスが でませんでした。すこし げんきが おちました', bonusPop: 'ボーナス', bonusBub: 'ボーナス！',
-    homeAdd: 'ホームがめんに ついか', guideLink: 'ガイド', diaryLink: 'せいさく にっし', homeLead: 'ホームがめんに おくと、アプリのように ぜんがめんで あそべます（むりょう）。', homeDone: 'もう ホームがめんから ひらいています。', homeInstallB: 'ホームがめんに ついかする', homeSteps: { ios: ['Safari の した（または うえ）の きょうゆうボタン[share]を おす', '「ホーム画面に追加」を えらぶ', 'みぎうえの「追加」を おす'], android: ['Chrome の みぎうえの [menu]（メニュー）を おす', '「ホーム画面に追加」か「アプリをインストール」を えらぶ', '「追加」（「インストール」）を おす'], pc: ['Chrome・Edge なら、アドレスバーの みぎの インストールの しるしを おす', 'または、メニューから「アプリとしてインストール」を えらぶ'] }, veinFound: 'こうみゃくだ！', planeLines: ['おう', 'やめて', 'あぶない', 'なに', 'びゅーん', 'さむい'], tutGoal: 'もくひょう：ドリルで ほって、コンベアで ちじょうに はこぼう', tutGoal2: 'もくひょう：おかねを ためて、かいしゃ レベルを あげよう', tutNeed: v => `（あと ${v}）`, tutCan: '（あげられます！）', vendLine: 'ぷはー', vend: 'じはんき', vendDesc: 'あなの あいた マスか、あなの よこの つちに おきます。ちかくの つかれた さぎょういんが よって、1ぽん かって ひといき つきます（たいりょく+25%・100）。いちどに 3にんまで。', vendN: n => `きゅうけいの はやさ +${n * 10}%`, hcEmpty: 'たなは からっぽ（フォークリフトが せいひんを はこんで くると ならびます）', sortInvL: 'だす もの', sortOnly: 'えらんだ もの だけ', sortExcept: 'えらんだ もの いがい', unlockT: n => `かいしゃ レベル${n}　あたらしく つかえる もの`, unlockUse: 'すぐ つかえます（おく メニュー）', unlockRes: 'けんきゅうしょで けんきゅう できます', roomEmpty: '・・・しーん', roomLines: { exhibit: ["きねんの しなです", "ぴかぴか", "ほこりを はらっとこ", "さわらないでね"], boss: ["ふむ", "ちょっと きゅうけい", "もっと ほれ！", "ふー", "はあ", "やれやれ", "おっ", "さてと", "わっはっは", "zzz", "うむっ", "こんげつの すうじは…", "いい つちだ"], sec: ["おちゃです", "よてい どおりです", "ぐーぐー", "すやすや", "はっ", "あ、こんにちは", "あれれ", "つぎの よていは", "♪", "しゃちょう、はんこを", "しょるいは こちらです", "でんわ、なりっぱなしです"], hr: ["めんせつちゅう", "りれきしょの やま…", "カタカタ", "おひる まだかな", "ロッカーに おかし あったな", "はいはい", "そうですねえ", "ぼー", "みんな わがままだ", "どうしよう", "たりない", "はいはい、あー ごかぞくがねー", "また ゆうきゅう", "へいきん 55さい・・・", "けがは やめてね", "さいよう！", "カタカタ、おいのり しますっと"], tech: ["えいぎょうの わかぞう・・・", "レンチ もってこーい！", "1ミリ たりない", "あぶら さしとこ", "へんな おと なし", "どうぐは だいじに", "らくしょう！", "なせば なる", "まあな", "おらっ", "ヨシッ", "あーあ", "だんどり！", "あんぜん だいいち", "ネジが 1ぽん あまった"], sales: ["はいはい ごめんなさい", "おせわに なります！！！", "ぼー", "ぷるるるる（だれも でない）", "また ぎじゅつぶに おねがいすれば いっか", "うれました！", "ねあげ こうしょうちゅう", "え！ うちの くるまが ちゅうしゃじょうに 3じかん！？", "うぇーい", "はいっ！ しょうち しました！", "がちゃん、ツーツーツー", "もしもし！ いまから いきます！", "もしもし！ すみません！", "ケっ", "ちっ", "めいしが きれた"], rest: ["あと 5ふん…", "おなか すいた", "ぐう", "・・・ぷ", "すやすや", "ｚｚｚ", "ピコピコ", "ぷはー", "もくもく", "つかれた…", "うっ", "ばたり"], lab: ["できた！…と おもったら", "メモメモ", "カチャカチャ", "いま、けんきゅうちゅうです", "こんな ものかな", "かた こった"], spaS: ["ゆかげんは いかがですか", "タオルは こちらです", "あしもとに きを つけて", "そうじの じかんです", "げんせん かけながしです", "おゆ、あつすぎないかな", "のぼせないでね"], spa: ["いい ゆだな", "かたまで つかろう", "ごくらく、ごくらく", "ちかから わいた おゆかあ", "のぼせそう", "かぽーん", "ばしゃー", "ざばー", "ふー", "はー", "らんらん", "さいこう", "あっつ！"], museumS: ["さわらないで くださいね", "こちらが きょうの めだまです", "せつめい しましょうか", "おしずかに おねがいします", "ばいてんも どうぞ"], museum: ["これ、どこで ほったの？", "キラキラしてる", "しゃしん いいですか", "ほー", "べんきょうに なる", "これが みたかった", "こんな もんか", "すごーい", "……"], vend: ["ぷはー", "どれに しようかな", "あたりが でたら、もう 1ぽん", "つめたい！", "この ボタン、おすのが すき", "あと すこし、がんばろ", "こぜにが ない…", "たんさん、しみる～", "おしるこ…？ ここに？", "いつもの、ください"], refinery: ["せきゆ、よし", "ねんりょう、できあがり", "においが すごい", "ひのき げんきん！", "おんど よし、あつりょく よし", "パイプ、いじょう なし", "きょうも よく ながれてる", "こぼすなよー"], hcS: ["いらっしゃいませー", "しなだしちゅうです", "ポイントカードは おもちですか", "レジは こちらへ どうぞ", "ほりたて にゅうか しました", "だいしゃは あちらです"], powerS: ["しゅつりょく よし", "タービン、かいちょうです", "ねんりょう、あと どれくらいかな", "でんきだい、ういてます", "ブーン……", "けいき よし"], hc: ["たな、つくろうかな", "ほりたてって なに？", "これ、あそこの こうじょうの？", "レンガ、10こ ください", "だいしゃ、どこ？", "セメントは おもいなあ", "にちようだいくの ひ", "ポイントカード ありますか？", "これ、やすい！", "ネジ、1ぽんだけ ほしい"] }, elevOne: 'エレベーターは 1ぽんだけ です（いまの れつの うえか したに たせます）', cellLook: 'じめんの なか', otherMix: 'そのほか', fewMix: 'すこし', mixLine: (p, n) => `なかみ：${p}`, hDepth: 'しげんの でる ふかさ', dAlways: 'さいしょから', dBelow: n => `がんばん${n}より した`, dWell: 'おんせんは がんばん3、せきゆは がんばん4より したで わくことが あります。', colTitle: 'コレクション', col: { title: 'コレクション', 'p:worker': 'さぎょういん', 'p:boss': 'しゃちょう', 'v:fork': 'フォークリフト', 'v:bossFork': 'しゃちょうの フォークリフト', 'v:truck': 'トラック', 'b:office': 'じむしょ', 'p:sec': 'ひしょ', 'p:hr': 'じんじぶの ひと', 'p:tech': 'ぎじゅつぶの ひと', 'p:sales': 'えいぎょうぶの ひと', 'p:guest': 'おきゃくさん', 'p:consult': 'コンサルタント', 'p:bather': 'おんせんの おきゃくさん', clothNm: ['あかい ふく', 'あおい ふく', 'きいろい ふく', 'みどりの ふく', 'むらさきの ふく'], carNm: ['あか', 'あお', 'きいろ', 'みどり', 'しろ', 'くろ'], 'v:sedan': 'しゃちょうの くろい くるま', 'v:kei': 'しゃちょうの けいトラ', 'v:guestCar': 'おきゃくさんの くるま', 'x:plane': 'ひこうき', 'x:birds': 'とりの むれ', 'x:stake': 'とちの くい', 'x:rocket': 'じむしょ ロケット', 'w:hot': 'おんせんの わきぐち', 'w:oil': 'ゆせい', unknown: '？（まだ みていません）', hint: 'タップで なまえ' }, bedBonus: (lv, n) => `がんばん${lv}を とっぱ！ ごほうびの しげんが ${n}こ、ドリルから でてきます`, coUnlock: (lv, n) => `かいしゃ レベル${lv}：${n} が つかえるように なりました`, sellB: 'うる', sellFork: 'フォークリフトを 1だい うる（はんがく）', sellTruck: 'トラックを 1だい うる（はんがく）', truckSellNo: 'とまっていて からの トラックが ありません', consultLine: 'コンサル：じんけんひを けずりましょう', consultMore: ['コンサル：あとひとり へらしましょう', 'コンサル：あの ポジション いらないね', 'コンサル：ベテランから さようなら', 'コンサル：まだ おおい'], techTired: ['ふるきずが いたむ', 'こし・・・', 'かた・・・', 'ひざ・・・'], hrDec: ['ねんまつちょうせい'], decoShort: { deco: 'ちかくの さぎょういんが つかれにくい', dc_fan: 'まわりの さぎょういんが すこし つかれにくい', dc_board: 'まわりの きかいと コンベアが はやい' }, autoConvOpt: 'コンベア じどう おき', rocketOpt: 'じむしょの ロケットの かざり', secAdvOpt: 'ひしょの ていあん', coLvMsg: 'かいしゃ レベルを あげられます（タップで じむしょへ）',
+    homeAdd: 'ホームがめんに ついか', guideLink: 'ガイド', diaryLink: 'せいさく にっし', homeLead: 'ホームがめんに おくと、アプリのように ぜんがめんで あそべます（むりょう）。', homeDone: 'もう ホームがめんから ひらいています。', homeInstallB: 'ホームがめんに ついかする', homeSteps: { ios: ['Safari の した（または うえ）の きょうゆうボタン[share]を おす', '「ホーム画面に追加」を えらぶ', 'みぎうえの「追加」を おす'], android: ['Chrome の みぎうえの [menu]（メニュー）を おす', '「ホーム画面に追加」か「アプリをインストール」を えらぶ', '「追加」（「インストール」）を おす'], pc: ['Chrome・Edge なら、アドレスバーの みぎの インストールの しるしを おす', 'または、メニューから「アプリとしてインストール」を えらぶ'] }, veinFound: 'こうみゃくだ！', planeLines: ['おう', 'やめて', 'あぶない', 'なに', 'びゅーん', 'さむい'], tutGoal: 'もくひょう：ドリルで ほって、コンベアで ちじょうに はこぼう', tutGoal2: 'もくひょう：おかねを ためて、かいしゃ レベルを あげよう', tutNeed: v => `（あと ${v}）`, tutCan: '（あげられます！）', vendLine: 'ぷはー', vend: 'じはんき', vendDesc: 'あなの あいた マスか、あなの よこの つちに おきます。ちかくの つかれた さぎょういんが よって、1ぽん かって ひといき つきます（たいりょく+25%・100）。いちどに 3にんまで。', vendN: n => `きゅうけいの はやさ +${n * 10}%`, hcEmpty: 'たなは からっぽ（フォークリフトが せいひんを はこんで くると ならびます）', sortInvL: 'だす もの', sortOnly: 'えらんだ もの だけ', sortExcept: 'えらんだ もの いがい', unlockT: n => `かいしゃ レベル${n}　あたらしく つかえる もの`, unlockUse: 'すぐ つかえます（おく メニュー）', unlockRes: 'けんきゅうしょで けんきゅう できます', roomEmpty: '・・・しーん', roomLines: { exhibit: ["きねんの しなです", "ぴかぴか", "ほこりを はらっとこ", "さわらないでね"], boss: ["ふむ", "ちょっと きゅうけい", "もっと ほれ！", "ふー", "はあ", "やれやれ", "おっ", "さてと", "わっはっは", "zzz", "うむっ", "こんげつの すうじは…", "いい つちだ"], sec: ["おちゃです", "よてい どおりです", "ぐーぐー", "すやすや", "はっ", "あ、こんにちは", "あれれ", "つぎの よていは", "♪", "しゃちょう、はんこを", "しょるいは こちらです", "でんわ、なりっぱなしです"], hr: ["めんせつちゅう", "りれきしょの やま…", "カタカタ", "おひる まだかな", "ロッカーに おかし あったな", "はいはい", "そうですねえ", "ぼー", "みんな わがままだ", "どうしよう", "たりない", "はいはい、あー ごかぞくがねー", "また ゆうきゅう", "へいきん 55さい・・・", "けがは やめてね", "さいよう！", "カタカタ、おいのり しますっと", "えっ、うちに あまくだりたい！？", "カタカタ「さいていちんぎん　ごまかす ほうほう」"], tech: ["えいぎょうの わかぞう・・・", "レンチ もってこーい！", "1ミリ たりない", "あぶら さしとこ", "へんな おと なし", "どうぐは だいじに", "らくしょう！", "なせば なる", "まあな", "おらっ", "ヨシッ", "あーあ", "だんどり！", "あんぜん だいいち", "ネジが 1ぽん あまった"], sales: ["はいはい ごめんなさい", "おせわに なります！！！", "ぼー", "ぷるるるる（だれも でない）", "また ぎじゅつぶに おねがいすれば いっか", "うれました！", "ねあげ こうしょうちゅう", "え！ うちの くるまが ちゅうしゃじょうに 3じかん！？", "うぇーい", "はいっ！ しょうち しました！", "がちゃん、ツーツーツー", "もしもし！ いまから いきます！", "もしもし！ すみません！", "ケっ", "ちっ", "めいしが きれた"], rest: ["あと 5ふん…", "おなか すいた", "ぐう", "・・・ぷ", "すやすや", "ｚｚｚ", "ピコピコ", "ぷはー", "もくもく", "つかれた…", "うっ", "ばたり"], lab: ["できた！…と おもったら", "メモメモ", "カチャカチャ", "いま、けんきゅうちゅうです", "こんな ものかな", "かた こった"], spaS: ["ゆかげんは いかがですか", "タオルは こちらです", "あしもとに きを つけて", "そうじの じかんです", "げんせん かけながしです", "おゆ、あつすぎないかな", "のぼせないでね"], spa: ["いい ゆだな", "かたまで つかろう", "ごくらく、ごくらく", "ちかから わいた おゆかあ", "のぼせそう", "かぽーん", "ばしゃー", "ざばー", "ふー", "はー", "らんらん", "さいこう", "あっつ！"], museumS: ["さわらないで くださいね", "こちらが きょうの めだまです", "せつめい しましょうか", "おしずかに おねがいします", "ばいてんも どうぞ"], museum: ["これ、どこで ほったの？", "キラキラしてる", "しゃしん いいですか", "ほー", "べんきょうに なる", "これが みたかった", "こんな もんか", "すごーい", "……"], vend: ["ぷはー", "どれに しようかな", "あたりが でたら、もう 1ぽん", "つめたい！", "この ボタン、おすのが すき", "あと すこし、がんばろ", "こぜにが ない…", "たんさん、しみる～", "おしるこ…？ ここに？", "いつもの、ください"], refinery: ["せきゆ、よし", "ねんりょう、できあがり", "においが すごい", "ひのき げんきん！", "おんど よし、あつりょく よし", "パイプ、いじょう なし", "きょうも よく ながれてる", "こぼすなよー"], hcS: ["いらっしゃいませー", "しなだしちゅうです", "ポイントカードは おもちですか", "レジは こちらへ どうぞ", "ほりたて にゅうか しました", "だいしゃは あちらです"], powerS: ["しゅつりょく よし", "タービン、かいちょうです", "ねんりょう、あと どれくらいかな", "でんきだい、ういてます", "ブーン……", "けいき よし"], hc: ["たな、つくろうかな", "ほりたてって なに？", "これ、あそこの こうじょうの？", "レンガ、10こ ください", "だいしゃ、どこ？", "セメントは おもいなあ", "にちようだいくの ひ", "ポイントカード ありますか？", "これ、やすい！", "ネジ、1ぽんだけ ほしい"] }, elevOne: 'エレベーターは 1ぽんだけ です（いまの れつの うえか したに たせます）', cellLook: 'じめんの なか', otherMix: 'そのほか', fewMix: 'すこし', mixLine: (p, n) => `なかみ：${p}`, hDepth: 'しげんの でる ふかさ', dAlways: 'さいしょから', dBelow: n => `がんばん${n}より した`, dWell: 'おんせんは がんばん3、せきゆは がんばん4より したで わくことが あります。', colTitle: 'コレクション', col: { title: 'コレクション', 'p:worker': 'さぎょういん', 'p:boss': 'しゃちょう', 'v:fork': 'フォークリフト', 'v:bossFork': 'しゃちょうの フォークリフト', 'v:truck': 'トラック', 'b:office': 'じむしょ', 'p:sec': 'ひしょ', 'p:hr': 'じんじぶの ひと', 'p:tech': 'ぎじゅつぶの ひと', 'p:sales': 'えいぎょうぶの ひと', 'p:guest': 'おきゃくさん', 'p:consult': 'コンサルタント', 'b:statue': 'しゃちょうぞう', 'p:bather': 'おんせんの おきゃくさん', clothNm: ['あかい ふく', 'あおい ふく', 'きいろい ふく', 'みどりの ふく', 'むらさきの ふく'], carNm: ['あか', 'あお', 'きいろ', 'みどり', 'しろ', 'くろ'], 'v:sedan': 'しゃちょうの くろい くるま', 'v:kei': 'しゃちょうの けいトラ', 'v:guestCar': 'おきゃくさんの くるま', 'x:plane': 'ひこうき', 'x:birds': 'とりの むれ', 'x:stake': 'とちの くい', 'x:rocket': 'じむしょ ロケット', 'w:hot': 'おんせんの わきぐち', 'w:oil': 'ゆせい', unknown: '？（まだ みていません）', hint: 'タップで なまえ' }, bedBonus: (lv, n) => `がんばん${lv}を とっぱ！ ごほうびの しげんが ${n}こ、ドリルから でてきます`, coUnlock: (lv, n) => `かいしゃ レベル${lv}：${n} が つかえるように なりました`, sellB: 'うる', sellFork: 'フォークリフトを 1だい うる（はんがく）', sellTruck: 'トラックを 1だい うる（はんがく）', truckSellNo: 'とまっていて からの トラックが ありません', consultLine: 'コンサル：じんけんひを けずりましょう', consultMore: ['コンサル：あとひとり へらしましょう', 'コンサル：あの ポジション いらないね', 'コンサル：ベテランから さようなら', 'コンサル：まだ おおい'], techTired: ['ふるきずが いたむ', 'こし・・・', 'かた・・・', 'ひざ・・・'], hrDec: ['ねんまつちょうせい'], decoShort: { deco: 'ちかくの さぎょういんが つかれにくい', dc_fan: 'まわりの さぎょういんが すこし つかれにくい', dc_board: 'まわりの きかいと コンベアが はやい' }, autoConvOpt: 'コンベア じどう おき', rocketOpt: 'じむしょの ロケットの かざり', secAdvOpt: 'ひしょの ていあん', coLvMsg: 'かいしゃ レベルを あげられます（タップで じむしょへ）',
     adv: { jam: 'コンベアが つまっています。ひとを つけるか、つよく しては？', buf: n => `${n}の なかに ざいりょうが たまっています`, coUp: 'かいしゃ レベルを あげられます',
       truck: 'ヤードに しげんが たまっています。トラックを つよく しては？', fork: 'ちじょうに しげんが たまっています。フォークリフトを ふやしては？',
       useRes: (a, b) => `${a}は、${b}で べつの ものに つくりかえられます`, next: 'つぎへ', none: 'いまは、ていあんは ありません', ok: 'OK', truckDrv: 'トラックに うんてんしゅが いません', forkDrv: n => `うんてんしゅの いない フォークリフトが ${n}だい あります`, drillOff: 'とめてある ドリルが あります', drillCap: n => `がんばん${n}を わるには、かいしゃ レベルを あげましょう`, drillUp: n => `ドリルを つよく すると、がんばん${n}が はやく われます`, drillStuck: 'ドリルが すすめません', machNo: n => `${n}に ひとが いません`, machOut: n => `${n}の でぐちが ふさがっています`, hire: 'ひとを やとう よゆうが あります', capFull: 'もう これいじょう やとえません', price: n => `${n}の ねだんを あげられます`, lab: 'けんきゅうしょを たてましょう', resFree: n => `けんきゅうしつが あいています`, auto: 'けんきゅう「じどうか」で、ひとの いない きかいも すこし うごきます', well: n => `${n}が パイプに つながっていません`, tank: 'おゆや せきゆが たまっています', museum: 'めずらしい ものが みつかりました', tired: 'やすんでいる ひとが おおいです', tiredVend: 'やすんでいる ひとが おおいです。じはんきを おいては？', newMach: n => `${n}が まだ おかれていません`, rich: 'おかねに よゆうが あります' }, on: 'オン', off: 'オフ',
@@ -590,7 +591,7 @@ const TXT = {
     infoRows: { money: 'Money', mSale: 'Sales this month', mCost: 'Costs this month', mNet: 'Net this month', lNet: 'Net last month',
       tSale: 'Total sales', tCost: 'Total costs', ships: 'Shipments', deepest: 'Deepest', drills: 'Drills',
       machines: 'Machines', belts: 'Conveyors & sorters', workers: 'Workers (working)', yard: 'Items in yard', loan: 'Loan (repaid from sales)' },
-    infoGrp: ['Money', 'Totals', 'Site'], rankT: 'Top sellers (this year)', prevM: v => `last year ${v}`, rankNone: 'None yet',
+    infoGrp: ['Money', 'Totals', 'Site'], rankTab: 'Best sellers', rankT: 'Top sellers (this year)', prevM: v => `last year ${v}`, rankNone: 'None yet',
     etaD: n => `${n}d`, etaM: n => `${n}m`, etaS: n => `${n}s`, rockSlow: 'This bedrock is very hard. Tap the drill and upgrade it to dig faster.', startResNow: 'Research (instant)', drillAutoDone: 'Auto drill: drills now work even with nobody on them',
     coHud: n => `Company Lv${n}`, secTrip: 'Company trip', tripBtn: 'Depart', tripBtnD: 'Calls every worker back to the office and departs for space', tripMat: (g, n) => `${g} / ${n}`, tripMatNote: 'Materials gather in the office storeroom (the boss carries them; a conveyor right under the office also works)',
     tripReady: 'All trip materials are ready. Research "Construction" at the lab', tripCall: 'Emergency notice: all staff, please return to the office.', tripCount: (n, m) => `Gathering ${n}/${m}`, tripQ: 'Everyone is here. Depart?', tripGo: 'Emergency notice: the company trip is departing!',
@@ -663,7 +664,7 @@ const TXT = {
     },
     needDig: n => `Needs dig level ${n} (skill)`,
     quit: 'Could not pay wages: one worker quit', bonusName: 'Bonus (June & December)', bonusOpt0: 'None', bonusOpt1: 'Normal', bonusOpt2: 'Generous', bonusEst: v => `Next: ${v}`, bonusNow: ['Now: a bit low (the bonus was skipped)', 'Now: normal', 'Now: cheerful (more stamina)', 'Now: very cheerful (more stamina, faster walk)'], bonusPaid: v => `Paid a bonus of ${v}`, bonusShort: 'Business was bad, so no bonus this time. Workers are a little less cheerful', bonusPop: 'Bonus', bonusBub: 'Bonus!',
-    homeAdd: 'Add to Home Screen', guideLink: 'Guide', diaryLink: 'Dev diary', homeLead: 'Put it on your home screen to play full screen like an app (free, no install from a store).', homeDone: 'You are already playing from your home screen.', homeInstallB: 'Add to Home Screen', homeSteps: { ios: ['In Safari, tap the Share button [share]', 'Choose "Add to Home Screen"', 'Tap "Add" at the top right'], android: ['In Chrome, tap [menu] (menu) at the top right', 'Choose "Add to Home screen" or "Install app"', 'Tap "Add" ("Install")'], pc: ['In Chrome or Edge, click the install icon at the right of the address bar', 'Or choose "Install app" from the menu'] }, veinFound: 'A vein!', planeLines: ['Whoa', 'Stop it', 'Careful!', 'What?', 'Zoom', 'Brrr'], tutGoal: 'Goal: dig with drills and carry it up with conveyors', tutGoal2: 'Goal: save up and raise the company level', tutNeed: v => ` (${v} more)`, tutCan: ' (ready! go to the office)', vendLine: 'Ahh!', vend: 'Vending corner', vendDesc: 'Place it in an empty tunnel cell or in soil next to a tunnel. Tired workers passing or working within 1 cell walk over for a drink (+25% stamina, 100). Up to 3 at a time. Once a minute per worker.', vendN: n => `Rest speed +${n * 10}%`, hcEmpty: 'Shelves are empty (forklifts bring products here)', sortInvL: 'Send out', sortOnly: 'Only picked', sortExcept: 'All but picked', unlockT: n => `Company level ${n}: new things`, unlockUse: 'Ready to use (Build menu)', unlockRes: 'Research it at the Lab', roomEmpty: '... silence', roomLines: { exhibit: ["Our souvenirs", "Shiny", "A little dusting", "Please do not touch"], boss: ["Hmm.", "Coffee break", "Dig more!", "Phew", "Sigh", "Oh well", "Oh?", "Right then", "Ha ha ha!", "zzz", "Mm-hm!", "This month's numbers...", "Fine soil, this"], sec: ["Tea is ready", "Right on schedule", "Zzz...", "Snooze...", "Oh!", "Oh, hello", "Huh?", "Next on the agenda...", "♪", "Boss, your stamp please", "Papers are here", "The phone keeps ringing"], hr: ["Interviewing", "A mountain of CVs...", "Clack clack", "Is it lunch yet?", "There were snacks in my locker", "Yes, yes", "Well, let me see", "...", "Everyone wants something", "What do I do", "Not enough people", "Yes, yes, family matters...", "Another day off", "Average age 55...", "No injuries, please", "Hired!", "Tap tap... \"we wish you the best\""], tech: ["Those young sales guys...", "Bring me a wrench!", "One millimeter short", "A drop of oil here", "No odd noises", "Take care of your tools", "Easy!", "Where there is a will...", "I guess", "Hup!", "All good!", "Oops", "Plan first!", "Safety first", "One screw left over"], sales: ["Yes yes, so sorry", "Thank you for your business!!!", "...", "Ring ring (no one answers)", "Eh, I will just ask the tech team again", "Sold!", "Negotiating a raise", "What! Our truck's been parked there 3 hours?!", "Wahey!", "Yes! Right away!", "Click. Beep beep beep", "Hello! I'm on my way!", "Hello! So sorry!", "Tch", "Ugh", "Out of business cards"], rest: ["5 more minutes...", "I'm hungry", "Zzz", "...pff", "Snooze...", "zzz", "Beep boop (game)", "Ahh!", "Munch munch", "So tired...", "Ugh", "Thud"], lab: ["Done! ...or not", "Taking notes", "Clink clank", "Research in progress", "That should do", "Stiff shoulders"], spaS: ["How is the water?", "Towels are over here", "Mind your step", "Cleaning time", "Straight from the spring", "Is it too hot?", "Don't stay in too long"], spa: ["What a bath", "Up to the shoulders", "Pure bliss", "Water from underground!", "Getting dizzy", "Ahh...", "Splash", "Sploosh", "Phew", "Haa...", "La la la", "The best", "Hot!"], museumS: ["Please do not touch", "Today's highlight is here", "Shall I explain?", "Quiet in the hall, please", "Try the gift shop"], museum: ["Where was this dug up?", "So shiny", "Can I take a photo?", "Ooh", "Very educational", "I came to see this", "Is that it?", "Amazing!", "..."], vend: ["Ahh!", "Which one, which one", "If I win, I get another", "So cold!", "I love pushing this button", "Just a bit more work", "No change...", "Fizzy!", "Hot soup...? Down here?", "The usual, please"], refinery: ["Oil, check", "Fuel is ready", "What a smell", "No open flames!", "Temp OK, pressure OK", "Pipes look fine", "Flowing nicely today", "Don't spill it"], hcS: ["Welcome!", "Restocking!", "Do you have a points card?", "This register, please", "Freshly dug, just in", "Carts are over there"], powerS: ["Output OK", "Turbine running fine", "How much fuel is left?", "Saving on power bills", "Hmmmm...", "Gauges OK"], hc: ["Maybe I'll build a shelf", "Freshly dug? What does that mean?", "Is this from the factory over there?", "Ten bricks, please", "Where are the carts?", "Cement is heavy...", "DIY day", "Do you have a points card?", "What a bargain!", "I just need one screw"] }, elevOne: 'Only one elevator shaft (extend the current one up or down)', cellLook: 'Underground', otherMix: 'other', fewMix: 'trace', mixLine: (p, n) => `Contents: ${p}`, hDepth: 'Where resources appear', dAlways: 'From the start', dBelow: n => `Below bedrock ${n}`, dWell: 'Hot springs may appear below bedrock 3, oil below bedrock 4. (1 cell = 3m; bedrock 0 at 15m, then every 18m)', colTitle: 'Collection', col: { title: 'Collection', 'p:worker': 'Worker', 'p:boss': 'Boss', 'v:fork': 'Forklift', 'v:bossFork': "Boss's forklift", 'v:truck': 'Truck', 'b:office': 'Office', 'p:sec': 'Secretary', 'p:hr': 'HR staff', 'p:tech': 'Engineer', 'p:sales': 'Sales rep', 'p:guest': 'Customer', 'p:consult': 'Consultant', 'p:bather': 'Hot spring guest', clothNm: ['red', 'blue', 'yellow', 'green', 'purple'], carNm: ['red', 'blue', 'yellow', 'green', 'white', 'black'], 'v:sedan': "Boss's black car", 'v:kei': "Boss's kei truck", 'v:guestCar': "Customer's car", 'x:plane': 'Airplane', 'x:birds': 'Flock of birds', 'x:stake': 'Land stake', 'x:rocket': 'Office rocket', 'w:hot': 'Hot spring source', 'w:oil': 'Oil well', unknown: '? (not seen yet)', hint: 'Tap for the name' }, bedBonus: (lv, n) => `Broke through bedrock ${lv}! ${n} bonus resources pour out of the drill`, coUnlock: (lv, n) => `Company level ${lv}: ${n} now available (some appear in the Lab)`, sellB: 'Sell', sellFork: 'Sell a forklift (half price)', sellTruck: 'Sell a truck (half price)', truckSellNo: 'No parked, empty truck to sell', consultLine: "Consultant: Let's cut labor costs.", consultMore: ["Consultant: Let's lose one more.", "Consultant: Do we need that position?", 'Consultant: Veterans first, goodbye.', 'Consultant: Still too many.'], techTired: ['My old injury aches', 'My back...', 'My shoulders...', 'My knees...'], hrDec: ['Year-end tax paperwork'], decoShort: { deco: 'Nearby workers tire less (5%)', dc_fan: 'Workers within 2 cells tire slightly less', dc_board: 'Machines & conveyors within 1 cell +10%' }, autoConvOpt: 'Auto conveyor', rocketOpt: 'Rocket parts on the office', secAdvOpt: 'Secretary tips', coLvMsg: 'You can raise the company level (tap to open the office)',
+    homeAdd: 'Add to Home Screen', guideLink: 'Guide', diaryLink: 'Dev diary', homeLead: 'Put it on your home screen to play full screen like an app (free, no install from a store).', homeDone: 'You are already playing from your home screen.', homeInstallB: 'Add to Home Screen', homeSteps: { ios: ['In Safari, tap the Share button [share]', 'Choose "Add to Home Screen"', 'Tap "Add" at the top right'], android: ['In Chrome, tap [menu] (menu) at the top right', 'Choose "Add to Home screen" or "Install app"', 'Tap "Add" ("Install")'], pc: ['In Chrome or Edge, click the install icon at the right of the address bar', 'Or choose "Install app" from the menu'] }, veinFound: 'A vein!', planeLines: ['Whoa', 'Stop it', 'Careful!', 'What?', 'Zoom', 'Brrr'], tutGoal: 'Goal: dig with drills and carry it up with conveyors', tutGoal2: 'Goal: save up and raise the company level', tutNeed: v => ` (${v} more)`, tutCan: ' (ready! go to the office)', vendLine: 'Ahh!', vend: 'Vending corner', vendDesc: 'Place it in an empty tunnel cell or in soil next to a tunnel. Tired workers passing or working within 1 cell walk over for a drink (+25% stamina, 100). Up to 3 at a time. Once a minute per worker.', vendN: n => `Rest speed +${n * 10}%`, hcEmpty: 'Shelves are empty (forklifts bring products here)', sortInvL: 'Send out', sortOnly: 'Only picked', sortExcept: 'All but picked', unlockT: n => `Company level ${n}: new things`, unlockUse: 'Ready to use (Build menu)', unlockRes: 'Research it at the Lab', roomEmpty: '... silence', roomLines: { exhibit: ["Our souvenirs", "Shiny", "A little dusting", "Please do not touch"], boss: ["Hmm.", "Coffee break", "Dig more!", "Phew", "Sigh", "Oh well", "Oh?", "Right then", "Ha ha ha!", "zzz", "Mm-hm!", "This month's numbers...", "Fine soil, this"], sec: ["Tea is ready", "Right on schedule", "Zzz...", "Snooze...", "Oh!", "Oh, hello", "Huh?", "Next on the agenda...", "♪", "Boss, your stamp please", "Papers are here", "The phone keeps ringing"], hr: ["Interviewing", "A mountain of CVs...", "Clack clack", "Is it lunch yet?", "There were snacks in my locker", "Yes, yes", "Well, let me see", "...", "Everyone wants something", "What do I do", "Not enough people", "Yes, yes, family matters...", "Another day off", "Average age 55...", "No injuries, please", "Hired!", "Tap tap... \"we wish you the best\"", "Wait, a retired official wants to join US?!", "Tap tap: \"minimum wage loopholes\""], tech: ["Those young sales guys...", "Bring me a wrench!", "One millimeter short", "A drop of oil here", "No odd noises", "Take care of your tools", "Easy!", "Where there is a will...", "I guess", "Hup!", "All good!", "Oops", "Plan first!", "Safety first", "One screw left over"], sales: ["Yes yes, so sorry", "Thank you for your business!!!", "...", "Ring ring (no one answers)", "Eh, I will just ask the tech team again", "Sold!", "Negotiating a raise", "What! Our truck's been parked there 3 hours?!", "Wahey!", "Yes! Right away!", "Click. Beep beep beep", "Hello! I'm on my way!", "Hello! So sorry!", "Tch", "Ugh", "Out of business cards"], rest: ["5 more minutes...", "I'm hungry", "Zzz", "...pff", "Snooze...", "zzz", "Beep boop (game)", "Ahh!", "Munch munch", "So tired...", "Ugh", "Thud"], lab: ["Done! ...or not", "Taking notes", "Clink clank", "Research in progress", "That should do", "Stiff shoulders"], spaS: ["How is the water?", "Towels are over here", "Mind your step", "Cleaning time", "Straight from the spring", "Is it too hot?", "Don't stay in too long"], spa: ["What a bath", "Up to the shoulders", "Pure bliss", "Water from underground!", "Getting dizzy", "Ahh...", "Splash", "Sploosh", "Phew", "Haa...", "La la la", "The best", "Hot!"], museumS: ["Please do not touch", "Today's highlight is here", "Shall I explain?", "Quiet in the hall, please", "Try the gift shop"], museum: ["Where was this dug up?", "So shiny", "Can I take a photo?", "Ooh", "Very educational", "I came to see this", "Is that it?", "Amazing!", "..."], vend: ["Ahh!", "Which one, which one", "If I win, I get another", "So cold!", "I love pushing this button", "Just a bit more work", "No change...", "Fizzy!", "Hot soup...? Down here?", "The usual, please"], refinery: ["Oil, check", "Fuel is ready", "What a smell", "No open flames!", "Temp OK, pressure OK", "Pipes look fine", "Flowing nicely today", "Don't spill it"], hcS: ["Welcome!", "Restocking!", "Do you have a points card?", "This register, please", "Freshly dug, just in", "Carts are over there"], powerS: ["Output OK", "Turbine running fine", "How much fuel is left?", "Saving on power bills", "Hmmmm...", "Gauges OK"], hc: ["Maybe I'll build a shelf", "Freshly dug? What does that mean?", "Is this from the factory over there?", "Ten bricks, please", "Where are the carts?", "Cement is heavy...", "DIY day", "Do you have a points card?", "What a bargain!", "I just need one screw"] }, elevOne: 'Only one elevator shaft (extend the current one up or down)', cellLook: 'Underground', otherMix: 'other', fewMix: 'trace', mixLine: (p, n) => `Contents: ${p}`, hDepth: 'Where resources appear', dAlways: 'From the start', dBelow: n => `Below bedrock ${n}`, dWell: 'Hot springs may appear below bedrock 3, oil below bedrock 4. (1 cell = 3m; bedrock 0 at 15m, then every 18m)', colTitle: 'Collection', col: { title: 'Collection', 'p:worker': 'Worker', 'p:boss': 'Boss', 'v:fork': 'Forklift', 'v:bossFork': "Boss's forklift", 'v:truck': 'Truck', 'b:office': 'Office', 'p:sec': 'Secretary', 'p:hr': 'HR staff', 'p:tech': 'Engineer', 'p:sales': 'Sales rep', 'p:guest': 'Customer', 'p:consult': 'Consultant', 'b:statue': 'Boss statue', 'p:bather': 'Hot spring guest', clothNm: ['red', 'blue', 'yellow', 'green', 'purple'], carNm: ['red', 'blue', 'yellow', 'green', 'white', 'black'], 'v:sedan': "Boss's black car", 'v:kei': "Boss's kei truck", 'v:guestCar': "Customer's car", 'x:plane': 'Airplane', 'x:birds': 'Flock of birds', 'x:stake': 'Land stake', 'x:rocket': 'Office rocket', 'w:hot': 'Hot spring source', 'w:oil': 'Oil well', unknown: '? (not seen yet)', hint: 'Tap for the name' }, bedBonus: (lv, n) => `Broke through bedrock ${lv}! ${n} bonus resources pour out of the drill`, coUnlock: (lv, n) => `Company level ${lv}: ${n} now available (some appear in the Lab)`, sellB: 'Sell', sellFork: 'Sell a forklift (half price)', sellTruck: 'Sell a truck (half price)', truckSellNo: 'No parked, empty truck to sell', consultLine: "Consultant: Let's cut labor costs.", consultMore: ["Consultant: Let's lose one more.", "Consultant: Do we need that position?", 'Consultant: Veterans first, goodbye.', 'Consultant: Still too many.'], techTired: ['My old injury aches', 'My back...', 'My shoulders...', 'My knees...'], hrDec: ['Year-end tax paperwork'], decoShort: { deco: 'Nearby workers tire less (5%)', dc_fan: 'Workers within 2 cells tire slightly less', dc_board: 'Machines & conveyors within 1 cell +10%' }, autoConvOpt: 'Auto conveyor', rocketOpt: 'Rocket parts on the office', secAdvOpt: 'Secretary tips', coLvMsg: 'You can raise the company level (tap to open the office)',
     adv: { jam: 'A conveyor is jammed. Add a worker or upgrade it?', buf: n => `Materials are piling up in the ${n}`, coUp: 'You can raise the company level',
       truck: 'Resources are piling up in the yard. Upgrade the truck?', fork: 'Resources are piling up on the surface. Buy more forklifts?',
       useRes: (a, b) => `${a} can be processed in the ${b}`, next: 'Next', none: 'No tips right now', ok: 'OK', truckDrv: 'The truck has no driver. Hire someone?', forkDrv: n => `${n} forklift(s) have no driver`, drillOff: 'A drill is switched off', drillCap: n => `To break bedrock ${n}, raise the company level and upgrade the drill`, drillUp: n => `Upgrade the drill to break bedrock ${n} sooner`, drillStuck: 'A drill cannot go on. Turn it?', machNo: n => `No one works the ${n} (it stops)`, machOut: n => `The ${n} output is blocked`, hire: 'You can afford to hire', capFull: 'Staff limit reached; raise the company level', price: n => `You can raise the ${n} price`, lab: 'Build a Lab (Build → Facilities)', resFree: n => `A lab room is free (${n} to research)`, auto: 'The Automation research keeps unstaffed machines moving a little', well: n => `The ${n} is not piped up`, tank: 'Hot water or oil is piling up; build a surface facility?', museum: 'You found a rarity; a museum can show it', tired: 'Many workers are resting; welfare research or company level speeds up breaks', tiredVend: 'Many workers are resting; a vending corner in a tunnel helps', newMach: n => `The ${n} is not placed yet`, rich: 'You have money to spare; upgrade or research?' }, on: 'On', off: 'Off',
@@ -688,7 +689,7 @@ const TXT = {
 // ---- v0.40〜で増えた言葉（足りない言葉は、漢字の言葉をそのまま使う） ----
 const TXT_ADD = {
   kanji: {
-    facOpenOn: '営業中', facOpenWait: '準備中（満タンで開店）',
+    vendHit: '当たった！', followB: 'ついていく', followOn: 'ついていきます（画面をなぞると終わり）', workerName: '作業員', workerInfo: n => `体力 ${n}%`, statueDesc: '社長像：会社の顔。金色に光っている。……うつくしい', bossPoke1: ['なんかふとったかも', 'うーん', 'ん？', 'おつかれ'], bossPoke2: '連打が好き？', bossPoke3: 'いたいいたい', facOpenOn: '営業中', facOpenWait: '準備中（満タンで開店）',
     wellMix: '別の液体のパイプとつながっているので、流れていません（この湧き口は、別のパイプで施設へ）',
     officeLv: '会社', hOffice: n => `会社をレベル${n}に`, needLab: '研究所が必要です（会社レベル1で建てられます）',
     forkMax: (n, m) => `${n}/${m}台（会社のレベルで増える）`, forkFull: 'これ以上は置けません（会社のレベルで増える）',
@@ -764,7 +765,7 @@ const TXT_ADD = {
       trip: ['最高の社員旅行', '社員旅行の計画が始まります。必要な材料を事務所倉庫に集めましょう。社長が自分でヤードから運びます。事務所の真下まで地下からコンベアをつないでも運び込めます。'],
       build: ['建造', '事務所を、宇宙へ行ける形に作り直します。'], depart: ['出発', '事務所に「出発」ボタンができます。'],
       conne: ['コネ採用', '雇える人数が増えます（1段ごとに+10%・最低+2人。最大200人）。'],
-      treasure: ['人間国宝見学', '作業員の経験がたまる速さが上がります（1段ごとに+25%）。'], statue: ['社長像', '事務所の前に、自分の銅像を建てたいと言い出した。'], forkLic: ['フォークリフト免許', 'みんなでフォークリフトの免許を取りに行きます。フォークリフトが少し速くなります（+5%）。'], consult: ['コンサルタント契約', 'コンサルタントが、経営に有益なアドバイスをくれます。'], garden: ['屋上庭園', '事務所の屋上が森に。休憩が少し速くなります。虫も増えます。'],
+      treasure: ['人間国宝見学', '作業員の経験がたまる速さが上がります（1段ごとに+25%）。'], statue: ['社長像', '事務所の前に、自分の銅像を建てたいと言い出した。'], forkLic: ['フォークリフト免許', 'みんなでフォークリフトの免許を取りに行きます。フォークリフトが少し速くなります（+5%）。'], consult: ['コンサルタント契約', 'コンサルタントが、経営に有益なアドバイスをくれます。'], techPlus: ['技術部増員', '技術部が、1か月に6か所まで強化できるようになります（研究前は3か所）。'], garden: ['屋上庭園', '事務所の屋上が森に。休憩が少し速くなります。虫も増えます。'],
       vein: ['鉱脈探知', '地面の中の鉱脈が、灰色の粒で見えるようになります（掘り始めると資源の色に）。珍しい物（化石・埴輪など）も出やすくなります（1段ごとに+25%）。'], labRoom: ['研究室の増室', '研究室が1つ増え、同時に研究できる数が増えます（最大4室）。研究所にいる研究員の数だけ、並んで進みます。'], land: ['土地買収', '自分の土地が左右に1マスずつ広がります（研究するごとに高くなる）。'], digLv: ['掘削レベル', '硬い岩盤（10mにLv1、その後は10mごと）を1段ずつ破れるようになります（Lv0は会社レベル1で破れる）。'] },
     deal: { land: ['地上げ', '土地買収のレベルが1つ上がります（左右に1マスずつ広がる）。', '地上げ'] },
     dealMax: '上限です',
@@ -772,7 +773,7 @@ const TXT_ADD = {
     help7: ['石油と温泉', '岩盤3より深い所では、掘り抜くと温泉が湧くことがあります（岩盤4より深いと石油も）。湧き口の上には何も置けません。湧き口はパイプラインでつなぎ、地下1段目まで届くと地上のタンクにたまります。\n地上には温泉（お客さんが車で来る）・発電所（地熱か石油で売電）・製油所（石油から燃料）を建てられます。地上の施設は作業員がいないととても遅くなります。土地が足りなければ、研究「土地買収」で左右に広げられます。'],
   },
   hira: {
-    facOpenOn: 'えいぎょう ちゅう', facOpenWait: 'じゅんび ちゅう（まんたんで かいてん）',
+    vendHit: 'あたった！', followB: 'ついていく', followOn: 'ついていきます（がめんを なぞると おわり）', workerName: 'さぎょういん', workerInfo: n => `たいりょく ${n}%`, statueDesc: 'しゃちょうぞう：かいしゃの かお。きんいろに ひかっている。……うつくしい', bossPoke1: ['なんか ふとったかも', 'うーん', 'ん？', 'おつかれ'], bossPoke2: 'れんだが すき？', bossPoke3: 'いたい いたい', facOpenOn: 'えいぎょう ちゅう', facOpenWait: 'じゅんび ちゅう（まんたんで かいてん）',
     wellMix: 'べつの えきたいの パイプと つながっているので、ながれていません（この わきぐちは、べつの パイプで しせつへ）',
     toolDesc: { dc_flag: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_sign: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_plant: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_bench: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_photo: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_ore: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_cart: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_elight: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_ladder: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_fence: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_fan: 'まわり 2マスで はたらく さぎょういんの たいりょくが、ほんの すこし へりにくく なります（せつび）。', drill: 'じめんを ほる ドリル。かたい じめんだと おそく なる。', fdrill: 'ふつうの ドリルより はやい。', adrill: 'ぶつかると じぶんで むきを かえる ドリル。', conv: 'しげんを はこびます。なぞって つづけて おけます。',
       sort: 'えらんだ しげんだけを よこへ だします。', sort2: 'えらんだ ものを Aぐち（ひだり）と Bぐち（みぎ）に ふりわけます。ほかは まっすぐ。', tee: 'まんなかで ひだりと みぎに ふりわけます。', cross: '2つの ながれを こうさ させます。', tri: 'まっすぐ・ひだり・みぎに、じゅんばんに おなじだけ わけます。', branch: 'まっすぐと よこに、じゅんばんに おなじだけ わけます（よこは ひだりか みぎを えらべます）。', pipe: 'わきぐちと ちじょうの しせつを つなぎます（ほってある マスなら なんの うえにも）。', pipex: 'たてと よこの くだを、つながずに こうさ させます。', elev: 'さぎょういん まちにまった いどうの せつび。のっている ときは つかれません。（ほかの ものの うえにも おけます）' },
@@ -825,7 +826,7 @@ const TXT_ADD = {
       build: ['ロケットづくり', 'じむしょを、うちゅうへ いける かたちに つくりなおします。'], depart: ['しゅっぱつ', 'じむしょに「しゅっぱつ」ボタンが できます。'],
       conne: ['コネ さいよう', 'やとえる にんずうが ふえます（さいだい 200にん）。'],
       treasure: ['にんげん こくほう けんがく', 'さぎょういんの けいけんが はやく たまります。'], forkLic: ['フォークリフト めんきょ', 'みんなで フォークリフトの めんきょを とりに いきます。フォークリフトが すこし はやく なります。'], consult: ['コンサルタント けいやく', 'コンサルタントが、けいえいに やくだつ アドバイスを くれます。'], statue: ['しゃちょうぞう', 'じむしょの まえに、しゃちょうの どうぞうが たちます。'],
-      garden: ['おくじょう ていえん', 'じむしょの おくじょうが もりに。きゅうけいが すこし はやく なります。'],
+      techPlus: ['ぎじゅつぶ ぞういん', 'ぎじゅつぶが、1かげつに 6かしょまで きょうか できるように なります（まえは 3かしょ）。'], garden: ['おくじょう ていえん', 'じむしょの おくじょうが もりに。きゅうけいが すこし はやく なります。'],
       truck2: ['トラック ぞうしゃ', 'トラックが 1だい ふえます。'] },
     bossName: lv => `しゃちょう（あなた）　Lv${lv}`, bossDesc: 'きゅうりょう 0。やとえる にんずうには かぞえません。かいしゃが おおきく なると…すこしずつ からだが おおきく なります。ボタンで、げんばで はたらくか じむしょに いるかを きりかえます。',
     bossOn: 'げんばで さぎょう', bossOff: 'じむしょに いる', bossLock: 'かいしゃ レベル1で えらべます',
@@ -851,7 +852,7 @@ const TXT_ADD = {
     help7: ['せきゆと おんせん', 'がんばん3より ふかい ところでは、ほりぬくと おんせんが わくことが あります（がんばん4より ふかいと せきゆも）。わきぐちの うえには なにも おけません。わきぐちから パイプを、つかう しせつの まっした（ちか1だんめ）まで つなぐと、しせつに ながれます。パイプは ほってある ますなら、コンベアや きかいの うえにも おけます。1ぽんの くだには、おゆか せきゆの どちらかだけ。\nちじょうには おんせん・はつでんしょ・せいゆじょを たてられます。とちが たりなければ、けんきゅう「とちを かう」で ひろげられます。'],
   },
   en: {
-    facOpenOn: 'Open', facOpenWait: 'Preparing (opens when full)',
+    vendHit: 'A winner!', followB: 'Follow', followOn: 'Following (drag the screen to stop)', workerName: 'Worker', workerInfo: n => `Stamina ${n}%`, statueDesc: 'Boss statue: the face of the company. Shining gold. ...Beautiful.', bossPoke1: ['Did I gain weight?', 'Hmm', 'Hm?', 'Good work'], bossPoke2: 'You like tapping?', bossPoke3: 'Ow, ow', facOpenOn: 'Open', facOpenWait: 'Preparing (opens when full)',
     wellMix: 'Joined to a pipe carrying the other liquid, so nothing flows from here (give this source its own pipe)',
     officeLv: 'Company', hOffice: n => `Company upgraded to level ${n}`, needLab: 'You need a Lab (available at company level 1)',
     forkMax: (n, m) => `${n}/${m} (more with company level)`, forkFull: 'No more forklifts (raise the company level)',
@@ -927,7 +928,7 @@ const TXT_ADD = {
       trip: ['The best company trip', 'Planning starts. Collect the materials in the office storeroom. The boss carries them from the yard; a conveyor coming up right under the office also delivers.'],
       build: ['Construction', 'Rebuilds the office into something that can reach space.'], depart: ['Departure', 'Adds a Depart button to the office.'],
       conne: ['Connections', 'More staff you can hire (+10% per level, at least +2; up to 200).'],
-      treasure: ['Master craftsman tour', 'Workers gain experience faster (+25% per level).'], forkLic: ['Forklift license', 'Everyone goes to get a forklift license. Forklifts get a little faster (+5%).'], consult: ['Consultant contract', 'A consultant gives you valuable management advice.'], statue: ['Boss statue', 'A bronze statue of the boss stands at the entrance.'], garden: ['Rooftop garden', 'A forest on the office roof. Rest is a little faster.'],
+      treasure: ['Master craftsman tour', 'Workers gain experience faster (+25% per level).'], forkLic: ['Forklift license', 'Everyone goes to get a forklift license. Forklifts get a little faster (+5%).'], consult: ['Consultant contract', 'A consultant gives you valuable management advice.'], statue: ['Boss statue', 'A bronze statue of the boss stands at the entrance.'], techPlus: ['More engineers', 'The engineering team can upgrade up to 6 things a month (3 before).'], garden: ['Rooftop garden', 'A forest on the office roof. Rest is a little faster.'],
       vein: ['Vein finder', 'Ore veins underground show as grey specks (in colour once you dig into them). Rare finds (fossils, haniwa...) also appear more often (+25% per level).'], labRoom: ['Extra lab room', 'Adds a lab room so more research can run at once (up to 4). Each research needs its own researcher in the Lab.'], land: ['Land purchase', 'Your land grows by 1 cell on each side (each purchase costs more).'], digLv: ['Dig level', 'Break hard bedrock (Lv1 at 10m, then every 10m), one layer per level (Lv0 breaks at company level 1).'] },
     deal: { land: ['Land deal', 'Raises Land purchase by one level (1 cell wider on each side).', 'Land'] },
     dealMax: 'Maxed',
@@ -1222,6 +1223,8 @@ function addBoss() { const w = addWorker(0); w.boss = true; w.stamina = maxStami
 const bossOf = () => S.workers.find(w => w.boss);
 const bossFatTarget = () => Math.min(1.2, BAL.bossFatPer * S.office.lv);                  // 会社レベルごとに13%ずつ横に（目標）
 function updateBoss(dt) {
+  const b0 = bossOf(), onSite = !!(b0 && S.bossWork && (b0.state === 'work' || b0.state === 'toWork' || b0.state === 'drive'));
+  if (onSite) { S.bossFat = Math.max(0, (S.bossFat || 0) - dt * BAL.bossFatRate * 0.35); return; }   // v2.38：現場で働いている間は、ゆっくりやせる（太るより痩せる方が難しい）
   const t = bossFatTarget();
   S.bossFat = (S.bossFat || 0) + Math.sign(t - (S.bossFat || 0)) * Math.min(Math.abs(t - (S.bossFat || 0)), dt * BAL.bossFatRate);   // 1分で0.6%ずつ（あれ？太ってない？）
 }
@@ -1350,10 +1353,10 @@ const SK_STAGE = { speed: [3, 7, 9], welfare: [3, 7], hr: [4, 7], beltMax: [8, 9
 // v1.04：会社レベル（画面の数字）で出る物。機械・道具は研究なしで使えるようになり、ほかは研究に出る
 // 重要度の順に並べ、Lv2〜15に2つずつ（岩盤kの下の資源が出る会社レベルに、その資源の機械を合わせる）
 const CO_UNLOCK = { 'sk:drillAuto': 0,   // v2.37：1レベルで「すぐ置ける物」2つ・研究2つまで（段ごとの研究も1つと数える）。会社Lv6までは加工機械は1つずつ。全部そろうのは会社Lv23
-  'm:adit': 2, 'sk:autoHire': 2,
+  'm:crusher': 2, 'sk:autoHire': 2,
   'm:smelter': 3, 't:vend': 3, 'sk:away': 3, 'sk:hr': 3,
   'm:sieve': 4, 't:tee': 4, 'sk:bored': 4, 'sk:forkLic': 4,
-  'm:crusher': 5, 't:branch': 5, 'sk:secAdv': 5, 'batch': 5,
+  'm:adit': 5, 't:branch': 5, 'sk:secAdv': 5, 'batch': 5,
   'm:bagger': 6, 't:elev': 6, 'sk:autoUpg': 6, 'sk:land': 6,
   'm:roller': 7, 't:pipe': 7, 'sk:autoPrice': 7,
   'm:drawer': 8, 't:lamp': 8, 'sk:vein': 8,
@@ -1362,7 +1365,7 @@ const CO_UNLOCK = { 'sk:drillAuto': 0,   // v2.37：1レベルで「すぐ置け
   't:cross': 11, 'm:caster': 11, 'sk:conne': 11,
   't:fdrill': 12, 'm:metalwork': 12, 'f:hc': 12,
   'm:chem': 13, 'm:washer': 13, 'sk:consult': 13, 'sk:goldUp': 13,
-  'm:cutter': 14, 't:adrill': 14, 'sk:sortPlus': 14,
+  'm:cutter': 14, 't:adrill': 14, 'sk:sortPlus': 14, 'sk:techPlus': 14,
   'm:assembler': 15, 'f:refinery': 15,
   'sk:newTech': 16, 'sk:yardPlus': 16,
   'sk:sortPlus2': 17,
@@ -1899,7 +1902,7 @@ function autoDepts0() {
     if (staffN() < Math.min(offCap(S.office.lv), posts) && S.money > HIRE_FEE(hireLv()) * 3) { const n0 = staffN(); hire(); if (staffN() > n0) deptLog.hr++; }
   }
   if (S.techMon && S.techMon.m !== S.month) S.techMon = null;
-  if (sk('autoUpg') && o.autoUpg !== false && (!S.techMon || S.techMon.n < 3) && Math.random() < 0.3) {   // v0.98：月に3か所まで   // 技術部：気まぐれ。たまに、適当に選んだ物を、お金がかなりある時だけ強化
+  if (sk('autoUpg') && o.autoUpg !== false && (!S.techMon || S.techMon.n < (sk('techPlus') ? 6 : 3)) && Math.random() < 0.3) {   // v0.98：月に3か所まで   // 技術部：気まぐれ。たまに、適当に選んだ物を、お金がかなりある時だけ強化
     const ts = [...S.st.values()].filter(x => x.type === 'drill' || x.type === 'machine' || isBelt(x));
     const t = ts[Math.floor(Math.random() * ts.length)], c = t ? nextCost(t) : null;
     if (c !== null && S.money > c * 8) { levelUp(t); deptLog.tech++; S.techMon = { m: S.month, n: (S.techMon ? S.techMon.n : 0) + 1 }; const tk = findKey(t); if (tk >= 0) deptLog.techAt = { c: cOf(tk), r: rOf(tk), open: () => { if ([...S.st.values()].includes(t)) openPop(t); } }; }   // 最後に強化した物へ飛べる
@@ -3373,7 +3376,7 @@ function updateWorkers(dt) {
         w.vend.t += dt;
         if (w.vend.t >= 1) {
           w.stamina = Math.min(maxS, w.stamina + maxS * 0.25); earn(100, cOf(vk) + 0.5, rOf(vk) + 0.3);
-          if (!catchBusy && !autoBusy) bubble(w, tx().vendLine);
+          if (!catchBusy && !autoBusy) bubble(w, Math.random() < 0.03 ? tx().vendHit : tx().vendLine);   // v2.38：まれに当たり（効果は同じ）
           w.vend = null; w.state = 'idle'; w.lastLook = -9;
         }
         break;
@@ -3855,7 +3858,7 @@ function metrics() {
   cw = cv.clientWidth; ch = cv.clientHeight;
   hdrH = document.body.classList.contains('hideUI') ? 0 : ($('hdr').offsetHeight || 44);
   const base = Math.min(cw / COLS, 46);
-  cam.z = clamp(cam.z, Math.min(3, cw / (COLS * base)), 3);   // 縮小は、左右に空きが出ないところまで
+  cam.z = clamp(cam.z, Math.min(3, cw / (COLS * base)), 6);   // v2.38：拡大は6倍まで（ドット絵なので粗くても見られる）   // 縮小は、左右に空きが出ないところまで
   cp = base * cam.z;
   const worldW = COLS * cp;
   if (worldW <= cw) { offX = (cw - worldW) / 2; cam.x = 0; camLim.x0 = camLim.x1 = 0; }
@@ -3962,7 +3965,7 @@ function popCell() {
   if (!popTarget) return null;
   if (popTarget === 'truck') return { c: BED, r: YARD_R };
   if (popTarget.type === 'fork') return { c: popTarget.x - 0.5, r: YARD_R };
-  if (popTarget.type === 'digcell' || popTarget.type === 'item' || popTarget.type === 'pend' || popTarget.type === 'pick' || popTarget.type === 'elev' || popTarget.type === 'elevPlace' || popTarget.type === 'lid' || popTarget.type === 'lamp' || popTarget.type === 'pipe' || popTarget.type === 'deco') return { c: popTarget.c, r: popTarget.r };
+  if (popTarget.type === 'digcell' || popTarget.type === 'item' || popTarget.type === 'worker' || popTarget.type === 'pend' || popTarget.type === 'pick' || popTarget.type === 'elev' || popTarget.type === 'elevPlace' || popTarget.type === 'lid' || popTarget.type === 'lamp' || popTarget.type === 'pipe' || popTarget.type === 'deco') return { c: popTarget.c, r: popTarget.r };
   if (popTarget.type === 'fac') return { c: popTarget.c, r: YARD_R };
   const k = findKey(popTarget);
   return k < 0 ? null : { c: cOf(k), r: rOf(k) };
@@ -4002,6 +4005,15 @@ function buildPop() {
     $('popTitle').textContent = t.k === 'bag' && t.of ? `${T.items.bag}（${T.items[t.of]}）` : T.items[t.k];
     for (const id of ['popDirs', 'popFilterRow', 'popSideRow', 'popLevel', 'popLvUp', 'popRemove', 'popAction', 'popPrioRow']) $(id).hidden = true;
     $('popInfo').hidden = false; $('popInfo').innerText = itemInfo(t.k, t.of);
+    if (t.obj && S.items.includes(t.obj)) { const a = $('popAction'); a.hidden = false; a.disabled = false; a.classList.remove('active'); a.textContent = T.followB; }   // v2.38：この資源についていく
+    return;
+  }
+  if (t.type === 'worker') {   // v2.38：作業員（ついていく）
+    const w = t.w;
+    $('popTitle').textContent = `${T.workerName}　${T.lv(w.lv)}`;
+    for (const id of ['popDirs', 'popFilterRow', 'popSideRow', 'popLevel', 'popLvUp', 'popRemove', 'popPrioRow']) $(id).hidden = true;
+    $('popInfo').hidden = false; $('popInfo').innerText = T.workerInfo(Math.round(100 * w.stamina / Math.max(1, maxStamina(w))));
+    const a = $('popAction'); a.hidden = false; a.disabled = false; a.classList.remove('active'); a.textContent = T.followB;
     return;
   }
   if (t.type === 'fac' || t.type === 'well' || t.type === 'pipe') {   // 施設・湧き口・パイプ：説明と状態
@@ -4167,7 +4179,7 @@ function updatePop() {
   updateEject();
   { const t = popTarget, on = !!(t && t !== 'truck' && (t.type === 'sort' || (t.type === 'pend' && t.tid === 'sort')) && sk('sortPlus2'));   // 68：のみ／以外
     $('popInvRow').hidden = !on; if (on) document.querySelectorAll('#pop [data-pinv]').forEach(b => b.classList.toggle('active', (b.dataset.pinv === '1') === !!t.inv)); }
-  if (!popTarget || popTarget.type === 'digcell' || popTarget.type === 'item' || popTarget.type === 'pick' || popTarget.type === 'elev' || popTarget.type === 'elevPlace' || popTarget.type === 'lid' || popTarget.type === 'lamp' || popTarget.type === 'deco') return;   // v1.81：飾りも（前は説明がすぐ上書きされて消えた）
+  if (!popTarget || popTarget.type === 'digcell' || popTarget.type === 'item' || popTarget.type === 'worker' || popTarget.type === 'pick' || popTarget.type === 'elev' || popTarget.type === 'elevPlace' || popTarget.type === 'lid' || popTarget.type === 'lamp' || popTarget.type === 'deco') return;   // v1.81：飾りも（前は説明がすぐ上書きされて消えた）
   const t = popTarget, T = tx();
   if (t.type === 'pend') {
     document.querySelectorAll('#pop [data-pdir]').forEach(b => b.classList.toggle('active', b.dataset.pdir === t.dir));
@@ -4247,6 +4259,7 @@ $('popEject').addEventListener('click', () => { const t = popTarget; if (t && t.
 $('popLvUp').addEventListener('click', () => { if (popTarget) { levelUp(popTarget); updatePop(); updateUI(); } });
 document.querySelectorAll('#pop [data-pp]').forEach(b => b.addEventListener('click', () => { if (popTarget && popTarget !== 'truck') { popTarget.prio = +b.dataset.pp; updatePop(); } }));
 $('popAction').addEventListener('click', () => {
+  if (popTarget && (popTarget.type === 'item' || popTarget.type === 'worker')) { const o = popTarget.obj || popTarget.w; if (o) { followObj = o; say(tx().followOn, 2500); } closePop(); updateUI(); return; }   // v2.38：ついていく
   if (popTarget && popTarget.type === 'well') { const k = findKey(popTarget); if (k >= 0) { S.lids[k] = popTarget; S.st.delete(k); S.stVer++; } closePop(); updateUI(); return; }   // ふたをする
   if (popTarget && popTarget.type === 'lid') { const k = key(popTarget.c, popTarget.r); if (!S.st.has(k) && S.lids[k]) { S.st.set(k, S.lids[k]); delete S.lids[k]; S.stVer++; } closePop(); updateUI(); return; }   // ふたを外す
   if (popTarget && popTarget.type === 'digcell') { digAt(popTarget.c, popTarget.r); closePop(); updateUI(); return; }
@@ -4376,7 +4389,7 @@ function renderSub() {
     }
   } else if (openCat === 'infoCat') {
     const list = document.createElement('div'); list.className = 'types ipick';
-    for (const [id, name] of [['fin', T.finance], ['hist', T.history], ['cat', T.catalog]]) {
+    for (const [id, name] of [['fin', T.finance], ['hist', T.history], ['cat', T.catalog], ['rank', T.rankTab]]) {
       const b = document.createElement('button'); b.textContent = name;
       b.addEventListener('click', () => { openInfo(id); });
       list.append(b);
@@ -5091,7 +5104,7 @@ let infoTab = 'fin';
 function showInfoTab(id) {
   infoTab = id;
   document.querySelectorAll('[data-itab]').forEach(x => x.classList.toggle('active', x.dataset.itab === id));
-  $('infoFin').hidden = id !== 'fin'; $('infoHist').hidden = id !== 'hist'; $('infoCatl').hidden = id !== 'cat';
+  $('infoFin').hidden = id !== 'fin'; $('infoHist').hidden = id !== 'hist'; $('infoCatl').hidden = id !== 'cat'; $('infoRank').hidden = id !== 'rank';
   $('infoCatl').dataset.k = '';
   renderInfo();
 }
@@ -5141,6 +5154,21 @@ function renderHist() {
 function renderInfo() {
   if (infoTab === 'hist') { renderHist(); return; }
   if (infoTab === 'cat') { renderCatalog(); return; }
+  if (infoTab === 'rank') {   // v2.38：売れ筋（よく売れている物を単独に。絵つき。今年の多い順・下に去年）
+    const T = tx(), r = revYear(), box = $('infoRank'); box.innerHTML = '';
+    const ks = [...new Set([...Object.keys(r.cur), ...Object.keys(r.prev)])].sort((a, b) => ((r.cur[b] || 0) - (r.cur[a] || 0)) || ((r.prev[b] || 0) - (r.prev[a] || 0))).slice(0, 12);
+    const hd = document.createElement('div'); hd.className = 'ihead'; hd.textContent = T.rankT; box.append(hd);
+    if (!ks.length) { const n = document.createElement('div'); n.className = 'sub'; n.textContent = T.rankNone; box.append(n); return; }
+    ks.forEach((k, i) => {
+      const row = document.createElement('div'); row.className = 'rrow';
+      const no = document.createElement('span'); no.className = 'rno'; no.textContent = i + 1;
+      const c2 = document.createElement('canvas'); c2.width = c2.height = 32; c2.className = 'thumb'; const g = c2.getContext('2d'); g.imageSmoothingEnabled = false; const it = hcItem(k); try { g.drawImage(itemSprite(it.k, it.of), 0, 0, 32, 32); } catch (e) { }
+      const nm = document.createElement('span'); nm.className = 'rname'; nm.textContent = hcName(k) || k;
+      const v = document.createElement('span'); v.className = 'rval'; v.textContent = fmt(Math.round(r.cur[k] || 0)); const sm = document.createElement('small'); sm.textContent = T.prevM(fmt(Math.round(r.prev[k] || 0))); v.append(document.createElement('br'), sm);
+      row.append(no, c2, nm, v); box.append(row);
+    });
+    return;
+  }
   const T = tx(), R = T.infoRows, st = S.stats;
   const last = st.months[st.months.length - 1];
   const sts = [...S.st.values()];
@@ -5174,10 +5202,8 @@ function renderInfo() {
       [R.workers, `${S.workers.length}${T.unitP}（${S.workers.filter(w => w.state === 'work').length}）`],
       [R.yard, S.yard.length + T.unitK],
     ]],
-    [T.rankT, (() => {   // v2.23：よく売れている物（今年の多い順・同じなら去年。下に去年）
-      const r = revYear(), ks = [...new Set([...Object.keys(r.cur), ...Object.keys(r.prev)])].sort((a, b) => ((r.cur[b] || 0) - (r.cur[a] || 0)) || ((r.prev[b] || 0) - (r.prev[a] || 0))).slice(0, 8);
-      return ks.length ? ks.map(k => [hcName(k) || k, fmt(Math.round(r.cur[k] || 0)) + '\n' + T.prevM(fmt(Math.round(r.prev[k] || 0)))]) : [[T.rankNone, '-']];
-    })()],
+    // v2.38：よく売れている物は「売れ筋」へ移した
+
   ];
   const box = $('infoData'); box.innerHTML = '';
   const col2 = document.createElement('div'); col2.className = 'icol';   // 右の列：累計と現場
@@ -6530,6 +6556,15 @@ function drawOffice0() {
     const ph = (S.time % 7) / 7;   // 7秒に1回、0.8秒かけて出て消える
     if (ph < 0.12) { const a = Math.sin(ph / 0.12 * Math.PI) * 0.8, cx2 = sx + gw * 0.25, cy2 = sb - cell * 0.32, L = cell * 0.06, t2 = Math.max(1, cell * 0.015);
       ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = '#fff6c8'; ctx.fillRect(cx2 - L, cy2 - t2 / 2, L * 2, t2); ctx.fillRect(cx2 - t2 / 2, cy2 - L, t2, L * 2); ctx.restore(); }
+    // v2.38：社長が現場にいない時、たまに像を拭いている（90秒に12秒。タオルを持った手だけ2コマで振る）
+    const bz = bossOf();
+    if (bz && !S.bossWork && (S.time % 90) < 12) {
+      const bx = sx + gw * 0.5 + cell * 0.12, fr = Math.floor(S.time * 3) % 2;
+      drawWorkerSprite(bx, sb, cell * 0.36, 0, 1, true);
+      const u = Math.max(1, Math.round(cell * 0.03)), hx = bx - cell * 0.1 - (fr ? u * 2 : 0), hy = sb - cell * 0.22 - (fr ? u : 0);
+      ctx.fillStyle = '#f2d2b0'; ctx.fillRect(hx, hy, u * 2, u * 2);   // 手
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(hx - u * 2, hy - u, u * 2, u * 3);   // タオル（2ドット幅）
+    }
   }
   const boss = bossOf();
   const car = S.bossCar;
@@ -6545,7 +6580,7 @@ function drawOffice0() {
   if (boss && boss.state === 'off' && !S.bossCar && Math.floor(S.time / 30) !== S.carRoll) {   // 30秒に1回、ときどき出かける
     S.carRoll = Math.floor(S.time / 30); if (Math.random() < 0.25 && !catchBusy && !autoBusy) S.bossCar = { t0: S.time, kind: Math.random() < 0.5 ? 'sedan' : 'kei' };
   }
-  if (boss && boss.state === 'off' && !(S.bossCar && S.time - S.bossCar.t0 > 0.3)) {
+  if (boss && boss.state === 'off' && !(S.bossCar && S.time - S.bossCar.t0 > 0.3) && !(sk('statue') && (S.time % 90) < 12)) {   // v2.38：像を拭いている間は、ここには描かない
     const ph = Math.floor(S.time / 25) % 3;   // 25秒ごとに：屋上（2回）か、窓
     if (ph < 2) {   // 屋上をうろうろ
       const u = (Math.sin(S.time * 0.35 + ph) + 1) / 2, bx = x0 + w * (0.12 + u * 0.76);
@@ -7070,7 +7105,7 @@ function xAvoidMsg() {
 }
 // ---- 111 コレクション：画面で見た物が格子に並ぶ（まだの物は灰色の影絵・タップでぶるぶる） ----
 const colIds = () => [
-  'p:boss', 'p:worker', 'p:sec', 'p:hr', 'p:tech', 'p:sales', 'p:consult', 'p:guest_0', 'p:guest_1', 'p:guest', 'p:guest_3', 'p:guest_4', 'p:bather', 'v:fork', 'v:bossFork', 'v:truck', 'v:sedan', 'v:kei', 'v:guestCar_0', 'v:guestCar', 'v:guestCar_2', 'v:guestCar_3', 'v:guestCar_4', 'v:guestCar_5', 'x:plane', 'x:birds', 'x:stake', 'x:rocket', 'w:hot', 'w:oil', 'b:office', 'lab', ...FAC_IDS,
+  'p:boss', 'b:statue', 'p:worker', 'p:sec', 'p:hr', 'p:tech', 'p:sales', 'p:consult', 'p:guest_0', 'p:guest_1', 'p:guest', 'p:guest_3', 'p:guest_4', 'p:bather', 'v:fork', 'v:bossFork', 'v:truck', 'v:sedan', 'v:kei', 'v:guestCar_0', 'v:guestCar', 'v:guestCar_2', 'v:guestCar_3', 'v:guestCar_4', 'v:guestCar_5', 'x:plane', 'x:birds', 'x:stake', 'x:rocket', 'w:hot', 'w:oil', 'b:office', 'lab', ...FAC_IDS,
   'drill', 'fdrill', 'adrill', 'conv', 'sort', 'sort2', 'tee', 'branch', 'tri', 'cross', 'pipe', 'pipex', 'elev', 'lamp', 'vend', 'dc_fan', 'dc_board', ...DECO_IDS,
   ...MACHINE_ORDER.map(m => 'm:' + m), ...ITEM_ORDER.filter(k => k !== 'bag').map(k => 'i:' + k)];
 function colScan() {   // 見た物を覚える（なくなっても数える）
@@ -7079,6 +7114,7 @@ function colScan() {   // 見た物を覚える（なくなっても数える）
   if (secOn()) on('p:sec');
   if (sk('autoHire')) on('p:hr'); if (sk('autoUpg')) on('p:tech'); if (sk('autoPrice')) on('p:sales');
   if (sk('consult')) on('p:consult');   // v2.28：コンサル（v2.23で増えた人）
+  if (sk('statue')) on('b:statue');   // v2.38：社長像
   for (const car of S.cars || []) {   // v2.28：お客さんと車は色ごと
     const ci = CAR_COLS.indexOf(car.col); if (ci >= 0) on(ci === 1 ? 'v:guestCar' : 'v:guestCar_' + ci);
     if (car.gh === undefined) { car.gh = Math.floor(Math.random() * GUEST_HAIR.length); car.gc = Math.floor(Math.random() * GUEST_CLOTH.length); }
@@ -7124,6 +7160,11 @@ function colPic(id) {   // 48×48 の絵（ゲームの絵をそのまま使う�
       else if (id === 'v:guestCar' || id.startsWith('v:guestCar_')) { ctx.fillStyle = CAR_COLS[id === 'v:guestCar' ? 1 : +id.slice(11)]; ctx.fillRect(6, 24, 36, 10); ctx.fillRect(12, 16, 22, 9); ctx.fillStyle = '#bfe0f0'; ctx.fillRect(15, 18, 7, 6); ctx.fillRect(24, 18, 7, 6); ctx.fillStyle = '#2b2b2e'; ctx.beginPath(); ctx.arc(14, 36, 4, 0, 7); ctx.arc(34, 36, 4, 0, 7); ctx.fill(); }
       else if (id === 'x:plane') { ctx.fillStyle = '#5a626e'; ctx.fillRect(8, 22, 32, 4); ctx.fillRect(22, 14, 4, 20); ctx.fillRect(8, 18, 3, 6); }
       else if (id === 'x:birds') { ctx.strokeStyle = '#5a626e'; ctx.lineWidth = 2; for (const [bx, by] of [[14, 20], [26, 16], [34, 26], [20, 30]]) { ctx.beginPath(); ctx.moveTo(bx - 5, by - 3); ctx.lineTo(bx, by); ctx.lineTo(bx + 5, by - 3); ctx.stroke(); } }
+      else if (id === 'b:statue') {   // v2.38：社長像（台座つき・きらっと光る＋）
+        ctx.fillStyle = '#9a958d'; ctx.fillRect(12, 36, 24, 8); ctx.fillStyle = '#b5b0a6'; ctx.fillRect(12, 36, 24, 2);
+        ctx.drawImage(GOLD_BOSS, 12, 10, 24, 26);
+        ctx.fillStyle = '#fff6c8'; ctx.fillRect(34, 8, 8, 2); ctx.fillRect(37, 5, 2, 8);
+      }
       else if (id === 'x:stake') { ctx.fillStyle = '#7a5a3a'; ctx.fillRect(22, 10, 4, 32); ctx.fillStyle = '#5e4026'; ctx.fillRect(22, 10, 4, 3); }
       else if (id === 'x:rocket') { ctx.fillStyle = '#e8e2d8'; ctx.fillRect(18, 14, 12, 22); ctx.fillStyle = '#c0392b'; ctx.beginPath(); ctx.moveTo(16, 14); ctx.lineTo(24, 4); ctx.lineTo(32, 14); ctx.fill(); ctx.beginPath(); ctx.moveTo(18, 28); ctx.lineTo(12, 38); ctx.lineTo(18, 36); ctx.fill(); ctx.beginPath(); ctx.moveTo(30, 28); ctx.lineTo(36, 38); ctx.lineTo(30, 36); ctx.fill(); ctx.fillStyle = '#f0a040'; ctx.beginPath(); ctx.moveTo(20, 36); ctx.lineTo(24, 44); ctx.lineTo(28, 36); ctx.fill(); ctx.fillStyle = '#9fd0f0'; ctx.fillRect(22, 18, 4, 4); }
       else if (id === 'w:hot' || id === 'w:oil') { ctx.drawImage(sprite(id === 'w:oil' ? 'oilwell' : 'spring'), 0, 0, 48, 48); }
@@ -7355,11 +7396,25 @@ function tapPlace(p) {
 function local(e) { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
 function cellAtXY(x, y) { const wx = (x - offX) / cp + cam.x, wy = y / cp + cam.y; return { c: Math.floor(wx), r: Math.floor(wy), wx, wy }; }
 const stLabel = st => { const T = tx(); return st.type === 'machine' ? T.mach[st.m] : st.type === 'sort' ? T.sortTitle : st.type === 'well' ? T.wellName[st.kind] : st.type === 'pipe' ? T.pipe : T[st.tid || st.type] || st.type; };
+// v2.38：社長を押すと一言（続けて押すと「連打が好き？」「いたいいたい」）・社長像を押すと説明
+let bossPokeN = 0, bossPokeT = -1e9, followObj = null;
+function pokeAt(wx, wy) {
+  const T = tx();
+  if (sk('statue') && Math.abs(wx - (OFFICE_C + 0.846)) < 0.22 && wy > YARD_R + 0.5 && wy < YARD_R + 1.05) { say(T.statueDesc, 4500); return true; }
+  const b = bossOf();
+  if (b && b.state !== 'off' && Math.hypot(b.x - wx, b.y - wy) < 0.4) {
+    const now = performance.now(); bossPokeN = now - bossPokeT < 1500 ? bossPokeN + 1 : 1; bossPokeT = now;
+    bubble(b, bossPokeN >= 3 ? T.bossPoke3 : bossPokeN === 2 ? T.bossPoke2 : T.bossPoke1[Math.floor(Math.random() * T.bossPoke1.length)]);
+    return true;
+  }
+  return false;
+}
 function tapAt(p) {
   if (!S.tut && S.tut2 && S.tut2.step !== 'wait' && !$('tutNext').hidden && !tutInTarget(p.c, p.r)) { if (tutCell) tutShake(); tutPageNext(); return true; }   // v2.00：▼ が出ている時は、地図を押しても文字送り
   if (!tutCellOk(p.c, p.r)) { tutShake(); return true; }   // v1.90
   if (S.tut && tutTap(p)) return true;   // はじめの手順
   if (p.wx !== undefined && p.wy < YARD_R && skyTap(p.wx, p.wy)) return true;   // 19・20：空の鳥・飛行機
+  if (p.wx !== undefined && (tool === 'none' || tool === 'pan') && pokeAt(p.wx, p.wy)) return true;   // v2.38：社長・社長像を押す
   const truckT = p.r === YARD_R && p.c === BED && BED >= 0, offT = isOffice(p.c, p.r) || officeTap(p.c, p.r), labT = isLab(p.c, p.r);
   const openLab = () => { if (S.lab.built) togglePanel('skillPanel'); else say(tx().needLab); };
   if (tool !== 'none') {   // 道具を持っている時：撤去なら、そのまま撤去へ（メニューは開かない）
@@ -7374,10 +7429,11 @@ function tapAt(p) {
     if (labT) cands.push([T.labName, openLab]);
     const addKinds = (list, c0, r0) => {   // 資源は種類ごとにまとめる（数つき）
       const cnt = new Map();
-      for (const it of list) { const id = it.k + '|' + (it.of || ''); const e = cnt.get(id) || { k: it.k, of: it.of, n: 0 }; e.n++; cnt.set(id, e); }
-      for (const e of [...cnt.values()].sort((x, y) => y.n - x.n)) cands.push([(e.k === 'bag' && e.of ? `${T.items.bag}（${T.items[e.of]}）` : T.items[e.k]) + (e.n > 1 ? ` ×${e.n}` : ''), () => openPop({ type: 'item', k: e.k, of: e.of, c: c0, r: r0 })]);
+      for (const it of list) { const id = it.k + '|' + (it.of || ''); const e = cnt.get(id) || { k: it.k, of: it.of, n: 0, obj: it }; e.n++; cnt.set(id, e); }
+      for (const e of [...cnt.values()].sort((x, y) => y.n - x.n)) cands.push([(e.k === 'bag' && e.of ? `${T.items.bag}（${T.items[e.of]}）` : T.items[e.k]) + (e.n > 1 ? ` ×${e.n}` : ''), () => openPop({ type: 'item', k: e.k, of: e.of, c: c0, r: r0, obj: e.obj })]);
     };
     if (p.wx !== undefined) addKinds(S.items.filter(it => Math.hypot(it.x - p.wx, it.y - p.wy) < 0.4), p.c, p.r);   // 資源（動いている物）
+    if (p.wx !== undefined) { const w0 = S.workers.find(w => !w.boss && w.state !== 'off' && w.state !== 'rest' && Math.hypot(w.x - p.wx, w.y - p.wy) < 0.38); if (w0) cands.push([`${T.workerName}　${T.lv(w0.lv)}`, () => openPop({ type: 'worker', w: w0, c: p.c, r: p.r })]); }   // v2.38：作業員
     if (p.r === YARD_R && facAt(p.c)) { const f0 = facAt(p.c); cands.push([T.fac[f0.f], () => openPop(f0)]); }
     if (p.r === YARD_R) { const f = S.forks.find(o => Math.abs(o.x - (p.c + 0.5)) < 0.6); if (f) cands.push([T.forkName, () => openPop(f)]); }
     if (p.r === YARD_R && S.dock[p.c] && S.dock[p.c].length) addKinds(S.dock[p.c], p.c, p.r);   // 地上に出た資源の山：種類ごと
@@ -7469,7 +7525,7 @@ cv.addEventListener('pointermove', e => {
     gesture = { type: 'pan', sx: gesture.sx, sy: gesture.sy, cx: gesture.cx, cy: gesture.cy, moved: true, hadPop: true, tap: false };
   }
   if (gesture && gesture.type === 'pan') {
-    if (Math.abs(q.x - gesture.sx) + Math.abs(q.y - gesture.sy) > 8) gesture.moved = true;
+    if (Math.abs(q.x - gesture.sx) + Math.abs(q.y - gesture.sy) > 8) { gesture.moved = true; followObj = null; }   // v2.38：なぞったら、ついていくのをやめる
     if (!gesture.moved) return;   // 少し動いただけなら、まだタップ扱い（画面は動かさない）
     cam.x = gesture.cx - (q.x - gesture.sx) / cp;
     cam.y = gesture.cy - (q.y - gesture.sy) / cp;
@@ -8264,6 +8320,11 @@ function frame(now) {
   if (gap0 > AWAY_MIN * 1000 && !inTitle && !autoBusy && !document.hidden) { catchUp(Math.min(gap0 / 1000, awayLimit())); requestAnimationFrame(frame); return; }   // スリープ解除など
   if (noDraw || autoBusy) { requestAnimationFrame(frame); return; }   // 画面表示カット
   fpsTick(dt);
+  if (followObj) {   // v2.38：ついていく（資源が機械に入る・作業員がいなくなったら終わり）
+    const alive = followObj.boss !== undefined || followObj.stamina !== undefined ? S.workers.includes(followObj) : S.items.includes(followObj);
+    if (!alive || inTitle) followObj = null;
+    else { cam.x += (followObj.x - cw / cp / 2 - cam.x) * 0.15; cam.y += (followObj.y - ch / cp / 2 - cam.y) * 0.15; metrics(); }
+  }
   const sp = speeds(); if (speedIdx >= sp.length) speedIdx = sp.length - 1;
   if (running && !inTitle && !launchT && !adBusy && !(popTarget && !popLive(popTarget))) {   // v2.21：機械・ドリル・施設・自販機コーナーのメニューでは止めない（中の様子と数字がそのまま動く）   // 16：タップメニューを開いている間は止める（閉じると再開）   // 発進〜宇宙の間・広告の間（56）は、ゲームを止める
     const gdt = dt * sp[speedIdx] * (Date.now() < S.boost.speedUntil ? 10 : 1);
