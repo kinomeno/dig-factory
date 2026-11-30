@@ -1,11 +1,11 @@
-// ほりほり工場 / Dig Factory Tycoon v2.44（作業フォルダ名：採掘ゲーム）
+// ほりほり工場 / Dig Factory Tycoon v2.45（作業フォルダ名：採掘ゲーム）
 // 画面をマス目に割り、地形・設備を描く。資源だけは別レイヤーで、マスに縛られず自由に動く。
 // 横は固定の列数、縦（深さ）は無制限。拡大縮小・上下移動できる。
 // 地上の事務所から作業員がドリル・機械へ歩いて行って操作する。
 (() => {
 'use strict';
 
-const VERSION = '2.44';
+const VERSION = '2.45';
 const NOTE_URL = 'https://note.com/kinomeno/n/n8ecbf906a59a';   // 紹介記事
 const X_URL = '';   // キノメノのX（決まったら入れる。空の間はXのボタンを出さない）
 // テスト用の管理メニュー：実機テストのため、当面は公開版でも出す（キノメノ指示 2026-11-23）。
@@ -1265,7 +1265,7 @@ function newGame() {
     items: [],          // 資源レイヤー：{k, x, y, vy, lane, spd, ox, oy, tk, v?, of?}
     yard: [],           // ヤードに溜まった資源：{k, v?, of?, rx, ry}
     money: TUNE.startMoney,
-    truck: { lv: 0 }, fleet: [newTruck('here')],   // トラック（レベルは共通）
+    truck: { lv: 0 }, fleet: [Object.assign(newTruck('here'), { lv: 0 })],   // v2.45：はじめからはLv0（前は、まだ残っている前のゲームの車のレベルを受け継いでいた）   // トラック（レベルは共通）
     skills: {}, away2: 1, resN2: 1, researches: [], opts: { autoConv: true }, office: { lv: 0 }, adminFast: false,
     workers: [], wid: 0, month: 0, elev: {}, lamps: {}, decos: {}, vends: {}, lids: {}, veins: [], veinTo: 0, museum: {}, seen: {}, seenRes: {}, seenIt: { soil: 1 },
     lab: { type: 'lab', built: false, op: null },   // 研究所
