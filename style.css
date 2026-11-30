@@ -809,3 +809,20 @@ body.dash .panel.bottom, body.dash #subMenu { max-height: calc(100% - var(--mb, 
 .msg { top: var(--mb, calc(var(--hdr) + 40px)) !important; left: auto !important; right: 8px; transform: none !important; max-width: min(92vw, 460px); animation: msgIn .28s cubic-bezier(.2, 1.4, .4, 1); }
 @keyframes msgIn { 0% { transform: translateX(60px); opacity: 0; } 100% { transform: translateX(0); opacity: 1; } }
 #secAdv, #secAdvBub { z-index: 9 !important; }
+/* v2.40：ヤードのトラック一覧 */
+#popTrucks { display: flex; flex-direction: column; gap: 2px; }
+#popTrucks[hidden] { display: none; }
+#popTrucks .trow { display: flex; align-items: center; gap: 6px; padding: 4px 0; border-top: 1px solid var(--line, rgba(0,0,0,.08)); }
+#popTrucks .ttx { flex: 1; min-width: 0; }
+#popTrucks .tname { font-size: 12px; font-weight: 600; }
+#popTrucks .tst { font-size: 11px; color: var(--sub); }
+#popTrucks button { flex: none; font-size: 11px; padding: 3px 6px; }
+/* v2.40：横長で背の低い画面（itch.io の埋め込み 960×640 など）は、タイトルのボタンを上に詰めて、地面の事務所と重ならないように */
+@media (orientation: landscape) and (max-height: 720px) {
+  #title { padding-top: 4vh; }
+  #title .tsub { margin-bottom: 16px; }
+  #title .tmenu { gap: 7px; }
+  #title .tmenu button { padding: 8px; }
+  #title .tlang { margin-top: 10px; }
+  #title .tlinks { margin-top: 8px; }
+}

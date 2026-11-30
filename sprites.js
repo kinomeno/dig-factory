@@ -458,7 +458,8 @@ window.DF_SPRITES = {
    "...kkkkkkkkkk...",
    "................"
   ],
-  "hc": [
+  "shop": ["................","................","................","..kkkkkkkkkkkk..",".kEwEwEwEwEwEwk.",".keweweweweweek.","..kkkkkkkkkkkk..","..kssssssssssk..","..kskkkkkskkkk..","..kskNSnkskcck..","..kskNSnkskcck..","..kskkkkkskcck..","..ksssssskcyck..","..ksnNnSskcckk..","..ksssssskccck..","kkkkkkkkkkkkkkkk"],
+ "hc": [
    "................",
    "..kkkkkkkkkkkk..",
    "..kowwowwowwok..",
