@@ -1,11 +1,11 @@
-// ほりほり工場 / Dig Factory Tycoon v2.41（作業フォルダ名：採掘ゲーム）
+// ほりほり工場 / Dig Factory Tycoon v2.42（作業フォルダ名：採掘ゲーム）
 // 画面をマス目に割り、地形・設備を描く。資源だけは別レイヤーで、マスに縛られず自由に動く。
 // 横は固定の列数、縦（深さ）は無制限。拡大縮小・上下移動できる。
 // 地上の事務所から作業員がドリル・機械へ歩いて行って操作する。
 (() => {
 'use strict';
 
-const VERSION = '2.41';
+const VERSION = '2.42';
 const NOTE_URL = 'https://note.com/kinomeno/n/n8ecbf906a59a';   // 紹介記事
 const X_URL = '';   // キノメノのX（決まったら入れる。空の間はXのボタンを出さない）
 // テスト用の管理メニュー：実機テストのため、当面は公開版でも出す（キノメノ指示 2026-11-23）。
@@ -4346,7 +4346,7 @@ ${T.pw[g]} ${unit(lvVal(g, lv))}` + (cost !== null ? ` → ${unit(lvVal(g, lv + 
   if (t !== 'truck' && t.type === 'drill') { $('popAction').textContent = t.off ? T.drillOff : T.drillOn; $('popAction').classList.toggle('active', !t.off); }
   else $('popAction').classList.remove('active');
 }
-const popLive = t => !!t && t !== 'truck' && (t.type === 'machine' || t.type === 'drill' || t.type === 'fac' || (t.type === 'lamp' && !!(t.vend || (S.vends || {})[key(t.c, t.r)])));   // v2.21：時間を止めないメニュー（コンベア・資源・重なりの選択などは止める）
+const popLive = t => !!t && (t === 'truck' || t.type === 'truck' || t.type === 'machine' || t.type === 'drill' || t.type === 'fac' || (t.type === 'lamp' && !!(t.vend || (S.vends || {})[key(t.c, t.r)])));   // v2.21：時間を止めないメニュー（コンベア・資源・重なりの選択などは止める）。v2.42：ヤード（トラック）の窓も止めない（キノメノ）
 let popDragPos = null;   // v2.39：詳細の窓を動かした位置（閉じたら元へ）
 const moneyBot = () => { const b = $('moneyHud') && $('moneyHud').querySelector('b'), r = b && b.getBoundingClientRect(); return r && r.height && !document.body.classList.contains('hideUI') ? Math.round(r.bottom + 4) : hdrH + 4; };   // v2.39：資金の行の下（その下の情報は除く）
 function closePop() { popTarget = null; popDragPos = null; $('pop').hidden = true; if (cutBub && cutBub.kind === 'fac') { cutBub = null; $('cutBub').hidden = true; } }
