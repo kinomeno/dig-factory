@@ -1,11 +1,11 @@
-// ほりほり工場 / Dig Factory Tycoon v2.35（作業フォルダ名：採掘ゲーム）
+// ほりほり工場 / Dig Factory Tycoon v2.36（作業フォルダ名：採掘ゲーム）
 // 画面をマス目に割り、地形・設備を描く。資源だけは別レイヤーで、マスに縛られず自由に動く。
 // 横は固定の列数、縦（深さ）は無制限。拡大縮小・上下移動できる。
 // 地上の事務所から作業員がドリル・機械へ歩いて行って操作する。
 (() => {
 'use strict';
 
-const VERSION = '2.35';
+const VERSION = '2.36';
 const NOTE_URL = 'https://note.com/kinomeno/n/n8ecbf906a59a';   // 紹介記事
 const X_URL = '';   // キノメノのX（決まったら入れる。空の間はXのボタンを出さない）
 // テスト用の管理メニュー：実機テストのため、当面は公開版でも出す（キノメノ指示 2026-11-23）。
@@ -2423,18 +2423,26 @@ function updateItems(dt) {
       if (it.tk !== k) {
         const [dx, dy] = DIRS[s.dir];
         const along = dx ? (it.x - (c + 0.5)) * dx : (it.y - (r + 0.5)) * dy;
-        if (along >= 0) it.tk = k;
+        if (along >= 0) { it.tk = k; it.ts = 'side'; }
       }
-      if (it.tk === k) md = s.side === 'left' ? CCW[s.dir] : CW[s.dir];
+      if (it.tk === k) {   // v2.36：横の出口（機械）が受け取れない時は、まっすぐ進む（前は横で待ち続けていた）
+        const sdD = s.side === 'left' ? CCW[s.dir] : CW[s.dir];
+        if (it.ts !== 'fwd' && outBlocked(c, r, sdD, it) && !outBlocked(c, r, s.dir, it)) it.ts = 'fwd';
+        md = it.ts === 'fwd' ? s.dir : sdD;
+      }
     }
     if (s.type === 'sort2') {   // v2.23 両側振り分け：Aに選んだ物は左（A口）、Bに選んだ物は右（B口）、他はまっすぐ
       const sd = sort2Side(s, it.k);
       if (sd && it.tk !== k) {
         const [dx, dy] = DIRS[s.dir];
         const along = dx ? (it.x - (c + 0.5)) * dx : (it.y - (r + 0.5)) * dy;
-        if (along >= 0) it.tk = k;
+        if (along >= 0) { it.tk = k; it.ts = 'side'; }
       }
-      if (sd && it.tk === k) md = sd === 'a' ? CCW[s.dir] : CW[s.dir];
+      if (sd && it.tk === k) {   // v2.36：振り分け先が受け取れない時は、まっすぐ
+        const sdD = sd === 'a' ? CCW[s.dir] : CW[s.dir];
+        if (it.ts !== 'fwd' && outBlocked(c, r, sdD, it) && !outBlocked(c, r, s.dir, it)) it.ts = 'fwd';
+        md = it.ts === 'fwd' ? s.dir : sdD;
+      }
     }
     const [dx, dy] = DIRS[md];
     if (dx !== 0) it.y = approach(it.y, r + 0.5 + it.lane, v * 0.6);
@@ -4239,7 +4247,7 @@ $('popRemove').addEventListener('click', () => {
   };
   if (t.type !== 'fac' && t.type !== 'elev' && t.type !== 'lamp' && isLineLike(t)) doRm(); else askConfirm(tx().removeQ, doRm);   // コンベア以外は尋ねる
 });
-$('popClose').addEventListener('click', closePop);
+onTap($('popClose'), closePop);
 
 // ---- 下のメニュー：設置（ドリル・コンベア・機械）／施設／スキル／強化／工事（掘削・撤去） ----
 let menuOpen = false, openCat = null, openGrp = null;
@@ -4654,14 +4662,22 @@ function renderPanel(id) {
   if (id === 'colPanel') { renderCol(); return; }
   if (id === 'powerPanel') {
     const box0 = $('powerItems'); box0.innerHTML = '';
-    let box = foldSec(box0, 'pCo', T.secCo, 'powerPanel', true);   // 101：見出しで畳める
+    // v2.36：種類ごとに分ける（上の切り替えで1つずつ。情報メニューのように）。案内の間は会社
+    const roots0 = ROOT_ORDER.filter(r => S.sold && S.sold['@' + r]);
+    const ptabs = [['co', T.secCo], ['veh', T.secVeh]]; if (S.unlock.batch) ptabs.push(['batch', T.secBatch]); if (roots0.length) ptabs.push(['price', T.priceSec]);
+    S.opts = S.opts || {}; let pt = S.tut2 || S.tut ? 'co' : S.opts.pTab; if (!ptabs.some(t => t[0] === pt)) pt = 'co';
+    { const bar = document.createElement('div'); bar.className = 'ptabs';
+      for (const [k, lb] of ptabs) { const b = document.createElement('button'); b.textContent = lb; b.className = k === pt ? 'on' : ''; b.addEventListener('click', () => { S.opts.pTab = k; renderPanel('powerPanel'); }); bar.append(b); }
+      box0.append(bar); }
+    const psec = k => { const b = document.createElement('div'); if (k === pt) box0.append(b); return b; };   // 選んでいない種類は作るだけで出さない
+    let box = psec('co');
     {   // 会社レベル（事務所をタップした時と同じ）
       const ol = S.office.lv;
       let ob;
       ob = costBtn(T.levelUp, offCost(ol), () => { officeUp(); renderPanel('powerPanel'); updateUI(); });
       box.append(rowEl(`${T.companyLv}　${T.lv(ol)}`, `${T.capP(offCap(ol))}・${T.forksMax(offForks(ol))}`, ob));
     }
-    box = foldSec(box0, 'pVeh', T.secVeh, 'powerPanel', true);
+    box = psec('veh');
     // フォークリフト購入（台数の上限は会社のレベル）
     const fn = S.forks.length, fm = forkMax();
     let fb;
@@ -4675,7 +4691,7 @@ function renderPanel(id) {
       if (S.fleet.length > 1) { const sb = document.createElement('button'); sb.textContent = `${T.sellB} +${fmt(truckSellVal())}`; sb.addEventListener('click', () => { sellTruck(); renderPanel('powerPanel'); updateUI(); }); box.append(rowEl(T.sellTruck, '', sb)); }   // v2.23
     }
     for (const g of ['truck', 'drill', 'belt', 'machine', 'fork']) {
-      if (g === 'drill') { if (!S.unlock.batch) break; box = foldSec(box0, 'pBatch', T.secBatch, 'powerPanel', true); }
+      if (g === 'drill') { if (!S.unlock.batch) break; box = psec('batch'); }
       if (g !== 'truck' && !S.unlock.batch) continue;
       const ts = groupTargets(g), stp = batchStep(g), total = batchCost(g), first = stp.length ? nextCost(stp[0]) : 0;   // v2.25：この1段の値段（足りなくても、足りる分だけ上がる）
       const name = g === 'truck' ? `${T.grp.truck}　${T.lv(S.truck.lv)}` : T.allUp(T.grp[g], ts.length);
@@ -4688,7 +4704,7 @@ function renderPanel(id) {
     // 売値アップ：売ったことのある資源だけ。加工した物にも同じ倍率が掛かる
     const roots = ROOT_ORDER.filter(r => S.sold && S.sold['@' + r]);
     if (roots.length) {
-      box = foldSec(box0, 'pPrice', T.priceSec, 'powerPanel', true);
+      box = psec('price');
       const nt = document.createElement('div'); nt.className = 'sub'; nt.textContent = T.priceNote; box.append(nt);
       for (const r of roots) {
         const prods = ITEM_ORDER.filter(k => k !== r && ROOT[k] === r && S.sold[k]).map(k => T.items[k]).join('・');
@@ -4787,7 +4803,8 @@ function renderPanel(id) {
       const list = ids.filter(id => S.opts.resAll ? (resAvail(id) || resDef(id).done || (id.startsWith('sk:') && sk(id.slice(3)) > 0)) && !isGrant(id) && !['sk:dragPlus', 'sk:truck2', 'sk:digLv', 'sk:beltMax'].includes(id)
         : resAvail(id) && !resDef(id).done);
       if (!list.length) return;
-      list.sort((a2, b2) => coNeedOf(a2) - coNeedOf(b2));   // 101：出る会社レベルの順
+      const costOf = id2 => { const d2 = resDef(id2); return d2.done ? Infinity : (+d2.cost || 0); };
+      list.sort((a2, b2) => costOf(a2) - costOf(b2) || coNeedOf(a2) - coNeedOf(b2));   // v2.36：安い順（終わった物は後ろ）。同じ値段なら出る会社レベルの順
       const body = foldSec(box0, 'r' + title, title, 'skillPanel', true);   // 101：見出しで畳める
       for (const id of list) {
         const d = resDef(id);
@@ -4852,7 +4869,7 @@ function renderPanel(id) {
     add(A.month, () => { S.time = (Math.floor(S.time / TUNE.month) + 1) * TUNE.month; updateMonth(); });
     add(A.fast, () => { S.adminFast = true; speedIdx = speeds().length - 1; });
     add(A.clear, () => { S.reveal = !S.reveal; });
-    add(A.allSk, () => { for (const sid of SKILL_ORDER) while (sk(sid) < Math.min(SKILLS[sid].max, 10)) gainSkill(sid); for (const m of MACHINE_ORDER) S.unlock[m] = true; S.unlock.batch = true; if (!S.lab.built) { S.office.lv = Math.max(1, S.office.lv); const c = [...Array(COLS).keys()].find(surfaceFree); S.lab.built = true; S.lab.c = c; } });
+    add(A.allSk, () => { for (const sid of SKILL_ORDER) { const mx = SKILLS[sid].max; const lim = mx < 99 ? mx : 10; let g2 = 0; while (sk(sid) < lim && g2++ < 200) gainSkill(sid); } for (const m of MACHINE_ORDER) S.unlock[m] = true; for (const t of Object.keys(RESEARCH_TOOL)) S.unlock[t] = true; for (const f of Object.keys(RESEARCH_FAC)) S.unlock[f] = true; S.unlock.batch = true; /* v2.36：上限のある物は上限まで（放置時間12段など）・道具と施設も（最後の目標の条件に届くように） */ if (sk('trip') && !S.trip) S.trip = { got: {} }; if (S.trip) for (const k2 of Object.keys(TRIP_NEED)) S.trip.got[k2] = Math.max(S.trip.got[k2] || 0, TRIP_NEED[k2]); /* v2.36：社員旅行の記録も作る（研究を終えた時にだけ作られ、無いと出発のボタンが出なかった） */ if (!S.lab.built) { S.office.lv = Math.max(1, S.office.lv); const c = [...Array(COLS).keys()].find(surfaceFree); S.lab.built = true; S.lab.c = c; } });
     add(A.finRes, () => { for (const r of S.researches) r.t = r.total; });
     add(A.tune, () => { togglePanel('tune'); });
     add('釣り合い調整（全部の数字）', () => { closePanels(); openBalance(); });
@@ -6806,7 +6823,16 @@ function drawTruckAt(col) {
 }
 // ---- 画面の数字・ボタン ----
 const pxOf = b => { const q = b.dataset.px; return q.startsWith('#') ? document.querySelector(q) : $(q); };
-document.querySelectorAll('#dash [data-px]').forEach(b => b.addEventListener('click', () => {
+// v2.36：指を離した時に反応する（iPhone でクリックが取り消されて「何度か押さないと反応しない」ことがあった）。キーボードなどのクリックも受ける（二重には動かない）
+function onTap(el, fn) {
+  let sx = 0, sy = 0, st = 0, down = false, fired = -1e9;
+  el.addEventListener('pointerdown', e => { down = true; sx = e.clientX; sy = e.clientY; st = performance.now(); });
+  el.addEventListener('pointerup', e => { if (!down) return; down = false; if (Math.hypot(e.clientX - sx, e.clientY - sy) < 18 && performance.now() - st < 1200) { fired = performance.now(); fn(e); } });
+  el.addEventListener('pointercancel', () => { down = false; });
+  el.addEventListener('click', e => { if (performance.now() - fired < 700) return; fn(e); });
+}
+document.querySelectorAll('#dash .dtab').forEach(b => { const v = document.createElement('s'); v.className = 'dv'; v.setAttribute('aria-hidden', 'true'); b.append(v); });   // 開いているタブに「∨」（押せば畳める）
+document.querySelectorAll('#dash [data-px]').forEach(b => onTap(b, () => {
   // 引き出しは1つだけ：パネルのタブを押したら、設置などの引き出しは閉じる（逆は元のボタンが閉じる）
   const k = b.dataset.open;
   if (tool !== 'none' && tool !== 'pan') { tool = 'none'; closePop(); }   // メニューを開くと、道具の選択は外れる
@@ -6817,7 +6843,7 @@ document.querySelectorAll('#dash [data-px]').forEach(b => b.addEventListener('cl
   updateUI();
 }));
 function closeDrawers() { openCat = null; renderSub(); closePanels(); closePop(); $('info').hidden = true; updateUI(); }
-$('dClose').addEventListener('click', closeDrawers);
+onTap($('dClose'), closeDrawers);
 function applyDash() {
   document.body.classList.toggle('dash', dashOn);
   const inf = $('info');
@@ -6874,7 +6900,7 @@ function syncDash() {
   }
   const dc = $('dClose');   // 引き出しを閉じる「×」（右上）
   dc.hidden = hd.hidden;
-  if (!dc.hidden) { dc.style.top = (drawer.offsetTop - 24) + 'px'; dc.style.right = 'auto'; dc.style.left = (drawer.offsetLeft + drawer.offsetWidth - dc.offsetWidth - 8) + 'px'; }
+  if (!dc.hidden) { dc.style.top = (drawer.offsetTop - dc.offsetHeight) + 'px'; dc.style.right = 'auto'; dc.style.left = (drawer.offsetLeft + drawer.offsetWidth - dc.offsetWidth - 8) + 'px'; }
 }
 // メッセージをタップ：関係する所へ画面を動かし、そのメニューを開く
 function jumpTo(at) {
@@ -7543,8 +7569,8 @@ function setFold(f) {
   $('unfoldBtn').hidden = !f;
   fitHeader(); resize(); updateUI();
 }
-$('foldBtn').addEventListener('click', () => setFold(true));
-$('unfoldBtn').addEventListener('click', () => setFold(false));
+onTap($('foldBtn'), () => setFold(true));
+onTap($('unfoldBtn'), () => setFold(false));
 setInterval(fitHeader, 1000);   // 資金の桁が増えたときも
 requestAnimationFrame(fitHeader);
 

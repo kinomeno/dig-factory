@@ -780,3 +780,17 @@ body.noTrade [data-open="tradePanel"], body.noTrade #tradeBtn, body.noTrade #tra
 body.tutSkipOn #unlockCard { top: calc(var(--hdr) + 40px) !important; transform: translateX(-50%) !important; max-height: calc(100vh - var(--hdr) - 130px); }
 /* v2.35：スマホのブラウザは下にURL欄がある。100vh はそれを含んだ高さなので、見えている高さ（dvh）で下のタブ＋すき間の上までにおさめる（中はスクロール） */
 body.tutSkipOn #unlockCard { max-height: calc(100dvh - var(--hdr) - 40px - var(--dash) - 24px); }
+
+/* v2.36：下のメニューを畳む「∨」を押しやすく（iPhone で反応が悪かった）。開いているタブにも「∨」を重ねる（幅は変えない） */
+#dClose { width: 60px !important; height: 34px !important; color: #6b6a70 !important; }
+#dash .dtab, #dClose, #hdr button, #foldBtn, #unfoldBtn { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+#dash .dtab .dv { display: none; }
+#dash .dtab.open .dv { display: block; position: absolute; right: 9px; top: 7px; width: 8px; height: 8px; border-right: 2px solid var(--accent); border-bottom: 2px solid var(--accent); transform: rotate(45deg); pointer-events: none; }
+#hdr .fold { min-width: 40px; min-height: 34px; }
+/* v2.36：機械・施設などの詳細と、窓の「✕」：見た目はそのまま、押せる範囲だけ広げる（指の幅くらい） */
+#popClose, .panel > .head .x { position: relative; touch-action: manipulation; }
+#popClose::after, .panel > .head .x::after { content: ''; position: absolute; top: -12px; bottom: -12px; left: -6px; right: -12px; }
+/* v2.36：強化メニューの種類の切り替え（情報メニューのように） */
+.ptabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 2px 0 8px; }
+.ptabs button { flex: 1 1 auto; min-height: 34px; padding: 4px 8px; font-size: 12px; border: 1px solid var(--line2); border-radius: 4px; background: var(--paper2, #fff); color: var(--text); touch-action: manipulation; }
+.ptabs button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
