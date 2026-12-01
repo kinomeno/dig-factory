@@ -142,7 +142,7 @@ const INTRO = {
 <li><b>加工する</b>：${nMach}種類の機械で、レンガから鉄の延べ棒、宝石、ラジコン、そして「家」まで、${nProducts}種類以上の製品を作れます。</li>
 <li><b>人を雇う</b>：作業員はドリルや機械へ自分で歩いて行き、働くほど上手になります。疲れたら事務所で休みます。</li>
 <li><b>研究する</b>：研究所で新しい機械や便利な力を研究。会社レベルを上げて、硬い岩盤を破っていきます。</li>
-<li><b>放置もOK</b>：留守の間も工場は動きます（最初は30分、研究で最大1日）。</li>
+<li><b>放置もOK</b>：留守の間も工場は動きます（最初は1時間、研究で最大1日）。</li>
 <li><b>ひらがなモード</b>：10歳くらいの子どもでも読める言葉の「ひらがな」、ふつうの「漢字」、「English」から選べます。</li>
 </ul>
 <h2>はじめ方（3ステップ）</h2>
@@ -164,7 +164,7 @@ const INTRO = {
 <li><b>Process</b>: ${nMach} machines turn raw resources into ${nProducts}+ products, from bricks and iron bars to gems, RC cars and even houses.</li>
 <li><b>Hire</b>: workers walk to drills and machines, get better as they work, and rest at the office when tired.</li>
 <li><b>Research</b>: unlock machines and perks at the lab, raise your company level and break bedrock.</li>
-<li><b>Idle friendly</b>: the factory keeps running while you are away (30 minutes at first, up to a day with research).</li>
+<li><b>Idle friendly</b>: the factory keeps running while you are away (1 hour at first, up to a day with research).</li>
 <li><b>Languages</b>: English, Japanese (kanji) and a simple Japanese hiragana mode for kids.</li>
 </ul>
 <h2>Getting started</h2>
@@ -223,7 +223,7 @@ const FAQ = {
     ['ほりほり工場は無料ですか？', 'はい、無料です。お金はかかりません。アプリのインストールもいりません。ブラウザ（Safari・Chrome・Edge など）で、ページを開くだけで遊べます。'],
     ['スマホでも遊べますか？', 'はい。iPhone・Android・パソコンで遊べます。ホーム画面に追加すると、アプリのように全画面で遊べます。'],
     ['セーブはどうなりますか？', '遊んだ記録は、ブラウザに自動で保存されます。機種を変える時は、設定の「書き出す」でファイルにして、新しい機種で「読み込む」と続きから遊べます。'],
-    ['放置しても進みますか？', 'はい。留守の間も工場は動きます。はじめは30分ぶん、研究「放置時間延長」で最大1日ぶん進みます。'],
+    ['放置しても進みますか？', 'はい。留守の間も工場は動きます。はじめは1時間ぶん、研究「放置時間延長」で1段ごとに2時間ずつのびて、最大1日ぶん進みます。'],
     ['子どもでも遊べますか？', 'はい。「ひらがな」モードがあり、10歳くらいの子どもでも読める言葉で遊べます。はじめての人には、社長が操作を案内します。'],
     ['どんな言葉に対応していますか？', 'ひらがな・漢字（日本語）・English の3つです。タイトル画面で選べます。'],
     ['どんなジャンルのゲームですか？', '縦に掘り進む採掘ゲームと、工場づくり・経営シミュレーションを合わせたゲームです。放置ゲームのように、少しずつ大きくなる工場を眺めて楽しめます。'],
@@ -233,7 +233,7 @@ const FAQ = {
     ['Is Dig Factory Tycoon free?', 'Yes. It is free to play and needs no install. Just open the page in a browser such as Safari, Chrome or Edge.'],
     ['Can I play on my phone?', 'Yes. It works on iPhone, Android and PC. Add it to your home screen to play full screen like an app.'],
     ['How does saving work?', 'Your progress is saved automatically in your browser. To move to a new device, use Export in Settings and Import the file on the new device.'],
-    ['Does it progress while I am away?', 'Yes. The factory keeps running while you are away: 30 minutes at first, up to a full day with the Longer idle research.'],
+    ['Does it progress while I am away?', 'Yes. The factory keeps running while you are away: 1 hour at first, plus 2 hours for each level of the Longer idle research, up to a full day.'],
     ['Is it OK for kids?', 'Yes. There is a simple Japanese hiragana mode, and the boss walks new players through the controls.'],
     ['Which languages are supported?', 'English, Japanese (kanji) and Japanese hiragana. Choose on the title screen.'],
     ['What kind of game is it?', 'A vertical mining game combined with factory building and management simulation, with relaxing idle-game growth.'],

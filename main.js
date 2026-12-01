@@ -35,7 +35,7 @@ const BAL = {
   ironP5: 0.17, ironP10: 0.33, goldP10: 0.035, goldP30: 0.08, diaP30: 0.045, diaP50: 0.11, oilP: 0.012, hotP: 0.03,   // v0.72：鉄・金・ダイヤを出やすく（×1.4）
   offCostG: 3, offCapG: 1.18, capMax: 200, brandMul: 1.1, labAlone: 0.25, beltManned: 1.5, elevSpeed: 6, rareP: 0.006, museumFee: 60, truckAdd0: 8000, truckAddG: 2.5, truck2nd: 3000,
   resGrow: 1.04, conneP: 0.1, lampMul: 1.15, awayExact: 120, awayStep: 0.05, awayRatio: 0.02, awayMax: 300, itemHp: 2, emitExp: 0.81, multi10: 10, multi100: 100, breakBurst: 10, resMonthMul: 1.5, wageLateG: 1.25, wageLateFrom: 6, itemMax: 110, zoneHard: 0.35, restMin: 3, clayP: 0.14, copperP: 0.1, coalP: 0.09, quartzP: 0.05, silverP: 0.06,
-  bossFatPer: 0.13, bossFatRate: 0.0001, beltSlowPow: 3, beltSlowMin: 0.02, truckWait: 180, gift: 1000, co0Cost: 300,
+  bossFatPer: 0.13, bossFatRate: 0.0001, beltSlowPow: 3, beltSlowMin: 0.02, truckWait: 180, gift: 1000, co0Cost: 300, awayCushion: 5000,
 };
 const COST = { lamp: 200, drill: 50, fdrill: 120, adrill: 150, conv: 5, sort: 20, sort2: 40, tee: 15, cross: 15, tri: 25, branch: 20, vend: 600, hc: 30000, lab: 200, pipe: 8, pipex: 15, dc_fan: 300, dc_board: 2500, dc_flag: 100, dc_sign: 150, dc_plant: 120, dc_bench: 200, dc_photo: 250, dc_ore: 400, dc_cart: 300, dc_elight: 150, dc_ladder: 100, dc_fence: 80, shop: 300, spa: 800, power: 1000, refinery: 1500, museum: 20000, elev: 30, yard: 500 };
 // 地上の施設（研究で増える。作業員がいないととても遅い）と、液体（石油・お湯）
@@ -360,6 +360,7 @@ const TXT = {
     hStart: '創業（社長ひとり・ドリル1台）', hOffice: n => `事務所をレベル${n}に`, hStage: n => `岩盤レベル${n}を突破`, hMoney: v => `資金が${fmt(v)}を超えた`,
     tCont: 'つづきから', tNew: 'はじめから', confirmNew: 'はじめからにしますか？（今の遊びかけは消えます）', confirmTitle: 'タイトルにもどりますか？（自動でセーブします）',
     dur: (h, m) => (h ? `${h}時間` : '') + `${m}分`, awayCalc: t => `おかえりなさい。留守の間（${t}）の工場を計算しています…`, awayEta: n => `完了まで あと約${n}秒`,
+    awayCushion: v => `資金が尽きそうだったので、会長が ${v} を入れてくれました`,
     awayDone: (t, sale, net) => `留守の間（${t}）に、売上 ${fmt(sale)}・資金 ${net >= 0 ? '+' : ''}${fmt(net)}`,
     hAway: t => `留守の間 ${t} 工場が動いた`, autoSaveNote: 'ゲームは自動でセーブされます（30秒ごと・閉じる時・タイトルに戻る時）。', saveIO: 'セーブの書き出し・読み込み', saveIONote: '機種変更などの時に。今のゲームを書き出して、別の端末で読み込めます（読み込むと、今のゲームは上書きされます）。', exFile: 'ファイルに保存', imFile: 'ファイルから読み込む', exText: '文字でコピー', imText: '文字を貼り付けて読み込む', imTextPh: 'コピーした文字をここに貼り付け', imGo: '読み込む', copied: 'コピーしました', copyNG: 'コピーできませんでした。下の文字を全部選んでコピーしてください', badSave: 'ほりほり工場のセーブではないか、こわれています',
     finance: '財務', history: '履歴', histEmpty: 'まだありません',
@@ -497,6 +498,7 @@ const TXT = {
     hStart: 'かいしゃを はじめた（しゃちょう ひとり・ドリル1だい）', hOffice: n => `じむしょを レベル${n}に`, hStage: n => `がんばん レベル${n}を とっぱ`, hMoney: v => `おかねが ${fmt(v)}を こえた`,
     tCont: 'つづきから', tNew: 'はじめから', confirmNew: 'はじめから に しますか？（いまの あそびかけは きえます）', confirmTitle: 'タイトルに もどりますか？（じどうで セーブします）',
     dur: (h, m) => (h ? `${h}じかん` : '') + `${m}ふん`, awayCalc: t => `おかえりなさい。るすの あいだ（${t}）の こうじょうを けいさん しています…`, awayEta: n => `おわるまで あと やく${n}びょう`,
+    awayCushion: v => `おかねが なくなりそうだったので、かいちょうが ${v} いれてくれました`,
     awayDone: (t, sale, net) => `るすの あいだ（${t}）に、うりあげ ${fmt(sale)}・おかね ${net >= 0 ? '+' : ''}${fmt(net)}`,
     hAway: t => `るすの あいだ ${t} こうじょうが うごいた`, autoSaveNote: 'ゲームは じどうで セーブ されます（30びょうごと・とじる とき・タイトルに もどる とき）。', saveIO: 'セーブの かきだし・よみこみ', saveIONote: 'スマホを かえた ときなどに つかいます。いまの ゲームを かきだして、べつの スマホや パソコンで よみこめます（よみこむと、いまの ゲームは きえて、いれかわります）。', exFile: 'ファイルに ほぞん', imFile: 'ファイルから よみこむ', exText: 'もじで コピー', imText: 'もじを はりつけて よみこむ', imTextPh: 'コピーした もじを ここに はりつけ', imGo: 'よみこむ', copied: 'コピーしました', copyNG: 'コピー できませんでした。したの もじを ぜんぶ えらんで コピーしてください', badSave: 'ほりほりこうじょうの セーブでは ないか、こわれています',
     finance: 'おかね', history: 'れきし', histEmpty: 'まだ ありません',
@@ -627,6 +629,7 @@ const TXT = {
     hStart: 'Company founded (just the boss, one drill)', hOffice: n => `Office upgraded to level ${n}`, hStage: n => `Broke through bedrock level ${n}`, hMoney: v => `Money passed ${fmt(v)}`,
     tCont: 'Continue', tNew: 'New game', confirmNew: 'Start a new game? (your current game will be lost)', confirmTitle: 'Back to the title? (the game is saved automatically)',
     dur: (h, m) => (h ? `${h}h ` : '') + `${m}m`, awayCalc: t => `Welcome back. Working out your factory while you were away (${t})…`, awayEta: n => `About ${n}s left`,
+    awayCushion: v => `Money was running out, so the chairman put in ${v}`,
     awayDone: (t, sale, net) => `While you were away (${t}): sales ${fmt(sale)}, money ${net >= 0 ? '+' : ''}${fmt(net)}`,
     hAway: t => `Factory ran for ${t} while away`, autoSaveNote: 'The game saves automatically (every 30s, when closing, and when returning to the title).', saveIO: 'Export / import save', saveIONote: 'For moving to another device. Export this game and import it there (importing overwrites the current game).', exFile: 'Save to file', imFile: 'Load from file', exText: 'Copy as text', imText: 'Paste text to load', imTextPh: 'Paste the copied text here', imGo: 'Load', copied: 'Copied', copyNG: 'Could not copy. Select all of the text below and copy it', badSave: 'This is not a Dig Factory save, or it is damaged',
     finance: 'Finance', history: 'History', histEmpty: 'Nothing yet',
@@ -1285,7 +1288,7 @@ function resetCaches() {
   litKey = ''; lampVer++; boardCache = { sig: '', set: new Set() }; pipeVer++; pnCache = { sig: '', nets: [], at: new Map(), wells: new Map() };
   netCache = { ver: -1, info: new Map() }; pathCache.ver = -1; digCache.ver = -1;
   if (S && S.st) { const n = fixDrillGaps(); if (n) setTimeout(() => say(tx().convFixed(n), 6000, 'good'), 1500); }
-  if (S && S.money < -1000) S.money = 0;   /* v2.52：前の版の留守中の見積もりでマイナスになった資金は0に戻す */
+  if (S && S.money < -1000) S.money = BAL.awayCushion;   /* v2.52：前の版の留守中の見積もりでマイナスになった資金は、+5,000 から（0からは気の毒） */
 }
 function fixDrillGaps() {   /* v2.52：前の版で、お金が足りずにコンベアが途切れたドリル（真上に、掘った空きマスが続いてからコンベア）を、無料の上向きコンベアでつなぎ直す */
   if (!S.opts || !S.opts.autoConv) return 0;
@@ -3429,7 +3432,7 @@ function autoSave() {
 function savedJson() {
   try { return localStorage.getItem(AUTO_KEY) || localStorage.getItem(SAVE_KEY(1)); } catch (e) { return null; }
 }
-// 放置できる時間（秒）：最初は30分、研究「放置時間延長」で30分ずつ、最大1日
+// 放置できる時間（秒）：最初は1時間、研究「放置時間延長」で2時間ずつ、最大1日（v2.27〜）
 const awayLimit = () => Math.min(86400, 3600 * (1 + 2 * sk('away')));   // v2.27：放置できる時間：1時間＋研究ごとに2時間（最大1日）
 const fmtDur = sec => { const m = Math.round(sec / 60), T = tx(); return T.dur(Math.floor(m / 60), m % 60); };
 // 留守の間を、本当に時間を進めて計算する（バーで進み具合を見せる）
@@ -3460,7 +3463,7 @@ async function catchUp(sec) {
   box.hidden = false; box.classList.add('calc'); $('awayOk').hidden = true;
   $('awayMsg').textContent = T.awayCalc(fmtDur(sec)); $('awayEta').textContent = '';
   const m0 = S.money, s0 = S.stats.saleTotal, c0 = S.stats.costTotal, r0 = performance.now(), dpt = () => S.stats.deptCost || 0;
-  const hm = (S.stats.months || []).slice(-3);   /* v2.52：中断前に実際に遊んだ直近3か月（見積もりの基準） */
+  const hm = (S.stats.months || []).slice(-3); let cushion = false;   /* v2.52：中断前に実際に遊んだ直近3か月（見積もりの基準） */
   // 本当に計算する時間（ゲームの秒）：2分以下の放置は全部。それより長い時は放置の2%（最小2分・最大5分）
   const exact = window.__awayExactForce || (sec <= BAL.awayExact ? sec : clamp(sec * BAL.awayRatio, BAL.awayExact, BAL.awayMax));
   let done = 0, half = null; simStep = BAL.awayStep;
@@ -3487,14 +3490,15 @@ async function catchUp(sec) {
       ds = 0.8 * dsM + 0.2 * ds; fixed = wage;
     }
     const roots = ROOT_ORDER.filter(r2 => S.sold['@' + r2]), lvSum = () => roots.reduce((a, r2) => a + priceLv(r2), 0);
-    let left = rest, lv0 = lvSum();
+    let left = rest, lv0 = lvSum(), short = false;
     while (left > 0) {
       const st = Math.min(5, left); left -= st;
-      { const dm = (ds - fixed) * st; S.money = dm < 0 ? Math.max(S.money + dm, Math.min(S.money, 0)) : S.money + dm; }   /* v2.52：赤字を延ばして資金をマイナスにしない（本当は給料が払えず人がやめて止まる。前は何時間分も赤字が積み上がった） */
+      { const dm = (ds - fixed) * st, fl = Math.min(S.money, 0); if (dm < 0 && S.money + dm < fl) short = true; S.money = dm < 0 ? Math.max(S.money + dm, fl) : S.money + dm; }   /* v2.52：赤字を延ばして資金をマイナスにしない（本当は給料が払えず人がやめて止まる。前は何時間分も赤字が積み上がった） */
       S.stats.saleTotal += ds * st; S.stats.costTotal += dc * st; S.time += st;
       autoDepts();
       const lv1 = lvSum(); if (lv1 > lv0 && roots.length) { ds *= Math.pow(BAL.priceUpMul, (lv1 - lv0) / roots.length); lv0 = lv1; }   // 営業部が売値を上げた分、売上も上がる
     }
+    if (short) { S.money += BAL.awayCushion; cushion = true; addHist(tx().awayCushion(fmt(BAL.awayCushion))); }   /* v2.52：赤字で資金が尽きた時は、0から始めるのは気の毒なので +5,000 */
     S.month = Math.floor(S.time / TUNE.month);   // 給料は見積もりに入っているので、ここでは払わない
     updateResearch(rest);   // 研究は時間どおり進む（研究員の速さで）
     drillsAway(rest);       // ドリルも、その力で掘り進む（残り時間の表示どおり）
@@ -3502,7 +3506,7 @@ async function catchUp(sec) {
     $('awayBar').style.width = '100%';
   }
   simStep = SUB_SEC; S.pops = []; catchBusy = false; box.classList.remove('calc'); $('awayEta').textContent = ''; last = performance.now();
-  $('awayMsg').textContent = T.awayDone(fmtDur(sec), S.stats.saleTotal - s0, S.money - m0);
+  $('awayMsg').textContent = T.awayDone(fmtDur(sec), S.stats.saleTotal - s0, S.money - m0) + (cushion ? String.fromCharCode(10) + T.awayCushion(fmt(BAL.awayCushion)) : '');
   $('awayOk').hidden = false;
   addHist(T.hAway(fmtDur(sec)));
   autoSave();
