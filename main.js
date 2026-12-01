@@ -1905,7 +1905,7 @@ function licDone() {
 }
 function drawLicBus(cell) {
   const b = licBus; if (!b || b.ph === 'away') return;
-  const x = b.x * cell, by = (YARD_R + 0.95) * cell, w = cell * 1.5, h = cell * 0.5;
+  const x = b.x * cell, by = groundY(), w = cell * 1.5, h = cell * 0.5;
   drawBusShape(x, by, w, h, b.riders.length);
   if (S.time - b.sayT < 2.5) bubbles.push([x + w * 0.5, by - h - 2, tx().licGo, true]);   // v2.48：画面の外までバスについて行く   // 出発の時だけ。バスについて行って、少しで消える
 }
@@ -6954,7 +6954,7 @@ function drawOffSign(lx, by, cell) {
 }
 function drawOffice0() {
   const cell = cp, T2 = THEME.office, lv = S.office.lv;
-  const x = OFFICE_C * cell, base = (YARD_R + 1) * cell - Math.max(1, cell * 0.03);   // v0.96：地面の線の上に建つ
+  const x = OFFICE_C * cell, base = groundY();   // v0.96：地面の線の上に建つ
   const floors = offFloors(lv);
   if (S.tut2 && (S.tut2.step === 'hire' || S.tut2.step === 'office')) {   // 案内：事務所をタップ
     const hh = cell * 0.72 * floors;
@@ -7149,6 +7149,7 @@ function drawBridges() {
   }
 }
 // 地上の施設と、温泉のお客さん
+const groundY = () => (YARD_R + 1) * cp;   /* v2.52：地上の物の下端＝草の上端（測って確かめた）。事務所・研究所・トラック・リフト・バス・車をここにそろえる */
 function drawFacs() {
   const cell = cp;
   for (const f of S.fac) {
@@ -7160,19 +7161,19 @@ function drawFacs() {
     ctx.fillStyle = THEME.pipe[f.lk || (f.f === 'refinery' ? 'oil' : 'hot')]; ctx.fillRect(x + 3, y + cell - 5, (cell - 6) * Math.min(1, (f.liq || 0) / BAL.tankCap), 3);
   }
   for (const car of S.cars) {
-    const cx = car.x * cell, by = (YARD_R + 0.95) * cell, w = cell * 0.62, h = cell * 0.26;
+    const cx = car.x * cell, by = groundY(), w = cell * 0.62, h = cell * 0.26;
     ctx.fillStyle = car.col; ctx.fillRect(cx, by - h, w, h * 0.62); ctx.fillRect(cx + w * 0.18, by - h * 1.45, w * 0.55, h * 0.5);
     ctx.fillStyle = '#cfe6f5'; ctx.fillRect(cx + w * 0.24, by - h * 1.35, w * 0.2, h * 0.35); ctx.fillRect(cx + w * 0.48, by - h * 1.35, w * 0.2, h * 0.35);
     ctx.fillStyle = '#2b2b2e'; ctx.fillRect(cx + w * 0.12, by - h * 0.42, w * 0.2, h * 0.42); ctx.fillRect(cx + w * 0.66, by - h * 0.42, w * 0.2, h * 0.42);
     if (car.st === 'walkIn' || car.st === 'walkOut') {   // 車と入口の間を歩く人
       const p = car.st === 'walkIn' ? car.t / 0.8 : 1 - car.t / 0.8, px = (car.x + 0.62 + (car.f + 0.55 - car.x - 0.62) * p) * cell;
-      drawGuest(px, (YARD_R + 0.95) * cell, Math.round(cell * 0.4), Math.floor(S.time * 6) % 2, car);   // お客さん（ヘルメットなし・服と髪はいろいろ）
+      drawGuest(px, groundY(), Math.round(cell * 0.4), Math.floor(S.time * 6) % 2, car);   // お客さん（ヘルメットなし・服と髪はいろいろ）
     }
   }
   drawLicBus(cell);
 }
 function drawLabAt(c, ghost) {
-  const cell = cp, T2 = THEME.lab, x0 = c * cell + cell * 0.06, base = (YARD_R + 1) * cell;
+  const cell = cp, T2 = THEME.lab, x0 = c * cell + cell * 0.06, base = groundY();   /* v2.52：めり込まない */
   const w = cell * 0.88, h = cell * 0.95, top = base - h;
   ctx.fillStyle = T2.wall; ctx.fillRect(x0, top, w, h);
   ctx.fillStyle = T2.roof; ctx.fillRect(x0, top, w, cell * 0.1);                    // 屋根の帯
@@ -7241,7 +7242,7 @@ function drawDock() {
 function drawFork(f) {
   const cell = cp, s = cell * 0.42;
   const bob = f.moving && opOf(f) ? Math.abs(Math.sin(S.time * 22)) * cell * 0.025 : 0;   // 人が乗っていない時はゆれない
-  const x = f.x * cell, yb = (YARD_R + 1) * cell - s * 0.02 - bob;   // 車輪の下（v0.96：地面にぴったり）
+  const x = f.x * cell, yb = groundY() - s * 0.02 - bob;   /* v2.52：事務所とそろえる */   // 車輪の下（v0.96：地面にぴったり）
   const dir = f.face || 1;
   ctx.save(); ctx.translate(x, yb); ctx.scale(dir, 1);
   ctx.fillStyle = f.boss ? '#c0392b' : THEME.fork.body; ctx.fillRect(-s * 0.55, -s * 0.55, s * 0.8, s * 0.38);           // 車体
@@ -7270,7 +7271,7 @@ function drawTruck1(t) {   // 1マスの小さなトラック。右からヤー�
   if (t.phase === 'leaving') p = ease(t.t / animSec());
   else if (t.phase === 'returning') p = 1 - ease(t.t / animSec());
   ctx.save();
-  ctx.translate(p * cell * (COLS + 2 - BED), 0);   // v1.94：右の画面の外まで（薄くしない）
+  ctx.translate(p * cell * (COLS + 2 - BED), groundY() - (y + cell * 0.92));   // v1.94：右の画面の外まで（薄くしない）   /* v2.52：タイヤの下を地面に（浮いていた） */
   ctx.fillStyle = THEME.truck.body;
   ctx.fillRect(bx + cell * 0.04, y + cell * 0.52, cell * 0.6, cell * 0.24);              // 荷台
   ctx.fillRect(bx + cell * 0.04, y + cell * 0.34, cell * 0.05, cell * 0.2);
@@ -8976,6 +8977,7 @@ window.__game = { specDump: () => {   // 開発用：今の仕様（解放の順
       research: allResIds().map(id => { let d = {}; try { d = resDef(id); } catch (e) { } return { id, name: d.name, cost: d.cost, months: d.months, desc: unlockDesc(id) || d.desc || '' }; }) };
   }, tapAt: p => tapAt(p), bossFatFrame: (f, e) => bossFatFrame(f, e), key: (c, r) => key(c, r), updateMachines: dt => updateMachines(dt), itemSprite: (k, of) => itemSprite(k, of), ITEMS: () => ITEMS, get YARD_R() { return YARD_R; }, get OFFICE_C() { return OFFICE_C; }, get SKY() { return SKY; }, // 動作確認用
   get S() { return S; }, draw: () => draw(), openPop: t => openPop(t), launchAt: e => { launchT = performance.now() - e * 1000; }, tutTarget: () => tutTarget(), closePop: () => closePop(), tripStart: () => tripStart(), cappedAllDone: () => cappedAllDone(), TRIP_NEED, toggle: id => togglePanel(id), openCatT: c => { openCat = c; renderSub(); updateUI(); }, tutStart: () => startTutorial(), tutSet: st => tutSet(st), setNoDraw: v => { noDraw = !!v; }, BAL, openBalance, balChanged, TUNE, OFFICE_LV, AI_W, BELT_CAP, fpsCtl, row, canPlaceAt, officeUp, buyFork, finishResearch, sim, apply, gainSkill, startResearch, saveTo, loadFrom, speeds, bayTruck, levelUp, levelUpAll, departNow, cam, diggable, hire,
+  cp: () => cp, offX: () => offX, groundY: () => groundY(),
   roofBub: () => roofBub, bossFind: () => bossFind(), bossCall: () => bossCall(), soonList: g => soonList(g), t3PreUp: () => t3PreUp(), giftN: () => S.giftN,
   setTool: t => setTool(t), setDir: d => { dir = d; }, pause: () => { running = false; }, licBus: () => licBus, tutHold: () => tutHold(), tapPlace: p => tapPlace(p), t3Texts: () => tx().t3, t3Plan: () => S.t3 && S.t3.plan, coCost: lv => coCost(lv), coLv: () => coLv(), togglePanel: id => togglePanel(id), follow: o => { followObj = o; followWait = null; }, followState: () => ({ o: !!followObj, k: followObj && followObj.k, w: followWait && (followWait.m ? followWait.m.m : 'up') }),
   checkStage, resAvail, buildCost, allResIds, resDef, autoSave, catchUp, showTitle, leaveTitle, autoPlay, autoStep, workNeed,
