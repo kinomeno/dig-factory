@@ -2343,6 +2343,7 @@ function t3Poll() {   // 毎フレーム（時間を止めていても）：で�
   const now = performance.now(), age = now - (t.at || 0);
   const st = t.step;
   if (st === 'hire1b') { if (!t.yes && age > 600) t.yes = 1; if (age > 1900) t3Go('hire2'); }   // v2.47：▼のあと、ひと呼吸おいて社長が「はい」→ 文と同時に消える
+  if (st === 'carry' && !t.watch && age > 1200) { t.watch = 1; tutShow(); }   /* v2.52：社長が動き出して少ししてから「しばらく見守りましょう」（文は段が変わった時しか作り直さないので、ここで出す） */
   if (st === 'carry') { const b = bossOf(); if (staffN() >= 1) t3Go('sellW'); else if ((b && b.state === 'drive' && b.target && b.target.type === 'fork' && b.target.load && b.target.load.length) || age > 15000) t3Go('hire1'); }
   else if (st === 'hire2') { if (staffN() >= 1) { closePanels(); t3Go('hire3'); } }
   else if (st === 'sellW') { if (S.fleet.some(x => x.load > 0 && ((x.phase === 'leaving' && x.t > animSec() * 0.45) || x.phase === 'away'))) { const s0 = t.ships0; t3Go('sell1'); S.t3.ships0 = s0 === undefined ? (S.stats.ships || 0) : s0; } }
@@ -2401,7 +2402,7 @@ function t3Render() {   // 案内の枠（上に固定。ヘッダーの上に�
   } else {
     const d = t3Def(); sec = d ? d.sec : 0;
     if (d && d.pages) { const pg = X[d.pages], last = S.t3.pg >= pg.length - 1; text = pg[Math.min(S.t3.pg, pg.length - 1)]; next = !(last && d.ok); ok = !!(last && d.ok); }
-    else { const st = S.t3.step; text = st === 'carry' ? (performance.now() - (S.t3.at || 0) > 1200 ? X.watch : '') : st === 'hire1b' ? X.hire1[0] : st === 'hire2' ? X.hire2 : st === 'sell2' ? X.sell2 : st === 'co2' ? X.co2 : st === 'm2' ? X.m2 : st === 'r2' ? X.r2 : st === 'm1' ? (!S.t3.plan ? X.mWait : { sort: X.m0 + '\n' + X.mSort, kiln: X.mKiln, conv: X.mConv }[t3Phase()] || '') : ''; }
+    else { const st = S.t3.step; text = st === 'carry' ? (S.t3.watch ? X.watch : '') : st === 'hire1b' ? X.hire1[0] : st === 'hire2' ? X.hire2 : st === 'sell2' ? X.sell2 : st === 'co2' ? X.co2 : st === 'm2' ? X.m2 : st === 'r2' ? X.r2 : st === 'm1' ? (!S.t3.plan ? X.mWait : { sort: X.m0 + '\n' + X.mSort, kiln: X.mKiln, conv: X.mConv }[t3Phase()] || '') : ''; }
     if (text.includes('{need}')) { const need = coCost(S.office.lv) - S.money; text = need > 0 ? text.replace('{need}', fmt(need)) : text.replace(/[（(][^（(]*\{need\}[^）)]*[）)]/, ''); }
   }
   $('tutTitle').textContent = sec === undefined || !X.sec[sec] ? ' ' : `${sec}, ${X.sec[sec]}`;   // 0 は題なし（行は残す）
