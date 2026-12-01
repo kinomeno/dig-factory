@@ -1,11 +1,11 @@
-// ほりほり工場 / Dig Factory Tycoon v2.49（作業フォルダ名：採掘ゲーム）
+// ほりほり工場 / Dig Factory Tycoon v2.50（作業フォルダ名：採掘ゲーム）
 // 画面をマス目に割り、地形・設備を描く。資源だけは別レイヤーで、マスに縛られず自由に動く。
 // 横は固定の列数、縦（深さ）は無制限。拡大縮小・上下移動できる。
 // 地上の事務所から作業員がドリル・機械へ歩いて行って操作する。
 (() => {
 'use strict';
 
-const VERSION = '2.49';
+const VERSION = '2.50';
 const NOTE_URL = 'https://note.com/kinomeno/n/n8ecbf906a59a';   // 紹介記事
 const X_URL = '';   // キノメノのX（決まったら入れる。空の間はXのボタンを出さない）
 // テスト用の管理メニュー：実機テストのため、当面は公開版でも出す（キノメノ指示 2026-11-23）。
@@ -7337,7 +7337,8 @@ $('tutSkip').addEventListener('click', () => {   // はじめの手順をとば�
   tutSkipped = true; S.goalOff = true; ura.add('tu', 'skip');   // v1.70：スキップしたら目標の行も消す
   tutEnd(); updateUI();   // v1.44：スキップした時、ドリルは置かない（41）
 });
-document.addEventListener('pointerdown', e => { const m = $('msg'); if (m && m.textContent && !(e.target.closest && e.target.closest('#msg'))) say(''); }, true);   // v2.39：メッセージは、ほかの所を押すと消える
+let msgTapEat = false;   // v2.50：地図を押した時、知らせが出ていたら、その1回目は知らせを消すだけ（なぞる・画面を動かす・ボタンは今までどおり）
+document.addEventListener('pointerdown', e => { const m = $('msg'); msgTapEat = !!(m && m.textContent && e.target === cv); if (m && m.textContent && !(e.target.closest && e.target.closest('#msg'))) say(''); }, true);   // v2.39：メッセージは、ほかの所を押すと消える
 $('msg').addEventListener('pointerup', () => { const a = msgAt; say(''); if (a) { jumpTo(a); updateUI(); } });   // タップで消える（飛べる物は飛ぶ）
 $('curTool').addEventListener('pointerup', e => { e.preventDefault(); tool = 'none'; closePop(); updateUI(); });
 // ---- 会社レベルの知らせ・秘書の提案 ----
@@ -7836,19 +7837,20 @@ cv.addEventListener('pointerdown', e => {
   }
   if (ptrs.size > 2) return;
   const hadPop = !!popTarget || PANELS.some(id => !$(id).hidden) || !!openCat;
+  const eat = msgTapEat;   // v2.50：知らせを消しただけの1回目のタップは、置かない・開かない（なぞる・画面を動かすは今までどおり）
   lastPend = !!popTarget && popTarget.type === 'pend';
   closePop(); closePanels();
   if (openCat) { openCat = null; renderSub(); }
   const pendTap = popTarget === null && hadPop && lastPend;   // ドリルの仮置き中に別のマスを押した → そこへ置き直す
   if (tool === 'pan' || e.button === 1 || e.button === 2 || !isDragTool(tool)) {
-    gesture = { type: 'pan', sx: q.x, sy: q.y, cx: cam.x, cy: cam.y, moved: false, hadPop: hadPop && !pendTap, tap: e.button === 0 && tool !== 'pan' };
+    gesture = { type: 'pan', sx: q.x, sy: q.y, cx: cam.x, cy: cam.y, moved: false, hadPop: hadPop && !pendTap, tap: e.button === 0 && tool !== 'pan', eat };
     updateUI();
     return;
   }
   const p = cellAtXY(q.x, q.y);
   dragDir = null;
   if (e.pointerType !== 'mouse') {   // 指：すぐ離したら1つ置く・動かしたら画面の移動・長押ししてからなぞると続けて置く
-    gesture = { type: 'hold', sx: q.x, sy: q.y, cx: cam.x, cy: cam.y, p, hadPop };
+    gesture = { type: 'hold', sx: q.x, sy: q.y, cx: cam.x, cy: cam.y, p, hadPop, eat };
     const g = gesture;
     g.tm = setTimeout(() => { if (gesture === g && !g.hadPop && g.p.r >= SKY) startDrag(g.p); }, 380);
     updateUI();
@@ -7856,7 +7858,7 @@ cv.addEventListener('pointerdown', e => {
   }
   // 設置中は、地下の物をタップすると上書き（地上の施設はいつもどおりメニュー）
   if (tool !== 'dig' && (!isBuildTool() || p.r < SKY) && tapAt(p)) return;
-  if (hadPop) return;
+  if (hadPop || eat) return;   // マウス：知らせを消した1回目は置かない
   startDrag(p);
 });
 // なぞって続けて置く（マウスは押したらすぐ。指は長押ししてから）
@@ -7913,9 +7915,9 @@ function endPtr(e) {
   ptrs.delete(e.pointerId);
   if (gesture && gesture.type === 'hold') {   // 長押しにならずに離した → 1つ置く（物があればメニュー）
     clearTimeout(gesture.tm); const g = gesture; gesture = null;
-    if (!g.hadPop && e.type === 'pointerup') { const p = g.p; if (!(tool !== 'dig' && (!isBuildTool() || p.r < SKY) && tapAt(p))) apply(p.c, p.r, false); }
+    if (!g.hadPop && !g.eat && e.type === 'pointerup') { const p = g.p; if (!(tool !== 'dig' && (!isBuildTool() || p.r < SKY) && tapAt(p))) apply(p.c, p.r, false); }
   }
-  if (gesture && gesture.type === 'pan' && !gesture.moved && e.button === 0 && q && !gesture.hadPop) { const p = cellAtXY(q.x, q.y); if (gesture.tap) tapPlace(p); else tapAt(p); }
+  if (gesture && gesture.type === 'pan' && !gesture.moved && e.button === 0 && q && !gesture.hadPop && !gesture.eat) { const p = cellAtXY(q.x, q.y); if (gesture.tap) tapPlace(p); else tapAt(p); }
   if (ptrs.size === 0) gesture = null;
   else if (gesture && gesture.type === 'pinch') gesture = null;
   down = false;
