@@ -6940,9 +6940,9 @@ function drawBossCar(x, base, kind) {   // 1マスの車（黒塗りの車か軽
 }
 const OFF_ARROW = ['#..', '##.', '###', '##.', '#..'];   /* v2.52：キノメノのドット絵（▶ が左へ下がって戻る・4コマ×0.17秒） */
 const OFF_TEXT = ['....##.##........', '###.#..#...##.##.', '#.#######..#..##.', '#.#.#..#.#.#..#..', '###.#..#.#.##.###'];
-function drawOffSign(cx, by, cell) {
+function drawOffSign(lx, by, cell) {
   const p = cell * 0.034; if (p < 0.8) return;   /* 小さすぎる時は描かない */
-  const ax = [2, 1, 0, 2][Math.floor(performance.now() / 170) % 4], left = cx - 11.5 * p, top = by - 5 * p, q = p + 0.4;
+  const ax = [2, 1, 0, 2][Math.floor(performance.now() / 170) % 4], left = lx, top = by - 5 * p, q = p + 0.4;
   ctx.fillStyle = THEME.office.win;   /* v2.52：窓と同じ色 */
   for (let r = 0; r < 5; r++) {
     for (let c = 0; c < 3; c++) if (OFF_ARROW[r][c] === '#') ctx.fillRect(left + (ax + c) * p, top + r * p, q, q);
@@ -6977,7 +6977,7 @@ function drawOffice0() {
     ctx.fillRect(x0 + w * (0.1 + j * 0.27), wy, w * 0.16, cell * 0.12);
   }
   ctx.fillStyle = T2.door; ctx.fillRect(x0 + w * 0.62, base - cell * 0.36, w * 0.17, cell * 0.36);   // 出入り口
-  drawOffSign(x0 + w * 0.33, base - cell * 0.08, cell);   /* v2.52：1階の「▶office」（押せる所の目印） */
+  drawOffSign(x0 + w * 0.1, base - cell * 0.08, cell);   /* v2.52：左端（▶がいちばん左に来た時）を窓の左端にそろえる */   /* v2.52：1階の「▶office」（押せる所の目印） */
   if (lv >= 4) {   // 屋上のアンテナ
     ctx.strokeStyle = T2.roof; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.moveTo(x0 + w * 0.3, top - cell * 0.07); ctx.lineTo(x0 + w * 0.3, top - cell * 0.4); ctx.stroke();
