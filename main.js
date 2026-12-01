@@ -1907,7 +1907,7 @@ function drawLicBus(cell) {
   const b = licBus; if (!b || b.ph === 'away') return;
   const x = b.x * cell, by = (YARD_R + 0.95) * cell, w = cell * 1.5, h = cell * 0.5;
   drawBusShape(x, by, w, h, b.riders.length);
-  if (S.time - b.sayT < 2.5) bubbles.push([x + w * 0.5, by - h - 2, tx().licGo]);   // 出発の時だけ。バスについて行って、少しで消える
+  if (S.time - b.sayT < 2.5) bubbles.push([x + w * 0.5, by - h - 2, tx().licGo, true]);   // v2.48：画面の外までバスについて行く   // 出発の時だけ。バスについて行って、少しで消える
 }
 function drawBusShape(x, by, w, h, riders) {   // v2.47：コレクションでも使う
   ctx.fillStyle = '#e8b830'; ctx.fillRect(x, by - h, w, h * 0.8);   // 黄色い車体
@@ -5991,7 +5991,7 @@ function draw() {
     const b = bossOf(); if (b) { const v = b.state === 'drive' && b.target ? b.target : null; const inOff = ['rest', 'idle', 'off'].includes(b.state) && !v;
       const x = v && v.x !== undefined ? v.x : inOff ? OFFICE_C + 1 : b.x, y = v ? YARD_R + 0.3 : inOff ? YARD_R + 0.2 : b.y - 0.2; bubbles.push([x * cp, y * cp, tx().t3.yesBoss]); }
   }
-  for (const [bx, by, bt] of bubbles) drawBubble(bx, by, bt);   // 吹き出し（いちばん前に）
+  for (const [bx, by, bt, bf] of bubbles) drawBubble(bx, by, bt, bf);   // 吹き出し（いちばん前に）
   bubbles = [];
   const now = performance.now();
   S.pops = S.pops.filter(q => now - q.t0 < 1800);
@@ -6414,10 +6414,10 @@ function drawWorkerHead(x, y, st, w2) {
 }
 // 吹き出し（作業員などの頭の上。数秒で消える）
 function bubble(o, text, sec = 2.2) { o.bub = { text, until: performance.now() + sec * 1000 }; }
-function drawBubble(x, y, text) {   // x,y＝吹き出しのしっぽの先（画面座標）
+function drawBubble(x, y, text, free) {   // free：画面の端に寄せない（バスと一緒に画面の外へ出ていく）   // x,y＝吹き出しのしっぽの先（画面座標）
   const fs = Math.round(clamp(cp * 0.22, 9, 13)); ctx.font = `bold ${fs}px sans-serif`;   // v2.22：少し小さく
   const m = ctx.getTransform(), off = m.a ? m.e / m.a : 0;   /* v2.40：描く場所がずれていても、画面の端で切れないように */
-  const w = ctx.measureText(text).width + fs * 0.9, h = fs * 1.5, bx = clamp(x - w / 2, 3 - off, Math.max(3, cw - w - 3) - off), by = y - h - fs * 0.45;   // v2.27：画面の端で切れないように（しっぽは頭のまま）
+  const w = ctx.measureText(text).width + fs * 0.9, h = fs * 1.5, bx = free ? x - w / 2 : clamp(x - w / 2, 3 - off, Math.max(3, cw - w - 3) - off), by = y - h - fs * 0.45;   // v2.27：画面の端で切れないように（しっぽは頭のまま）
   ctx.fillStyle = '#fff'; ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.lineWidth = 1.2;
   ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx, by, w, h, h * 0.35) : ctx.rect(bx, by, w, h); ctx.fill(); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(x - fs * 0.3, by + h - 0.5); ctx.lineTo(x, y); ctx.lineTo(x + fs * 0.3, by + h - 0.5); ctx.fill();
