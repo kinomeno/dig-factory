@@ -6221,6 +6221,7 @@ function curveSide(c, r, s) {
   return n === 1 ? side : n === 2 ? 'both' : null;   // 両側から：合流の形
 }
 const beltPh = new WeakMap();   // コンベアごとの縞々の進み具合（保存しない）
+let animT = 0;   /* v2.52 */
 let drawDt = 0;                 // 前の画面からのゲームの時間（止めている間は0）
 function drawBeltCell(x, y, s, speed, ghost, c, r) {
   const cell = cp;
@@ -7043,7 +7044,7 @@ function drawDeco(x, y, id) {
   const u = cp / 16, P = (px, py, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(x + px * u, y + py * u, w * u, h * u); };
   switch (id) {
     case 'dc_fan': { P(4, 11, 1, 3, '#5a626e'); P(2, 14, 5, 1, '#5a626e'); P(1, 3, 7, 8, '#7a8a96'); P(2, 4, 5, 6, '#cfd8de');   // 送風機（羽根はゆっくり回る。光らない）
-      const f = Math.floor(performance.now() / 160) % 2; if (f) { P(4, 4, 1, 6, '#5a7a8a'); P(2, 7, 5, 1, '#5a7a8a'); } else { P(2, 4, 1, 1, '#5a7a8a'); P(3, 5, 1, 1, '#5a7a8a'); P(5, 8, 1, 1, '#5a7a8a'); P(6, 9, 1, 1, '#5a7a8a'); P(6, 4, 1, 1, '#5a7a8a'); P(5, 5, 1, 1, '#5a7a8a'); P(3, 8, 1, 1, '#5a7a8a'); P(2, 9, 1, 1, '#5a7a8a'); }
+      const f = Math.floor(animT * 1000 / 160) % 2; if (f) { P(4, 4, 1, 6, '#5a7a8a'); P(2, 7, 5, 1, '#5a7a8a'); } else { P(2, 4, 1, 1, '#5a7a8a'); P(3, 5, 1, 1, '#5a7a8a'); P(5, 8, 1, 1, '#5a7a8a'); P(6, 9, 1, 1, '#5a7a8a'); P(6, 4, 1, 1, '#5a7a8a'); P(5, 5, 1, 1, '#5a7a8a'); P(3, 8, 1, 1, '#5a7a8a'); P(2, 9, 1, 1, '#5a7a8a'); }
       P(4, 6, 1, 2, '#3a3d44'); break; }
     case 'dc_board': P(3, 10, 1, 5, '#6a4a2a'); P(6, 10, 1, 5, '#6a4a2a'); P(1, 3, 8, 7, '#6a4a2a'); P(2, 4, 6, 5, '#2f5d46'); P(3, 5, 4, 1, '#e8efe8'); P(3, 7, 3, 1, '#e8efe8'); P(6, 7, 1, 1, '#e8c34a'); break;   // v2.23 説明板（黒板に字と図）
     case 'dc_flag': P(2, 4, 1, 11, '#7a7f88'); P(3, 4, 5, 3, '#d8402c'); P(3, 7, 3, 1, '#d8402c'); break;   // 旗
@@ -7061,7 +7062,7 @@ function drawDeco(x, y, id) {
 // v1.72：パイプは細く、マスの左上寄せ（コンベアは真ん中・作業員はマスの右を歩く）。中を流れている時だけ、液体が動いて見える
 const PIPE_O = 0.16;   // 節の位置（マスの左上からの割合）
 function drawPipes(out) {
-  const cell = cp, w = Math.max(4, cell * 0.16), pn = pipeNets(), t = performance.now() / 1000;
+  const cell = cp, w = Math.max(4, cell * 0.16), pn = pipeNets(), t = animT;
   const segs = [];
   for (const ks of Object.keys(S.pipes)) {
     const k = +ks, c = cOf(k), r = rOf(k); if (out(c, r)) continue;
@@ -8795,9 +8796,10 @@ function frame(now) {
   }
   const sp = speeds(); if (speedIdx >= sp.length) speedIdx = sp.length - 1;
   try { t3Poll(); } catch (e) { }
+  drawDt = 0;   /* v2.52：時間が止まっている時（停止・案内・メニュー）は、コンベアや機械の動きも止める */
   if (running && !inTitle && !launchT && !adBusy && !tutHold() && !(popTarget && !popLive(popTarget))) {   // v2.21：機械・ドリル・施設・自販機コーナーのメニューでは止めない（中の様子と数字がそのまま動く）   // 16：タップメニューを開いている間は止める（閉じると再開）   // 発進〜宇宙の間・広告の間（56）は、ゲームを止める
     const gdt = dt * sp[speedIdx] * (Date.now() < S.boost.speedUntil ? 10 : 1) * (S.t3 && !S.tut && S.t3.step === 'm1' && !S.t3.plan ? 6 : 1);   /* v2.51：案内でドリルを待つ間は早送り */
-    drawDt = gdt;
+    drawDt = gdt; animT += dt;   /* animT：ゲームが動いている間だけ進む時計（送風機・配管の流れ） */
     const tS = performance.now(); sim(gdt); fpsMs('sim', performance.now() - tS);
     if (autoLive) { liveT += gdt; if (liveT >= 3) { liveT = 0; autoLiveStep(); } }   // 自動プレイ（見る）：ゲームの3秒ごとにAIが考える
   }
