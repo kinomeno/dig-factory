@@ -1,11 +1,11 @@
-// ほりほり工場 / Dig Factory Tycoon v2.48（作業フォルダ名：採掘ゲーム）
+// ほりほり工場 / Dig Factory Tycoon v2.49（作業フォルダ名：採掘ゲーム）
 // 画面をマス目に割り、地形・設備を描く。資源だけは別レイヤーで、マスに縛られず自由に動く。
 // 横は固定の列数、縦（深さ）は無制限。拡大縮小・上下移動できる。
 // 地上の事務所から作業員がドリル・機械へ歩いて行って操作する。
 (() => {
 'use strict';
 
-const VERSION = '2.48';
+const VERSION = '2.49';
 const NOTE_URL = 'https://note.com/kinomeno/n/n8ecbf906a59a';   // 紹介記事
 const X_URL = '';   // キノメノのX（決まったら入れる。空の間はXのボタンを出さない）
 // テスト用の管理メニュー：実機テストのため、当面は公開版でも出す（キノメノ指示 2026-11-23）。
@@ -33,7 +33,7 @@ const BAL = {
   digCost0: 250, digCostG: 2.8, digMon0: 10, digMonG: 3, landCost0: 15000000, landCostG: 4, awayCost0: 300, awayCostG: 1.25,
   priceUpMul: 1.15, priceCostG: 1.6,
   ironP5: 0.17, ironP10: 0.33, goldP10: 0.035, goldP30: 0.08, diaP30: 0.045, diaP50: 0.11, oilP: 0.012, hotP: 0.03,   // v0.72：鉄・金・ダイヤを出やすく（×1.4）
-  offCostG: 3, offCapG: 1.18, capMax: 200, brandMul: 1.1, labAlone: 0.25, beltManned: 1.5, elevSpeed: 6, rareP: 0.006, museumFee: 60, truckAdd0: 8000, truckAddG: 2.5,
+  offCostG: 3, offCapG: 1.18, capMax: 200, brandMul: 1.1, labAlone: 0.25, beltManned: 1.5, elevSpeed: 6, rareP: 0.006, museumFee: 60, truckAdd0: 8000, truckAddG: 2.5, truck2nd: 3000,
   resGrow: 1.04, conneP: 0.1, lampMul: 1.15, awayExact: 120, awayStep: 0.05, awayRatio: 0.02, awayMax: 300, itemHp: 2, emitExp: 0.81, multi10: 10, multi100: 100, breakBurst: 10, resMonthMul: 1.5, wageLateG: 1.25, wageLateFrom: 6, itemMax: 110, zoneHard: 0.35, restMin: 3, clayP: 0.14, copperP: 0.1, coalP: 0.09, quartzP: 0.05, silverP: 0.06,
   bossFatPer: 0.13, bossFatRate: 0.0001, beltSlowPow: 3, beltSlowMin: 0.02, truckWait: 180, gift: 1000, co0Cost: 300,
 };
@@ -243,7 +243,7 @@ const SKILLS = {
   welfare:  { max: 2, cost: [1500, 4000], months: [2, 3] },
   black:    { max: 1, cost: [2500], months: [2] },
   digLv:    { max: 999, cost: k => (k === 0 ? BAL.digCost0 : Math.round(BAL.digCost0 * Math.pow(BAL.digCostG, k) / 50) * 50), months: k => (k === 0 ? 1 : Math.round(BAL.digMon0 * Math.pow(BAL.digMonG, k - 1))) },   // 研究の時間は3倍ずつ（最後の岩盤まで実時間で数日）。1段目は安く（最初の穴の稼ぎで払える）
-  truck2:   { max: 99, cost: k => Math.round(BAL.truckAdd0 * Math.pow(BAL.truckAddG, k) / 100) * 100, months: k => 3 + k },   // トラック増車（何台でも。1台ごとに高くなる）
+  truck2:   { max: 99, cost: k => truckAddAt(k), months: k => 3 + k },   // トラック増車（何台でも。1台ごとに高くなる）
   speeding: { max: 1, cost: [2000], months: [2] },
   beltMax:  { max: 2, cost: [2500, 6000], months: [2, 3] },
   autoHire: { max: 1, cost: [2000], months: [2] },       // 人事部：人が足りない時、自動で雇う（事務所でオン・オフ）
@@ -1886,9 +1886,9 @@ function updateLicBus(dt) {
   if (b.ph === 'come') { b.x = Math.min(LIC_X(), b.x + spd * dt); if (b.x >= LIC_X()) { b.ph = 'wait'; b.t = 0; } }
   else if (b.ph === 'wait') {
     for (const w of S.workers) if (b.riders.length < 20 && !w.boss && !w.lic && !w.onBus && w.state === 'rest') { w.onBus = 1; b.riders.push(w); }
-    if (b.riders.length >= 20 || (b.t > 40 && b.riders.length)) { b.ph = 'go'; b.t = 0; b.sayT = S.time; }
+    if (b.riders.length >= 20 || (b.t > 15 && b.riders.length)) { b.ph = 'go'; b.t = 0; b.sayT = S.time; }
   } else if (b.ph === 'go') { b.x -= spd * dt; if (b.x < -3) { b.ph = 'away'; b.t = 0; } }
-  else if (b.ph === 'away') { if (b.t > 45) { b.ph = 'back'; b.t = 0; } }
+  else if (b.ph === 'away') { if (b.t > 20) { b.ph = 'back'; b.t = 0; } }   // v2.49：短く（人が抜ける時間を減らす）
   else if (b.ph === 'back') {
     b.x = Math.min(LIC_X(), b.x + spd * dt);
     if (b.x >= LIC_X()) {
@@ -2882,7 +2882,7 @@ function emitOre(c, r, s, kind) {
 
 const awaySec = () => (S && S.tut ? 0.3 : TUNE.away * (sk('speeding') ? 0.5 : 1));   // スピード違反。32：はじめの手順の間は、出発したらすぐヤードに帰ってくる
 const animSec = () => ANIM_SEC * (sk('speeding') ? 0.7 : 1);
-const awayDur = t => awaySec() * (S.tut ? 1 : opOf(t) ? 1 / techFactor(opOf(t)) : 1 / Math.max(0.02, unmannedOf(t)) * 0.05 * 20);   // v2.23：運転手の力の分だけ早く帰る（v2.40：一覧の表示にも使う）
+const awayDur = t => awaySec() * (S.tut || !opOf(t) ? 1 : 1 / techFactor(opOf(t)));   // v2.49：無人で出ている車（前のセーブ）も、ふつうの速さで帰る   // v2.23：運転手の力の分だけ早く帰る（v2.40：一覧の表示にも使う）
 // 駐車場にいる（または出入り中の）トラック
 const bayTruck = () => S.fleet.find(t => t.phase === 'here' || t.phase === 'leaving' || t.phase === 'returning');
 const inBay = t => t.phase === 'here' || t.phase === 'leaving' || t.phase === 'returning';
@@ -2940,7 +2940,7 @@ function updateTruck(dt) {
       // 満杯で出発。積みかけでも、積む物が15秒来なければ、積んだ分で出発（売上が止まったままにならない）
       const drvComing = !opOf(t) && S.workers.some(o => o.target === t && o.state === 'toWork');   // v2.23：運転手が向かっている途中なら、自動でも5秒まで待つ
       t.drvWait = truckReady(t) && drvComing ? (t.drvWait || 0) + dt : 0;
-      if (truckReady(t) && (opOf(t) || (sk('auto') && (!drvComing || t.drvWait > 5)) || S.tut)) { t.phase = 'leaving'; t.t = 0; t.wait = 0; t.drvWait = 0; S.destN = ((S.destN || 0) + 1) % 1000; t.dest = S.destN; }   // v2.40：行き先（順番に）   // v1.88：基本は満タンで出発   // v1.39：運転手がいないと出発しない
+      if (truckReady(t) && (opOf(t) || S.tut)) {   /* v2.49：トラックは運転手が乗るまで出発しない（前は研究「自動化」で無人でも出発し、人の50分の1の速さで、往復に数か月かかって詰んでいた） */ t.phase = 'leaving'; t.t = 0; t.wait = 0; t.drvWait = 0; S.destN = ((S.destN || 0) + 1) % 1000; t.dest = S.destN; }   // v2.40：行き先（順番に）   // v1.88：基本は満タンで出発   // v1.39：運転手がいないと出発しない
       continue;
     }
     if (t.phase === 'standby') { if (!bayFull()) { t.phase = 'returning'; t.t = 0; } continue; }   // 空きがあれば入る
@@ -3222,7 +3222,8 @@ function officeUp() {
 }
 // フォークリフトを買う（台数の上限は事務所のレベル）
 const forkMax = () => offForks(S.office.lv);
-const truckAddCost = () => Math.round(BAL.truckAdd0 * Math.pow(BAL.truckAddG, S.fleet.length - 1) / 100) * 100;
+const truckAddAt = k => (k <= 0 ? BAL.truck2nd : Math.round(BAL.truckAdd0 * Math.pow(BAL.truckAddG, k) / 100) * 100);   // v2.49：2台目は安く（3,000）。3台目からは今まで
+const truckAddCost = () => truckAddAt(S.fleet.length - 1);
 function addTruck() {
   const c = truckAddCost();
   if (S.money < c) { say(tx().noMoney); return; }
