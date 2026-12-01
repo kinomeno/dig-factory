@@ -874,3 +874,13 @@ body.tutFrame #unlockCard { top: calc(var(--tfh) + 10px) !important; transform: 
 #subMenu .si.soon { opacity: .75; cursor: default; }
 #subMenu .si.soon canvas { filter: brightness(0); opacity: .4; }
 #subMenu .si.soon .nm small { color: #888; }
+/* v2.52：縦向きで背の低い画面（URL欄のある iPhone など）は、タイトルを詰め、リンクを2列に（事務所の絵と重ならないように） */
+@media (orientation: portrait) and (max-height: 700px) {
+  #title { padding-top: 7vh; }
+  #title .tsub { margin-bottom: 18px; }
+  #title .tmenu { gap: 7px; }
+  #title .tmenu button { padding: 8px; }
+  #title .tlang { margin-top: 12px; }
+  #title .tlinks { margin: 10px auto 0; flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 290px; }
+  #title .tlinks a, #title .tlinks button { min-width: 0; width: 136px; box-sizing: border-box; padding: 3px 6px; }
+}

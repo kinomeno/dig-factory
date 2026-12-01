@@ -8090,7 +8090,7 @@ window.addEventListener('keydown', e => {
   else return;
   updateUI();
 });
-window.addEventListener('resize', resize);
+window.addEventListener('resize', resize); window.addEventListener('resize', () => { if (inTitle) titleCam(); });   /* v2.52 */
 // ヘッダーがはみ出していたら、段階的に詰める（画面幅の決め打ちではなく、実際に測る）
 function fitHeader() {
   try { document.documentElement.style.setProperty('--mb', moneyBot() + 'px'); } catch (e) { }   // v2.39：資金の行の下（窓・メッセージはここより下）
@@ -8608,9 +8608,17 @@ function showTitle() {
   $('tutMsg').hidden = true; $('tutSkip').hidden = true; $('tutArrow').setAttribute('hidden', '');   // 案内の物は残さない
   document.querySelectorAll('.tutPulse2, .tutPulse').forEach(el => el.classList.remove('tutPulse2', 'tutPulse'));
   // 地上を画面の下に置き、上はぜんぶ空にする
+  titleCam();
+  updateUI(); setTimeout(titleCam, 0);   /* 「つづきから」の有無などで並びが決まってから、もう一度 */
+}
+function titleCam() {   /* v2.52：タイトルの背景（事務所など）を、リンクの下に収める（URL欄のある iPhone など、縦が短い画面で重なっていた） */
   cam.z = START_ZOOM; metrics();
-  cam.y = SKY + 2.6 - ch / cp; cam.x = OFFICE_C + 1 - cw / cp / 2; metrics();
-  updateUI();
+  const tl = document.querySelector('#title .tlinks'), ct = cv.getBoundingClientRect().top;
+  const lb = tl && tl.offsetParent ? tl.getBoundingClientRect().bottom - ct : 0;   /* リンクの下端（画面の上から） */
+  const need = 1.35;   /* 地面の上に事務所（約0.9マス）＋地面の下を少し */
+  if (lb && ch - lb < need * cp) { cam.z = cam.z * Math.max(0.3, (ch - lb) / (need * cp)); metrics(); }   /* 足りなければ少し縮小（下限は metrics が決める） */
+  const gy = Math.min(Math.max(ch - 2.6 * cp, lb + 0.95 * cp), ch - 0.35 * cp);   /* 地面の線の画面の高さ */
+  cam.y = SKY - gy / cp; cam.x = OFFICE_C + 1 - cw / cp / 2; metrics();
 }
 function leaveTitle() {
   inTitle = false; document.body.classList.remove('title'); $('title').hidden = true;
