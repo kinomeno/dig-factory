@@ -3460,6 +3460,7 @@ async function catchUp(sec) {
   box.hidden = false; box.classList.add('calc'); $('awayOk').hidden = true;
   $('awayMsg').textContent = T.awayCalc(fmtDur(sec)); $('awayEta').textContent = '';
   const m0 = S.money, s0 = S.stats.saleTotal, c0 = S.stats.costTotal, r0 = performance.now(), dpt = () => S.stats.deptCost || 0;
+  const hm = (S.stats.months || []).slice(-3);   /* v2.52：中断前に実際に遊んだ直近3か月（見積もりの基準） */
   // 本当に計算する時間（ゲームの秒）：2分以下の放置は全部。それより長い時は放置の2%（最小2分・最大5分）
   const exact = window.__awayExactForce || (sec <= BAL.awayExact ? sec : clamp(sec * BAL.awayRatio, BAL.awayExact, BAL.awayMax));
   let done = 0, half = null; simStep = BAL.awayStep;
@@ -3479,7 +3480,12 @@ async function catchUp(sec) {
     const h = half && exact - half.t > 1 ? half : { t: 0, m: m0, s: s0, c: c0, d: 0 }, span = exact - h.t, dd = dpt() - h.d;
     // 部署の買い物（強化・売値アップ）は、続けて伸ばさず、見積もりの間も5秒ごとに本当に買わせる（買った強化や売値は本当に上がる）
     let ds = (S.stats.saleTotal - h.s) / span;
-    const dc = (S.stats.costTotal - h.c - dd) / span, fixed = ds - (S.money - h.m + dd) / span;   // 部署の買い物以外の出費（給料など）
+    const dc = (S.stats.costTotal - h.c - dd) / span; let fixed = ds - (S.money - h.m + dd) / span;   // 部署の買い物以外の出費（給料など）
+    if (hm.length) {   /* v2.52：計算した1〜2.5分だけだと、トラックが戻らない窓では売上0・給料だけになり、赤字に見積もっていた。直近の月の売上の平均を主に、今の給料を引く */
+      const dsM = hm.reduce((a, m) => a + (m.sale || 0), 0) / hm.length / TUNE.month;
+      const free = S.co0 && coLv() < 2, wage = free ? 0 : S.workers.reduce((a, w) => a + wageOf(w), 0) * (sk('black') ? 0.8 : 1) * TUNE.wage / TUNE.month;
+      ds = 0.8 * dsM + 0.2 * ds; fixed = wage;
+    }
     const roots = ROOT_ORDER.filter(r2 => S.sold['@' + r2]), lvSum = () => roots.reduce((a, r2) => a + priceLv(r2), 0);
     let left = rest, lv0 = lvSum();
     while (left > 0) {
