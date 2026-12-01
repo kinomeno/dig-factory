@@ -869,3 +869,8 @@ body.tutFrame #tutGoal, body.tutFrame #tutDots { display: none !important; }
 #tutMsg.frame #tutOk { font-size: clamp(13px, calc(0.5vw + 11px), 20px); padding: 5px clamp(14px, 1.5vw, 22px); }
 /* v2.46：案内の枠が出ている間、会社レベルアップの知らせ（カード）は枠の下に出す */
 body.tutFrame #unlockCard { top: calc(var(--tfh) + 10px) !important; transform: translateX(-50%) !important; max-height: calc(100dvh - var(--tfh) - var(--dash, 64px) - 24px) !important; }
+
+/* v2.51：設置メニューの「これから置ける物」（灰色の影） */
+#subMenu .si.soon { opacity: .75; cursor: default; }
+#subMenu .si.soon canvas { filter: brightness(0); opacity: .4; }
+#subMenu .si.soon .nm small { color: #888; }
