@@ -6980,7 +6980,8 @@ function drawOffice0() {
     ctx.fillRect(x0 + w * (0.1 + j * 0.27), wy, w * 0.16, cell * 0.12);
   }
   ctx.fillStyle = T2.door; ctx.fillRect(x0 + w * 0.62, base - cell * 0.36, w * 0.17, cell * 0.36);   // 出入り口
-  drawOffSign(x0 + w * 0.1, base - cell * 0.08, cell);   /* v2.52：左端（▶がいちばん左に来た時）を窓の左端にそろえる */   /* v2.52：1階の「▶office」（押せる所の目印） */
+  drawOffSign(x0 + w * 0.1, base - cell * 0.08, cell);
+  ctx.fillStyle = THEME.lab.line; ctx.fillRect(x0, base - Math.max(1, cell * 0.02), w, Math.max(1, cell * 0.02));   /* v2.52：土台の線（草の上端に置くと、ふちの無い白い壁が埋まって見えるので） */   /* v2.52：左端（▶がいちばん左に来た時）を窓の左端にそろえる */   /* v2.52：1階の「▶office」（押せる所の目印） */
   if (lv >= 4) {   // 屋上のアンテナ
     ctx.strokeStyle = T2.roof; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.moveTo(x0 + w * 0.3, top - cell * 0.07); ctx.lineTo(x0 + w * 0.3, top - cell * 0.4); ctx.stroke();
