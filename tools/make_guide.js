@@ -250,7 +250,7 @@ const FAQ_LD = lg => ({ '@context': 'https://schema.org', '@type': 'FAQPage', ma
 const UPD = JSON.parse(fs.readFileSync(path.join(__dirname, 'updates.json'), 'utf8'));
 function updatesPage(lg) {
   const rows = UPD.map(u => `<h2>v${esc(u.v)} <span class="sub">${esc(u.d)}</span></h2><p>${esc(u[lg])}</p>`).join(String.fromCharCode(10));
-  const lead = lg === 'ja' ? 'ほりほり工場のバージョンごとの変更です。新しい物が上です。今も、ほぼ毎日なおしています。' : 'Changes in each version of Dig Factory Tycoon, newest first. It is still updated almost every day.';
+  const lead = lg === 'ja' ? 'ほりほり工場のバージョンごとの変更です。新しい物が上です。' : 'Changes in each version of Dig Factory Tycoon, newest first.';
   return `<article><h1>${lg === 'ja' ? 'ほりほり工場 更新情報' : 'Dig Factory Tycoon updates'}</h1><p>${esc(lead)}</p>${rows}<p class="sub">${lg === 'ja' ? '制作の様子は「制作日誌」でも読めます。' : 'The making-of is in the dev diary (Japanese).'}</p></article>`;
 }
 
