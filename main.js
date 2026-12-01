@@ -7136,17 +7136,17 @@ function drawBridges() {
   for (let c = S.landL; c <= S.landR; c++) {
     if (a[c] !== null) continue;
     const x = c * cell, left = c === S.landL || a[c - 1] !== null, right = c === S.landR || a[c + 1] !== null;
-    ctx.fillStyle = THEME.bridge.deck; ctx.fillRect(x, y - cell * 0.02, cell, cell * 0.1);            // 床
-    ctx.fillStyle = THEME.bridge.dark; ctx.fillRect(x, y + cell * 0.08, cell, Math.max(1, cell * 0.03));
+    ctx.fillStyle = THEME.bridge.deck; ctx.fillRect(x, y, cell, cell * 0.1);            // 床（v2.52：上端を草の上端にそろえる）
+    ctx.fillStyle = THEME.bridge.dark; ctx.fillRect(x, y + cell * 0.1, cell, Math.max(1, cell * 0.03));
     ctx.strokeStyle = THEME.bridge.truss; ctx.lineWidth = Math.max(1, cell * 0.03);                  // 下のトラス（三角）
-    ctx.beginPath(); ctx.moveTo(x, y + cell * 0.1); ctx.lineTo(x + cell / 2, y + cell * 0.26); ctx.lineTo(x + cell, y + cell * 0.1);
-    ctx.moveTo(x, y + cell * 0.26); ctx.lineTo(x + cell, y + cell * 0.26); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x, y + cell * 0.12); ctx.lineTo(x + cell / 2, y + cell * 0.28); ctx.lineTo(x + cell, y + cell * 0.12);
+    ctx.moveTo(x, y + cell * 0.28); ctx.lineTo(x + cell, y + cell * 0.28); ctx.stroke();
     ctx.fillStyle = THEME.bridge.rail;                                                                // 手すり
     ctx.fillRect(x, y - cell * 0.17, cell, Math.max(1, cell * 0.025));
     for (const px of [0.1, 0.5, 0.9]) ctx.fillRect(x + cell * px - 0.5, y - cell * 0.17, Math.max(1, cell * 0.025), cell * 0.16);
     ctx.fillStyle = THEME.bridge.dark;                                                                // 橋台（両端だけ）
-    if (left) ctx.fillRect(x, y - cell * 0.02, cell * 0.06, cell * 0.32);
-    if (right) ctx.fillRect(x + cell * 0.94, y - cell * 0.02, cell * 0.06, cell * 0.32);
+    if (left) ctx.fillRect(x, y, cell * 0.06, cell * 0.32);
+    if (right) ctx.fillRect(x + cell * 0.94, y, cell * 0.06, cell * 0.32);
   }
 }
 // 地上の施設と、温泉のお客さん
