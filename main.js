@@ -709,7 +709,7 @@ const TXT_ADD = {
     forkMax: (n, m) => `${n}/${m}台（会社のレベルで増える）`, forkFull: 'これ以上は置けません（会社のレベルで増える）',
     landBought: '土地を買収した（左右に1マスずつ広がった）', landHint: 'よその土地です。研究「土地買収」で、左右に1マスずつ広げられます',
     companyLv: '会社レベル', placeDo: '設置する', pendNote: '掘る向きを選んで「設置する」', pendNote2: '向き（仕分けは選ぶ資源・出す側も）を選んで「設置する」',
-    drillStop: n => `ドリル${n}が停止しています`, monthNet: '今月',
+    drillStop: n => `ドリル${n}が停止しています`, drillNoConv: n => `ドリル${n}：コンベア代が足りず、止まっています`, convFixed: n => `途切れていたコンベアを${n}マス、つなぎ直しました`, monthNet: '今月',
     matSoil: '土のマス：土が出る', matStone: '石のマス：石が多く出る（少し硬い）', matRock: '岩盤',
     catalog: 'カタログ', catNote: '今つくれる・売れる物の一覧（売値は今の値段）。', 
     priceSec: '売値アップ', priceName: n => `${n}の売値`, priceSpec: (m, list) => `売値 ×${m}` + (list ? `（${list}にも掛かる）` : ''),
@@ -811,7 +811,7 @@ const TXT_ADD = {
     forkMax: (n, m) => `${n}/${m}だい（かいしゃの レベルで ふえる）`, forkFull: 'これいじょう おけません（かいしゃの レベルで ふえる）',
     landBought: 'とちを かった（みぎと ひだりに 1マスずつ ひろがった）', landHint: 'よその とち です。けんきゅう「とちを かう」で ひろげられます',
     companyLv: 'かいしゃ レベル', placeDo: 'おく', pendNote: 'ほる むきを えらんで「おく」', pendNote2: 'むき（しわけは えらぶ もの・だす ほうも）を えらんで「おく」',
-    drillStop: n => `ドリル${n}が とまっています`, monthNet: 'こんげつ',
+    drillStop: n => `ドリル${n}が とまっています`, drillNoConv: n => `ドリル${n}：コンベアの おかねが たりなくて とまっています`, convFixed: n => `とぎれていた コンベアを ${n}マス つなぎなおしました`, monthNet: 'こんげつ',
     matSoil: 'つちの マス：つちが でる', matStone: 'いしの マス：いしが おおく でる（すこし かたい）', matRock: 'がんばん',
     catalog: 'カタログ', catNote: 'いま つくれる・うれる ものの いちらん（ねだんは いまの ねだん）。', 
     priceSec: 'ねだん アップ', priceName: n => `${n}の ねだん`, priceSpec: (m, list) => `ねだん ×${m}` + (list ? `（${list}にも かかる）` : ''),
@@ -894,7 +894,7 @@ const TXT_ADD = {
     forkMax: (n, m) => `${n}/${m} (more with company level)`, forkFull: 'No more forklifts (raise the company level)',
     landBought: 'Bought land (1 cell wider on each side)', landHint: "Someone else's land. Research Land purchase to widen your land",
     companyLv: 'Company level', placeDo: 'Place', pendNote: 'Pick a direction, then Place', pendNote2: 'Pick the direction (and item/side for a sorter), then Place',
-    drillStop: n => `Drill ${n} has stopped`, monthNet: 'This month',
+    drillStop: n => `Drill ${n} has stopped`, drillNoConv: n => `Drill ${n}: stopped, not enough money for conveyors`, convFixed: n => `Reconnected ${n} missing conveyor tiles`, monthNet: 'This month',
     matSoil: 'Soil cell: gives soil', matStone: 'Stone cell: gives mostly stone (a bit harder)', matRock: 'Bedrock',
     catalog: 'Catalog', catNote: 'Everything you can make and sell now (current prices).', 
     priceSec: 'Price up', priceName: n => `${n} price`, priceSpec: (m, list) => `Price ×${m}` + (list ? ` (also ${list})` : ''),
@@ -1284,6 +1284,24 @@ function resetCaches() {
   typeLists = { stamp: '', mach: [], drill: [] }; stKeyMap = new Map(); stKeyStamp = '';
   litKey = ''; lampVer++; boardCache = { sig: '', set: new Set() }; pipeVer++; pnCache = { sig: '', nets: [], at: new Map(), wells: new Map() };
   netCache = { ver: -1, info: new Map() }; pathCache.ver = -1; digCache.ver = -1;
+  if (S && S.st) { const n = fixDrillGaps(); if (n) setTimeout(() => say(tx().convFixed(n), 6000, 'good'), 1500); }
+  if (S && S.money < -1000) S.money = 0;   /* v2.52：前の版の留守中の見積もりでマイナスになった資金は0に戻す */
+}
+function fixDrillGaps() {   /* v2.52：前の版で、お金が足りずにコンベアが途切れたドリル（真上に、掘った空きマスが続いてからコンベア）を、無料の上向きコンベアでつなぎ直す */
+  if (!S.opts || !S.opts.autoConv) return 0;
+  let n = 0;
+  for (const [k, s] of [...S.st]) {
+    if (s.type !== 'drill' || s.dir !== 'down') continue;
+    const c = cOf(k), gap = [];
+    for (let r = rOf(k) - 1; r >= SKY; r--) {
+      const k2 = key(c, r), t = S.st.get(k2);
+      if (t) { if (gap.length && gap.length <= 12 && t.type !== 'drill') { for (const g2 of gap) S.st.set(g2, { type: 'conv', dir: 'up', lv: 0 }); n += gap.length; } break; }
+      if (blk(c, r) !== null || S.elev[k2]) break;   /* 掘っていない所・エレベーターでは止める */
+      gap.push(k2);
+    }
+  }
+  if (n) S.stVer = (S.stVer || 0) + 1;
+  return n;
 }
 function newGame() {
   resetCaches();
@@ -2744,13 +2762,14 @@ function updateDrills(dt) {
   const check = S.stopT >= 1; if (check) S.stopT -= 1;
   for (const s of typeList('drill').slice()) {   // ドリルは掘り進むと場所が変わるので、場所はその都度引く
     const k = stationKey(s); if (k < 0 || s.type !== 'drill' || s.off) continue;   // 止めてあるドリルは動かない
-    if (check && s.stuck && drillFrontOk(k, s)) s.stuck = false;   // v1.98：前があいたら、動かす人がいなくても印を消す
+    if (check && s.noConv && S.money - COST.conv >= -100) s.noConv = false;   /* v2.52：お金ができたら、また進める */
+    if (check && s.stuck && !s.noConv && drillFrontOk(k, s)) s.stuck = false;   // v1.98：前があいたら、動かす人がいなくても印を消す
     if (check) {   // 1秒ごと：10秒以上止まっていたら知らせる（同じドリルは3分に1回まで）
       s.stuckT = s.stuck ? (s.stuckT || 0) + 1 : 0;
       if (s.stuckT >= 10 && S.time - (s.stopSaid || -1e9) > 180) {
         s.stopSaid = S.time;
         if (!s.no) s.no = (S.drillNo = (S.drillNo || 0) + 1);
-        say(tx().drillStop(s.no), 4000, 'bad', { c: cOf(k), r: rOf(k), open: () => { const st2 = [...S.st.values()].includes(s) ? s : null; if (st2) openPop(st2); } }); pop(tx().drillStop(s.no), cOf(k) + 0.5, rOf(k) + 0.1, 'cost');
+        say(s.noConv ? tx().drillNoConv(s.no) : tx().drillStop(s.no), 4000, 'bad', { c: cOf(k), r: rOf(k), open: () => { const st2 = [...S.st.values()].includes(s) ? s : null; if (st2) openPop(st2); } }); pop(tx().drillStop(s.no), cOf(k) + 0.5, rOf(k) + 0.1, 'cost');
       }
     }
     s.t += dt;
@@ -2767,6 +2786,8 @@ function drillFrontOk(k, s) {   // 前を掘れる・前へ進める（drillHit 
   return s.dir === 'down' && !S.st.has(key(tc, tr)) && !isYard(tc, tr) && !isOffice(tc, tr);
 }
 function moveDrill(k, s, nk) {
+  if (S.opts.autoConv && rOf(k) >= SKY && blk(cOf(k), rOf(k)) === null && S.money - COST.conv < -100) { s.stuck = true; s.noConv = true; return false; }   /* v2.52：後ろにコンベアを置くお金が無い時は進まない（前は置かずに進み、コンベアが途切れて詰んでいた） */
+  s.noConv = false;
   S.st.delete(k); S.st.set(nk, s); S.deepest = Math.max(S.deepest, rOf(nk)); checkStage();
   const came = s.came; s.came = s.dir;   // そのマスに入ってきた向きを覚える
   // スキル「コンベア自動設置」：空いた後ろのマスに、後ろ向き（↓に掘るなら↑）のコンベアを置く
@@ -2777,6 +2798,7 @@ function moveDrill(k, s, nk) {
       S.st.set(k, { type: 'conv', dir: OPP[came || s.dir], lv: 0 });
     }
   }
+  return true;
 }
 
 // その向きは掘り進められないか（自動ドリルの向き替え用）
@@ -3421,12 +3443,12 @@ function drillsAway(sec) {
       const [dx, dy] = DIRS[s.dir], tc = cOf(k) + dx, tr = rOf(k) + dy;
       if (!inB(tc, tr)) break;
       const g = blk(tc, tr);
-      if (g === null) { if (s.dir === 'down' && !S.st.has(key(tc, tr)) && !isYard(tc, tr) && !isOffice(tc, tr)) { moveDrill(k, s, key(tc, tr)); continue; } break; }
+      if (g === null) { if (s.dir === 'down' && !S.st.has(key(tc, tr)) && !isYard(tc, tr) && !isOffice(tc, tr) && moveDrill(k, s, key(tc, tr))) continue; break; }
       const rem = (g.left - 1) * g.h + (g.h - g.p);
       if (budget < rem) { const nr = rem - budget; g.left = Math.max(1, Math.ceil(nr / g.h)); g.p = g.left * g.h - nr; budget = 0; break; }
       budget -= rem; row(tr)[tc] = null; S.digVer++; veinDug(tc, tr);
       if (g.pocket) { makeWell(tc, tr, g.pocket); s.stuck = true; break; }
-      moveDrill(k, s, key(tc, tr));
+      if (!moveDrill(k, s, key(tc, tr))) break;
     }
   }
 }
@@ -3462,7 +3484,8 @@ async function catchUp(sec) {
     let left = rest, lv0 = lvSum();
     while (left > 0) {
       const st = Math.min(5, left); left -= st;
-      S.money += (ds - fixed) * st; S.stats.saleTotal += ds * st; S.stats.costTotal += dc * st; S.time += st;
+      { const dm = (ds - fixed) * st; S.money = dm < 0 ? Math.max(S.money + dm, Math.min(S.money, 0)) : S.money + dm; }   /* v2.52：赤字を延ばして資金をマイナスにしない（本当は給料が払えず人がやめて止まる。前は何時間分も赤字が積み上がった） */
+      S.stats.saleTotal += ds * st; S.stats.costTotal += dc * st; S.time += st;
       autoDepts();
       const lv1 = lvSum(); if (lv1 > lv0 && roots.length) { ds *= Math.pow(BAL.priceUpMul, (lv1 - lv0) / roots.length); lv0 = lv1; }   // 営業部が売値を上げた分、売上も上がる
     }

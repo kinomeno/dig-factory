@@ -1,23 +1,128 @@
 [
-  { "d": "2026-12-01", "v": "2.52", "ja": "事務所の1階に「▶office」の看板。社長を事務所の前に呼べるように。時間が止まっている間は、コンベアや機械の動きも止まるように。案内の「設置する」ボタンにも矢印。", "en": "An animated \"office\" sign on the office. You can call the boss back to the office. Conveyors and machines stop animating while time is stopped. The guide now points at the Place button too." },
-  { "d": "2026-12-01", "v": "2.51", "ja": "会社レベルを上げられる時、事務所の屋上に吹き出し。設置メニューに、もうすぐ置ける物を灰色の影で表示。序盤の会長のプレゼントを最大10回に。社長の居場所をさがすボタン。案内の待ち時間を短く。", "en": "A bubble on the office roof when the company can level up. The build menu shows gray silhouettes of things coming soon. The chairman's early-game present can come up to 10 times. A button to find the boss. Shorter waits in the guide." },
-  { "d": "2026-12-01", "v": "2.50", "ja": "知らせが出ている時、地図の1回目のタップは知らせを消すだけに。", "en": "While a message is shown, the first tap on the map only closes the message." },
-  { "d": "2026-12-01", "v": "2.49", "ja": "トラックが運転手なしで出発して戻らず、工場が止まってしまう不具合を修正。2台目のトラックを安く。教習所のバスの時間を短く。", "en": "Fixed trucks leaving without a driver and taking so long that the factory stalled. The second truck is cheaper. The driving school bus takes less time." },
-  { "d": "2026-12-01", "v": "2.46〜2.48", "ja": "最初の案内を作り直し（会社レベル0から、7つの段で）。コレクションに教習所のバス。", "en": "The tutorial was rebuilt (starting at company level 0, in 7 short sections). The driving school bus joins the collection." },
-  { "d": "2026-11-30", "v": "2.40〜2.45", "ja": "トラックを1台ずつ強化できるように・トラックの一覧。お店。フォークリフト免許の教習所とバス。岩盤を突破した時、資源がどどどと出る。資源や作業員に「ついていく」。", "en": "Trucks are upgraded one by one, with a truck list. The shop. A driving school bus for forklift licenses. A burst of resources when a drill breaks through bedrock. Follow a resource or worker with the camera." },
-  { "d": "2026-11-30", "v": "2.29〜2.39", "ja": "仮公開（β）。つづきからでドリルが止まる不具合、スリープから戻った時の留守中の計算、施設で作業員が働かない不具合などを修正。新しい物が出る順番と土地の見直し。演出と売れ筋の表示。", "en": "Open beta. Fixed drills stopping after Continue, idle progress after waking from sleep, and workers not working in facilities. Reworked unlock order and land. New effects and a best-sellers view." },
-  { "d": "2026-11-29", "v": "2.17〜2.28", "ja": "ホームセンター（店員が台車で運ぶ）。「まとめて強化」を、いちばん高いレベルにそろえる形に。売値と給料の見直し。水晶。留守中に進む時間の延長。", "en": "The home center, with staff carrying goods on carts. Upgrade all now brings everything up to the highest level. Prices and wages rebalanced. Quartz. Longer idle time." },
-  { "d": "2026-11-28", "v": "2.00〜2.16", "ja": "案内の文字送り。自販機コーナーの断面図。画面上の見出しの整理。遊び方ガイドのページと、制作日誌のページ。", "en": "Tap-through guide text. A cutaway view of the vending corner. A cleaner header. A web guide and dev diary pages." },
-  { "d": "2026-11-28", "v": "1.90〜1.99", "ja": "案内の作り直し。岩盤を突破した時のご褒美の資源が、ドリルから順に出る形に。アイコン。会社レベルの値段の見直し。", "en": "Tutorial rework. Bedrock rewards now pour out of the drill. App icons. Company level prices rebalanced." },
-  { "d": "2026-11-28", "v": "1.39〜1.89", "ja": "社長がひとりで全部やるところから始まる形に。パイプの層。遊びやすさの調整と不具合の修正をたくさん。", "en": "The game now starts with the boss doing everything alone. A pipe layer. Many balance changes and bug fixes." },
-  { "d": "2026-11-27", "v": "1.04〜1.38", "ja": "会社レベルが上がると新しい物が出る形に。倍速。自販機コーナー（地下の設備）。", "en": "New things now unlock as the company levels up. Faster game speeds. Vending corners underground." },
-  { "d": "2026-11-27", "v": "0.96〜1.03", "ja": "いただいた意見の反映（不具合・見た目・操作の直しをまとめて）。", "en": "Feedback round: many fixes to bugs, looks and controls." },
-  { "d": "2026-11-26", "v": "0.85〜0.95", "ja": "最後の目標「最高の社員旅行（宇宙へ）」。岩盤の作り直し、新しい資源と機械。留守中も掘り進む。", "en": "The final goal: the best company trip ever (to space). Bedrock reworked, new resources and machines. Drills keep digging while you are away." },
-  { "d": "2026-11-25", "v": "0.65〜0.78", "ja": "はじめの手順（社長が手で掘る）。英語とひらがなの直し。ドリルを上向きにも置けるように。", "en": "The opening scene where the boss digs by hand. English and hiragana fixes. Drills can also face up." },
-  { "d": "2026-11-24", "v": "0.40〜0.63", "ja": "段階ごとの目標。社長。研究室の増室。博物館と珍しい資源。エレベーター。パイプライン。新しい製品。会社レベルの上限をなくす。", "en": "Goals for each stage. The boss. More research rooms. The museum and rare finds. Elevators. Pipelines. New products. No cap on company level." },
-  { "d": "2026-11-24", "v": "0.30〜0.39", "ja": "タイトル画面。自動セーブ。留守中の計算。石油。", "en": "Title screen. Autosave. Idle progress. Oil." },
-  { "d": "2026-11-23", "v": "0.12〜0.29", "ja": "研究。岩盤。トラック2台。フォークリフト。作業員のレベル。研究所。下のメニュー。地面とコンベアのドット絵。", "en": "Research. Bedrock. Two trucks. Forklifts. Worker levels. The lab. The bottom menu. Pixel art for ground and conveyors." },
-  { "d": "2026-11-23", "v": "0.10〜0.11", "ja": "名前を「ほりほり工場」に決めて公開。", "en": "Named Dig Factory Tycoon and first released." },
-  { "d": "2026-11-23", "v": "0.02〜0.09", "ja": "資源がなめらかに動く。全画面。土・鉄・金。仕分け。縦画面。深さ無制限。強化。加工機械。トラックヤード。", "en": "Smooth resource movement. Full screen. Soil, iron and gold. Sorting. Portrait layout. Unlimited depth. Upgrades. Processing machines. The truck yard." },
-  { "d": "2026-11-23", "v": "0.01", "ja": "最初の遊べる版。", "en": "The first playable version." }
+  {
+    "d": "2026-12-02",
+    "v": "2.52",
+    "ja": "事務所の1階に「▶office」の看板。社長を事務所の前に呼べるように。時間が止まっている間は、コンベアや機械の動きも止まるように。案内の「設置する」ボタンにも矢印。コンベア代が足りない時、ドリルがコンベアを置かずに進んで止まってしまう不具合と、長い留守で資金が大きくマイナスになる不具合を修正（途切れたコンベアは読み込み時につなぎ直します）。",
+    "en": "An animated \"office\" sign on the office. You can call the boss back to the office. Conveyors and machines stop animating while time is stopped. The guide now points at the Place button too. Fixed drills moving on without laying conveyors when money ran out, and long idle time pushing money far below zero (broken conveyor lines are reconnected on load)."
+  },
+  {
+    "d": "2026-12-01",
+    "v": "2.51",
+    "ja": "会社レベルを上げられる時、事務所の屋上に吹き出し。設置メニューに、もうすぐ置ける物を灰色の影で表示。序盤の会長のプレゼントを最大10回に。社長の居場所をさがすボタン。案内の待ち時間を短く。",
+    "en": "A bubble on the office roof when the company can level up. The build menu shows gray silhouettes of things coming soon. The chairman's early-game present can come up to 10 times. A button to find the boss. Shorter waits in the guide."
+  },
+  {
+    "d": "2026-12-01",
+    "v": "2.50",
+    "ja": "知らせが出ている時、地図の1回目のタップは知らせを消すだけに。",
+    "en": "While a message is shown, the first tap on the map only closes the message."
+  },
+  {
+    "d": "2026-12-01",
+    "v": "2.49",
+    "ja": "トラックが運転手なしで出発して戻らず、工場が止まってしまう不具合を修正。2台目のトラックを安く。教習所のバスの時間を短く。",
+    "en": "Fixed trucks leaving without a driver and taking so long that the factory stalled. The second truck is cheaper. The driving school bus takes less time."
+  },
+  {
+    "d": "2026-12-01",
+    "v": "2.46〜2.48",
+    "ja": "最初の案内を作り直し（会社レベル0から、7つの段で）。コレクションに教習所のバス。",
+    "en": "The tutorial was rebuilt (starting at company level 0, in 7 short sections). The driving school bus joins the collection."
+  },
+  {
+    "d": "2026-11-30",
+    "v": "2.40〜2.45",
+    "ja": "トラックを1台ずつ強化できるように・トラックの一覧。お店。フォークリフト免許の教習所とバス。岩盤を突破した時、資源がどどどと出る。資源や作業員に「ついていく」。",
+    "en": "Trucks are upgraded one by one, with a truck list. The shop. A driving school bus for forklift licenses. A burst of resources when a drill breaks through bedrock. Follow a resource or worker with the camera."
+  },
+  {
+    "d": "2026-11-30",
+    "v": "2.29〜2.39",
+    "ja": "仮公開（β）。つづきからでドリルが止まる不具合、スリープから戻った時の留守中の計算、施設で作業員が働かない不具合などを修正。新しい物が出る順番と土地の見直し。演出と売れ筋の表示。",
+    "en": "Open beta. Fixed drills stopping after Continue, idle progress after waking from sleep, and workers not working in facilities. Reworked unlock order and land. New effects and a best-sellers view."
+  },
+  {
+    "d": "2026-11-29",
+    "v": "2.17〜2.28",
+    "ja": "ホームセンター（店員が台車で運ぶ）。「まとめて強化」を、いちばん高いレベルにそろえる形に。売値と給料の見直し。水晶。留守中に進む時間の延長。",
+    "en": "The home center, with staff carrying goods on carts. Upgrade all now brings everything up to the highest level. Prices and wages rebalanced. Quartz. Longer idle time."
+  },
+  {
+    "d": "2026-11-28",
+    "v": "2.00〜2.16",
+    "ja": "案内の文字送り。自販機コーナーの断面図。画面上の見出しの整理。遊び方ガイドのページと、制作日誌のページ。",
+    "en": "Tap-through guide text. A cutaway view of the vending corner. A cleaner header. A web guide and dev diary pages."
+  },
+  {
+    "d": "2026-11-28",
+    "v": "1.90〜1.99",
+    "ja": "案内の作り直し。岩盤を突破した時のご褒美の資源が、ドリルから順に出る形に。アイコン。会社レベルの値段の見直し。",
+    "en": "Tutorial rework. Bedrock rewards now pour out of the drill. App icons. Company level prices rebalanced."
+  },
+  {
+    "d": "2026-11-28",
+    "v": "1.39〜1.89",
+    "ja": "社長がひとりで全部やるところから始まる形に。パイプの層。遊びやすさの調整と不具合の修正をたくさん。",
+    "en": "The game now starts with the boss doing everything alone. A pipe layer. Many balance changes and bug fixes."
+  },
+  {
+    "d": "2026-11-27",
+    "v": "1.04〜1.38",
+    "ja": "会社レベルが上がると新しい物が出る形に。倍速。自販機コーナー（地下の設備）。",
+    "en": "New things now unlock as the company levels up. Faster game speeds. Vending corners underground."
+  },
+  {
+    "d": "2026-11-27",
+    "v": "0.96〜1.03",
+    "ja": "いただいた意見の反映（不具合・見た目・操作の直しをまとめて）。",
+    "en": "Feedback round: many fixes to bugs, looks and controls."
+  },
+  {
+    "d": "2026-11-26",
+    "v": "0.85〜0.95",
+    "ja": "最後の目標「最高の社員旅行（宇宙へ）」。岩盤の作り直し、新しい資源と機械。留守中も掘り進む。",
+    "en": "The final goal: the best company trip ever (to space). Bedrock reworked, new resources and machines. Drills keep digging while you are away."
+  },
+  {
+    "d": "2026-11-25",
+    "v": "0.65〜0.78",
+    "ja": "はじめの手順（社長が手で掘る）。英語とひらがなの直し。ドリルを上向きにも置けるように。",
+    "en": "The opening scene where the boss digs by hand. English and hiragana fixes. Drills can also face up."
+  },
+  {
+    "d": "2026-11-24",
+    "v": "0.40〜0.63",
+    "ja": "段階ごとの目標。社長。研究室の増室。博物館と珍しい資源。エレベーター。パイプライン。新しい製品。会社レベルの上限をなくす。",
+    "en": "Goals for each stage. The boss. More research rooms. The museum and rare finds. Elevators. Pipelines. New products. No cap on company level."
+  },
+  {
+    "d": "2026-11-24",
+    "v": "0.30〜0.39",
+    "ja": "タイトル画面。自動セーブ。留守中の計算。石油。",
+    "en": "Title screen. Autosave. Idle progress. Oil."
+  },
+  {
+    "d": "2026-11-23",
+    "v": "0.12〜0.29",
+    "ja": "研究。岩盤。トラック2台。フォークリフト。作業員のレベル。研究所。下のメニュー。地面とコンベアのドット絵。",
+    "en": "Research. Bedrock. Two trucks. Forklifts. Worker levels. The lab. The bottom menu. Pixel art for ground and conveyors."
+  },
+  {
+    "d": "2026-11-23",
+    "v": "0.10〜0.11",
+    "ja": "名前を「ほりほり工場」に決めて公開。",
+    "en": "Named Dig Factory Tycoon and first released."
+  },
+  {
+    "d": "2026-11-23",
+    "v": "0.02〜0.09",
+    "ja": "資源がなめらかに動く。全画面。土・鉄・金。仕分け。縦画面。深さ無制限。強化。加工機械。トラックヤード。",
+    "en": "Smooth resource movement. Full screen. Soil, iron and gold. Sorting. Portrait layout. Unlimited depth. Upgrades. Processing machines. The truck yard."
+  },
+  {
+    "d": "2026-11-23",
+    "v": "0.01",
+    "ja": "最初の遊べる版。",
+    "en": "The first playable version."
+  }
 ]
