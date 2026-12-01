@@ -48,9 +48,9 @@ const RAW = ['soil', 'stone', 'clay', 'iron', 'copper', 'coal', 'gold', 'quartz'
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const nl = s => esc(s).replace(/\n/g, '<br>').replace(/\[[a-z]+\]/g, '');
 const L = {
-  ja: { lang: 'ja', game: 'ほりほり工場', play: '▶ 今すぐ遊ぶ（無料・ブラウザで）', home: 'ガイド', items: '資源と製品の一覧', machines: '機械の一覧', faq: 'よくある質問', other: 'English', otherPath: '/en/guide/',
+  ja: { lang: 'ja', game: 'ほりほり工場', play: '▶ 今すぐ遊ぶ（無料・ブラウザで）', home: 'ガイド', items: '資源と製品の一覧', machines: '機械の一覧', faq: 'よくある質問', updates: '更新情報', other: 'English', otherPath: '/en/guide/',
         foot: 'キノメノ（Kinomeno）が作っています。', more: 'ほかのゲーム（kinomeno.com）', diary: '制作日誌', privacy: 'プライバシーポリシー', base: '/guide/' },
-  en: { lang: 'en', game: 'Dig Factory Tycoon', play: '▶ Play now (free, in your browser)', home: 'Guide', items: 'Resources & products', machines: 'Machines', faq: 'FAQ', other: '日本語', otherPath: '/guide/',
+  en: { lang: 'en', game: 'Dig Factory Tycoon', play: '▶ Play now (free, in your browser)', home: 'Guide', items: 'Resources & products', machines: 'Machines', faq: 'FAQ', updates: 'Updates', other: '日本語', otherPath: '/guide/',
         foot: 'Made by Kinomeno.', more: 'More games (kinomeno.com)', diary: 'Dev diary (Japanese)', privacy: 'Privacy policy', base: '/en/guide/' },
 };
 const T = { ja: TXT.kanji, en: TXT.en };
@@ -61,7 +61,7 @@ const insText = (lg, ins) => Object.entries(ins).map(([k, n]) => `${iname(lg, k)
 function page(lg, file, title, desc, body, ld) {
   const t = L[lg], url = SITE + t.base + (file === 'index' ? '' : file + '.html');
   const alt = SITE + (lg === 'ja' ? '/en/guide/' : '/guide/') + (file === 'index' ? '' : file + '.html');
-  const nav = [['index', t.home], ['items', t.items], ['machines', t.machines], ['faq', t.faq]].map(([f, n]) => `<a href="${t.base}${f === 'index' ? '' : f + '.html'}"${f === file ? ' aria-current="page"' : ''}>${esc(n)}</a>`).join('');
+  const nav = [['index', t.home], ['items', t.items], ['machines', t.machines], ['faq', t.faq], ['updates', t.updates]].map(([f, n]) => `<a href="${t.base}${f === 'index' ? '' : f + '.html'}"${f === file ? ' aria-current="page"' : ''}>${esc(n)}</a>`).join('');
   return `<!doctype html>
 <html lang="${t.lang}">
 <head>
@@ -246,6 +246,14 @@ function faqPage(lg) {
 }
 const FAQ_LD = lg => ({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: FAQ[lg].map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
 
+// ---- 更新情報（tools/updates.json：版ごとに1行。新しい物を上に） ----
+const UPD = JSON.parse(fs.readFileSync(path.join(__dirname, 'updates.json'), 'utf8'));
+function updatesPage(lg) {
+  const rows = UPD.map(u => `<h2>v${esc(u.v)} <span class="sub">${esc(u.d)}</span></h2><p>${esc(u[lg])}</p>`).join(String.fromCharCode(10));
+  const lead = lg === 'ja' ? 'ほりほり工場のバージョンごとの変更です。新しい物が上です。今も、ほぼ毎日なおしています。' : 'Changes in each version of Dig Factory Tycoon, newest first. It is still updated almost every day.';
+  return `<article><h1>${lg === 'ja' ? 'ほりほり工場 更新情報' : 'Dig Factory Tycoon updates'}</h1><p>${esc(lead)}</p>${rows}<p class="sub">${lg === 'ja' ? '制作の様子は「制作日誌」でも読めます。' : 'The making-of is in the dev diary (Japanese).'}</p></article>`;
+}
+
 // ---- 書き出す ----
 const out = [];
 for (const lg of ['ja', 'en']) {
@@ -264,6 +272,9 @@ for (const lg of ['ja', 'en']) {
   w('faq', page(lg, 'faq', lg === 'ja' ? `${g} よくある質問｜無料？スマホ？セーブは？` : `${g} FAQ | free? mobile? saving?`,
     lg === 'ja' ? 'ほりほり工場のよくある質問。無料で遊べる？スマホは？セーブや放置は？子どもでも遊べる？' : 'Frequently asked questions about Dig Factory Tycoon: is it free, does it work on mobile, how saving and idle progress work.',
     faqPage(lg), FAQ_LD(lg)));
+  w('updates', page(lg, 'updates', lg === 'ja' ? `${g} 更新情報｜バージョンごとの変更` : `${g} updates | changes by version`,
+    lg === 'ja' ? `ほりほり工場の更新情報。最新は v${UPD[0].v}（${UPD[0].d}）。最初の遊べる版 v0.01 から、バージョンごとの主な変更。` : `Dig Factory Tycoon update history. Latest: v${UPD[0].v} (${UPD[0].d}). Main changes in each version since the first playable v0.01.`,
+    updatesPage(lg), null));
 }
 // sitemap.xml（日誌は1本ずつ）
 let diaries = []; try { diaries = JSON.parse(fs.readFileSync(path.join(app, 'diary', 'list.json'), 'utf8')); } catch (e) { }
