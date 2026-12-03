@@ -1,5 +1,11 @@
 [
   {
+    "d": "2026-12-03",
+    "v": "2.53",
+    "ja": "機械から隣の機械へ移る所が見えるように。留守から戻った時の計算のバーが、少しずつ伸びるように。案内の途中で別のセーブを読み込んだ時、案内の表示が残らないように。",
+    "en": "You can now see items move from one machine into the next. The catch-up bar after being away fills gradually. Loading another save during the tutorial no longer leaves the tutorial on screen."
+  },
+  {
     "d": "2026-12-02",
     "v": "2.52",
     "ja": "事務所の1階に「▶office」の看板。社長を事務所の前に呼べるように。時間が止まっている間は、コンベアや機械の動きも止まるように。案内の「設置する」ボタンにも矢印。コンベア代が足りない時、ドリルがコンベアを置かずに進んで止まってしまう不具合と、長い留守で資金が大きくマイナスになる不具合を修正（留守中の見積もりは、直近の月の売上をもとにするように。資金が尽きた時は会長が5,000を入れてくれます）（途切れたコンベアは読み込み時につなぎ直します）。",

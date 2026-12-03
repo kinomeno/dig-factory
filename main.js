@@ -1,11 +1,11 @@
-// ほりほり工場 / Dig Factory Tycoon v2.52（作業フォルダ名：採掘ゲーム）
+// ほりほり工場 / Dig Factory Tycoon v2.53（作業フォルダ名：採掘ゲーム）
 // 画面をマス目に割り、地形・設備を描く。資源だけは別レイヤーで、マスに縛られず自由に動く。
 // 横は固定の列数、縦（深さ）は無制限。拡大縮小・上下移動できる。
 // 地上の事務所から作業員がドリル・機械へ歩いて行って操作する。
 (() => {
 'use strict';
 
-const VERSION = '2.52';
+const VERSION = '2.53';
 const NOTE_URL = 'https://note.com/kinomeno/n/n8ecbf906a59a';   // 紹介記事
 const X_URL = '';   // キノメノのX（決まったら入れる。空の間はXのボタンを出さない）
 // テスト用の管理メニュー：実機テストのため、当面は公開版でも出す（キノメノ指示 2026-11-23）。
@@ -1636,12 +1636,17 @@ function beltSlow(s, k) { const cap = beltCap(s), n = beltN.get(k) || 0; return 
 const thruIn = (c, r) => thruMap.get(key(c, r)) || 0;
 const thruAdd = (c, r) => thruMap.set(key(c, r), thruIn(c, r) + 1);
 const THRU_MAX_ = () => TUNE.thruMax;
+let hops = [];   /* v2.52：機械から隣の機械へ移る所の絵だけ（流れの速さは変えない。保存しない） */
+function addHop(k, of, c, r, dx, dy) {
+  if (hops.length > 200 || fpsCtl.lite >= 2 || catchBusy || autoBusy) return;
+  hops.push({ k, of, x0: c + 0.5 + dx * 0.3, y0: r + 0.5 + dy * 0.3, x1: c + 0.5 + dx * 0.7, y1: r + 0.5 + dy * 0.7, t0: S.time });
+}
 function passThrough(m, mc, mr, it) {
   const [dx, dy] = DIRS[m.dir];
   const fc = mc + dx, fr = mr + dy;
   const next = machineAt(fc, fr);
   if (next) {
-    if (accepts(next, it)) { absorb(next, it); it.gone = true; return true; }
+    if (accepts(next, it)) { addHop(it.k, it.of, mc, mr, dx, dy); absorb(next, it); it.gone = true; return true; }
     if (thruIn(fc, fr) >= THRU_MAX_()) return false;   // 次の機械も受け付けない → その中を通り抜ける
     it.x = fc + 0.5 - dx * 0.4; it.y = fr + 0.5 - dy * 0.4; it.vy = 0; it.thru = true; it.tk = -1; thruAdd(fc, fr);
     return true;
@@ -1660,7 +1665,7 @@ function emitFront(k, m) {
   const next = machineAt(fc, fr);
   if (next) {
     if (followWait && followWait.m === m) followWait.from = proto;   // 次の機械へ直接入る時も、ついて行く
-    if (accepts(next, proto)) { absorb(next, proto); if (followWait && followWait.from === proto) followWait.from = null; return true; }
+    if (accepts(next, proto)) { addHop(proto.k, proto.of, c, r, dx, dy); absorb(next, proto); if (followWait && followWait.from === proto) followWait.from = null; return true; }
     if (followWait && followWait.from === proto) followWait.from = null;
     if (thruIn(fc, fr) >= THRU_MAX_()) return false;   // 次の機械が受け付けない物は、その中を通り抜けさせる
     const it = spawnItem(proto.k, fc + 0.5 - dx * 0.4, fr + 0.5 - dy * 0.4, fc, fr);
@@ -2113,6 +2118,15 @@ function tutSubPulse(id, g) {
   return false;
 }
 function tutSubSync() { document.querySelectorAll('#subMenu [data-tool], #subMenu [data-grp]').forEach(el => el.classList.toggle('tutPulse', tutSubPulse(el.dataset.tool || null, el.dataset.grp || null))); }
+function tutAfterLoad() {   /* v2.52：案内の途中で別のセーブを読み込んだ時、前のゲームの案内（下のメニューを隠す・スキップ・矢印・光る所）を残さない。読み込んだゲームに案内が無ければ、スキップしたのと同じ扱い */
+  const own = S.tut || S.t3 || (S.tut2 && S.tut2.step !== 'wait');
+  if (!own) S.tutDone = true;   /* 目標の行（goalOff）は、そのセーブのまま */
+  t3Frames = null; tutCell = null;
+  document.querySelectorAll('.tutPulse2, .tutPulse, .tutShake').forEach(el => el.classList.remove('tutPulse2', 'tutPulse', 'tutShake'));
+  document.body.classList.remove('tut', 'tutFrame'); $('tutArrow').setAttribute('hidden', '');
+  if (!own) { $('tutMsg').hidden = true; $('tutSkip').hidden = true; $('tutTitle').textContent = ''; }
+  tutShow();
+}
 function tutShow() {
   tutGoalShow(); tutSubSync();
   const T = tx(), st = S.tut ? S.tut.step : null, st2 = S.tut2 && S.tut2.step !== 'wait' ? S.tut2.step : null;
@@ -3419,7 +3433,7 @@ function loadFrom(n) {
   askConfirm(tx().confirmLoad, () => {
     S = deserialize(j); resetCaches();
     pathCache.ver = -1; digCache.ver = -1; speedIdx = 0;
-    closePop(); closePanels(); updateUI(); say(tx().loaded);
+    closePop(); closePanels(); tutAfterLoad(); updateUI(); say(tx().loaded);
   });
 }
 // 自動セーブ：1つだけ。30秒ごと・ページを閉じる時・タイトルに戻る時
@@ -3473,7 +3487,7 @@ async function catchUp(sec) {
       const st = Math.min(20, exact - done); sim(st); done += st;
       if (!half && done >= exact / 2) half = { t: done, m: S.money, s: S.stats.saleTotal, c: S.stats.costTotal, d: dpt() };   // 後ろ半分の始まり
     }
-    $('awayBar').style.width = (100 * done / sec) + '%';
+    $('awayBar').style.width = (sec > exact ? 85 * done / exact : 100 * done / sec) + '%';   /* v2.52：見積もりがある時は、きちんと計算する部分を85%までに広げて見せる（前は2〜5%で止まって、いきなり100%） */
     const el = (performance.now() - r0) / 1000;
     if (el > 0.6 && done < exact) $('awayEta').textContent = T.awayEta(Math.max(1, Math.ceil(el / done * (exact - done))));   // 完了まで あと約○秒
     await new Promise(r => setTimeout(r, 0));
@@ -3491,7 +3505,9 @@ async function catchUp(sec) {
     }
     const roots = ROOT_ORDER.filter(r2 => S.sold['@' + r2]), lvSum = () => roots.reduce((a, r2) => a + priceLv(r2), 0);
     let left = rest, lv0 = lvSum(), short = false;
+    let tick = performance.now();
     while (left > 0) {
+      if (performance.now() - tick > 12) { $('awayBar').style.width = (85 + 15 * (1 - left / rest)) + '%'; await new Promise(r => setTimeout(r, 16)); tick = performance.now(); }   /* 残りの15%も少しずつ伸ばす */
       const st = Math.min(5, left); left -= st;
       { const dm = (ds - fixed) * st, fl = Math.min(S.money, 0); if (dm < 0 && S.money + dm < fl) short = true; S.money = dm < 0 ? Math.max(S.money + dm, fl) : S.money + dm; }   /* v2.52：赤字を延ばして資金をマイナスにしない（本当は給料が払えず人がやめて止まる。前は何時間分も赤字が積み上がった） */
       S.stats.saleTotal += ds * st; S.stats.costTotal += dc * st; S.time += st;
@@ -3503,6 +3519,7 @@ async function catchUp(sec) {
     updateResearch(rest);   // 研究は時間どおり進む（研究員の速さで）
     drillsAway(rest);       // ドリルも、その力で掘り進む（残り時間の表示どおり）
     if (S.boost.priceT > 0) S.boost.priceT = Math.max(0, S.boost.priceT - rest);
+    { const w0 = parseFloat($('awayBar').style.width) || 85; for (let i = 1; i <= 8; i++) { $('awayBar').style.width = (w0 + (100 - w0) * i / 8) + '%'; await new Promise(r => setTimeout(r, 30)); } }   /* v2.52：最後も一瞬で埋めず、少しかけて伸ばす */
     $('awayBar').style.width = '100%';
   }
   simStep = SUB_SEC; S.pops = []; catchBusy = false; box.classList.remove('calc'); $('awayEta').textContent = ''; last = performance.now();
@@ -5477,7 +5494,7 @@ function importSave(text) {
   askConfirm(tx().confirmLoad, () => {
     S = st; resetCaches(); pathCache.ver = -1; digCache.ver = -1; speedIdx = 0; pipeVer++;
     if (inTitle) leaveTitle();
-    closePop(); closePanels(); autoSave(); updateUI(); say(tx().loaded);
+    closePop(); closePanels(); tutAfterLoad(); autoSave(); updateUI(); say(tx().loaded);
   });
 }
 function saveIOSection(box) {
@@ -5981,6 +5998,10 @@ function draw() {
       else { const e = 1 - (1 - p) * (1 - p); drawItemShape(it, (it.pop.x + (it.x - it.pop.x) * e) * cell, (it.pop.y + (it.y - it.pop.y) * e) * cell, 1); continue; }
     }
     drawItemShape(it, it.x * cell, it.y * cell, 1);
+  }
+  if (hops.length) {   /* v2.52：機械から機械へ、境目をまたいで移る（0.35秒・ゲームの時間なので止めている間は止まる） */
+    hops = hops.filter(h => S.time - h.t0 < 0.35 && S.time >= h.t0);
+    for (const h of hops) { const p = (S.time - h.t0) / 0.35, x = h.x0 + (h.x1 - h.x0) * p, y = h.y0 + (h.y1 - h.y0) * p; if (y < r0 || y > r1 + 1 || x < c0 || x > c1 + 1) continue; drawItemShape(h, x * cell, y * cell, 1); }
   }
   if (lite) for (const [ck, n] of over) {
     if (cnt.get(ck) <= fpsCtl.cap) continue;
@@ -9021,6 +9042,8 @@ window.__game = { specDump: () => {   // 開発用：今の仕様（解放の順
   }, tapAt: p => tapAt(p), bossFatFrame: (f, e) => bossFatFrame(f, e), key: (c, r) => key(c, r), updateMachines: dt => updateMachines(dt), itemSprite: (k, of) => itemSprite(k, of), ITEMS: () => ITEMS, get YARD_R() { return YARD_R; }, get OFFICE_C() { return OFFICE_C; }, get SKY() { return SKY; }, // 動作確認用
   get S() { return S; }, draw: () => draw(), openPop: t => openPop(t), launchAt: e => { launchT = performance.now() - e * 1000; }, tutTarget: () => tutTarget(), closePop: () => closePop(), tripStart: () => tripStart(), cappedAllDone: () => cappedAllDone(), TRIP_NEED, toggle: id => togglePanel(id), openCatT: c => { openCat = c; renderSub(); updateUI(); }, tutStart: () => startTutorial(), tutSet: st => tutSet(st), setNoDraw: v => { noDraw = !!v; }, BAL, openBalance, balChanged, TUNE, OFFICE_LV, AI_W, BELT_CAP, fpsCtl, row, canPlaceAt, officeUp, buyFork, finishResearch, sim, apply, gainSkill, startResearch, saveTo, loadFrom, speeds, bayTruck, levelUp, levelUpAll, departNow, cam, diggable, hire,
   cp: () => cp, offX: () => offX, groundY: () => groundY(), setGy: k => { gyK = k; },
+  loadFrom: n => loadFrom(n),
+  hopsN: () => hops.length, hop0: () => hops[0],
   roofBub: () => roofBub, bossFind: () => bossFind(), bossCall: () => bossCall(), soonList: g => soonList(g), t3PreUp: () => t3PreUp(), giftN: () => S.giftN,
   setTool: t => setTool(t), setDir: d => { dir = d; }, pause: () => { running = false; }, licBus: () => licBus, tutHold: () => tutHold(), tapPlace: p => tapPlace(p), t3Texts: () => tx().t3, t3Plan: () => S.t3 && S.t3.plan, coCost: lv => coCost(lv), coLv: () => coLv(), togglePanel: id => togglePanel(id), follow: o => { followObj = o; followWait = null; }, followState: () => ({ o: !!followObj, k: followObj && followObj.k, w: followWait && (followWait.m ? followWait.m.m : 'up') }),
   checkStage, resAvail, buildCost, allResIds, resDef, autoSave, catchUp, showTitle, leaveTitle, autoPlay, autoStep, workNeed,
