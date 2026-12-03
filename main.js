@@ -1638,7 +1638,7 @@ const thruAdd = (c, r) => thruMap.set(key(c, r), thruIn(c, r) + 1);
 const THRU_MAX_ = () => TUNE.thruMax;
 let hops = [];   /* v2.52：機械から隣の機械へ移る所の絵だけ（流れの速さは変えない。保存しない） */
 function addHop(k, of, c, r, dx, dy) {
-  if (hops.length > 200 || fpsCtl.lite >= 2 || catchBusy || autoBusy) return;
+  if (hops.length > 200 || catchBusy || autoBusy) return;   /* 重い時も描く（出たり出なかったりは混乱するので。1つにつき資源の絵1回ぶんで軽い） */
   hops.push({ k, of, x0: c + 0.5 + dx * 0.3, y0: r + 0.5 + dy * 0.3, x1: c + 0.5 + dx * 0.7, y1: r + 0.5 + dy * 0.7, t0: S.time });
 }
 function passThrough(m, mc, mr, it) {
