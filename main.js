@@ -1,11 +1,11 @@
-// ほりほり工場 / Dig Factory Tycoon v2.60（作業フォルダ名：採掘ゲーム）
+// ほりほり工場 / Dig Factory Tycoon v2.61（作業フォルダ名：採掘ゲーム）
 // 画面をマス目に割り、地形・設備を描く。資源だけは別レイヤーで、マスに縛られず自由に動く。
 // 横は固定の列数、縦（深さ）は無制限。拡大縮小・上下移動できる。
 // 地上の事務所から作業員がドリル・機械へ歩いて行って操作する。
 (() => {
 'use strict';
 
-const VERSION = '2.60';
+const VERSION = '2.61';
 const NOTE_URL = 'https://note.com/kinomeno/n/n8ecbf906a59a';   // 紹介記事
 const X_URL = 'https://x.com/kinome_no';   // キノメノのX（決まったら入れる。空の間はXのボタンを出さない）
 // テスト用の管理メニュー：実機テストのため、当面は公開版でも出す（キノメノ指示 2026-11-23）。
@@ -272,6 +272,7 @@ const SKILLS = {
   trip:     { max: 1, cost: [5e7], months: [6] },     // 最高の社員旅行：材料を集め始める
   build:    { max: 1, cost: [2e8], months: [8] },     // 建造：材料がそろったら
   depart:   { max: 1, cost: [5e8], months: [3] },     // 出発：事務所に出発ボタン
+  slot2:    { max: 1, cost: [800000], months: [3] },   /* v2.60（68）：セーブスロット増設。解放したブラウザでは、ずっとセーブ1と2を切り替えられる（研究にもう出さない） */
   conne:    { max: 5, cost: k => Math.round(5000 * Math.pow(4, k) / 100) * 100, months: k => 2 + k },   // コネ採用：雇える人数が増える（1段ごとに+10%・最低+2人。200人は超えない）      // 屋上庭園：休憩が少し速い（見た目も）
   vein:     { max: 10, cost: k => Math.round(3000 * Math.pow(1.8, k) / 100) * 100, months: k => 2 + k },   // 鉱脈探知：珍しい物が出やすくなる（1段ごとに+25%）
   labRoom:  { max: 3, cost: [3000, 12000, 40000], months: [3, 5, 8] },   // 研究室の増室（v1.46：最大4室に戻す）
@@ -742,7 +743,7 @@ const TXT_ADD = {
       sort: '選んだ資源だけを横へ出します。', sort2: '選んだ物をA口（左）とB口（右）に振り分けます。他はまっすぐ。', tee: '真ん中で左右に振り分けます。', cross: '2つの流れを交差させます。', tri: 'まっすぐ・左・右に、順番に均等に分けます。', branch: 'まっすぐと横に、順番に均等に分けます（横は左か右を選べます）。', pipe: '湧き口と地上の施設をつなぎます（掘ってあるマスなら何の上にも）。', pipex: '縦と横の管を、つながずに交差させます。', elev: '作業員待望の移動設備。乗っている時は疲れません。（ほかの物の上にも置けます）' },
     rareFound: n => `珍しい物を掘り当てました：${n}！`, museumNew: n => `博物館に新しく展示：${n}`,
     lamp: '照明', lampDesc: 'ほかの物と別の層に置けます（機械やコンベアの上にも）。周り2マスの作業が少し速くなります。', museumCol: (n, m) => `展示 ${n}/${m}種類（2つ目からは売店で1.5倍で売ります）`, elev: 'エレベーター', elevDesc: 'ほかの物と別の層に置けます（コンベアや機械の上にも）。作業員が上り下りする時、とても速くなります。撤去で外せます。',
-    pickT: 'どちらを選ぶ？', granted: n => `新しく使えるようになりました：${n}`,
+    pickT: 'どちらを選ぶ？', slotN: n => `セーブ${n}`, granted: n => `新しく使えるようになりました：${n}`,
     bossName: lv => `社長（あなた）　Lv${lv}`, bossDesc: '給料0。雇える人数には数えません。会社が大きくなると…少しずつ貫禄が出ます。ボタンで、現場で作業するか事務所にいるかを切りかえます。',
     bossOn: '現場で作業', bossOff: '事務所にいる', bossLock: '会社レベル1で選べます',
     chipRooms: '研究室', chipRes: '研究中', chipStaff: '研究員',
@@ -788,6 +789,7 @@ const TXT_ADD = {
       warehouse: ['事務所倉庫', '事務所に倉庫の部屋ができます。社長の私物（？）を置けるようになります。'],
       trip: ['最高の社員旅行', '社員旅行の計画が始まります。必要な材料を事務所倉庫に集めましょう。社長が自分でヤードから運びます。事務所の真下まで地下からコンベアをつないでも運び込めます。'],
       build: ['建造', '事務所を、宇宙へ行ける形に作り直します。'], depart: ['出発', '事務所に「出発」ボタンができます。'],
+      slot2: ['セーブスロット増設', 'タイトル画面で、セーブ1とセーブ2を切り替えられるようになります（このブラウザでは、ずっと使えます）。'],
       conne: ['コネ採用', '雇える人数が増えます（1段ごとに+10%・最低+2人。最大200人）。'],
       homeBtn: ['地上に戻るボタン', '画面の上のボタン列に、地上へ一気に戻るボタン（家の絵）が出ます。'], treasure: ['人間国宝見学', '作業員の経験がたまる速さが上がります（1段ごとに+25%）。'], statue: ['社長像', '事務所の前に、自分の銅像を建てたいと言い出した。'], forkLic: ['フォークリフト免許', 'みんなでフォークリフトの免許を取りに行きます。フォークリフトが少し速くなります（+5%）。'], consult: ['コンサルタント契約', 'コンサルタントが、経営に有益なアドバイスをくれます。'], techPlus: ['技術部増員', '技術部が、1か月に6か所まで強化できるようになります（研究前は3か所）。'], garden: ['屋上庭園', '事務所の屋上が森に。休憩が少し速くなります。虫も増えます。'],
       vein: ['鉱脈探知', '地面の中の鉱脈が、灰色の粒で見えるようになります（掘り始めると資源の色に）。珍しい物（化石・埴輪など）も出やすくなります（1段ごとに+25%）。'], labRoom: ['研究室の増室', '研究室が1つ増え、同時に研究できる数が増えます（最大4室）。研究所にいる研究員の数だけ、並んで進みます。'], land: ['土地買収', '自分の土地が1列ずつ広がります（左→右→左…の順。研究するごとに高くなる）。'], digLv: ['掘削レベル', '硬い岩盤（10mにLv1、その後は10mごと）を1段ずつ破れるようになります（Lv0は会社レベル1で破れる）。'] },
@@ -861,6 +863,7 @@ const TXT_ADD = {
       warehouse: ['じむしょ そうこ', 'じむしょに そうこの へやが できます。しゃちょうの もちもの（？）を おけます。'],
       trip: ['さいこうの しゃいん りょこう', 'しゃいん りょこうの けいかくが はじまります。ひつような ざいりょうを じむしょ そうこに あつめましょう。しゃちょうが じぶんで はこびます。じむしょの ましたまで コンベアを つないでも はこべます。'],
       build: ['ロケットづくり', 'じむしょを、うちゅうへ いける かたちに つくりなおします。'], depart: ['しゅっぱつ', 'じむしょに「しゅっぱつ」ボタンが できます。'],
+      slot2: ['セーブ ふやし', 'タイトルで、セーブ1と セーブ2を きりかえられるように なるよ（この ブラウザでは ずっと つかえる）。'],
       conne: ['コネ さいよう', 'やとえる にんずうが ふえます（さいだい 200にん）。'],
       homeBtn: ['ちじょうに もどる ボタン', 'がめんの うえに、ちじょうへ いっきに もどる ボタン（いえの え）が でます。'], treasure: ['にんげん こくほう けんがく', 'さぎょういんの けいけんが はやく たまります。'], forkLic: ['フォークリフト めんきょ', 'みんなで フォークリフトの めんきょを とりに いきます。フォークリフトが すこし はやく なります。'], consult: ['コンサルタント けいやく', 'コンサルタントが、けいえいに やくだつ アドバイスを くれます。'], statue: ['しゃちょうぞう', 'じむしょの まえに、しゃちょうの どうぞうが たちます。'],
       techPlus: ['ぎじゅつぶ ぞういん', 'ぎじゅつぶが、1かげつに 6かしょまで きょうか できるように なります（まえは 3かしょ）。'], garden: ['おくじょう ていえん', 'じむしょの おくじょうが もりに。きゅうけいが すこし はやく なります。'],
@@ -876,7 +879,7 @@ const TXT_ADD = {
     hFacs: 'ちじょうの しせつ', hTools: 'おくもの', hMachs: 'きかい', hRes: 'しげん・せいひん（いま てに はいる もの）',
     please: 'ごいけん・ごかんそうを おまちして います（X や note へ どうぞ）。\nこの ゲームは むりょうで あそべます。きに いって もらえたら、おうえん して もらえると うれしいです。',
     lamp: 'しょうめい', lampDesc: 'ほかの ものと べつの そうに おけます。まわり 2マスの さぎょうが すこし はやく なります。',
-    elev: 'エレベーター', elevPut: 'エレベーターを おく', seeBelow: 'したの ものを みる', pickT: 'どっちを えらぶ？',
+    elev: 'エレベーター', elevPut: 'エレベーターを おく', seeBelow: 'したの ものを みる', pickT: 'どっちを えらぶ？', slotN: n => `セーブ${n}`,
     elevDesc: 'ほかの ものと べつの そうに おけます。さぎょういんが のぼりおり する とき、とても はやく なります。',
     truckAddT: 'トラック ぞうしゃ', truckAddN: n => `いま ${n}だい（なんだいでも ふやせます）`, truckAddB: '1だい ふやす', truckAdded: n => `トラックを ぞうしゃ（${n}だい）`,
     granted: n => `あたらしく つかえる ように なりました：${n}`, brandUp: (n, p) => `かいしゃ レベル${n}！かいしゃの にんきが あがった（ねだん +${p}%）`,
@@ -931,7 +934,7 @@ const TXT_ADD = {
       sort: 'Sends only the chosen item to the side.', sort2: 'Sends picked items out of exit A (left) or B (right). Others go straight.', tee: 'Splits left and right.', cross: 'Lets two flows cross.', tri: 'Splits evenly straight, left and right in turn.', branch: 'Splits evenly straight and to one side in turn.', pipe: 'Connects sources to surface facilities (on any dug cell).', pipex: 'Lets vertical and horizontal pipes cross without joining.', elev: 'Workers climb much faster here (can sit over other things).' },
     rareFound: n => `Found something rare: ${n}!`, museumNew: n => `New exhibit at the museum: ${n}`,
     lamp: 'Lamp', lampDesc: 'Sits on its own layer (over machines and conveyors too). Work within 2 cells runs a little faster.', museumCol: (n, m) => `Exhibits ${n}/${m} kinds (duplicates sell at the shop ×1.5)`, elev: 'Elevator', elevDesc: 'Sits on its own layer (over conveyors and machines too). Workers climb much faster here. Remove to take it away.',
-    pickT: 'Which one?', granted: n => `Now available: ${n}`,
+    pickT: 'Which one?', slotN: n => `Save ${n}`, granted: n => `Now available: ${n}`,
     bossName: lv => `The boss (you)  Lv${lv}`, bossDesc: 'No wage. Not counted in the staff limit. As the company grows... so does the boss. The button switches between working on site and staying in the office.',
     bossOn: 'On site', bossOff: 'In office', bossLock: 'Available at company level 1',
     chipRooms: 'Labs', chipRes: 'Running', chipStaff: 'Researchers',
@@ -977,6 +980,7 @@ const TXT_ADD = {
       warehouse: ['Office storeroom', 'Adds a storeroom to the office. The boss can keep personal things (?) there.'],
       trip: ['The best company trip', 'Planning starts. Collect the materials in the office storeroom. The boss carries them from the yard; a conveyor coming up right under the office also delivers.'],
       build: ['Construction', 'Rebuilds the office into something that can reach space.'], depart: ['Departure', 'Adds a Depart button to the office.'],
+      slot2: ['Extra save slot', 'Switch between save 1 and save 2 on the title screen (stays available in this browser).'],
       conne: ['Connections', 'More staff you can hire (+10% per level, at least +2; up to 200).'],
       homeBtn: ['Back to surface button', 'Adds a button (a house icon) at the top that jumps straight back to the surface.'], treasure: ['Master craftsman tour', 'Workers gain experience faster (+25% per level).'], forkLic: ['Forklift license', 'Everyone goes to get a forklift license. Forklifts get a little faster (+5%).'], consult: ['Consultant contract', 'A consultant gives you valuable management advice.'], statue: ['Boss statue', 'A bronze statue of the boss stands at the entrance.'], techPlus: ['More engineers', 'The engineering team can upgrade up to 6 things a month (3 before).'], garden: ['Rooftop garden', 'A forest on the office roof. Rest is a little faster.'],
       vein: ['Vein finder', 'Ore veins underground show as grey specks (in colour once you dig into them). Rare finds (fossils, haniwa...) also appear more often (+25% per level).'], labRoom: ['Extra lab room', 'Adds a lab room so more research can run at once (up to 4). Each research needs its own researcher in the Lab.'], land: ['Land purchase', 'Your land grows by one column (left, right, left... in turn; each purchase costs more).'], digLv: ['Dig level', 'Break hard bedrock (Lv1 at 10m, then every 10m), one layer per level (Lv0 breaks at company level 1).'] },
@@ -1450,7 +1454,7 @@ const CO_UNLOCK = { 'sk:drillAuto': 0,   // v2.37：1レベルで「すぐ置け
   't:sort2': 9, 't:tri': 9, 't:pipe': 9, 'f:spa': 9,   /* v2.58：パイプは、温泉・発電所・製油所のどれかの研究が終わった時（キノメノ21） */
   'sk:statue': 9,
   'm:factory': 10, 'm:glassF': 10, 'f:power': 10,
-  't:cross': 11, 'm:caster': 11, 'sk:conne': 11,
+  't:cross': 11, 'm:caster': 11, 'sk:conne': 11, 'sk:slot2': 11,
   't:fdrill': 12, 'm:metalwork': 12, 'f:hc': 12,
   'm:chem': 13, 'm:washer': 13, 'sk:consult': 13, 'sk:goldUp': 13,
   'm:cutter': 14, 't:adrill': 14, 'sk:sortPlus': 14, 'sk:techPlus': 14,
@@ -1474,6 +1478,7 @@ const coNeedOf = id => { if (id.startsWith('sk:') && CO_SK[id.slice(3)]) { const
 function resAvail(id) {
   if (isGrant(id)) return false;   // 付与される物は研究に出さない
   if (id === 'sk:truck2') return false;   // v0.61：トラック増車は「強化」へ
+  if (id === 'sk:slot2' && slotsOn() && !sk('slot2')) return false;   // v2.60：このブラウザでもう解放してある
   if (id === 'sk:warehouse') return cappedAllDone();   // 最後の目標：上限のある研究が全部そろったら
   if (id === 'sk:trip') return sk('warehouse') > 0;
   if (id === 'sk:build') return sk('trip') > 0 && tripFull();
@@ -3251,6 +3256,7 @@ function startResearch(id) {
 }
 function gainSkill(id) {
   S.skills[id] = sk(id) + 1;
+  if (id === 'slot2') { try { localStorage.setItem(SLOTS_KEY, '1'); } catch (e) { } }   // v2.60：このブラウザで、ずっと
   // v1.01：倍速を手に入れても、今の速さは変えない（▶ を押すと速くなる）
   if (id === 'truck2') S.fleet.push(newTruck('standby'));
   if (id === 'autoConv') S.opts.autoConv = true;
@@ -3636,14 +3642,22 @@ function loadFrom(n) {
   });
 }
 // 自動セーブ：1つだけ。30秒ごと・ページを閉じる時・タイトルに戻る時
-const AUTO_KEY = 'digfactory.auto';
+const SLOTS_KEY = 'digfactory.slots', SLOT_KEY = 'digfactory.slot';   /* v2.60（68）：セーブスロット（ブラウザに覚える） */
+const slotsOn = () => { try { return localStorage.getItem(SLOTS_KEY) === '1'; } catch (e) { return false; } };
+const curSlot = () => { try { return slotsOn() && localStorage.getItem(SLOT_KEY) === '2' ? 2 : 1; } catch (e) { return 1; } };
+const autoKey = () => (curSlot() === 2 ? 'digfactory.auto2' : 'digfactory.auto');
+function slotUI() {   // タイトルの「セーブ1／セーブ2」
+  const el = $('tSlot'); if (!el) return; el.hidden = !slotsOn(); if (el.hidden) return;
+  const T = tx(); el.querySelectorAll('button').forEach(b => { b.textContent = T.slotN(+b.dataset.slot); b.classList.toggle('active', +b.dataset.slot === curSlot()); });
+  $('tCont').hidden = !savedJson();
+}
 let inTitle = true;
 function autoSave() {
   if (inTitle || !S || catchBusy) return;   // v2.29：放置の計算中は書かない（途中の状態を書くと、残りの放置時間が消える。閉じられても前のセーブから計算し直せる）
-  try { localStorage.setItem(AUTO_KEY, serialize()); } catch (e) { /* 保存できない環境 */ }
+  try { localStorage.setItem(autoKey(), serialize()); } catch (e) { /* 保存できない環境 */ }
 }
 function savedJson() {
-  try { return localStorage.getItem(AUTO_KEY) || localStorage.getItem(SAVE_KEY(1)); } catch (e) { return null; }
+  try { return curSlot() === 2 ? localStorage.getItem(autoKey()) : localStorage.getItem(autoKey()) || localStorage.getItem(SAVE_KEY(1)); } catch (e) { return null; }
 }
 // 放置できる時間（秒）：最初は1時間、研究「放置時間延長」で2時間ずつ、最大1日（v2.27〜）
 const awayLimit = () => Math.min(86400, 3600 * (1 + 2 * sk('away')));   // v2.27：放置できる時間：1時間＋研究ごとに2時間（最大1日）
@@ -5920,6 +5934,7 @@ function saveIOSection(box) {
   box.append(sec);
 }
 document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => { $(b.dataset.close).hidden = true; }));
+document.querySelectorAll('#tSlot [data-slot]').forEach(b => b.addEventListener('click', () => { try { localStorage.setItem(SLOT_KEY, b.dataset.slot); } catch (e) { } slotUI(); }));   /* v2.60：セーブ1／2を切り替える（つづきから・はじめからは、選んだ方に） */
 document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => {
   lang = b.dataset.lang;
   try { localStorage.setItem('saikutsu.lang', lang); } catch (e) { /* 保存できない環境 */ }
@@ -8399,7 +8414,7 @@ function setupText() {
   document.querySelectorAll('[data-t]').forEach(el => { const v = T[el.dataset.t]; if (typeof v === 'string') el.textContent = v; });
   { const sb = ITCH ? 'https://horihori.kinomeno.com/' : '', gl = $('tGuide'); if (gl) gl.href = sb + (lang === 'en' ? 'en/guide/' : 'guide/'); const ul = $('tUpd'); if (ul) ul.href = sb + (lang === 'en' ? 'en/guide/updates.html' : 'guide/updates.html'); }   /* itch.io 版は本サイトのページへ */   /* v2.52：更新情報も */   // v2.13：ガイド（説明ページ）は言葉に合わせる
   $('ver').textContent = 'v' + VERSION + (ITCH ? ' (itch.io)' : ''); $('tVer').textContent = 'v' + VERSION + (ITCH ? ' (itch.io)' : '');
-  document.querySelectorAll('[data-lang]').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+  document.querySelectorAll('[data-lang]').forEach(b => b.classList.toggle('active', b.dataset.lang === lang)); slotUI();
   document.querySelector('#hdr .wm').hidden = lang === 'en';
   $('adminBtn').hidden = !adminMode() && !DEV;
   $('panBtn').title = T.pan;
@@ -9178,7 +9193,7 @@ function boostText() {
 function showTitle() {
   inTitle = true; document.body.classList.add('title'); $('title').hidden = false;
   closePop(); closePanels(); $('info').hidden = true; $('mapPanel').hidden = true;   /* v2.60：地図を出したままトップに戻ると、地図だけ残っていた */  tool = 'none'; openCat = null; renderSub();
-  $('tCont').hidden = !savedJson();
+  $('tCont').hidden = !savedJson(); slotUI();
   document.body.classList.remove('tut');
   $('tutMsg').hidden = true; $('tutSkip').hidden = true; $('tutArrow').setAttribute('hidden', '');   // 案内の物は残さない
   document.querySelectorAll('.tutPulse2, .tutPulse').forEach(el => el.classList.remove('tutPulse2', 'tutPulse'));

@@ -1,5 +1,11 @@
 [
   {
+    "v": "2.61",
+    "d": "2026-12-05",
+    "ja": "研究「セーブスロット増設」（会社レベル11）を足した。研究すると、そのブラウザでは、タイトル画面でセーブ1とセーブ2を切り替えられるようになる（ほかのセーブでも、もう研究に出ない）。",
+    "en": "New research: Extra save slot (company level 11). Once done, the title screen in that browser lets you switch between save 1 and save 2 (it no longer appears as research in other saves)."
+  },
+  {
     "v": "2.60",
     "d": "2026-12-05",
     "ja": "パイプの向きのボタン（部品を置く）は、いったんやめて、オート（引いた線の順につなぐ）だけに戻した。地図を出したままタイトルに戻ると、地図だけが残っていたのを直した。横穴掘削口の説明にも「材料なし → その深さの資源」と書き、機械のメニューでは袋詰め機と横穴掘削口も「作り方」の行に並べた。",
