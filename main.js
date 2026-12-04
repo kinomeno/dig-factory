@@ -1,11 +1,11 @@
-// ほりほり工場 / Dig Factory Tycoon v2.58（作業フォルダ名：採掘ゲーム）
+// ほりほり工場 / Dig Factory Tycoon v2.59（作業フォルダ名：採掘ゲーム）
 // 画面をマス目に割り、地形・設備を描く。資源だけは別レイヤーで、マスに縛られず自由に動く。
 // 横は固定の列数、縦（深さ）は無制限。拡大縮小・上下移動できる。
 // 地上の事務所から作業員がドリル・機械へ歩いて行って操作する。
 (() => {
 'use strict';
 
-const VERSION = '2.58';
+const VERSION = '2.59';
 const NOTE_URL = 'https://note.com/kinomeno/n/n8ecbf906a59a';   // 紹介記事
 const X_URL = 'https://x.com/kinome_no';   // キノメノのX（決まったら入れる。空の間はXのボタンを出さない）
 // テスト用の管理メニュー：実機テストのため、当面は公開版でも出す（キノメノ指示 2026-11-23）。
@@ -1707,7 +1707,40 @@ function obsTalk(w) {   /* v2.54：観察中だけ、ときどき独り言（ふ
   else if (Object.keys(S.vends || {}).length && w.stamina / maxStamina(w) < 0.6 && r < 0.4) text = pk(L.thirsty);
   else if (w.state === 'work' && r < 0.5) text = pk(L.work);
   else text = pk(w.boss ? L.any.filter(x => !/社長|しゃちょう|boss/i.test(x)) : L.any);   /* v2.55：社長も作業員と同じ独り言（「社長、見てるかな」だけ言わない） */
+  if (obsIn) { obsCutSay(w, text); return; }   /* v2.59：建物の中にいる時は、断面図の中で */
   w.bub = { text, until: now + 2800 };
+}
+/* v2.59（57）：観察中の作業員が建物に入ったら、その断面図（中の様子）を開き、出たら閉じる。独り言は断面図の中で */
+let obsIn = null, obsCand = null, obsCandT = 0;   // { id, kind:'fac'|'office'|'lab', t }・入ってすぐ出る時に開いたり閉じたりしないよう、1.5秒いたら開く
+function obsPlace(w) {
+  if (w.state === 'work' && w.target && w.target.type === 'fac' && w.target.f !== 'vend') return { id: 'f' + w.target.c, kind: 'fac', t: w.target };
+  if (w.state === 'work' && w.target && w.target.type === 'lab') return { id: 'lab', kind: 'lab' };
+  if (w.state === 'vend' && w.vend && S.st.get(w.vend.k)) return { id: 'v' + w.vend.k, kind: 'fac', t: S.st.get(w.vend.k) };
+  if (w.state === 'rest' || w.state === 'idle' || w.state === 'off') return { id: 'office', kind: 'office' };
+  return null;
+}
+function obsShut() {   // 自分で開いた物だけ閉じる（人が開き直した物は、そのまま）
+  const o = obsIn; obsIn = null; if (!o) return;
+  if (o.kind === 'fac') { if (popTarget === o.t) closePop(); }
+  else { const id = o.kind === 'office' ? 'office' : 'skillPanel'; if (!$(id).hidden) togglePanel(id); }
+}
+function obsInside(w) {
+  const p = w ? obsPlace(w) : null;
+  if (obsIn && (!p || p.id !== obsIn.id)) obsShut();
+  if (!p || obsIn || catchBusy) { obsCand = null; return; }
+  if (!obsCand || obsCand !== p.id) { obsCand = p.id; obsCandT = performance.now(); return; }
+  if (performance.now() - obsCandT < 1500) return;
+  const busy = !$('confirm').hidden || (popTarget && popTarget !== p.t) || [...document.querySelectorAll('.panel')].some(e => !e.hidden && e.id !== 'office' && e.id !== 'skillPanel');
+  if (busy) return;   // ほかの画面を開いている時は、じゃましない
+  obsIn = p;
+  if (p.kind === 'fac') { if (popTarget !== p.t) openPop(p.t); }
+  else { const id = p.kind === 'office' ? 'office' : 'skillPanel'; if ($(id).hidden) togglePanel(id); }
+}
+function obsCutSay(w, text) {   // 断面図の中で独り言（人の頭の上）
+  const now = performance.now();
+  if (obsIn.kind === 'fac') { const who = Math.max(0, facHeads.findIndex(h => h[2] === 's')); cutBub = { kind: 'fac', i: 0, text, until: now + 2800, who }; return; }
+  const rooms = cutRooms(obsIn.kind); let i = obsIn.kind === 'office' ? rooms.findIndex(r => r.key === (w.boss ? 'boss' : 'rest')) : rooms.findIndex(r => r.n > 0);
+  if (i < 0) i = 0; cutBub = { kind: obsIn.kind, i, text, until: now + 2800, who: 0 };
 }
 function addHop(k, of, c, r, dx, dy) {
   if (hops.length > 200 || catchBusy || autoBusy) return;   /* 重い時も描く（出たり出なかったりは混乱するので。1つにつき資源の絵1回ぶんで軽い） */
@@ -3002,7 +3035,7 @@ function drillHit(k, s) {
   const nMax = BAL.multi100 && pw >= he * BAL.multi100 ? 3 : BAL.multi10 && pw >= he * BAL.multi10 ? 2 : 1;   // v2.41 案B：力に余りがあるほど1回に多く（10倍で2個・100倍で3個まで）
   s.racc = Math.min((s.racc || 0) + pw, he * 3);
   let n3 = 0; while (s.racc >= he && n3 < nMax) { s.racc -= he; n3++; emitOre(c, r, s, oreFrom(g)); }
-  if (n3) s.lastOre = S.time; else if (s.lastOre === undefined || s.lastOre > S.time) s.lastOre = S.time; else if (S.time - s.lastOre >= 10) { s.lastOre = S.time; emitOre(c, r, s, oreFrom(g)); }   /* v2.54：最低保証。10秒出なければ1個（マスの中の残りは減らさない） */
+  if (n3) s.lastOre = S.time; else if (s.lastOre === undefined || s.lastOre > S.time) s.lastOre = S.time; else if (!(pw > 0) || s.off) s.lastOre = S.time; else if (S.time - s.lastOre >= 10) { s.lastOre = S.time; emitOre(c, r, s, oreFrom(g)); }   /* v2.59：止まっている（動かす人がいない・停止中の）ドリルは最低保証なし（キノメノ） */   /* v2.54：最低保証。10秒出なければ1個（マスの中の残りは減らさない） */
   if (!S.rockSeen && g.mat === 'rock' && !autoBusy && !catchBusy && !tut1On()) { S.rockSeen = 1; if (!S.tutDone && S.tut2) S.tutRockPend = 1; else say(tx().tut2.bedrock, 8000, 'info', { c, r }); }   // v1.90：初めて岩盤に当たった時だけ説明（毎回の「とても硬い」はやめた）   // 岩盤が硬い：ドリルを強化しよう
   if (g.left <= 0 && g.mat !== 'rock') {   // まれに珍しい物を掘り当てる（深いほど種類が増える）
     const d = tr - SKY, can = RARE.filter(([, md]) => d >= md);   // v2.28：深いほど出やすい（出始めから12段ごとに+1倍・最大5倍。博物館が空のままだった）
@@ -3062,7 +3095,8 @@ function emitOre(c, r, s, kind) {
     const [ox, oy] = drillShift(key(c, r), s), pu = drillPunch(s), [fx, fy] = DIRS[s.dir];
     it.pop = { x: c + 0.5 + ox + fx * pu + bx * 0.5 + (it.x - (c + 0.5 + bx * 0.56)), y: r + 0.5 + oy + fy * pu + by * 0.5 + (it.y - (r + 0.5 + by * 0.56)), t0: S.time };
     if (belt) {   /* v2.58：ドリルの後ろの穴から出て、ドリルのマスの薄いコンベアに乗って（曲がる所は真ん中で曲がって）後ろのマスへ。速さはコンベアと同じ */
-      const hx = c + 0.5 + ox - fx * 0.5, hy = r + 0.5 + oy - fy * 0.5, mx = c + 0.5, my = r + 0.5, L = Math.hypot(mx - hx, my - hy) + Math.hypot(it.x - mx, it.y - my);
+      const ah = ox * fx + oy * fy + pu - 0.5, jx = fx ? 0 : rand(-0.12, 0.12), jy = fy ? 0 : rand(-0.12, 0.12);   /* キノメノ：穴から前へ（ドリルの下へ）戻る動きは変 → 曲がる所は、穴より後ろ（真ん中か、穴の位置のどちらか後ろの方）。横に少しばらける */
+      const hx = c + 0.5 + fx * ah + jx, hy = r + 0.5 + fy * ah + jy, mx = c + 0.5 + fx * Math.min(ah, 0) + jx, my = r + 0.5 + fy * Math.min(ah, 0) + jy, L = Math.hypot(mx - hx, my - hy) + Math.hypot(it.x - mx, it.y - my);
       it.pop = { x: hx, y: hy, mx, my, t0: S.time, d: clamp(L / (valOf({ type: 'conv', lv: 0 }) * TUNE.belt * it.spd), 0.2, 1.6) };
     }
   }
@@ -9343,7 +9377,7 @@ function frame(now) {
   {   // 小さな「観察中」の札（押すと、ついていくのをやめる）
     const tag = $('followTag'), T = tx();
     const isW = followObj && followObj.stamina !== undefined && S.workers.includes(followObj);
-    if (isW) obsTalk(followObj);
+    if (isW) { obsInside(followObj); obsTalk(followObj); } else if (obsIn) obsShut();
     const txt0 = isW ? `${T.followTag}：${workerDoing(followObj)}・${T.obs.hp(Math.round(100 * followObj.stamina / maxStamina(followObj)))}` : followObj ? T.followTag : followWait ? (followWait.m ? T.followIn(T.mach[followWait.m.m]) : T.followUp) : '', txt = txt0 ? txt0 + '  ✕' : '';   /* v2.54：押すと終わる印。作業員は、いまの様子と体力も */
     if (tag && tag.textContent !== txt) { tag.textContent = txt; tag.hidden = !txt; }
   }
