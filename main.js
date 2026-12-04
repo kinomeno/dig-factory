@@ -765,7 +765,7 @@ const TXT_ADD = {
       failRow: (t, st, d, c) => `・プレイ時間${t}（×1で遊んだ時間）・段階${st}・${d}m：${c}` }, facStaff: (n, m) => `作業員 ${n}/${m}人（多いほど速い）`,
     giftMsg: v => `社長、資金が底をつきそうです。\n会長からプレゼントが届きました！\n資金 +${v}（返さなくてよいお金です）`, obs: { goTo: n => `${n}に向かっています`, work: n => `${n}で作業中`, rest: '休憩しています', toRest: '休憩所へ向かっています', vend: '自販機で一休み', idle: '待機中', office: '事務所にいます', bus: 'バスで教習所へ', truck: 'トラックで出荷中', truckWait: 'トラックで出発待ち', fork: 'フォークリフトを運転中', hp: p => `体力 ${p}%`,
       say: { tired: ['疲れてきた', 'ちょっと休みたい', 'ふう…'], far: ['遠い…', 'まだ着かない', 'けっこう歩くな'], lift: ['快適', 'らくちん', 'エレベーター最高'], thirsty: ['のどかわいたな', '何か飲みたい'], work: ['どんどんやろう', 'いい調子', 'もうひとがんばり', '集中、集中'], any: ['今日もいい天気（地下だけど）', 'お昼なににしよう', 'がんばるぞ', 'ふんふーん', '社長、見てるかな', 'この仕事、けっこう好き', '腰が…', 'よし'] } },
-    giftHist: '会長からプレゼント 1000', bossOut: ['ちょっとでかけてくる', '私用で出かける', '歯医者に行く', 'ちょっとそこまで', '会合に行く', '会計士に相談', '銀行に行く', 'あとはまかせた', '行ってきます', '早退します', '営業に行くよ', '会議に行く', '商工会に顔出す', '飲み会', '接待に行く', 'ああ忙しい'], coUpBub: 'レベルアップ可能', soonName: '？？？', soonLv: n => `レベル${n}で解放`, bossFindT: '社長の居場所', bossFindB: 'さがす', bossInOff: '社長は事務所にいます', bossInTruck: '社長はトラックで出荷中です', bossInFork: '社長はフォークリフトに乗っています', bossCalled: '社長を事務所の前に呼びました', bossCallT: '事務所の前に呼ぶ（現場に出ます）', bossCallB: '呼ぶ', bossWhat: 'なに？',
+    titleHi: 'ハロー', giftHist: '会長からプレゼント 1000', bossOut: ['ちょっとでかけてくる', '私用で出かける', '歯医者に行く', 'ちょっとそこまで', '会合に行く', '会計士に相談', '銀行に行く', 'あとはまかせた', '行ってきます', '早退します', '営業に行くよ', '会議に行く', '商工会に顔出す', '飲み会', '接待に行く', 'ああ忙しい'], coUpBub: 'レベルアップ可能', soonName: '？？？', soonLv: n => `レベル${n}で解放`, bossFindT: '社長の居場所', bossFindB: 'さがす', bossInOff: '社長は事務所にいます', bossInTruck: '社長はトラックで出荷中です', bossInFork: '社長はフォークリフトに乗っています', bossCalled: '社長を事務所の前に呼びました', bossCallT: '事務所の前に呼ぶ（現場に出ます）', bossCallB: '呼ぶ', bossWhat: 'なに？',
     stageUp: (n, names) => `岩盤${n}を突破しました！` + (names.length ? `\n新しく：${names.join('・')}` : ''), stagePop: n => `岩盤${n}突破`, hStage: n => `岩盤${n}を突破`,
     greetT: 'ごあいさつ',
     greet: '「ほりほり工場」で遊んでくれて、ありがとうございます！　作者のキノメノです。\nこれは、地面を掘って、運んで、加工して、売る。そんな小さな工場を、少しずつ大きくしていくゲームです。ドリル1台と小さな事務所から始まります。\n最初は、レンガ作りと、トラック・フォークリフトの強化を目指してみてください。会社レベルを1にすると5mの岩盤を破れて、新しい資源が出てきます。\nまだ育てている途中のゲームです。ゆっくり、深くまで掘っていってもらえたらうれしいです。',
@@ -832,7 +832,7 @@ const TXT_ADD = {
     adm: { diary: 'せいさく にっし', liveOn: 'じどう プレイ（みる）', liveOff: 'じどう プレイ（みる）おわり', liveOnMsg: 'じどう プレイちゅう', liveTag: 'じどう プレイちゅう' },
     giftMsg: v => `しゃちょう、おかねが なくなりそうです。\nかいちょうから プレゼントが とどきました！\nおかね +${v}（かえさなくて いい おかねです）`, obs: { goTo: n => `${n}に むかっています`, work: n => `${n}で さぎょう ちゅう`, rest: 'きゅうけい しています', toRest: 'きゅうけいしょへ むかっています', vend: 'じはんきで ひとやすみ', idle: 'たいき ちゅう', office: 'じむしょに います', bus: 'バスで きょうしゅうじょへ', truck: 'トラックで しゅっか ちゅう', truckWait: 'トラックで しゅっぱつ まち', fork: 'フォークリフトを うんてん ちゅう', hp: p => `たいりょく ${p}%`,
       say: { tired: ['つかれてきた', 'ちょっと やすみたい', 'ふう…'], far: ['とおい…', 'まだ つかない', 'けっこう あるくな'], lift: ['かいてき', 'らくちん', 'エレベーター さいこう'], thirsty: ['のど かわいたな', 'なにか のみたい'], work: ['どんどん やろう', 'いい ちょうし', 'もう ひとがんばり', 'しゅうちゅう、しゅうちゅう'], any: ['きょうも いい てんき（ちかだけど）', 'おひる なに にしよう', 'がんばるぞ', 'ふんふーん', 'しゃちょう、みてるかな', 'この しごと、けっこう すき', 'こしが…', 'よし'] } },
-    giftHist: 'かいちょうから プレゼント 1000', bossOut: ['ちょっと でかけてくる', 'しようで でかける', 'はいしゃに いく', 'ちょっと そこまで', 'かいごうに いく', 'かいけいしに そうだん', 'ぎんこうに いく', 'あとは まかせた', 'いってきます', 'そうたい します', 'えいぎょうに いくよ', 'かいぎに いく', 'しょうこうかいに かおだす', 'のみかい', 'せったいに いく', 'ああ いそがしい'], coUpBub: 'レベルアップ できるよ', soonName: '？？？', soonLv: n => `レベル${n}で つかえる`, bossFindT: 'しゃちょうの いばしょ', bossFindB: 'さがす', bossInOff: 'しゃちょうは じむしょに います', bossInTruck: 'しゃちょうは トラックで しゅっか ちゅうです', bossInFork: 'しゃちょうは フォークリフトに のっています', bossCalled: 'しゃちょうを じむしょの まえに よびました', bossCallT: 'じむしょの まえに よぶ（げんばに でます）', bossCallB: 'よぶ', bossWhat: 'なに？',
+    titleHi: 'ハロー', giftHist: 'かいちょうから プレゼント 1000', bossOut: ['ちょっと でかけてくる', 'しようで でかける', 'はいしゃに いく', 'ちょっと そこまで', 'かいごうに いく', 'かいけいしに そうだん', 'ぎんこうに いく', 'あとは まかせた', 'いってきます', 'そうたい します', 'えいぎょうに いくよ', 'かいぎに いく', 'しょうこうかいに かおだす', 'のみかい', 'せったいに いく', 'ああ いそがしい'], coUpBub: 'レベルアップ できるよ', soonName: '？？？', soonLv: n => `レベル${n}で つかえる`, bossFindT: 'しゃちょうの いばしょ', bossFindB: 'さがす', bossInOff: 'しゃちょうは じむしょに います', bossInTruck: 'しゃちょうは トラックで しゅっか ちゅうです', bossInFork: 'しゃちょうは フォークリフトに のっています', bossCalled: 'しゃちょうを じむしょの まえに よびました', bossCallT: 'じむしょの まえに よぶ（げんばに でます）', bossCallB: 'よぶ', bossWhat: 'なに？',
     stageUp: (n, names) => `がんばん${n}を とっぱ しました！` + (names.length ? `\nあたらしく：${names.join('・')}` : ''), stagePop: n => `がんばん${n} とっぱ`, hStage: n => `がんばん${n}を とっぱ`,
     greetT: 'ごあいさつ',
     greet: '「ほりほりこうじょう」で あそんでくれて、ありがとう ございます！　つくった キノメノです。\nじめんを ほって、はこんで、つくって、うる。ちいさな こうじょうを すこしずつ おおきく していく ゲームです。\nさいしょは、レンガづくりと、トラック・フォークリフトを つよく することを めざしてみてね。かいしゃ レベルを 2に すると 5mの がんばんを われて、あたらしい しげんが でてきます。\nまだ そだてている とちゅうの ゲームです。ゆっくり、ふかくまで ほってみてください。',
@@ -954,7 +954,7 @@ const TXT_ADD = {
       failRow: (t, st, d, c) => `- at ${t}, stage ${st}, ${d}m: ${c}`, diary: 'Dev diary', liveOn: 'Auto play (watch)', liveOff: 'Stop auto play (watch)', liveOnMsg: 'Auto play: the AI decides every 3 seconds', liveTag: 'Auto play' },
     giftMsg: v => `Boss, we are almost out of money.\nA present from the chairman has arrived!\nMoney +${v} (no need to pay it back)`, obs: { goTo: n => `Heading to the ${n}`, work: n => `Working at the ${n}`, rest: 'Resting', toRest: 'Going to rest', vend: 'Break at the vending machine', idle: 'Waiting', office: 'In the office', bus: 'On the bus to driving school', truck: 'Out delivering in a truck', truckWait: 'Waiting in the truck', fork: 'Driving a forklift', hp: p => `Stamina ${p}%`,
       say: { tired: ['Getting tired', 'Could use a break', 'Phew...'], far: ['So far...', 'Not there yet', 'Long walk'], lift: ['Comfy', 'Easy ride', 'Love this elevator'], thirsty: ['Thirsty', 'I want a drink'], work: ["Let's keep going", 'Going well', 'One more push', 'Focus, focus'], any: ['Nice weather today (underground)', "What's for lunch", "Let's do this", 'Hmm hmm hmm', 'Is the boss watching?', 'I kind of like this job', 'My back...', 'Right'] } },
-    giftHist: 'Present from the chairman: 1000', bossOut: ['Heading out for a bit', 'Personal errand', 'Off to the dentist', 'Just down the road', 'Off to a meeting', 'Seeing the accountant', 'Off to the bank', 'I leave it to you', 'See you later', 'Leaving early today', 'Off to sell', 'Meeting time', 'Dropping by the chamber of commerce', 'Drinks tonight', 'Client dinner', 'So busy, so busy'], coUpBub: 'Level up ready', soonName: '???', soonLv: n => `Unlocks at Lv ${n}`, bossFindT: 'Where is the boss', bossFindB: 'Find', bossInOff: 'The boss is in the office', bossInTruck: 'The boss is out delivering in the truck', bossInFork: 'The boss is driving a forklift', bossCalled: 'Called the boss back to the office', bossCallT: 'Call to the office (goes to work)', bossCallB: 'Call', bossWhat: 'Yes?',
+    titleHi: 'Hello', giftHist: 'Present from the chairman: 1000', bossOut: ['Heading out for a bit', 'Personal errand', 'Off to the dentist', 'Just down the road', 'Off to a meeting', 'Seeing the accountant', 'Off to the bank', 'I leave it to you', 'See you later', 'Leaving early today', 'Off to sell', 'Meeting time', 'Dropping by the chamber of commerce', 'Drinks tonight', 'Client dinner', 'So busy, so busy'], coUpBub: 'Level up ready', soonName: '???', soonLv: n => `Unlocks at Lv ${n}`, bossFindT: 'Where is the boss', bossFindB: 'Find', bossInOff: 'The boss is in the office', bossInTruck: 'The boss is out delivering in the truck', bossInFork: 'The boss is driving a forklift', bossCalled: 'Called the boss back to the office', bossCallT: 'Call to the office (goes to work)', bossCallB: 'Call', bossWhat: 'Yes?',
     stageUp: (n, names) => `Broke through bedrock ${n}!` + (names.length ? `\nNew: ${names.join(', ')}` : ''), stagePop: n => `Bedrock ${n} cleared`, hStage: n => `Broke through bedrock ${n}`,
     greetT: 'Welcome',
     greet: 'Thank you for playing Dig Factory! I am Kinomeno, the maker.\nDig the ground, carry, process and sell: grow a tiny factory, little by little. You start with one drill and a small office.\nFirst, try making bricks and upgrading the truck and forklift. Raise the company to level 2 to break the bedrock at 5m and find new resources.\nThe game is still growing. I hope you enjoy digging deep, at your own pace.',
@@ -3294,7 +3294,7 @@ function unlockCard(gIds, rIds) {
     const row = document.createElement('div'); row.className = 'ulRow';
     let pic = null; try { if (id.startsWith('m:') || isDrillTool(id) || ['tee', 'sort', 'sort2', 'cross', 'tri', 'branch', 'pipe', 'pipex', 'elev', 'lamp', 'vend'].includes(id) || id.startsWith('dc_') || isFacTool(id)) pic = thumb(id); } catch (e) { }
     const pc = document.createElement('canvas'); pc.width = pc.height = 48; pc.className = 'ulPic'; if (pic) pc.getContext('2d').drawImage(pic, 0, 0); else { const g = pc.getContext('2d'); g.fillStyle = '#e8eef2'; g.fillRect(4, 4, 40, 40); g.fillStyle = '#5a6a78'; g.fillRect(20, 10, 8, 12); g.beginPath(); g.moveTo(20, 22); g.lineTo(12, 38); g.lineTo(36, 38); g.lineTo(28, 22); g.closePath(); g.fill(); g.fillStyle = '#9fd0f0'; g.fillRect(16, 30, 16, 6); }   // 研究：フラスコ
-    const tx2 = document.createElement('div'); const b = document.createElement('b'); b.textContent = id === 'sort' ? T.sort : id.startsWith('m:') ? T.mach[id.slice(2)] : id.startsWith('dc_') ? T[id] : isFacTool(id) && !RESEARCH_FAC[id] ? T.fac[id] : resDef(id.includes(':') ? id : 't:' + id).name; const sm = document.createElement('small'); sm.textContent = unlockDesc(id) || sub; tx2.append(b, sm);
+    const tx2 = document.createElement('div'); const b = document.createElement('b'); b.textContent = id === 'sort' ? T.sort : id.startsWith('m:') ? T.mach[id.slice(2)] : id.startsWith('dc_') ? T[id] : isFacTool(id) && !RESEARCH_FAC[id] ? T.fac[id] : resDef(id.includes(':') || id === 'batch' ? id : 't:' + id).name; const sm = document.createElement('small'); sm.textContent = unlockDesc(id) || sub; tx2.append(b, sm);
     row.append(pc, tx2); list.append(row);
   };
   for (const id of gIds) add(id, T.unlockUse);
@@ -4656,7 +4656,7 @@ function updatePop() {
     else {
       tl.hidden = false;
       const rows = S.fleet.map((x, i) => { const d = opOf(x), sh = truckShown(x); return { n: i + 1, lv: x.lv || 0, ld: sh.ld, val: sh.val, cap: truckCapOf(x), st: truckStatus(x), c: nextCost(x), drv: d ? (d.boss ? 2 : 1) : 0, x }; });
-      const sig = JSON.stringify(rows.map(r => [r.n, r.lv, r.ld, r.val, r.cap, r.st, r.c, r.drv, r.c !== null && S.money >= r.c, r.x.phase === 'here' || r.x.phase === 'standby']));
+      const sig = JSON.stringify(rows.map(r => [r.n, r.lv, r.ld, r.val, r.cap, r.st, r.c, r.drv, r.c !== null && S.money >= r.c]));
       if (tl.dataset.sig !== sig) {
         tl.dataset.sig = sig; tl.innerHTML = '';
         for (const r of rows) {
@@ -4671,7 +4671,7 @@ function updatePop() {
           let btn; if (r.c === null) { btn = document.createElement('button'); btn.textContent = T.maxed; btn.disabled = true; }
           else { btn = costBtn(T.levelUp, r.c, () => { levelUp(r.x); updatePop(); updateUI(); }); btn.disabled = S.money < r.c; }
           l3.append(lv, btn);
-          if (rows.length > 1 && (r.x.phase === 'here' || r.x.phase === 'standby')) { const sb = document.createElement('button'); sb.className = 'tsell'; sb.textContent = `${T.sellB} +${fmt(truckValOf(r.x))}`; sb.addEventListener('click', () => { sellTruck(r.x); updatePop(); updateUI(); }); l3.append(sb); }   /* v2.54：車ごとに売る（出かけている車は戻ってから） */
+          if (rows.length > 1) {   /* v2.54：いつでも売れる（積んでいた物はヤードへ） */ const sb = document.createElement('button'); sb.className = 'tsell'; sb.textContent = `${T.sellB} +${fmt(truckValOf(r.x))}`; sb.addEventListener('click', () => { sellTruck(r.x); updatePop(); updateUI(); }); l3.append(sb); }   /* v2.54：車ごとに売る（出かけている車は戻ってから） */
           row.append(l1, b, l3); tl.append(row);
         }
       }
@@ -5230,7 +5230,7 @@ function renderPanel(id) {
     {   // トラック増車（何台でも。1台ごとに高くなる）
       const tc = truckAddCost();
       box.append(rowEl(T.truckAddT, T.truckAddN(S.fleet.length), costBtn(T.truckAddB, tc, () => { addTruck(); renderPanel('powerPanel'); updateUI(); })));
-      if (S.fleet.length > 1) { const sb = document.createElement('button'); sb.textContent = `${T.sellB} +${fmt(truckValOf(S.fleet[S.fleet.length - 1]))}`; sb.addEventListener('click', () => { sellTruck(); renderPanel('powerPanel'); updateUI(); }); box.append(rowEl(T.sellTruck, '', sb)); }   // v2.23
+      /* v2.54：トラックの売却はヤードの一覧だけ（強化メニューからは消した） */
     }
     if (S.unlock.batch) box = psec('batch');   // v2.43：トラックも「まとめて強化」に（研究前は車両の欄に置く）
     for (const g of S.unlock.batch ? ['drill', 'belt', 'machine', 'fork', 'truck'] : []) {   /* v2.51：トラックも研究のあとだけ */
@@ -5558,7 +5558,7 @@ function saveIOSection(box) {
   const file = document.createElement('input'); file.type = 'file'; file.accept = '.horihori,application/json,text/plain'; file.hidden = true;
   file.addEventListener('change', () => { const f = file.files && file.files[0]; if (!f) return; if (f.size > 30e6) { say(T.badSave); return; } f.text().then(importSave, () => say(T.badSave)); file.value = ''; });
   row1.append(btn(T.exFile, () => {
-    const d = new Date(), name = `horihori_${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}.horihori`;
+    const d = new Date(), name = `horihori_${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}_${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}.horihori`;   /* v2.54：時刻も（同じ日のファイルが同じ名前にならない） */
     const url = URL.createObjectURL(new Blob([exportSave()], { type: 'application/json' }));
     const a = document.createElement('a'); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
   }), btn(T.imFile, () => file.click()), file);
@@ -6594,7 +6594,9 @@ function drawWorkerHead(x, y, st, w2) {
 // 吹き出し（作業員などの頭の上。数秒で消える）
 function bubble(o, text, sec = 2.2) { o.bub = { text, until: performance.now() + sec * 1000 }; }
 let roofBub = null;   /* v2.51：屋上の吹き出しの場所（地図の座標。押すと事務所） */
+let titleHi = 0;   /* v2.54：タイトルで事務所を押した時刻 */
 function drawRoofBub() {
+  if (inTitle && performance.now() - titleHi < 1800) { const fl = offFloors(S ? S.office.lv : 0); drawBubble((OFFICE_C + 1) * cp, (YARD_R + 1 - 0.72 * fl - 0.12) * cp, tx().titleHi); return; }
   if (!S || inTitle || launchT || S.tut || tut1On()) return;   /* v2.52：案内の後半（600をためる間）は出す */
   const c = coCost(S.office.lv); if (c == null || S.money < c) return;
   const floors = offFloors(S.office.lv), deco = (sk('build') && S.opts.rocketDeco !== false) || tripTestOn;
@@ -8753,6 +8755,11 @@ $('tCont').addEventListener('click', () => {
   if (gone >= 10) catchUp(gone);
 });
 $('tHelp').addEventListener('click', () => togglePanel('help'));
+$('title').addEventListener('pointerdown', e => {   /* v2.54：タイトルで事務所の絵を押すと「ハロー」 */
+  if (e.target !== $('title') && !e.target.classList.contains('tbox')) return;
+  const r0 = cv.getBoundingClientRect(), p = cellAtXY(e.clientX - r0.left, e.clientY - r0.top), fl = offFloors(S ? S.office.lv : 0);
+  if (p.wx >= OFFICE_C && p.wx <= OFFICE_C + 2 && p.wy <= YARD_R + 1 && p.wy >= YARD_R + 1 - 0.72 * fl - 0.1) titleHi = performance.now();
+});
 // 手順の中の [share]（iPhone の共有ボタン）・[menu]（︙）を、本物に近い形の絵にして並べる
 const STEP_ICON = {
   share: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.6 6.2H4.2v7.6h7.6V6.2h-1.4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M8 1.6v8.2M5.6 4 8 1.6 10.4 4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
