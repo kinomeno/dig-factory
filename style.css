@@ -894,3 +894,7 @@ body.tutFrame #unlockCard { top: calc(var(--tfh) + 10px) !important; transform: 
 #pop.workerPop #popAction { order: 50; }
 #pop.workerPop #popLvUp { order: 60; background: transparent; color: var(--sub, #6b6a70); border: 1px solid var(--line, rgba(0,0,0,.18)); font-size: 12px; padding: 5px 8px; margin-top: 6px; }
 #pop.workerPop #popAction { font-weight: 700; border: 2px solid #d0661f; color: #b4531a; }
+/* v2.56：セーブの「書き出す」「読み込む」のコーナー */
+.saveCorner { border: 1px solid var(--line, rgba(0,0,0,.12)); border-radius: 8px; padding: 8px 10px; margin: 8px 0; }
+.saveCorner .cornerT { font-weight: 700; font-size: 13px; margin-bottom: 4px; }
+.saveCorner .saveIOrow { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
