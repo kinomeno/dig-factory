@@ -283,3 +283,4 @@ const urls = ['/', ...out, '/diary/', ...diaries.map((d, i) => `/diary/${i + 1}/
 const sm = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${SITE}${u}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`;
 fs.writeFileSync(path.join(app, 'sitemap.xml'), sm);
 console.log('pages:', out.length, 'products:', nProducts, 'machines:', nMach, 'diaries:', diaries.length);
+require('./make_unlocks.js');   // v2.54：解放項目.txt も一緒に作り直す

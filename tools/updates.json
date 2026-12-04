@@ -1,5 +1,11 @@
 [
   {
+    "d": "2026-12-05",
+    "v": "2.54",
+    "ja": "作業員についていく時、いまの様子と体力が出て、ときどき独り言を言うように（「観察中」の札は押すと終わる印つき）。日付の横に、月の進み具合の細いバー。社長がトラックで出かける時の一言と、帰ってきた時の謎の±100。トラックを1台ずつ選んで売れるように（最後の1台は売れません）。研究「地上に戻るボタン」。ドリルは10秒出なければ1個出す最低保証。向かう途中で疲れた作業員は、その場で休憩へ。機械を通り抜け中の資源は半透明に。家は大きく。お店・飾り・横穴掘削口・新技術の解放の時期を見直し、横穴掘削口は「その他」へ。お店のお客さんの滞在を短く。お願いに X を追加。",
+    "en": "Following a worker now shows what they are doing and their stamina, and they sometimes talk to themselves (tap the Watching tag to stop). A thin bar next to the date shows how far the month has gone. The boss says something when driving off, and sometimes brings back a mysterious ±100. Trucks can be sold one by one (not the last one). New research: Back to surface button. Drills now give at least one item every 10 seconds. Workers who run out of stamina on the way turn back to rest. Items passing through a machine are shown semi-transparent. Houses are big. Unlock timing reworked for the shop, decorations, adit and New tech; the adit moved to Other. Shop customers stay shorter. Added X to the Support section."
+  },
+  {
     "d": "2026-12-03",
     "v": "2.53",
     "ja": "機械から隣の機械へ移る所が見えるように。留守から戻った時の計算のバーが、少しずつ伸びるように。案内の途中で別のセーブを読み込んだ時、案内の表示が残らないように。",
