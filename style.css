@@ -908,3 +908,8 @@ body.tutFrame #unlockCard { top: calc(var(--tfh) + 10px) !important; transform: 
 /* v2.57：録画用のタップの輪（細い実線・光らない） */
 .tapRing { position: fixed; width: 40px; height: 40px; margin: -20px 0 0 -20px; border: 2px solid rgba(255,255,255,.95); box-shadow: 0 0 0 1px rgba(40,40,46,.45), inset 0 0 0 1px rgba(40,40,46,.25); border-radius: 50%; pointer-events: none; z-index: 9999; animation: tapRing .35s ease-out forwards; }
 @keyframes tapRing { from { transform: scale(.25); opacity: .95; } to { transform: scale(1.15); opacity: 0; } }
+
+/* v2.58：遊び方の「項目：本文」（項目は左の列、本文は右で折り返す） */
+.helpRows { display: grid; grid-template-columns: max-content 1fr; column-gap: .8em; row-gap: .7em; margin: 0 0 .9em; line-height: 1.6; }
+.helpRow { display: contents; }
+.helpRow .hl { white-space: nowrap; }

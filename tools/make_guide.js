@@ -250,8 +250,17 @@ const FAQ_LD = lg => ({ '@context': 'https://schema.org', '@type': 'FAQPage', ma
 const UPD = JSON.parse(fs.readFileSync(path.join(__dirname, 'updates.json'), 'utf8'));
 const UPD_PER = 10, UPD_PAGES = Math.ceil(UPD.length / UPD_PER);   /* v2.54：10件ずつのページに分ける（新しい物が1ページ目） */
 const updFile = p => (p === 1 ? 'updates' : 'updates-' + p);
+let DIARY = []; try { DIARY = JSON.parse(fs.readFileSync(path.join(app, 'diary', 'list.json'), 'utf8')); } catch (e) { }
+const diaryShown = new Set();   // 日誌は、その日のいちばん新しい版にだけ付ける
 function updatesPage(lg, p) {
-  const rows = UPD.slice((p - 1) * UPD_PER, p * UPD_PER).map(u => `<h2>v${esc(u.v)} <span class="sub">${esc(u.d)}</span></h2><p>${esc(u[lg])}</p>`).join(String.fromCharCode(10));
+  if (p === 1) diaryShown.clear();
+  const rows = UPD.slice((p - 1) * UPD_PER, p * UPD_PER).map(u => {   /* v2.58：3つ以上の変更は、最初の1つ＋畳んだ箇条書き。同じ日の制作日誌へのリンク（キノメノ43） */
+    const parts = lg === 'ja' ? (u.ja.match(/[^。]+。?/g) || [u.ja]).map(x => x.trim()).filter(Boolean) : (u.en.match(/.+?(?:\.(?=\s+[A-Z("']|\s*$)|$)/g) || [u.en]).map(x => x.trim()).filter(Boolean);
+    const body = parts.length >= 3 ? `<p>${esc(parts[0])}</p><details><summary>${lg === 'ja' ? `この版の変更をすべて見る（${parts.length}件）` : `All changes in this version (${parts.length})`}</summary><ul>${parts.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>` : `<p>${esc(u[lg])}</p>`;
+    const ds = DIARY.filter(d => d.date === u.d && !diaryShown.has(d.file)); ds.forEach(d => diaryShown.add(d.file));
+    const dl = ds.length ? `<p class="sub">${lg === 'ja' ? '制作日誌' : 'Dev diary (Japanese)'}：${ds.map(d => `<a href="/diary/${esc(d.file.replace(/^d|\.md$/g, ''))}/">${esc(d.title)}</a>`).join(' ／ ')}</p>` : '';
+    return `<h2>v${esc(u.v)} <span class="sub">${esc(u.d)}</span></h2>${body}${dl}`;
+  }).join(String.fromCharCode(10));
   const lead = lg === 'ja' ? 'ほりほり工場のバージョンごとの変更です。新しい物が上です。' : 'Changes in each version of Dig Factory Tycoon, newest first.';
   const base = lg === 'ja' ? '/guide/' : '/en/guide/', link = (q, label) => `<a href="${base}${updFile(q)}.html">${esc(label)}</a>`;
   const nums = [...Array(UPD_PAGES).keys()].map(k => k + 1 === p ? `<b>${k + 1}</b>` : link(k + 1, String(k + 1))).join(' ');

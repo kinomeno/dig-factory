@@ -381,9 +381,9 @@ const TXT = {
     fac: { spa: '温泉', power: '発電所', refinery: '製油所', vend: '自販機コーナー', hc: 'ホームセンター', shop: 'お店' }, facRes: 'この施設を地上に建てられるようになります。', resFac: '地上の施設',
     facDesc: { shop: '土・石・砂利を、庭やお花の好きな人に売る小さなお店。フォークリフトが運んで並べます（種類ごとに10個まで）。お客さんは1人ずつ、ゆっくり選んで、出荷より少し高く（1.05倍）買っていきます。', hc: '園芸・DIY用品から日用品まで、掘りたてほやほやの商品です。出荷するより高く売れます。', vend: '作業員の休憩が少し速くなります（1台ごとに+10%・3台まで）。休み明けの人が1本買います（100）。', spa: '湧いた温泉を利用した施設。観光客に人気です。', power: 'お湯（地熱）か石油で発電して、その場で売電。', refinery: '石油2つから燃料1つ。燃料はヤードからトラックで売ります。' },
     facNoOp: '作業員なし（とても遅い）', facBuilt: n => `${n}を建設`, guests: n => `お客さん ${n}組`, tankOil: '石油', tankHot: 'お湯',
-    pipe: 'パイプライン', pipeDesc: '湧き口から地上の施設まで、管でつなぎます。掘ってあるマスなら、コンベアや機械の上にも重ねて置けます。施設の真下（地下1段目）まで届くとつながります。お湯と石油が同じ管に混ざっても、それぞれ使う施設へ届きます（温泉にはお湯、製油所には石油）。', pipex: 'パイプの交差', pipexDesc: '縦の管と横の管を、つながずに交差させます（お湯と石油の管を横切らせる時に）。', pipeMix: 'お湯と石油が混ざるので、つなげません', pipeDug: 'パイプは掘ってあるマスにだけ置けます', pipeFlow: '流れています', pipeIdle: '流れていません', pipeRm: 'パイプを撤去', facLiqNone: 'パイプがつながっていません（湧き口から施設の真下までつなぐ）',
+    pipe: 'パイプライン', pipeDesc: '湧き口から地上の施設まで、管でつなぎます。掘ってあるマスなら、コンベアや機械の上にも重ねて置けます。施設の真下（地下1段目）まで届くとつながります。1本の管には、お湯か石油の片方だけ流せます。', pipex: 'パイプの交差', pipexDesc: '縦の管と横の管を、つながずに交差させます（お湯と石油の管を横切らせる時に）。', pipeMix: 'お湯と石油が混ざるので、つなげません', pipeDug: 'パイプは掘ってあるマスにだけ置けます', pipeFlow: '流れています', pipeIdle: '流れていません', pipeRm: 'パイプを撤去', facLiqNone: 'パイプがつながっていません（湧き口から施設の真下までつなぐ）',
     wellName: { oil: '油井', hot: '温泉の湧き口' }, wellDesc: { oil: '石油が湧き続けます（1秒に0.5）。', hot: 'お湯が湧き続けます（1秒に1）。' },
-    wellOn: '施設につながっています', wellOff: 'まだ施設につながっていません（パイプで施設の真下までつなぐ）',
+    wellOn: '施設につながっています', wellOff: 'まだ施設につながっていません（パイプで施設の真下までつなぐ）', spaOily: '石油が混ざったパイプなので、お湯を入れません（お湯だけの管でつなぎ直す）',
     found: { oil: '石油が出た！パイプラインで地上につなごう', hot: '温泉が湧いた！パイプラインで地上につなごう' }, 
     land: '土地を買う', landBought: '土地を買い足した', landHint: '売地です。施設の「土地を買う」で買えます',
     skill: '研究', researchDone: n => `研究完了：${n}`, busy: 'ほかの研究中です', months: 'か月',
@@ -519,9 +519,9 @@ const TXT = {
     fac: { spa: 'おんせん', power: 'はつでんしょ', refinery: 'せいゆじょ', vend: 'じはんき', hc: 'ホームセンター', shop: 'おみせ' }, facRes: 'この しせつを ちじょうに たてられるように なります。', resFac: 'ちじょうの しせつ',
     facDesc: { shop: 'つち・いし・じゃりを うる ちいさな おみせ。フォークリフトが はこんで ならべます（しゅるいごとに 10こまで）。おきゃくさんは ひとりずつ、ゆっくり えらんで、しゅっかより すこし たかく かって いきます。', hc: 'フォークリフトが せいひんを みせの まえまで はこび、たなに ならべます（しゅるいごとに 10こまで）。おきゃくさんが 1.5ばいで かって いきます。', vend: 'さぎょういんの きゅうけいが すこし はやく なります。やすみあけの ひとが 1ぽん かいます（100）。', spa: 'おゆを つかって、おきゃくさんが くるまで きます。かえる ときに りょうきん。', power: 'おゆ か せきゆで はつでんして、うります。', refinery: 'せきゆ 2つから ねんりょう 1つ。トラックで うります。' },
     facNoOp: 'さぎょういん なし（とても おそい）', facBuilt: n => `${n}を たてた`, guests: n => `おきゃくさん ${n}くみ`, tankOil: 'せきゆ', tankHot: 'おゆ',
-    pipe: 'パイプ', pipeDesc: 'わきぐちから ちじょうの しせつまで、くだで つなぎます。ほってある ますなら、コンベアや きかいの うえにも おけます。しせつの まっした（ちか1だんめ）まで とどくと つながります。おゆと せきゆが まざっても、それぞれ つかう しせつへ とどきます。', pipex: 'パイプの こうさ', pipexDesc: 'たての くだと よこの くだを、つながずに こうさ させます。', pipeMix: 'おゆと せきゆが まざるので、つなげません', pipeDug: 'パイプは ほってある ますにだけ おけます', pipeFlow: 'ながれています', pipeIdle: 'ながれていません', pipeRm: 'パイプを とりのぞく', facLiqNone: 'パイプが つながっていません（わきぐちから しせつの まっしたまで）',
+    pipe: 'パイプ', pipeDesc: 'わきぐちから ちじょうの しせつまで、くだで つなぎます。ほってある ますなら、コンベアや きかいの うえにも おけます。しせつの まっした（ちか1だんめ）まで とどくと つながります。1ぽんの くだには、おゆか せきゆの どちらかだけ。', pipex: 'パイプの こうさ', pipexDesc: 'たての くだと よこの くだを、つながずに こうさ させます。', pipeMix: 'おゆと せきゆが まざるので、つなげません', pipeDug: 'パイプは ほってある ますにだけ おけます', pipeFlow: 'ながれています', pipeIdle: 'ながれていません', pipeRm: 'パイプを とりのぞく', facLiqNone: 'パイプが つながっていません（わきぐちから しせつの まっしたまで）',
     wellName: { oil: 'ゆせい', hot: 'おんせんの わきぐち' }, wellDesc: { oil: 'せきゆが わきつづけます。', hot: 'おゆが わきつづけます。' },
-    wellOn: 'しせつに つながっています', wellOff: 'まだ しせつに つながっていません（パイプで しせつの まっしたまで）',
+    wellOn: 'しせつに つながっています', wellOff: 'まだ しせつに つながっていません（パイプで しせつの まっしたまで）', spaOily: 'せきゆが まざった パイプなので、おゆを いれません',
     found: { oil: 'せきゆが でた！パイプで ちじょうに つなごう', hot: 'おんせんが わいた！パイプで ちじょうに つなごう' }, 
     land: 'とちを かう', landBought: 'とちを かいたした', landHint: 'うりものの とちです。しせつの「とちを かう」で かえます',
     skill: 'けんきゅう', researchDone: n => `けんきゅう おわり：${n}`, busy: 'ほかの けんきゅうちゅう です', months: 'かげつ',
@@ -650,9 +650,9 @@ const TXT = {
     fac: { spa: 'Hot spring', power: 'Power plant', refinery: 'Refinery', vend: 'Vending corner', hc: 'Home center', shop: 'Shop' }, facRes: 'Lets you build this facility on the surface.', resFac: 'Surface facilities',
     facDesc: { shop: 'A little shop that sells soil, stone and gravel to gardeners. Forklifts bring them in and shelve them (up to 10 of each). One customer at a time takes their time and pays a bit more than shipping (1.05x).', hc: 'Forklifts bring products (fresh from the mine and from the yard) to the store and shelve them (bags stay bags; up to 10 of each; extras go to the yard). Customers drive in and pay 1.5x the shipping price.', vend: 'Workers rest a little faster (+10% each, up to 3). A worker buys a drink after each break (100).', spa: 'Uses hot water. Guests come by car and pay when they leave.', power: 'Burns hot water (geothermal) or oil and sells the power on the spot.', refinery: '2 oil make 1 fuel. Fuel goes to the yard and sells by truck.' },
     facNoOp: 'No worker (very slow)', facBuilt: n => `Built ${n}`, guests: n => `${n} guests`, tankOil: 'Oil', tankHot: 'Hot water',
-    pipe: 'Pipeline', pipeDesc: 'Connects a source to a surface facility. Can be laid on any dug cell, even over conveyors and machines. It connects once it reaches the cell right below the facility (first underground row). If hot water and oil share a network, each still reaches the facilities that use it.', pipex: 'Pipe crossing', pipexDesc: 'Lets a vertical and a horizontal pipe cross without joining.', pipeMix: 'Hot water and oil would mix, so they cannot be joined', pipeDug: 'Pipes can only go on dug cells', pipeFlow: 'Flowing', pipeIdle: 'Not flowing', pipeRm: 'Remove pipe', facLiqNone: 'No pipe connected (pipe from a source to the cell below this facility)',
+    pipe: 'Pipeline', pipeDesc: 'Connects a source to a surface facility. Can be laid on any dug cell, even over conveyors and machines. It connects once it reaches the cell right below the facility (first underground row). One pipe network carries only hot water or only oil.', pipex: 'Pipe crossing', pipexDesc: 'Lets a vertical and a horizontal pipe cross without joining.', pipeMix: 'Hot water and oil would mix, so they cannot be joined', pipeDug: 'Pipes can only go on dug cells', pipeFlow: 'Flowing', pipeIdle: 'Not flowing', pipeRm: 'Remove pipe', facLiqNone: 'No pipe connected (pipe from a source to the cell below this facility)',
     wellName: { oil: 'Oil well', hot: 'Hot spring source' }, wellDesc: { oil: 'Oil keeps flowing (0.5/s).', hot: 'Hot water keeps flowing (1/s).' },
-    wellOn: 'Connected to a facility', wellOff: 'Not connected yet (pipe it to the cell below a facility)',
+    wellOn: 'Connected to a facility', wellOff: 'Not connected yet (pipe it to the cell below a facility)', spaOily: 'Oil is mixed into this pipe, so no hot water goes in (reconnect with a hot-water-only pipe)',
     found: { oil: 'Struck oil! Connect it to the surface with pipes', hot: 'Hot spring found! Connect it to the surface with pipes' }, 
     land: 'Buy land', landBought: 'Bought more land', landHint: 'Land for sale. Buy it from Facilities → Buy land',
     skill: 'R&D', researchDone: n => `Research done: ${n}`, busy: 'Another research is in progress', months: ' mo',
@@ -712,7 +712,7 @@ const TXT_ADD = {
     licGo: '教習所に出発！', licAll: '全員がフォークリフト免許を取得しました', licBack: '教習所から戻りました',
     truckNo: n => `${n}号車`, driverOn: '運転手あり', tsLoad: '積み込み中', tsIdle: '待機中', tsGo: d => `輸送中（${d}へ）`, tsUnload: d => `荷下ろし中（${d}にて）`, tsBack: '帰社中', tsStandby: '車庫で待機', truckDest: ['みなと埠頭', '山田運輸', '中央センター', '北の港', 'ほりほり倉庫', '駅前市場'],
     vendHit: '当たった！', followB: 'ついていく', followOn: 'ついていきます（画面をなぞると終わり）', followTag: '観察中', followIn: n => `観察中：${n}の中`, followUp: '観察中：地上に着きました', workerName: '作業員', workerInfo: n => `体力 ${n}%`, statueDesc: '社長像：会社の顔。金色に光っている。……うつくしい', bossPoke1: ['なんかふとったかも', 'うーん', 'ん？', 'おつかれ'], bossPoke2: '連打が好き？', bossPoke3: 'いたいいたい', facOpenOn: '営業中', facOpenWait: '準備中（満タンで開店）',
-    wellMix: 'つながっている施設に、この液体を使う所がありません',
+    wellMix: '別の液体のパイプとつながっているので、流れていません（この湧き口は、別のパイプで施設へ）',
     officeLv: '会社', coMaxTag: '最大', coMaxNote: '新しく解放される物は、もうありません（上げると定員などは増えます）', hOffice: n => `会社をレベル${n}に`, needLab: '研究所が必要です（会社レベル1で建てられます）',
     forkMax: (n, m) => `${n}/${m}台（会社のレベルで増える）`, forkFull: 'これ以上は置けません（会社のレベルで増える）',
     landBought: '土地を買収した（1列広がった）', landHint: 'よその土地です。研究「土地買収」で、1列ずつ（左→右→左…）広げられます',
@@ -809,7 +809,7 @@ const TXT_ADD = {
     licGo: 'きょうしゅうじょに しゅっぱつ！', licAll: 'ぜんいんが フォークリフトの めんきょを とりました', licBack: 'きょうしゅうじょから もどりました',
     truckNo: n => `${n}ごうしゃ`, driverOn: 'うんてんしゅ あり', tsLoad: 'つみこみ ちゅう', tsIdle: 'まち ちゅう', tsGo: d => `はこんでいる（${d}へ）`, tsUnload: d => `おろしている（${d}で）`, tsBack: 'かいしゃへ かえる', tsStandby: 'しゃこで まち', truckDest: ['みなとの ふとう', 'やまだ うんゆ', 'ちゅうおう センター', 'きたの みなと', 'ほりほり そうこ', 'えきまえ いちば'],
     vendHit: 'あたった！', followB: 'ついていく', followOn: 'ついていきます（がめんを なぞると おわり）', followTag: 'かんさつちゅう', followIn: n => `かんさつちゅう：${n}の なか`, followUp: 'かんさつちゅう：ちじょうに つきました', workerName: 'さぎょういん', workerInfo: n => `たいりょく ${n}%`, statueDesc: 'しゃちょうぞう：かいしゃの かお。きんいろに ひかっている。……うつくしい', bossPoke1: ['なんか ふとったかも', 'うーん', 'ん？', 'おつかれ'], bossPoke2: 'れんだが すき？', bossPoke3: 'いたい いたい', facOpenOn: 'えいぎょう ちゅう', facOpenWait: 'じゅんび ちゅう（まんたんで かいてん）',
-    wellMix: 'つながっている しせつに、この えきたいを つかう ところが ありません',
+    wellMix: 'べつの えきたいの パイプと つながっているので、ながれていません（この わきぐちは、べつの パイプで しせつへ）',
     toolDesc: { dc_flag: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_sign: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_plant: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_bench: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_photo: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_ore: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_cart: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_elight: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_ladder: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_fence: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_fan: 'まわり 2マスで はたらく さぎょういんの たいりょくが、ほんの すこし へりにくく なります（せつび）。', drill: 'じめんを ほる ドリル。かたい じめんだと おそく なる。', fdrill: 'ふつうの ドリルより はやい。', adrill: 'ぶつかると じぶんで むきを かえる ドリル。', conv: 'しげんを はこびます。なぞって つづけて おけます。',
       sort: 'えらんだ しげんだけを よこへ だします。', sort2: 'えらんだ ものを Aぐち（ひだり）と Bぐち（みぎ）に ふりわけます。ほかは まっすぐ。', tee: 'まんなかで ひだりと みぎに ふりわけます。', cross: '2つの ながれを こうさ させます。', tri: 'まっすぐ・ひだり・みぎに、じゅんばんに おなじだけ わけます。', branch: 'まっすぐと よこに、じゅんばんに おなじだけ わけます（よこは ひだりか みぎを えらべます）。', pipe: 'わきぐちと ちじょうの しせつを つなぎます（ほってある マスなら なんの うえにも）。', pipex: 'たてと よこの くだを、つながずに こうさ させます。', elev: 'さぎょういん まちにまった いどうの せつび。のっている ときは つかれません。（ほかの ものの うえにも おけます）' },
     labDesc: 'けんきゅうを する たてもの です（かいしゃ レベル1で たてられます）。けんきゅうしつを ふやすと、いっしょに けんきゅう できます。',
@@ -901,7 +901,7 @@ const TXT_ADD = {
     licGo: 'Off to driving school!', licAll: 'Everyone now has a forklift license', licBack: 'Back from driving school',
     truckNo: n => `Truck ${n}`, driverOn: 'Driver aboard', tsLoad: 'Loading', tsIdle: 'Waiting', tsGo: d => `On the road (to ${d})`, tsUnload: d => `Unloading (at ${d})`, tsBack: 'Coming back', tsStandby: 'In the garage', truckDest: ['Harbor Pier', 'Yamada Freight', 'Central Depot', 'North Port', 'Horihori Warehouse', 'Station Market'],
     vendHit: 'A winner!', followB: 'Follow', followOn: 'Following (drag the screen to stop)', followTag: 'Watching', followIn: n => `Watching: inside the ${n}`, followUp: 'Watching: reached the surface', workerName: 'Worker', workerInfo: n => `Stamina ${n}%`, statueDesc: 'Boss statue: the face of the company. Shining gold. ...Beautiful.', bossPoke1: ['Did I gain weight?', 'Hmm', 'Hm?', 'Good work'], bossPoke2: 'You like tapping?', bossPoke3: 'Ow, ow', facOpenOn: 'Open', facOpenWait: 'Preparing (opens when full)',
-    wellMix: 'None of the connected facilities uses this liquid',
+    wellMix: 'Joined to a pipe carrying the other liquid, so nothing flows from here (give this source its own pipe)',
     officeLv: 'Company', coMaxTag: 'MAX', coMaxNote: 'Nothing new left to unlock (raising it still adds staff slots etc.)', hOffice: n => `Company upgraded to level ${n}`, needLab: 'You need a Lab (available at company level 1)',
     forkMax: (n, m) => `${n}/${m} (more with company level)`, forkFull: 'No more forklifts (raise the company level)',
     landBought: 'Bought land (one more column)', landHint: "Someone else's land. Research Land purchase to widen your land",
@@ -1006,9 +1006,9 @@ const HELP_V2 = {
       ['運ぶ', 'コンベアで資源を運びます。仕分けコンベアは選んだ資源を横へ（改良すると「以外」も選べます）、T字路は左右へ、三叉路・ト字路は順番に均等に分けます。交差は2つの流れを交差させます。\n地上に出た資源はその場に積もり、フォークリフト（運転手が必要）がヤードへ運びます。トラックはヤードに並んで積み、出発して帰ってくると売上になります。'],
       ['加工', '機械は、前以外の方向から材料を入れると、前に製品を出します。作り方がいくつもある機械は、材料のそろった物から並行して作ります。材料は種類ごとに500個まで中で待ち、いっぱいの材料は通り抜けます。メニューの「材料を排出」で中の材料を出せます。\n加工の段が増えるほど高く売れます（最後の段は組立機）。'],
       ['作業員', '事務所で雇います。作業員はドリル・機械・フォークリフトなどへ歩いて行って働き、仕事をするほどレベルが上がります（暇な時は上がりません）。\n機械とフォークリフトは、作業員がいないと止まります（研究「自動化」で、わずかに動くようになります）。ドリルも、研究「ドリル自動」をするまでは、人がいないと止まります。疲れると休憩室で休みます。給料は毎月で、上級ほど・会社が大きいほど高くなります。'],
-      ['事務所と研究所', '事務所で会社レベルを上げると、新しい機械や研究が出てきます（カードで知らせます）。定員・フォークリフトの台数・ドリルの強化の上限も上がります。\n研究所は会社レベル1から建てられます（設置 → 施設）。研究室は最大6室まで増やせ、研究員がいると速く進みます。研究「秘書の提案」で、右下の秘書が困りごとを教えてくれます。'],
+      ['事務所と研究所', '事務所で会社レベルを上げると、新しい機械や研究が出てきます（カードで知らせます）。定員・フォークリフトの台数・ドリルの強化の上限も上がります。\n研究所は会社レベル2から建てられます（設置 → 施設。前からのセーブでは1から）。研究室は最大6室まで増やせ、研究員がいると速く進みます。研究「秘書の提案」で、右下の秘書が困りごとを教えてくれます。'],
       ['お金', '売上はトラックが帰ってきた時に入ります。お金が少なく売上も無い時は、銀行が融資してくれます（売上から少しずつ返します）。\n「情報」で経営の様子をグラフで見られます。ゲームは自動でセーブされます。'],
-      ['石油と温泉', '岩盤3より深い所では、掘り抜くと温泉が湧くことがあります（岩盤4より深いと石油も）。湧き口の上には何も置けません。湧き口からパイプラインを、使う施設の真下（地下1段目）までつなぐと、施設に流れます。パイプは掘ってあるマスなら、コンベアや機械の上にも重ねて置けます。1本の管には、お湯か石油の片方だけ流せます（横切る時は「パイプの交差」）。\n地上には温泉（お湯）・発電所（お湯か石油）・製油所（石油）などを建てられます。地上の施設は作業員がいると速く動きます。土地が足りなければ、研究「土地買収」で広げられます。'],
+      ['石油と温泉', '岩盤3より深い所では、掘り抜くと温泉が湧くことがあります（岩盤4より深いと石油も）。湧き口の上には何も置けません。湧き口からパイプラインを、使う施設の真下（地下1段目）までつなぐと、施設に流れます。パイプは掘ってあるマスなら、コンベアや機械の上にも重ねて置けます。1本の管には、お湯か石油の片方だけ流せます（横切る時は「パイプの交差」）。パイプは、温泉・発電所・製油所のどれかを研究すると使えます。\n地上には温泉（お湯）・発電所（お湯か石油）・製油所（石油）などを建てられます。地上の施設は作業員がいると速く動きます。土地が足りなければ、研究「土地買収」で広げられます。'],
       ['ホーム画面に追加', 'スマホのホーム画面に置くと、アプリのように全画面で遊べます（無料）。\niPhone：Safari の共有ボタン[share]→「ホーム画面に追加」→「追加」。\nAndroid：Chrome の右上の[menu] →「ホーム画面に追加」（または「アプリをインストール」）。\nパソコン：Chrome・Edge のアドレスバーの右にあるインストールの印。\nタイトル画面の「ホーム画面に追加」からも、やり方を見られます。'],
     ],
     levelHelp: '強化（下のタブ）：お金で、ドリル・機械・コンベア・トラック・フォークリフトのレベルや、資源の売値を上げます。置いた物をタップしても強化できます。\n研究（研究所）：時間をかけて、高級な機械・地上の施設・会社の力（スキル）を手に入れます。研究員がいると速く進みます。\n機械や道具の多くは、会社レベルが上がると研究なしで使えるようになります。',
@@ -1036,7 +1036,7 @@ const HELP_V2 = {
       ['Workers', 'Hire at the office. Workers walk to drills, machines and forklifts and level up by working (not while idle).\nMachines and forklifts stop without a worker (the Automation research lets them move a little). Drills also stop unstaffed until you research Auto drill. Tired workers rest in the break room. Wages are monthly and higher for senior staff and bigger companies.'],
       ['Office & Lab', 'Raising the company level unlocks new machines and research (a card shows them). It also raises staff limits, forklift count and the drill upgrade limit.\nYou can build the Lab from company level 1 (Build → Facilities). Up to 6 lab rooms. The Secretary tips research adds helpful hints at the bottom right.'],
       ['Money', 'You get paid when a truck returns. If you are short of money with no sales, the bank lends you some (repaid from sales).\nInfo shows charts of your business. The game saves automatically.'],
-      ['Oil & hot springs', 'Below bedrock 3, digging out a cell may reveal a hot spring (oil below bedrock 4). Nothing can be built on a source. Lay pipes from the source to the cell right below the facility that uses it (first underground row). Pipes can go on any dug cell, even over conveyors and machines. One network carries only hot water or only oil (use a Pipe crossing to cross).\nOn the surface you can build a Hot spring (hot water), Power plant (either) and Refinery (oil). Surface facilities run faster with workers.'],
+      ['Oil & hot springs', 'Below bedrock 3, digging out a cell may reveal a hot spring (oil below bedrock 4). Nothing can be built on a source. Lay pipes from the source to the cell right below the facility that uses it (first underground row). Pipes can go on any dug cell, even over conveyors and machines. One network carries only hot water or only oil (use a Pipe crossing to cross). Pipes unlock with the hot spring, power plant or refinery research.\nOn the surface you can build a Hot spring (hot water), Power plant (either) and Refinery (oil). Surface facilities run faster with workers.'],
       ['Home Screen', 'Put the game on your phone home screen to play full screen like an app (free).\niPhone: Safari Share button [share] → "Add to Home Screen" → "Add".\nAndroid: Chrome [menu] at the top right → "Add to Home screen" (or "Install app").\nComputer: the install icon at the right of the Chrome/Edge address bar.\nYou can also open the steps from "Add to Home Screen" on the title screen.'],
     ],
     levelHelp: 'Upgrades (bottom tab): spend money to level up drills, machines, conveyors, the truck and forklifts, and raise prices. You can also tap a placed thing to upgrade it.\nResearch (Lab): takes time; gives advanced machines, surface facilities and company skills. Faster with researchers.\nMany machines and tools become available as the company level rises, without research.',
@@ -1896,6 +1896,25 @@ let netCache = { ver: -1, info: new Map() };
 const LIQ_FAC = { spa: ['hot'], power: ['hot', 'oil'], refinery: ['oil'] };   // その施設が使う液体
 let pipeVer = 0, pnCache = { sig: '', nets: [], at: new Map(), wells: new Map() };
 const pipeAt = k => S.pipes[k];
+/* v2.58：パイプは「引いた線の順」にだけつながる（キノメノ19）。l＝つないだ向きの印（上1・右2・下4・左8）。l の無い前からのパイプは、今まで通り隣と全部つながる */
+const PBIT = { up: 1, right: 2, down: 4, left: 8 };
+const dName = (dx, dy) => (dx === 1 ? 'right' : dx === -1 ? 'left' : dy === 1 ? 'down' : 'up');
+const pHas = (k, d) => { const o = pipeAt(k); return !!o && (o.l === undefined || !!(o.l & PBIT[d])); };
+const pConn = (k, nk, d) => pHas(k, d) && (!pipeAt(nk) || pHas(nk, OPP[d]));   // 湧き口へは、パイプの側の印だけ
+let pipeLastK = null, pipeLastT = 0;   // 続けて置いた1つ前のパイプ（タップで1つずつ置く人も、線の順につながる）
+function pipeLink(a, b) {   // 隣り合う a→b をつなぐ（パイプか湧き口）。混ざるなら、つながず知らせる
+  const dc = cOf(b) - cOf(a), dr = rOf(b) - rOf(a); if (Math.abs(dc) + Math.abs(dr) !== 1) return false;
+  const pa = pipeAt(a), pb = pipeAt(b), wa = S.st.get(a), wb = S.st.get(b);
+  if (!(pa || (wa && wa.type === 'well')) || !(pb || (wb && wb.type === 'well')) || (!pa && !pb)) return false;
+  const d = dName(dc, dr), la = pa && pa.l, lb = pb && pb.l;
+  if (pa && pa.l !== undefined) pa.l |= PBIT[d];
+  if (pb && pb.l !== undefined) pb.l |= PBIT[OPP[d]];
+  pipeVer++;
+  const n = pipeNetAt(pa ? a : b);
+  if (n && n.mixed) { if (pa) pa.l = la; if (pb) pb.l = lb; pipeVer++; say(tx().pipeMix); return false; }
+  return true;
+}
+function pipeUnlinkAround(k) { const c = cOf(k), r = rOf(k); for (const [dx, dy] of NB) { const nk = key(c + dx, r + dy), o = pipeAt(nk); if (o && o.l !== undefined) o.l &= ~PBIT[OPP[dName(dx, dy)]]; } }
 const pNode = (k, dx) => (pipeAt(k) && pipeAt(k).x ? k * 2 + (dx ? 0 : 1) : k * 2);   // 交差：横の節＝偶数、縦の節＝奇数
 function pipeNets() {
   const sig = pipeVer + '|' + S.stVer + '|' + S.fac.map(f => f.f + f.c).join(',');
@@ -1916,6 +1935,7 @@ function pipeNets() {
           if (dy === -1 && r === SKY) { const f = facAt(c); if (f && LIQ_FAC[f.f] && !net.facs.includes(f)) net.facs.push(f); continue; }
           const nc = c + dx, nr = r + dy; if (!inB(nc, nr)) continue;
           const nk = key(nc, nr), w = S.st.get(nk);
+          if (!pConn(k, nk, dName(dx, dy))) continue;   // v2.58：つないだ向きだけ
           if (w && w.type === 'well') { if (!net.wells.includes(nk)) { net.wells.push(nk); net.kinds.add(w.kind); wells.set(nk, net); } continue; }
           if (!pipeAt(nk)) continue;
           const nn = pNode(nk, dx);
@@ -1930,7 +1950,7 @@ function pipeNets() {
         for (const [dx, dy] of NB) {
           if (cross && (axis === 1) !== (dx === 0)) continue;
           const nc = c + dx, nr = r + dy; if (!inB(nc, nr)) continue;
-          const nk = key(nc, nr); if (!pipeAt(nk)) continue;
+          const nk = key(nc, nr); if (!pipeAt(nk) || !pConn(k, nk, dName(dx, dy))) continue;
           const nn = pNode(nk, dx); if (at.get(nn) !== net || net.dist.has(nn)) continue;
           net.dist.set(nn, net.dist.get(node) + 1); dq.push(nn);
         }
@@ -1953,17 +1973,14 @@ function updateLiquids(dt) {
   if (S.liqT < 1) return;
   S.liqT -= 1;
   for (const net of pipeNets().nets) {
-    net.flow = false; net.flowK = {};
-    if (!net.facs.length) continue;
-    for (const kd of ['hot', 'oil']) {   /* v2.58：お湯と石油が混ざった網でも、液体ごとに、それを使う施設へ等分（温泉にはお湯、製油所には石油。キノメノ28・20・19） */
-      if (!net.kinds.has(kd)) continue;
-      let left = net.wells.filter(wk => (S.st.get(wk) || {}).kind === kd).length * WELL_RATE[kd];
-      const take = net.facs.filter(f => LIQ_FAC[f.f].includes(kd) && (!(f.liq > 0) || f.lk === kd));
-      for (let loop = 0; loop < 4 && left > 1e-6; loop++) {
-        const open = take.filter(f => (f.liq || 0) < BAL.tankCap && (!(f.liq > 0) || f.lk === kd)); if (!open.length) break;
-        const share = left / open.length;
-        for (const f of open) { const add = Math.min(share, BAL.tankCap - (f.liq || 0)); f.liq = (f.liq || 0) + add; f.lk = kd; left -= add; if (add > 0) { net.flow = true; net.flowK[kd] = true; } }
-      }
+    net.flow = false;
+    if (!net.kind || !net.facs.length) continue;
+    let left = net.wells.filter(wk => (S.st.get(wk) || {}).kind === net.kind).length * WELL_RATE[net.kind];   // v2.30：混ざった網では、流す方の湧き口だけ
+    const take = net.facs.filter(f => LIQ_FAC[f.f].includes(net.kind) && (!(f.liq > 0) || f.lk === net.kind) && !(net.mixed && f.f === 'spa'));   /* v2.58：石油の混ざった網のお湯は、温泉に送らない（油の混ざったお風呂には入らない。キノメノ28） */
+    for (let loop = 0; loop < 4 && left > 1e-6; loop++) {
+      const open = take.filter(f => (f.liq || 0) < BAL.tankCap); if (!open.length) break;
+      const share = left / open.length;
+      for (const f of open) { const add = Math.min(share, BAL.tankCap - (f.liq || 0)); f.liq = (f.liq || 0) + add; f.lk = net.kind; left -= add; if (add > 0) net.flow = true; }
     }
   }
 }
@@ -4157,8 +4174,14 @@ function apply(c, r, dragging) {
     if (dragging && old) return;
     const cost = COST[tool];
     if (S.money < cost) { if (!dragging) say(tx().noMoney); return; }
-    S.pipes[k] = cross ? { x: 1 } : {}; pipeVer++;
+    S.pipes[k] = Object.assign(cross ? { x: 1 } : {}, old ? (old.l === undefined ? {} : { l: old.l }) : { l: 0 }); pipeVer++;
+    if (!old && !dragging) {   /* v2.58：タップで置いた時：続けて置いた隣のパイプへ。無ければ、隣の湧き口が1つだけならそこへ */
+      if (pipeLastK !== null && pipeAt(pipeLastK) && performance.now() - pipeLastT < 15000 && Math.abs(cOf(pipeLastK) - c) + Math.abs(rOf(pipeLastK) - r) === 1) pipeLink(pipeLastK, k);
+      else { const ws = NB.map(([dx, dy]) => key(c + dx, r + dy)).filter(nk => inB(cOf(nk), rOf(nk)) && (S.st.get(nk) || {}).type === 'well'); if (ws.length === 1) pipeLink(ws[0], k); }
+    }
+    pipeLastK = k; pipeLastT = performance.now();
     const n = pipeNetAt(k);
+    if (n && n.mixed) { if (old) S.pipes[k] = old; else delete S.pipes[k]; pipeVer++; say(tx().pipeMix); return; }
     if (old) { const back = Math.floor(COST[old.x ? 'pipex' : 'pipe'] / 2); S.money += back; }
     spend(cost, c + 0.5, r + 0.3); return;
   }
@@ -4296,7 +4319,7 @@ function decoCalm(w) {   // まわり1マスの飾りの数（3つまで）× 5%
 }
 function removeDeco(k) { const id = (S.decos || {})[k]; if (!id) return; delete S.decos[k]; const back = Math.floor(COST[id] / 2); S.money += back; pop('+' + back, cOf(k) + 0.5, rOf(k) + 0.3, 'sale'); }
 function removeLamp(k) { if (!S.lamps[k]) return; delete S.lamps[k]; lampVer++; const back = Math.floor(COST.lamp / 2); S.money += back; pop('+' + back, cOf(k) + 0.5, rOf(k) + 0.3, 'sale'); }
-function removePipe(k) { const o = S.pipes[k]; if (!o) return; delete S.pipes[k]; pipeVer++; const back = Math.floor(COST[o.x ? 'pipex' : 'pipe'] / 2); S.money += back; pop('+' + back, cOf(k) + 0.5, rOf(k) + 0.3, 'sale'); }
+function removePipe(k) { const o = S.pipes[k]; if (!o) return; delete S.pipes[k]; pipeUnlinkAround(k); pipeVer++; const back = Math.floor(COST[o.x ? 'pipex' : 'pipe'] / 2); S.money += back; pop('+' + back, cOf(k) + 0.5, rOf(k) + 0.3, 'sale'); }
 function removeElev(k) { if (!S.elev[k]) return; delete S.elev[k]; elevVer++; const back = Math.floor(COST.elev / 2); S.money += back; pop('+' + back, cOf(k) + 0.5, rOf(k) + 0.3, 'sale'); }
 function removeAt(k) {
   const s = S.st.get(k); if (!s || s.type === 'well') return;   // 湧き口は撤去できない
@@ -4710,14 +4733,14 @@ function updatePop() {
   }
   if (t.type === 'fac' || t.type === 'well' || t.type === 'pipe') {
     document.querySelectorAll('#pop [data-pp]').forEach(b => b.classList.toggle('active', +b.dataset.pp === (t.prio === undefined ? 1 : t.prio)));
-    const tanks = t.type === 'fac' && LIQ_FAC[t.f] ? (t.liq > 0 || pipeNets().nets.some(n => n.facs.includes(t)) ? `${t.lk === 'oil' ? T.tankOil : T.tankHot} ${Math.floor(t.liq || 0)}/${BAL.tankCap}` + ((t.f === 'spa' || t.f === 'power') ? `　${t.open ? T.facOpenOn : T.facOpenWait}` : '') : T.facLiqNone) : '';   // v2.37：営業中／準備中
+    const tanks = t.type === 'fac' && LIQ_FAC[t.f] ? (t.liq > 0 || pipeNets().nets.some(n => n.facs.includes(t)) ? `${t.lk === 'oil' ? T.tankOil : T.tankHot} ${Math.floor(t.liq || 0)}/${BAL.tankCap}` + (`　${t.open ? T.facOpenOn : T.facOpenWait}`) + (t.f === 'spa' && pipeNets().nets.some(n => n.mixed && n.facs.includes(t)) ? '\n' + T.spaOily : '') : T.facLiqNone) : '';   /* v2.58：製油所も営業中／準備中。石油の混ざった管の温泉は、その理由 */   // v2.37：営業中／準備中
     if (t.type === 'fac') {
       const ws = facWorkers(t), col = S.museum || {};
       const extra = t.f === 'museum' ? `${T.museumCol(Object.keys(col).length, RARE.length)}\n${Object.entries(col).map(([k2, n]) => `${T.items[k2]}×${n}`).join('　') || '-'}\n${T.guests(visitors(t))}` : `${tanks}` + (t.f === 'spa' ? `\n${T.guests(visitors(t))}` : '');
       $('popInfo').innerText = t.f === 'hc' || t.f === 'shop' ? `${T.facDesc[t.f]}\n${Object.entries(t.stock || {}).filter(([, n]) => n > 0).map(([k2, n]) => `${hcName(k2)} ${n}/10`).join('　') || T.hcEmpty}\n${T.guests(visitors(t))}\n${ws.length ? T.facStaff(ws.length, facSlotsOf(t)) : T.facNoOp}` : t.f === 'vend' ? `${T.facDesc.vend}\n${T.vendN(Math.min(3, S.fac.filter(f2 => f2.f === 'vend').length))}` : `${T.facDesc[t.f]}\n${extra}\n${ws.length ? T.facStaff(ws.length, facSlotsOf(t)) : T.facNoOp}`;   // 自販機は人がいらない
     }
-    else if (t.type === 'well') { const n = wellNet(findKey(t)); $('popInfo').innerText = `${T.wellDesc[t.kind]}\n${n && n.facs.length ? (!n.facs.some(f => LIQ_FAC[f.f].includes(t.kind)) ? T.wellMix : T.wellOn) : T.wellOff}`; }   // v2.30：混ざった網で流れていない方の湧き口
-    else { const n = pipeNetAt(key(t.c, t.r)), cr = pipeAt(key(t.c, t.r)) && pipeAt(key(t.c, t.r)).x; $('popInfo').innerText = `${cr ? T.pipexDesc : T.pipeDesc}\n${n && n.mixed ? T.tankHot + '・' + T.tankOil + '：' + (n.flow ? T.pipeFlow : T.pipeIdle) : n && n.kind ? (n.kind === 'oil' ? T.tankOil : T.tankHot) + '：' + (n.flow ? T.pipeFlow : T.pipeIdle) : T.pipeIdle}`; }
+    else if (t.type === 'well') { const n = wellNet(findKey(t)); $('popInfo').innerText = `${T.wellDesc[t.kind]}\n${n && n.facs.length ? (n.kind !== t.kind ? T.wellMix : T.wellOn) : T.wellOff}`; }   // v2.30：混ざった網で流れていない方の湧き口
+    else { const n = pipeNetAt(key(t.c, t.r)), cr = pipeAt(key(t.c, t.r)) && pipeAt(key(t.c, t.r)).x; $('popInfo').innerText = `${cr ? T.pipexDesc : T.pipeDesc}\n${n && n.mixed ? T.pipeMix : n && n.kind ? (n.kind === 'oil' ? T.tankOil : T.tankHot) + '：' + (n.flow ? T.pipeFlow : T.pipeIdle) : T.pipeIdle}`; }
     return;
   }
   document.querySelectorAll('#pop [data-pdir]').forEach(b => b.classList.toggle('active', t !== 'truck' && b.dataset.pdir === t.dir));
@@ -5531,7 +5554,13 @@ function renderPanel(id) {
         return;
       }
       const fg = helpFig(topics[i][2]); if (fg) body.append(fg);
-      for (const para of topics[i][1].split('\n')) body.append(fillIcons(document.createElement('p'), para));
+      for (const para of topics[i][1].split('\n')) {   /* v2.58：「項目：本文」は、項目を左の列・本文を右で折り返す（キノメノ23） */
+        const m = para.match(/^([^：:。、]{1,16})[：:](.+)$/);
+        if (!m) { body.append(fillIcons(document.createElement('p'), para)); continue; }
+        const row = document.createElement('div'); row.className = 'helpRow'; const hl = document.createElement('b'); hl.className = 'hl'; hl.textContent = m[1];
+        row.append(hl, fillIcons(document.createElement('span'), m[2].trim()));
+        let grp = body.lastElementChild; if (!grp || !grp.classList.contains('helpRows')) { grp = document.createElement('div'); grp.className = 'helpRows'; body.append(grp); } grp.append(row);   // 続いた行は、本文の列をそろえる
+      }
     };
     // 選択の印（黒い四角）は1つだけ。押した項目へ滑らかに移る
     const mark = document.createElement('span'); mark.className = 'hmark';
@@ -6264,8 +6293,12 @@ function draw() {
   }
   for (const [k, s] of S.st) {
     const c = cOf(k), r = rOf(k);
-    if (out(c, r) || s.type === 'drill') continue;
+    if (out(c, r)) continue;
     const x = c * cell, y = r * cell;
+    if (s.type === 'drill') {   /* v2.58：コンベア自動設置の時は、ドリルの下に「次に敷くコンベア」を薄く（曲がる所は曲げて。キノメノ7） */
+      if (S.opts.autoConv && r >= SKY && !s.off) { const o = OPP[s.came || s.dir], g0 = { type: 'conv', dir: o, lv: 0, cs: s.dir === CCW[o] ? 'left' : s.dir === CW[o] ? 'right' : null };   /* 物は前（ドリルの進む側）から入る */ ctx.save(); ctx.globalAlpha = 0.4; try { drawBeltCell(x, y, g0, valOf(g0) * TUNE.belt, false, c, r); } catch (e) { } ctx.restore(); }
+      continue;
+    }
     if (s.type === 'machine') { drawMachine(x, y, s); drawLevel(x, y, s.lv); continue; }
     if (s.type === 'well') { ctx.save(); ctx.imageSmoothingEnabled = false; ctx.drawImage(sprite(s.kind === 'oil' ? 'oilwell' : 'spring'), x, y, cell, cell); ctx.restore(); continue; }
     drawBeltCell(x, y, s, valOf(s) * TUNE.belt * beltSlow(s, k), false, c, r);
@@ -6608,7 +6641,7 @@ function drawBeltCell(x, y, s, speed, ghost, c, r) {
   if (!ghost) { ph = (beltPh.get(s) || 0) + drawDt * speed * 16; if (!isFinite(ph)) ph = 0; beltPh.set(s, ph % 4000); }   // 数でなくなったら0から
   if (s.type === 'tee') { drawTee(x, y, s, speed, ph); return; }
   if (s.type === 'tri' || s.type === 'branch') { drawArms(x, y, s, speed, ph, s.type === 'tri' ? ['fwd', 'left', 'right'] : ['fwd', s.side || 'right']); return; }
-  const side = ghost ? null : curveSide(c, r, s);
+  const side = ghost ? null : s.cs !== undefined ? s.cs : curveSide(c, r, s);   // v2.58：cs＝決めた曲がり（ドリルの下の先置き）
   if (side === 'both') {   // 84：合流（左右から入って、真ん中でまっすぐへ）
     const cx = x + cell / 2, cy = y + cell / 2, w = cell * 0.56, a = CONV_ROT[s.dir];
     const part = (rx, ry, rw, rh, d) => { ctx.save(); ctx.translate(cx, cy); ctx.rotate(a); ctx.beginPath(); ctx.rect(rx, ry, rw, rh); ctx.rotate(-a); ctx.translate(-cx, -cy); ctx.clip(); drawConvSprite(x, y, d, speed, ph); ctx.restore(); };
@@ -7463,12 +7496,12 @@ function drawPipes(out) {
       const net = pn.at.get(o.x ? k * 2 + (dx ? 0 : 1) : k * 2);
       if (dy === -1) { segs.push([x0, y0, x0, r * cell - cell * 0.1, net, !!o.x && dx === 0, 1]); continue; }   // 施設へ（上へ流れる）
       const w2 = inB(nc, nr) && S.st.get(nk);
-      if (pipeAt(nk)) { const da = net && net.dist.get(o.x ? k * 2 + (dx ? 0 : 1) : k * 2), db = net && net.dist.get(pNode(nk, dx)); segs.push([x0, y0, (nc + PIPE_O) * cell, (nr + PIPE_O) * cell, net, !!o.x && dx === 0, da !== undefined && db !== undefined && da < db ? -1 : 1]); }   // 施設に近い方へ流れる
-      else if (w2 && w2.type === 'well') segs.push([x0, y0, (nc + 0.5) * cell, (nr + 0.5) * cell, net, false, -1]);   // 湧き口から出てくる
+      if (pipeAt(nk) && pConn(k, nk, dName(dx, dy))) { const da = net && net.dist.get(o.x ? k * 2 + (dx ? 0 : 1) : k * 2), db = net && net.dist.get(pNode(nk, dx)); segs.push([x0, y0, (nc + PIPE_O) * cell, (nr + PIPE_O) * cell, net, !!o.x && dx === 0, da !== undefined && db !== undefined && da < db ? -1 : 1]); }   // 施設に近い方へ流れる
+      else if (w2 && w2.type === 'well' && pHas(k, dName(dx, dy))) segs.push([x0, y0, (nc + 0.5) * cell, (nr + 0.5) * cell, net, false, -1]);   // 湧き口から出てくる（v2.58：つないだ時だけ）
     }
     for (const [dx, dy] of [[-1, 0], [0, -1]]) {   // 左・上にある湧き口
       const nc = c + dx, nr = r + dy, w2 = inB(nc, nr) && S.st.get(key(nc, nr));
-      if (w2 && w2.type === 'well') segs.push([x0, y0, (nc + 0.5) * cell, (nr + 0.5) * cell, pn.at.get(o.x ? k * 2 + (dx ? 0 : 1) : k * 2), false, -1]);
+      if (w2 && w2.type === 'well' && pHas(k, dName(dx, dy))) segs.push([x0, y0, (nc + 0.5) * cell, (nr + 0.5) * cell, pn.at.get(o.x ? k * 2 + (dx ? 0 : 1) : k * 2), false, -1]);
     }
   }
   const line = (a, col, wd) => { ctx.strokeStyle = col; ctx.lineWidth = wd; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(a[2], a[3]); ctx.stroke(); };
@@ -7477,18 +7510,15 @@ function drawPipes(out) {
   for (const a of segs) line(a, THEME.pipe.body, w);
   // 中身：種類が決まった管は液体の色。流れている時は、粒（お湯＝明るい丸い泡・石油＝琥珀色の四角）がゆっくり動く。光らせない
   for (const a of segs) {
-    const net = a[4]; if (!net || !net.kind) continue;
-    if (net.mixed) { line(a, THEME.pipe.hot, w * 0.56); line(a, THEME.pipe.oil, w * 0.22); } else line(a, THEME.pipe[net.kind], w * 0.56);   /* v2.58：混ざった管は、お湯の色に細い石油の線 */
+    const net = a[4]; if (!net || !net.kind || net.mixed) continue;
+    line(a, THEME.pipe[net.kind], w * 0.56);
     if (!net.flow) continue;
     const len = Math.hypot(a[2] - a[0], a[3] - a[1]); if (len < 1) continue;
     const step = cell * 0.32, ph = (t * cell * 0.45) % step;
-    const fk = net.flowK || {}, both = fk.hot && fk.oil, one = fk.oil && !fk.hot ? 'oil' : fk.hot && !fk.oil ? 'hot' : net.kind;   /* v2.58：混ざった管は、流れている液体の粒を交互に */
-    let pi = 0;
+    ctx.fillStyle = net.kind === 'hot' ? 'rgba(235,250,255,.95)' : 'rgba(222,168,84,.95)';   // v1.75：石油の粒は明るい琥珀色（暗い管の中で見えるように。形は四角でお湯の丸と見分ける）
     for (let d = ph; d < len; d += step) {
-      const kd = both ? (pi++ % 2 ? 'oil' : 'hot') : one;
-      ctx.fillStyle = kd === 'hot' ? 'rgba(235,250,255,.95)' : 'rgba(222,168,84,.95)';   // v1.75：石油の粒は明るい琥珀色（暗い管の中で見えるように。形は四角でお湯の丸と見分ける）
       const d2 = a[6] < 0 ? len - d : d, px = a[0] + (a[2] - a[0]) * d2 / len, py = a[1] + (a[3] - a[1]) * d2 / len;   // v1.75：湧き口 → 施設 の向きに動く
-      if (kd === 'hot') { ctx.beginPath(); ctx.arc(px, py, w * 0.2, 0, Math.PI * 2); ctx.fill(); }
+      if (net.kind === 'hot') { ctx.beginPath(); ctx.arc(px, py, w * 0.2, 0, Math.PI * 2); ctx.fill(); }
       else ctx.fillRect(px - w * 0.18, py - w * 0.18, w * 0.36, w * 0.36);
     }
   }
@@ -8422,6 +8452,7 @@ cv.addEventListener('pointermove', e => {
       if (d) { const ps = S.st.get(pk); if (ps && dragSet.has(ps)) ps.dir = d; dragDir = d; }
     }
     apply(hover.c, hover.r, true);
+    if (tool === 'pipe' || tool === 'pipex') { pipeLink(pk, k); pipeLastK = k; pipeLastT = performance.now(); }   /* v2.58：なぞった順につなぐ（湧き口から引き始めてもよい） */
     const ns = S.st.get(k); if (ns && ns.type === 'conv') dragSet.add(ns);
     updateUI();
   }
@@ -8512,6 +8543,7 @@ window.addEventListener('keydown', e => {
   updateUI();
 });
 window.addEventListener('resize', resize); window.addEventListener('resize', () => { if (inTitle) titleCam(); });   /* v2.52 */
+if (window.ResizeObserver) new ResizeObserver(() => { resize(); if (inTitle) titleCam(); }).observe(cv);   /* v2.58：タイトルの出入りで画面の高さだけ変わる時も合わせる（ずれていて、事務所を押してもハローが出なかった） */
 // ヘッダーがはみ出していたら、段階的に詰める（画面幅の決め打ちではなく、実際に測る）
 function fitHeader() {
   try { document.documentElement.style.setProperty('--mb', moneyBot() + 'px'); } catch (e) { }   // v2.39：資金の行の下（窓・メッセージはここより下）
@@ -8889,7 +8921,8 @@ function autoStep(build = true) {
       const n = wellNet(wk); if (n && n.facs.length) continue;
       const found = autoPipePath(wk, w.kind);
       if (!found || S.money < found.cost * 2 + 50) continue;
-      for (const k of found.path) { const b0 = blk(cOf(k), rOf(k)); if (b0) { if (S.money < digCost(b0) + COST.pipe) break; spend(digCost(b0), cOf(k) + 0.5, rOf(k) + 0.3); row(rOf(k))[cOf(k)] = null; S.digVer++; } if (!pipeAt(k)) { S.pipes[k] = {}; pipeVer++; spend(COST.pipe, cOf(k) + 0.5, rOf(k) + 0.3); } }
+      for (const k of found.path) { const b0 = blk(cOf(k), rOf(k)); if (b0) { if (S.money < digCost(b0) + COST.pipe) break; spend(digCost(b0), cOf(k) + 0.5, rOf(k) + 0.3); row(rOf(k))[cOf(k)] = null; S.digVer++; } if (!pipeAt(k)) { S.pipes[k] = { l: 0 }; pipeVer++; spend(COST.pipe, cOf(k) + 0.5, rOf(k) + 0.3); } }
+      { let prev = wk; for (const k of found.path) { if (!pipeAt(k)) break; pipeLink(prev, k); prev = k; } }   // v2.58：湧き口から順につなぐ
       break;
     }
   }
@@ -9064,7 +9097,7 @@ $('tHelp').addEventListener('click', () => togglePanel('help'));
 $('title').addEventListener('pointerdown', e => {   /* v2.54：タイトルで事務所の絵を押すと「ハロー」 */
   if (e.target !== $('title') && !e.target.classList.contains('tbox')) return;
   const r0 = cv.getBoundingClientRect(), p = cellAtXY(e.clientX - r0.left, e.clientY - r0.top), fl = offFloors(S ? S.office.lv : 0);
-  if (p.wx >= OFFICE_C && p.wx <= OFFICE_C + 2 && p.wy <= YARD_R + 1 && p.wy >= YARD_R + 1 - 0.72 * fl - 0.1) titleHi = performance.now();
+  if (p.wx >= OFFICE_C - 0.3 && p.wx <= OFFICE_C + 2.3 && p.wy <= YARD_R + 1.3 && p.wy >= YARD_R + 1 - 0.72 * fl - 0.6) titleHi = performance.now();   /* v2.58：押せる範囲を絵の周りまで少し広く（指は大きいので） */
 });
 // 手順の中の [share]（iPhone の共有ボタン）・[menu]（︙）を、本物に近い形の絵にして並べる
 const STEP_ICON = {
@@ -9415,7 +9448,7 @@ window.__game = { specDump: () => {   // 開発用：今の仕様（解放の順
       tools: toolIds.map(t => ({ t, name: T[t] || t, desc: unlockDesc('t:' + t) })),
       research: allResIds().map(id => { let d = {}; try { d = resDef(id); } catch (e) { } return { id, name: d.name, cost: d.cost, months: d.months, desc: unlockDesc(id) || d.desc || '' }; }) };
   }, tapAt: p => tapAt(p), bossFatFrame: (f, e) => bossFatFrame(f, e), key: (c, r) => key(c, r), updateMachines: dt => updateMachines(dt), itemSprite: (k, of) => itemSprite(k, of), ITEMS: () => ITEMS, get YARD_R() { return YARD_R; }, get OFFICE_C() { return OFFICE_C; }, get SKY() { return SKY; }, // 動作確認用
-  get S() { return S; }, draw: () => draw(), openPop: t => openPop(t), launchAt: e => { launchT = performance.now() - e * 1000; }, tutTarget: () => tutTarget(), closePop: () => closePop(), tripStart: () => tripStart(), cappedAllDone: () => cappedAllDone(), TRIP_NEED, toggle: id => togglePanel(id), openCatT: c => { openCat = c; renderSub(); updateUI(); }, tutStart: () => startTutorial(), tutSet: st => tutSet(st), setNoDraw: v => { noDraw = !!v; }, BAL, openBalance, balChanged, TUNE, OFFICE_LV, AI_W, BELT_CAP, fpsCtl, row, canPlaceAt, officeUp, buyFork, finishResearch, sim, apply, gainSkill, startResearch, saveTo, loadFrom, speeds, bayTruck, levelUp, levelUpAll, departNow, cam, diggable, hire,
+  get S() { return S; }, titleHiT: () => titleHi, cellAt: (x, y) => cellAtXY(x, y), draw: () => draw(), openPop: t => openPop(t), launchAt: e => { launchT = performance.now() - e * 1000; }, tutTarget: () => tutTarget(), closePop: () => closePop(), tripStart: () => tripStart(), cappedAllDone: () => cappedAllDone(), TRIP_NEED, toggle: id => togglePanel(id), openCatT: c => { openCat = c; renderSub(); updateUI(); }, tutStart: () => startTutorial(), tutSet: st => tutSet(st), setNoDraw: v => { noDraw = !!v; }, BAL, openBalance, balChanged, TUNE, OFFICE_LV, AI_W, BELT_CAP, fpsCtl, row, canPlaceAt, officeUp, buyFork, finishResearch, sim, apply, gainSkill, startResearch, saveTo, loadFrom, speeds, bayTruck, levelUp, levelUpAll, departNow, cam, diggable, hire,
   cp: () => cp, offX: () => offX, groundY: () => groundY(), setGy: k => { gyK = k; },
   loadFrom: n => loadFrom(n),
   hopsN: () => hops.length, hop0: () => hops[0],
