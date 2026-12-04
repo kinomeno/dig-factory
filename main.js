@@ -1,11 +1,11 @@
-// ほりほり工場 / Dig Factory Tycoon v2.59（作業フォルダ名：採掘ゲーム）
+// ほりほり工場 / Dig Factory Tycoon v2.60（作業フォルダ名：採掘ゲーム）
 // 画面をマス目に割り、地形・設備を描く。資源だけは別レイヤーで、マスに縛られず自由に動く。
 // 横は固定の列数、縦（深さ）は無制限。拡大縮小・上下移動できる。
 // 地上の事務所から作業員がドリル・機械へ歩いて行って操作する。
 (() => {
 'use strict';
 
-const VERSION = '2.59';
+const VERSION = '2.60';
 const NOTE_URL = 'https://note.com/kinomeno/n/n8ecbf906a59a';   // 紹介記事
 const X_URL = 'https://x.com/kinome_no';   // キノメノのX（決まったら入れる。空の間はXのボタンを出さない）
 // テスト用の管理メニュー：実機テストのため、当面は公開版でも出す（キノメノ指示 2026-11-23）。
@@ -756,7 +756,7 @@ const TXT_ADD = {
     live10: '+10分', live60: '+60分',
     lt1m: '1分未満', durDHM: (d, h, m) => (d ? `${d}日` : '') + (d || h ? `${h}時間` : '') + `${m}分`,
     playTime: (mo, x1, others) => `ここまで：ゲーム内${mo}か月＝実際に遊ぶと ×1で${x1}（${others}）`,
-    aditRule: 'その深さの資源が出続ける（岩盤の段にだけ・1段に1つ・レベルアップは3回まで）', 
+    aditRule: '材料なし → その深さの資源（出続ける。岩盤の段にだけ・1段に1つ・レベルアップは3回まで）', 
     
     items: { clay: '粘土', copper: '銅', coal: '石炭', quartz: '水晶', silver: '銀', kawara: '瓦', pottery: '陶器', copperBar: '銅の延べ棒', silverBar: '銀の延べ棒', steel: '鋼', ironPlate: '鉄板', copperPlate: '銅板',
       glass: 'ガラス', luxGlass: '高級ガラス', ironPot: '鉄鍋', copperPot: '銅鍋', wireMesh: '金網', silverware: '銀食器', steelPart: '鋼の部品', concrete: 'コンクリートブロック', copperWire: '銅線', cable: '電線', goldTile: '金縁タイル', lens: 'レンズ', engine: '機械', switchboard: '配電盤', decoPanel: '装飾パネル', telescope: '望遠鏡', plastic: 'プラスチック', hose: 'ホース', bucket: 'バケツ', rcCar: 'ラジコン', decoGravel: '化粧砂利', rebar: '鉄筋', rcBlock: '鉄筋コンクリート', window: '窓ガラス', house: '家', kintsugi: '金継ぎの器', glasses: 'めがね',
@@ -842,7 +842,7 @@ const TXT_ADD = {
     greet: '「ほりほりこうじょう」で あそんでくれて、ありがとう ございます！　つくった キノメノです。\nじめんを ほって、はこんで、つくって、うる。ちいさな こうじょうを すこしずつ おおきく していく ゲームです。\nさいしょは、レンガづくりと、トラック・フォークリフトを つよく することを めざしてみてね。かいしゃ レベルを 2に すると 5mの がんばんを われて、あたらしい しげんが でてきます。\nまだ そだてている とちゅうの ゲームです。ゆっくり、ふかくまで ほってみてください。',
     drillOn: 'うごいている（おすと とめる）', drillOff: 'とまっている（おすと うごかす）', digUpTo: n => `（がんばん${n}まで ほれる）`,
     needDig: n => `がんばん${n}：ドリルを つよく すると われます（つよく できる さいだいは、かいしゃ レベルで あがります）`,
-    aditRule: 'その ふかさの ものが でつづける（がんばんの だんに 1つだけ）', 
+    aditRule: 'ざいりょう なし → その ふかさの もの（でつづける。がんばんの だんに 1つだけ）', 
     help1: ['ほる', 'ドリルは おく ところを タップして、ほる むきを えらんで「おく」。ほった ものは ドリルの うしろに でます。\n5mに がんばん0、そのあとは 10mごとに かたい がんばんが あります。けんきゅうじょで「あなほり レベル」を けんきゅう しないと、とても ゆっくり です。5mより うえは つちしか でません。'],
     deal: { land: ['じあげ', '「とちを かう」の レベルが 1つ あがります。', 'じあげ'] },
     dealMax: 'もう いっぱい',
@@ -945,7 +945,7 @@ const TXT_ADD = {
     live10: '+10 min', live60: '+60 min',
     lt1m: '<1m', durDHM: (d, h, m) => (d ? `${d}d ` : '') + (d || h ? `${h}h ` : '') + `${m}m`,
     playTime: (mo, x1, others) => `So far: ${mo} months in game = ${x1} of real play at ×1 (${others})`,
-    aditRule: 'Keeps giving the resources of its depth (only on a bedrock row, one per row)', 
+    aditRule: 'No input → resources of its depth (keeps coming; only on a bedrock row, one per row)', 
     
     items: { clay: 'Clay', copper: 'Copper', coal: 'Coal', quartz: 'Crystal', silver: 'Silver', kawara: 'Roof tile', pottery: 'Pottery', copperBar: 'Copper bar', silverBar: 'Silver bar', steel: 'Steel', ironPlate: 'Iron plate', copperPlate: 'Copper plate',
       glass: 'Glass', luxGlass: 'Fine glass', ironPot: 'Iron pot', copperPot: 'Copper pot', wireMesh: 'Wire mesh', silverware: 'Silverware', steelPart: 'Steel parts', concrete: 'Concrete block', copperWire: 'Copper wire', cable: 'Cable', goldTile: 'Gold-rim tile', lens: 'Lens', engine: 'Engine', switchboard: 'Switchboard', decoPanel: 'Deco panel', telescope: 'Telescope', plastic: 'Plastic', hose: 'Hose', bucket: 'Bucket', rcCar: 'RC car', decoGravel: 'Decorative gravel', rebar: 'Rebar', rcBlock: 'Reinforced concrete', window: 'Window', house: 'House', kintsugi: 'Kintsugi bowl', glasses: 'Glasses',
@@ -4770,7 +4770,7 @@ function popInfoText() {
     const have = def.bag ? (Object.entries(t.bags || {}).map(([k2, n]) => `${T.items[k2]}×${n}`).join(' ') || '-')
       : Object.entries(t.buf).filter(([, n]) => n > 0).map(([k2, n]) => `${T.items[k2]}×${n}`).join(' ') || '-';
     const K = T.kv, rows = [];
-    if (def.bag || def.src) rows.push(['', rule]); else rows.push([K.rec, def.recipes.map(x => `${recIn(x)} → ${T.items[x.out]}`).join('\n')]);   // 作り方は1行に1つ
+    if (def.bag || def.src) rows.push([K.rec, rule]); else rows.push([K.rec, def.recipes.map(x => `${recIn(x)} → ${T.items[x.out]}`).join('\n')]);   // 作り方は1行に1つ
     rows.push([K.out, `${ARROW[t.dir]}`], [K.inp, have], [K.st, t.cur ? T.making : T.waiting]);
     if (isStation(t)) rows.push([K.op, opW ? `Lv${opW.lv}` : K.none]);
     return { kv: rows };
@@ -8290,7 +8290,7 @@ function updateUI() {
   $('skillBtn').hidden = !S.lab.built;
   $('tradeBtn').hidden = S.office.lv < 1;
   const curName = tool === 'none' || tool === 'pan' ? '' : tool === 'machine' ? T.mach[machSel] : tool === 'lab' ? T.labName : T[tool];
-  const pipeTool = tool === 'pipe', dirTool = pipeTool || tool === 'conv' || tool === 'sort' || tool === 'sort2' || tool === 'tee' || tool === 'cross' || tool === 'tri' || tool === 'branch' || tool === 'machine';
+  const pipeTool = false, dirTool = tool === 'conv' ||   /* v2.60：パイプの向きのボタン（部品）は、いったんやめてオートだけに（キノメノ。対策を考えてから） */ tool === 'sort' || tool === 'sort2' || tool === 'tee' || tool === 'cross' || tool === 'tri' || tool === 'branch' || tool === 'machine';
   $('menuCur').textContent = curName ? `（${curName}）` : '';
   // 選択中の道具（左下に表示）：名前・向き・費用
   const ct = $('curTool');
@@ -9177,7 +9177,7 @@ function boostText() {
 // ---- タイトル画面 ----
 function showTitle() {
   inTitle = true; document.body.classList.add('title'); $('title').hidden = false;
-  closePop(); closePanels(); $('info').hidden = true; tool = 'none'; openCat = null; renderSub();
+  closePop(); closePanels(); $('info').hidden = true; $('mapPanel').hidden = true;   /* v2.60：地図を出したままトップに戻ると、地図だけ残っていた */  tool = 'none'; openCat = null; renderSub();
   $('tCont').hidden = !savedJson();
   document.body.classList.remove('tut');
   $('tutMsg').hidden = true; $('tutSkip').hidden = true; $('tutArrow').setAttribute('hidden', '');   // 案内の物は残さない
