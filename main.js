@@ -3677,21 +3677,23 @@ async function catchUp(sec) {
   { const bb = $('awayBar'); bb.parentNode.classList.remove('done'); bb.style.transition = 'none'; bb.style.width = '0%'; void bb.offsetWidth; bb.style.transition = ''; }   /* v2.58：バーは0からなめらかに伸びる（キノメノ53） */
   $('awayMsg').textContent = T.awayCalc(fmtDur(sec)); $('awayEta').textContent = '';
   const m0 = S.money, s0 = S.stats.saleTotal, c0 = S.stats.costTotal, r0 = performance.now(), dpt = () => S.stats.deptCost || 0;
+  const AB_MIN = 1400, abSet = p => { $('awayBar').style.width = Math.min(p, 100 * (performance.now() - r0) / AB_MIN) + '%'; };   /* v2.59：一瞬で終わっても、バーは約1.4秒かけて伸びるのを見せる（キノメノ） */
   const hm = (S.stats.months || []).slice(-3); let cushion = false;   /* v2.52：中断前に実際に遊んだ直近3か月（見積もりの基準） */
   // 本当に計算する時間（ゲームの秒）：2分以下の放置は全部。それより長い時は放置の2%（最小2分・最大5分）
   let exact = window.__awayExactForce || (sec <= BAL.awayExact ? sec : clamp(sec * BAL.awayRatio, BAL.awayExact, BAL.awayMax));
-  let done = 0, half = null; simStep = BAL.awayStep;
+  let done = 0, half = null, awayStp = 20; simStep = BAL.awayStep;
   while (done < exact) {
     const t0 = performance.now();
     while (done < exact && performance.now() - t0 < 45) {
-      const st = Math.min(20, exact - done); sim(st); done += st;
+      const st = Math.min(awayStp, exact - done), t1 = performance.now(); sim(st); done += st;
+      if (performance.now() - t1 > 40 && awayStp > 2) awayStp = Math.max(2, awayStp / 2);   /* v2.59：大きな工場で1回が長すぎると、その間バーが描かれない → 刻みを細かく */
       if (!half && done >= exact / 2) half = { t: done, m: S.money, s: S.stats.saleTotal, c: S.stats.costTotal, d: dpt() };   // 後ろ半分の始まり
     }
     if (!window.__awayExactForce && sec > BAL.awayExact && done >= 60 && done < exact && performance.now() - r0 > 6000) { exact = done; half = half && half.t < done ? half : null; }   /* v2.54：大きな工場（iPhoneなど）では、きちんと計算する部分を実際の6秒までに（残りは直近の月の売上で見積もる） */
-    $('awayBar').style.width = (sec > exact ? 85 * done / exact : 100 * done / sec) + '%';   /* v2.52：見積もりがある時は、きちんと計算する部分を85%までに広げて見せる（前は2〜5%で止まって、いきなり100%） */
+    abSet(sec > exact ? 85 * done / exact : 100 * done / sec);   /* v2.52：見積もりがある時は、きちんと計算する部分を85%までに広げて見せる（前は2〜5%で止まって、いきなり100%） */
     const el = (performance.now() - r0) / 1000;
     if (el > 0.6 && done < exact) $('awayEta').textContent = T.awayEta(Math.max(1, Math.ceil(el / done * (exact - done))));   // 完了まで あと約○秒
-    await new Promise(r => setTimeout(r, 0));
+    await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));   /* v2.59：必ず1回描いてから続ける（前は setTimeout だけで、真っ黒のまま描かれず、最後に100%で急に出た） */
   }
   const rest = sec - exact;
   if (rest > 0) {   // 残りは見積もり：計算した時間の後ろ半分の、1秒あたりのお金・売上・経費で進める（戻った直後のいつもどおりでない動きは使わない）
@@ -3708,7 +3710,7 @@ async function catchUp(sec) {
     let left = rest, lv0 = lvSum(), short = false;
     let tick = performance.now();
     while (left > 0) {
-      if (performance.now() - tick > 12) { $('awayBar').style.width = (85 + 15 * (1 - left / rest)) + '%'; await new Promise(r => setTimeout(r, 16)); tick = performance.now(); }   /* 残りの15%も少しずつ伸ばす */
+      if (performance.now() - tick > 12) { abSet(85 + 15 * (1 - left / rest)); await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))); tick = performance.now(); }   /* 残りの15%も少しずつ伸ばす */
       const st = Math.min(5, left); left -= st;
       { const dm = (ds - fixed) * st, fl = Math.min(S.money, 0); if (dm < 0 && S.money + dm < fl) short = true; S.money = dm < 0 ? Math.max(S.money + dm, fl) : S.money + dm; }   /* v2.52：赤字を延ばして資金をマイナスにしない（本当は給料が払えず人がやめて止まる。前は何時間分も赤字が積み上がった） */
       S.stats.saleTotal += ds * st; S.stats.costTotal += dc * st; S.time += st;
@@ -3720,9 +3722,9 @@ async function catchUp(sec) {
     updateResearch(rest);   // 研究は時間どおり進む（研究員の速さで）
     drillsAway(rest);       // ドリルも、その力で掘り進む（残り時間の表示どおり）
     if (S.boost.priceT > 0) S.boost.priceT = Math.max(0, S.boost.priceT - rest);
-    { const w0 = parseFloat($('awayBar').style.width) || 85; for (let i = 1; i <= 8; i++) { $('awayBar').style.width = (w0 + (100 - w0) * i / 8) + '%'; await new Promise(r => setTimeout(r, 30)); } }   /* v2.52：最後も一瞬で埋めず、少しかけて伸ばす */
-    $('awayBar').style.width = '100%';
+    { const w0 = parseFloat($('awayBar').style.width) || 0, tf = performance.now(), dur = Math.max(240, AB_MIN - (tf - r0)); for (;;) { const q = Math.min(1, (performance.now() - tf) / dur); $('awayBar').style.width = (w0 + (100 - w0) * q) + '%'; if (q >= 1) break; await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))); } }   /* v2.52：最後も一瞬で埋めず、少しかけて伸ばす。v2.59：始めから1.4秒より早くは埋まらない */
   }
+  if ((parseFloat($('awayBar').style.width) || 0) < 100) { const w0 = parseFloat($('awayBar').style.width) || 0, tf = performance.now(), dur = Math.max(240, AB_MIN - (tf - r0)); for (;;) { const q = Math.min(1, (performance.now() - tf) / dur); $('awayBar').style.width = (w0 + (100 - w0) * q) + '%'; if (q >= 1) break; await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))); } }   /* v2.59：短い留守（全部きちんと計算）でも、伸びるのを見せる */
   $('awayBar').parentNode.classList.add('done');   /* v2.58：できたら、バーの色が液体のように青へ変わる（消さない） */
   simStep = SUB_SEC; S.pops = []; catchBusy = false; box.classList.remove('calc'); $('awayEta').textContent = ''; last = performance.now();
   $('awayMsg').textContent = T.awayDone(fmtDur(sec), S.stats.saleTotal - s0, S.money - m0) + (cushion ? String.fromCharCode(10) + T.awayCushion(fmt(BAL.awayCushion)) : '');
@@ -4230,7 +4232,7 @@ function apply(c, r, dragging) {
     if (r < SKY) return;
     if (!canPlaceAt(c, r)) { if (!dragging) say(blk(c, r) ? tx().pipeDug : tx().cantPlace); return; }
     const cross = tool === 'pipex', old = pipeAt(k);
-    if (old && !!old.x === cross) { if (!cross && pipeSides && !dragging) pipeSetSides(k, pipeSides); return; }   /* v2.58：向きを選んでいる時は、押したパイプの向きを付け直す（お金はかからない） */
+    if (old && !!old.x === cross) { if (!cross && pipeSides && old.l !== undefined && (old.l & pipeSides) !== pipeSides) pipeSetSides(k, pipeSides, true); return; }   /* v2.59：向きを選んでいる時は「部品を足す」：今の向きはそのまま、選んだ向きを足す（1マスにいくつでも。なぞっても足す。無料） */   /* v2.58：向きを選んでいる時は、押したパイプの向きを付け直す（お金はかからない） */
     if (dragging && old) return;
     const cost = COST[tool];
     if (S.money < cost) { if (!dragging) say(tx().noMoney); return; }
@@ -7627,7 +7629,7 @@ function drawPipes(out) {
 function pipePlanBits(c, r) {   // このマスにパイプを置いた（押した）時に、つながる向き（上1右2下4左8）
   const k = key(c, r), o = pipeAt(k);
   if (o && o.x) return 15;
-  if (o) { if (pipeSides) return pipeSides; let b = 0; for (const [dx, dy] of NB) if (pHas(k, dName(dx, dy))) b |= PBIT[dName(dx, dy)]; return b; }
+  if (o) { let b = 0; for (const [dx, dy] of NB) if (pHas(k, dName(dx, dy))) b |= PBIT[dName(dx, dy)]; return b | pipeSides; }
   if (pipeSides) return pipeSides;   // 向きを選んでいる時は、その向きだけ
   let b = 0;
   for (const [dx, dy] of NB) { const d = dName(dx, dy), nk = key(c + dx, r + dy), o2 = inB(c + dx, r + dy) && pipeAt(nk); if (o2 && (o2.x || (o2.l !== undefined && (o2.l & PBIT[OPP[d]])))) b |= PBIT[d]; }
