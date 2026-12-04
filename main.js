@@ -6397,7 +6397,7 @@ function draw() {
   // 作業員（i の形）
   for (const w of S.workers) {
     if (w.boss && w.callUntil && performance.now() < w.callUntil) { drawWorker(w.x * cell, w.y * cell, w); continue; }   /* v2.52：呼ばれた社長は事務所の前に立つ */
-    if (w === followObj && w.bub && performance.now() < w.bub.until && w.state !== 'toWork' && w.state !== 'toRest' && w.state !== 'toIdle' && w.state !== 'toVend') { const v = w.state === 'drive' && w.target && w.target.x !== undefined ? w.target : null; bubbles.push([(v ? v.x : w.x) * cell, ((v ? YARD_R + 0.3 : w.y - 0.3)) * cell, w.bub.text]); }   /* v2.54：観察中は、歩いていない時も独り言を出す */
+    if (w === followObj && w.bub && performance.now() < w.bub.until && w.state !== 'toWork' && w.state !== 'toRest' && w.state !== 'toIdle' && w.state !== 'toVend') { const v = w.state === 'drive' && w.target && w.target.x !== undefined ? w.target : null, k = w.state === 'work' && w.target && isStation(w.target) && stKey.has(w.target) ? stKey.get(w.target) : -1; if (k >= 0) { const c1 = cOf(k), r1 = rOf(k); if (isBelt(w.target)) { const b = beltWorkerBox(c1 * cell, r1 * cell, w.target); bubbles.push([b.px + b.w / 2, b.py - cp * 0.04, w.bub.text]); } else { const st2 = S.st.get(k), [ox, oy] = st2 && st2.type === 'drill' ? drillShift(k, st2) : [0, 0], h = workerHeadBox((c1 + ox) * cell, (r1 + oy) * cell, st2); bubbles.push([h.hx + h.s / 2, h.hy - cp * 0.04, w.bub.text]); } } else bubbles.push([(v ? v.x : w.x) * cell, ((v ? YARD_R + 0.3 : w.y - 0.3)) * cell, w.bub.text]); }   /* v2.58：機械についている時は、端に描いた頭の上から */   /* v2.54：観察中は、歩いていない時も独り言を出す */
     if (w.state === 'idle' || w.state === 'rest' || w.state === 'off') continue;      // 事務所の中（作業しない社長は事務所の絵で描く）
     if (w.target && w.target.type === 'lab' && w.state === 'work') continue;   // 研究所の中
     if (w.state === 'drive') continue;                            // 乗り物の絵の中に描く
@@ -6830,9 +6830,12 @@ const SEC_FR = SEC_PIX.map(rows => { const c2 = document.createElement('canvas')
 const BELT_PIX = ['...aa...', '...bb...', '..cccc..', '..cccc..', '..bccb..'];   // コンベアについた作業員の上半身（8×5）：気を付け（動かない）
 const BELT_FR = (() => { const c2 = document.createElement('canvas'); c2.width = 8; c2.height = 5; const g = c2.getContext('2d'); BELT_PIX.forEach((rw, y) => [...rw].forEach((ch, x) => { if (WORKER_COL[ch]) { g.fillStyle = WORKER_COL[ch]; g.fillRect(x, y, 1, 1); } })); return c2; })();
 // コンベアの横の縁に立つ：縦のコンベアは右の縁、横のコンベアは奥（上）の縁から上半身がのぞく
-function drawBeltWorker(x, y, s, boss) {
+function beltWorkerBox(x, y, s) {   /* v2.58：コンベアの縁の上半身の位置（吹き出しも、この頭の上から） */
   const u = cp * 0.42 / 8, w = 8 * u, h = 5 * u, vert = s && (s.dir === 'up' || s.dir === 'down');
-  const px = vert ? x + cp - w * 0.75 : x + cp / 2 - w / 2, py = vert ? y + cp / 2 - h / 2 : y + cp * 0.14 - h * 0.55;
+  return { px: vert ? x + cp - w * 0.75 : x + cp / 2 - w / 2, py: vert ? y + cp / 2 - h / 2 : y + cp * 0.14 - h * 0.55, w, h };
+}
+function drawBeltWorker(x, y, s, boss) {
+  const { px, py, w, h } = beltWorkerBox(x, y, s);
   ctx.imageSmoothingEnabled = false; ctx.drawImage(boss ? BELT_BOSS : BELT_FR, Math.round(px), Math.round(py), w, h); ctx.imageSmoothingEnabled = true;
 }
 const BELT_BOSS = (() => { const col = { ...WORKER_COL, a: '#d8402c' }, c2 = document.createElement('canvas'); c2.width = 8; c2.height = 5; const g = c2.getContext('2d'); BELT_PIX.forEach((rw, y) => [...rw].forEach((ch, x) => { if (col[ch]) { g.fillStyle = col[ch]; g.fillRect(x, y, 1, 1); } })); return c2; })();   // 38：社長は赤いヘルメット
@@ -6879,6 +6882,12 @@ function drawWorkerSprite(cx, footY, size, frame, alpha, boss) {
   ctx.restore();
 }
 // 作業中の印：作業員の頭（ヘルメットと顔）だけを、マスの中の右上に小さく
+function workerHeadBox(x, y, st) {   /* v2.58：ドリル・機械の端の顔の位置（吹き出しも、この頭の上から） */
+  const s = Math.max(4, Math.round(cp * 0.14));
+  let lx = 0.42 - s / cp / 2, ly = -0.42 + s / cp / 2;
+  if (st && st.type === 'drill') { const a = ANGLE[st.dir] || 0, c = Math.cos(a), n = Math.sin(a); [lx, ly] = [lx * c - ly * n, lx * n + ly * c]; }
+  return { hx: Math.round(x + cp * (0.5 + lx) - s / 2), hy: Math.round(y + cp * (0.5 + ly) - s / 2), s };
+}
 function drawWorkerHead(x, y, st, w2) {
   const s = Math.max(4, Math.round(cp * 0.14));
   // 基本はマスの右上。ドリルは刃の反対側（本体側）に来るよう、向きに合わせて回す（下向き＝右上）
