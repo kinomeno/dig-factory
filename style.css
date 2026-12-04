@@ -889,3 +889,8 @@ body.tutFrame #unlockCard { top: calc(var(--tfh) + 10px) !important; transform: 
 #monthBar i { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: currentColor; opacity: .55; }
 #popTrucks .tsell { margin-left: auto; }   /* v2.54：車ごとの「売る」 */
 #hdr #date, #monthBar { cursor: pointer; }   /* v2.54：押すと今日の日付 */
+/* v2.55：作業員の窓。主なボタンは「ついていく」、「別の仕事へ」は控えめ（枠だけ・小さめ・下に） */
+#pop.workerPop { display: flex; flex-direction: column; }
+#pop.workerPop #popAction { order: 50; }
+#pop.workerPop #popLvUp { order: 60; background: transparent; color: var(--sub, #6b6a70); border: 1px solid var(--line, rgba(0,0,0,.18)); font-size: 12px; padding: 5px 8px; margin-top: 6px; }
+#pop.workerPop #popAction { font-weight: 700; border: 2px solid #d0661f; color: #b4531a; }

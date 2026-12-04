@@ -2859,7 +2859,7 @@ function updateDrills(dt) {
   for (const s of typeList('drill').slice()) {   // ドリルは掘り進むと場所が変わるので、場所はその都度引く
     const k = stationKey(s); if (k < 0 || s.type !== 'drill' || s.off) continue;   // 止めてあるドリルは動かない
     if (check && s.noConv && S.money - COST.conv >= -100) s.noConv = false;   /* v2.52：お金ができたら、また進める */
-    if (check && s.stuck && !s.noConv && drillFrontOk(k, s)) s.stuck = false;   // v1.98：前があいたら、動かす人がいなくても印を消す
+    if (check && s.stuck && !s.noConv && drillFrontOk(k, s) && !drillOutFull(k, s)) s.stuck = false;   // v1.98：前があいたら、動かす人がいなくても印を消す
     if (check) {   // 1秒ごと：10秒以上止まっていたら知らせる（同じドリルは3分に1回まで）
       s.stuckT = s.stuck ? (s.stuckT || 0) + 1 : 0;
       if (s.stuckT >= 10 && S.time - (s.stopSaid || -1e9) > 180) {
@@ -2874,6 +2874,10 @@ function updateDrills(dt) {
     s.t -= iv;
     drillHit(k, s);
   }
+}
+function drillOutFull(k, s) {   /* v2.55：出口（後ろ）がいっぱいか。いっぱいの間は「止まっている」のままにして、作業員は暇として離れる */
+  const c = cOf(k), r = rOf(k), [bx, by] = DIRS[OPP[s.dir]];
+  return beltFull(c + bx, r + by) || (beltN.get(key(c, r)) || 0) >= beltHard();
 }
 function drillFrontOk(k, s) {   // 前を掘れる・前へ進める（drillHit と同じ決まり）
   const [dx, dy] = DIRS[s.dir], tc = cOf(k) + dx, tr = rOf(k) + dy;
@@ -2924,7 +2928,7 @@ function drillHit(k, s) {
   const [dx, dy] = DIRS[s.dir];
   const tc = c + dx, tr = r + dy;
   if (!inB(tc, tr)) { s.stuck = true; return; }
-  { const [bx, by] = DIRS[OPP[s.dir]]; if (beltFull(c + bx, r + by) || (beltN.get(key(c, r)) || 0) >= beltHard()) { s.stuck = true; return; } }   /* v2.54：後ろ（出口）がいっぱいの時は掘らずに待つ。空いたら自動で再開 */
+  if (drillOutFull(k, s)) { s.stuck = true; return; }   /* v2.54：後ろ（出口）がいっぱいの時は掘らずに待つ。空いたら自動で再開 */
   const g = blk(tc, tr);
   if (g === null) {
     if (s.dir === 'down' && !S.st.has(key(tc, tr)) && !isYard(tc, tr) && !isOffice(tc, tr)) { s.stuck = false; moveDrill(k, s, key(tc, tr)); }
@@ -4654,6 +4658,7 @@ function updateEject() {   // 機械の「材料を排出」ボタン
   b.textContent = t.eject ? T.ejecting(n) : T.eject + (n ? `（${n}）` : ''); b.disabled = !n && !t.eject; b.classList.toggle('active', !!t.eject);
 }
 function updatePop() {
+  $('pop').classList.toggle('workerPop', !!(popTarget && popTarget.type === 'worker'));   /* v2.55：作業員の窓は「ついていく」が主、「別の仕事へ」は控えめ */
   updateEject();
   { const t = popTarget, on = !!(t && t !== 'truck' && (t.type === 'sort' || (t.type === 'pend' && t.tid === 'sort')) && sk('sortPlus2'));   // 68：のみ／以外
     $('popInvRow').hidden = !on; if (on) document.querySelectorAll('#pop [data-pinv]').forEach(b => b.classList.toggle('active', (b.dataset.pinv === '1') === !!t.inv)); }
@@ -6166,6 +6171,12 @@ function draw() {
   if (S.t3 && !S.tut) {   // v2.46：新しい案内（押す所・5の説明の枠）
     const cells = t3Frames ? t3Frames.map(([c, r]) => ({ c, r, w: 1, h: 1 })) : tutCell ? [tutCell] : [];
     for (const q of cells) drawTutFrames(q.c * cell + 2, q.r * cell + 2, q.w * cell - 4, q.h * cell - 4);
+    const pl = S.t3.plan;
+    if (S.t3.step === 'm3' && !S.t3.pg && pl) {   /* v2.55：「ばっちりです」の時、できたレンガに枠（窯のまわり3マスを流れているレンガ。無ければ窯に） */
+      const bs = S.items.filter(it => it.k === 'brick' && Math.abs(it.x - (pl.mc + 0.5)) < 3 && Math.abs(it.y - (pl.sr + 0.5)) < 3).slice(0, 3);
+      if (bs.length) for (const it of bs) drawTutFrames(it.x * cell - cell * 0.22, it.y * cell - cell * 0.22, cell * 0.44, cell * 0.44);
+      else drawTutFrames(pl.mc * cell + 2, pl.sr * cell + 2, cell - 4, cell - 4);
+    }
   }
 
   // 設置中：置けないマスに斜線、カーソルの所に置く物の半透明の見本

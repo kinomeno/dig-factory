@@ -2,8 +2,8 @@
   {
     "d": "2026-12-05",
     "v": "2.55",
-    "ja": "社長も、マップで押して選べるようにした（この会社の創業者。ついていく・別の仕事へ）。作業員の窓に「別の仕事へ」を足し、いまの様子も出るようにした。案内の文が1文字ずつ出るようにした（押すとすぐ全文）。休憩は8秒を基準に、研究（福利厚生・屋上庭園）の分だけ速くなるようにした。1マスに入れる資源は600個までにした。大きな工場で、作業員の計算を軽くした。更新情報を10件ずつのページに分けた。",
-    "en": "You can now tap the boss on the map too (founder of the company: follow, or send to another job). The worker window has an Another job button and shows what they are doing. Tutorial text now appears letter by letter (tap to show it all). Rest takes 8 seconds, faster with the Welfare and Rooftop garden research. A conveyor cell now holds up to 600 items. Worker logic is lighter in big factories. The updates page is split into pages of 10."
+    "ja": "社長も、マップで押して選べるようにした（この会社の創業者。ついていく・別の仕事へ）。作業員の窓に「別の仕事へ」を足し、いまの様子も出るようにした。案内の文が1文字ずつ出るようにした（押すとすぐ全文）。休憩は8秒を基準に、研究（福利厚生・屋上庭園）の分だけ速くなるようにした。1マスに入れる資源は600個までにした。大きな工場で、作業員の計算を軽くした。更新情報を10件ずつのページに分けた。コンベアの出口がいっぱいで止まったドリルからは、作業員が離れるようにした。案内の「ばっちりです」で、できたレンガに枠が付くようにした。",
+    "en": "You can now tap the boss on the map too (founder of the company: follow, or send to another job). The worker window has an Another job button and shows what they are doing. Tutorial text now appears letter by letter (tap to show it all). Rest takes 8 seconds, faster with the Welfare and Rooftop garden research. A conveyor cell now holds up to 600 items. Worker logic is lighter in big factories. The updates page is split into pages of 10. Workers now leave drills that stopped because their output is full. The tutorial frames the brick you just made."
   },
   {
     "d": "2026-12-05",
