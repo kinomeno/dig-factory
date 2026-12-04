@@ -1,6 +1,12 @@
 [
   {
     "d": "2026-12-05",
+    "v": "2.57",
+    "ja": "知らせを押した時や「さがす」の時、画面がなめらかに移動してから、メニューが開くようにした。トラックの強化の値段を2倍にした。教習所（フォークリフト免許）の研究は、会社レベル5からにした。",
+    "en": "Tapping a message or Find now glides the view there smoothly before opening the menu. Truck upgrades cost twice as much. The forklift license research now appears at company level 5."
+  },
+  {
+    "d": "2026-12-05",
     "v": "2.56",
     "ja": "1か月の長さを2倍にした（年数が現実から離れすぎないように。月の給料は2倍、研究の期間（か月）は半分で、実際の時間あたりは前と同じ。今までのセーブは年月を数え直します）。セーブカード（画像）を書き出せるようにした（画像のままXなどで共有でき、「読み込む」で画像を選ぶと続きから遊べる。誤り訂正つきで、画像が少し傷ついたり縮め直されたりしても読める。大きな工場は、コンベアの上の資源を売った扱いにしてカードに入れる）。設定のセーブの欄を「書き出す」「読み込む」に分けた。",
     "en": "A month is now twice as long (so the years stay closer to real life; monthly wages are doubled and research months halved, so nothing changes per real second; existing saves are recounted). New: export a save card image you can share as is, e.g. on X; choose the image in Load to continue. It has error correction, so it still loads if the image gets a little damaged or recompressed. For large factories, items on conveyors are counted as sold to fit on the card. The save section in Settings is split into Export and Load."

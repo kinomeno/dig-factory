@@ -1,11 +1,11 @@
-// ほりほり工場 / Dig Factory Tycoon v2.56（作業フォルダ名：採掘ゲーム）
+// ほりほり工場 / Dig Factory Tycoon v2.57（作業フォルダ名：採掘ゲーム）
 // 画面をマス目に割り、地形・設備を描く。資源だけは別レイヤーで、マスに縛られず自由に動く。
 // 横は固定の列数、縦（深さ）は無制限。拡大縮小・上下移動できる。
 // 地上の事務所から作業員がドリル・機械へ歩いて行って操作する。
 (() => {
 'use strict';
 
-const VERSION = '2.56';
+const VERSION = '2.57';
 const NOTE_URL = 'https://note.com/kinomeno/n/n8ecbf906a59a';   // 紹介記事
 const X_URL = 'https://x.com/kinome_no';   // キノメノのX（決まったら入れる。空の間はXのボタンを出さない）
 // テスト用の管理メニュー：実機テストのため、当面は公開版でも出す（キノメノ指示 2026-11-23）。
@@ -87,7 +87,7 @@ const LV = {
               cost: [30, 600, 20000, 1e9] },   // v1.12：最高レベル（Lv5）は約1B。レベルだけで渋滞が解決しないように   // コンベアの速さ（マス/秒）。Lv1〜5。最後（Lv5＝乗る数が無制限）はとても高い
   machine: { v0: 1, vg: 1.3, c0: 100, cg: 2.5, cap: 5 },   // レベルアップは5回まで（強化だけで解決しないように。効率化・施設を生かす余地を残す）   // 強化の値段は1レベルごとに2.5倍（作った物の売値は1.5倍ずつ上がるので、伸びすぎないように）                                    // 加工の速さ（倍）
   truck:   { val: [5, 8, 12, 18, 26, 38, 55, 80],   // v1.05：最初から5個（序盤にヤードが山にならない）
-             vg: 1.5, cost: [30, 80, 200, 450, 1000, 2000, 4000], cg: 2.1, cap: 80 },   // 積める数（最初は2個だけ）
+             vg: 1.5, cost: [60, 160, 400, 900, 2000, 4000, 8000], cg: 2.1, cap: 80 },   /* v2.57：強化の値段を2倍（キノメノ72） */   // 積める数（最初は2個だけ）
   fork:    { val: [2, 4, 6, 6, 6], vg: 2, cost: [60, 300, 1500, 7500], cg: 2.1, cap: 4 },   // v2.38：最大6に（足りすぎていた。前は 2〜10）。3段目までは前のまま（減らすと序盤に荷おろし場が詰まり、会社Lv1から進まないことがあった）   // v2.24：1台で多く運ぶ（台数を減らしても回るように）          // v0.98：積める数は4まで・速さはレベルで上がらない（台数を増やす意味を出す）
 };
 function lvVal(g, lv) {
@@ -1441,8 +1441,8 @@ const SK_STAGE = { speed: [3, 7, 9], welfare: [3, 7], hr: [4, 7], beltMax: [8, 9
 const CO_UNLOCK = { 'sk:drillAuto': 0,   // v2.37：1レベルで「すぐ置ける物」2つ・研究2つまで（段ごとの研究も1つと数える）。会社Lv6までは加工機械は1つずつ。全部そろうのは会社Lv23
   'm:crusher': 2, 'sk:autoHire': 2,
   'm:sieve': 3, 'm:smelter': 3, 'sk:away': 3, 'sk:hr': 3,   // v2.39：破砕機→ふるい→溶鉱炉のラインを序盤で（キノメノ）
-  't:vend': 4, 't:tee': 4, 'sk:bored': 4, 'sk:forkLic': 4,
-  'm:adit': 4, 't:branch': 5, 'sk:secAdv': 5, 'batch': 5,
+  't:vend': 4, 't:tee': 4, 'sk:bored': 4,
+  'm:adit': 4, 't:branch': 5, 'sk:secAdv': 5, 'batch': 5, 'sk:forkLic': 5,   /* v2.57：教習所は会社Lv4→5（キノメノ65） */
   'm:bagger': 6, 't:elev': 6, 'sk:autoUpg': 6, 'sk:land': 6, 'sk:homeBtn': 6,
   'm:roller': 7, 't:pipe': 7, 'sk:autoPrice': 7,
   'm:drawer': 8, 't:lamp': 8, 'sk:vein': 8,
@@ -3231,7 +3231,7 @@ function tripTick() {   // 画面の更新ごと（実時間）
   if (n >= m && !tripAsked) {
     tripAsked = true;
     askConfirm(T.tripQ, () => {   // 29：開いている画面は全部閉じ、倍率・倍速を戻して、事務所に画面を合わせる
-      closePanels(); closePop(); openCat = null; renderSub(); speedIdx = 0; cam.z = START_ZOOM; jumpTo({ c: OFFICE_C + 0.5, r: YARD_R - 1 }); updateUI();
+      closePanels(); closePop(); openCat = null; renderSub(); speedIdx = 0; cam.z = START_ZOOM; jumpTo({ c: OFFICE_C + 0.5, r: YARD_R - 1 }, true); updateUI();
       say(T.tripGo, 4000, 'normal'); setTimeout(() => { launchT = performance.now(); }, 1500); },
       () => { tripGather = false; tripTestOn = false; for (const w of S.workers) if (w.state === 'rest') w.lastLook = -9; say(''); });   // やめる：みんな持ち場へ戻る
   }
@@ -7747,10 +7747,22 @@ function syncDash() {
   if (!dc.hidden) { dc.style.top = (drawer.offsetTop - dc.offsetHeight) + 'px'; dc.style.right = 'auto'; dc.style.left = (drawer.offsetLeft + drawer.offsetWidth - dc.offsetWidth - 8) + 'px'; }
 }
 // メッセージをタップ：関係する所へ画面を動かし、そのメニューを開く
-function jumpTo(at) {
+let camGlide = null;   /* v2.55→v2.57：視点の移動（すばやく加速→巡航→すばやく減速。着いてからメニューを開く） */
+function jumpTo(at, instant) {
   metrics();
-  cam.x = at.c + 0.5 - cw / cp / 2; cam.y = at.r + 0.5 - ch / cp / 2; metrics();
-  if (at.open) at.open();
+  const x0 = cam.x, y0 = cam.y;
+  cam.x = at.c + 0.5 - cw / cp / 2; cam.y = at.r + 0.5 - ch / cp / 2; metrics();   // 行き先（端の制限も入れた位置）
+  const x1 = cam.x, y1 = cam.y, d = Math.hypot(x1 - x0, y1 - y0);
+  if (instant || d < 0.3 || inTitle) { camGlide = null; if (at.open) at.open(); return; }
+  cam.x = x0; cam.y = y0; metrics();
+  camGlide = { x0, y0, x1, y1, t0: performance.now(), dur: 280 + Math.min(520, d * 18), open: at.open || null };
+}
+function camGlideStep() {
+  const g = camGlide; if (!g) return;
+  const p = Math.min(1, (performance.now() - g.t0) / g.dur), a = 0.2;   // 最初の2割で加速・最後の2割で減速・間は一定の速さ
+  const e = p < a ? (p * p) / (2 * a * (1 - a)) : p > 1 - a ? 1 - ((1 - p) * (1 - p)) / (2 * a * (1 - a)) : (p - a / 2) / (1 - a);
+  cam.x = g.x0 + (g.x1 - g.x0) * e; cam.y = g.y0 + (g.y1 - g.y0) * e; metrics();
+  if (p >= 1) { camGlide = null; if (g.open) g.open(); }
 }
 // v1.99：メッセージを押しても消えない。▼＝次の文へ、OK＝この段の終わり、×＝この案内を断る（終わり扱い）
 function tutInTarget(c, r) { const tg = tutTarget(), q = tg && tg.cell; return !!q && c >= q.c && c < q.c + q.w && r >= q.r && r < q.r + q.h; }   // 光っているマスを押したか
@@ -8328,7 +8340,7 @@ cv.addEventListener('pointermove', e => {
     gesture = { type: 'pan', sx: gesture.sx, sy: gesture.sy, cx: gesture.cx, cy: gesture.cy, moved: true, hadPop: true, tap: false };
   }
   if (gesture && gesture.type === 'pan') {
-    if (Math.abs(q.x - gesture.sx) + Math.abs(q.y - gesture.sy) > 8) { gesture.moved = true; followObj = null; followWait = null; }   // v2.38：なぞったら、ついていくのをやめる
+    if (Math.abs(q.x - gesture.sx) + Math.abs(q.y - gesture.sy) > 8) { gesture.moved = true; followObj = null; followWait = null; camGlide = null; }   // v2.38：なぞったら、ついていくのをやめる
     if (!gesture.moved) return;   // 少し動いただけなら、まだタップ扱い（画面は動かさない）
     cam.x = gesture.cx - (q.x - gesture.sx) / cp;
     cam.y = gesture.cy - (q.y - gesture.sy) / cp;
@@ -9140,6 +9152,7 @@ function frame(now) {
   if (gap0 > AWAY_MIN * 1000 && !inTitle && !autoBusy && !document.hidden) { catchUp(Math.min(gap0 / 1000, awayLimit())); requestAnimationFrame(frame); return; }   // スリープ解除など
   if (noDraw || autoBusy) { requestAnimationFrame(frame); return; }   // 画面表示カット
   fpsTick(dt);
+  camGlideStep();
   if (followObj) {   // v2.38：ついていく（v2.41：機械に入ったら、出てくる製品に乗りかえる）
     const alive = followObj.boss !== undefined || followObj.stamina !== undefined ? S.workers.includes(followObj) : S.items.includes(followObj) || followObj.rm;
     if (!alive || inTitle) followObj = null;
@@ -9342,6 +9355,7 @@ window.__game = { specDump: () => {   // 開発用：今の仕様（解放の順
   loadFrom: n => loadFrom(n),
   hopsN: () => hops.length, hop0: () => hops[0],
   cardExport: () => cardExport(), cardImport: f => cardImport(f), cardCompact: (j, sell) => cardCompact(j, sell), exportSave: () => exportSave(),
+  jumpTo: (at, i) => jumpTo(at, i),
   roofBub: () => roofBub, bossFind: () => bossFind(), bossCall: () => bossCall(), soonList: g => soonList(g), t3PreUp: () => t3PreUp(), giftN: () => S.giftN,
   setTool: t => setTool(t), setDir: d => { dir = d; }, pause: () => { running = false; }, licBus: () => licBus, tutHold: () => tutHold(), tapPlace: p => tapPlace(p), t3Texts: () => tx().t3, t3Plan: () => S.t3 && S.t3.plan, coCost: lv => coCost(lv), coLv: () => coLv(), togglePanel: id => togglePanel(id), follow: o => { followObj = o; followWait = null; }, followState: () => ({ o: !!followObj, k: followObj && followObj.k, w: followWait && (followWait.m ? followWait.m.m : 'up') }),
   checkStage, resAvail, buildCost, allResIds, resDef, autoSave, catchUp, showTitle, leaveTitle, autoPlay, autoStep, workNeed,
