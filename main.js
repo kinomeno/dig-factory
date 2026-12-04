@@ -7751,13 +7751,13 @@ function syncDash() {
   const drawer = open && drawerOf(open.dataset.open);
   const was = !hd.hidden && hd.dataset.k;
   hd.hidden = !drawer || drawer.hidden;
-  if (!hd.hidden && was !== open.dataset.open) {   // 開いたとき・別のタブに替えたとき：引き出しと一緒にせり上がる
-    hd.dataset.k = open.dataset.open;
+  if (!hd.hidden && (was !== open.dataset.open || hd.dataset.d !== drawer.id)) {   // 開いたとき・別のタブに替えたとき：引き出しと一緒にせり上がる   /* v2.57：同じタブでも、中身の引き出しが替わった時（情報の項目一覧→情報の窓）も一緒に。前は見出しだけ先に上にいて、せり上がる途中に浮いて見えた */
+    hd.dataset.k = open.dataset.open; hd.dataset.d = drawer.id;
     hd.style.setProperty('--dh', drawer.offsetHeight + 'px');
     hd.classList.remove('go'); drawer.style.animation = 'none'; void hd.offsetWidth; drawer.style.animation = ''; hd.classList.add('go');
     const dc0 = $('dClose'); dc0.style.setProperty('--dh', drawer.offsetHeight + 'px'); dc0.classList.remove('go'); void dc0.offsetWidth; dc0.classList.add('go');   // ×も一緒にせり上がる
   }
-  if (hd.hidden) hd.dataset.k = '';
+  if (hd.hidden) { hd.dataset.k = ''; hd.dataset.d = ''; }
   if (!hd.hidden) {
     hd.querySelector('b').textContent = open.querySelector('b').textContent;
     hd.querySelector('i').textContent = open.querySelector('i').textContent;
