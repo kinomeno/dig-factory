@@ -34,7 +34,7 @@ put(2, `${J.labName || '研究所'}（施設・すぐ建てられる）`);
 put(3, `${(J.fac || {}).shop || 'お店'}（施設・すぐ建てられる）`);
 for (const [id, lv] of Object.entries(CO_UNLOCK)) {
   if (id.startsWith('sk:') && CO_SK[id.slice(3)]) continue;
-  put(lv, `${name(id)}（${isGrant(id) ? 'すぐ使える' : '研究'}）`);
+  put(lv, `${name(id)}（${id === 't:pipe' ? '温泉・発電所・製油所のどれかの研究が終わった時' : isGrant(id) ? 'すぐ使える' : '研究'}）`);
 }
 for (const [x, lvs] of Object.entries(CO_SK)) lvs.forEach((lv, i) => put(lv, `${name('sk:' + x)} ${i + 1}段目（研究）`));
 for (const [d, lv] of Object.entries(DECO_LV)) put(lv, `${name(d)}（飾り）`);

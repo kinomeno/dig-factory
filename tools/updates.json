@@ -1,5 +1,11 @@
 [
   {
+    "v": "2.58",
+    "d": "2026-12-05",
+    "ja": "お湯と石油が同じパイプに混ざっても、温泉にはお湯、製油所には石油が届くようにした（離して敷かなくてよい）。製油所も、空になったら満タンまで待ってから動くようにした。パイプは、温泉・発電所・製油所の研究が終わった時に使えるようにした。土地買収は1列ずつ（左→右→左…）広がるようにした。ホームセンターのお客さんは、来る前に買う物を決め、売り切れなら買わずに帰るようにした。会社レベルは、新しく使える物が尽きたら「最大」と出るようにした。作業員は、出発できるトラック、フォークリフト、材料のそろった機械の順に向かい、積み込み待ちのトラックは後回しにするようにした。コレクションは、別のセーブを読み込んでも消えないようにした。留守の計算のバーを、なめらかに伸びるようにした。",
+    "en": "Hot water and oil can now share a pipe: hot springs still get hot water and refineries get oil. Refineries now wait until full before running again. Pipes unlock with the hot spring, power plant or refinery research. Land purchase now adds one column at a time (left, right, left...). Home center customers decide what to buy before they come and leave empty-handed if it sold out. The company level shows MAX once nothing new is left to unlock. Workers now go to ready trucks first, then forklifts, then machines with materials, and only then to trucks still loading. Your collection is kept even when you load another save. The away-time progress bar now fills smoothly."
+  },
+  {
     "d": "2026-12-05",
     "v": "2.57",
     "ja": "知らせを押した時や「さがす」の時、画面がなめらかに移動してから、メニューが開くようにした。トラックの強化の値段を2倍にした。教習所（フォークリフト免許）の研究は、会社レベル5からにした。深い層でも、粘土がまれに出るようにした（家に要る瓦が作れなくなる詰みを防ぐ）。仕分けコンベアの横の出口が受け取れない時、そこに白黒の遮断機が出るようにした。設定に「録画用：タップした所に輪」を足した。タイトル画面の「ハロー」が、開いた時に出てしまう不具合を直した。情報メニューで項目を選んだ時、見出しだけが先に上に浮いて見える不具合を直した。情報の「売れ筋」に、温泉・発電所・自販機の売上も並ぶようにした。鉱脈のマスを押すと「〇〇の鉱脈」と出るようにした。ふたをした湧き口の上に物を置いても、右下の小さな札で分かるようにした。",
