@@ -1,11 +1,11 @@
-// ほりほり工場 / Dig Factory Tycoon v2.55（作業フォルダ名：採掘ゲーム）
+// ほりほり工場 / Dig Factory Tycoon v2.56（作業フォルダ名：採掘ゲーム）
 // 画面をマス目に割り、地形・設備を描く。資源だけは別レイヤーで、マスに縛られず自由に動く。
 // 横は固定の列数、縦（深さ）は無制限。拡大縮小・上下移動できる。
 // 地上の事務所から作業員がドリル・機械へ歩いて行って操作する。
 (() => {
 'use strict';
 
-const VERSION = '2.55';
+const VERSION = '2.56';
 const NOTE_URL = 'https://note.com/kinomeno/n/n8ecbf906a59a';   // 紹介記事
 const X_URL = 'https://x.com/kinome_no';   // キノメノのX（決まったら入れる。空の間はXのボタンを出さない）
 // テスト用の管理メニュー：実機テストのため、当面は公開版でも出す（キノメノ指示 2026-11-23）。
@@ -46,7 +46,7 @@ const LAND0 = [OFFICE_C - 2, OFFICE_C + 3];   // 最初の土地（列の左端�
 const LAND_MAX = Math.min(OFFICE_C - 2, COLS - 1 - (OFFICE_C + 3));   // 土地買収の上限（今は4回で全14マス）
 // 調整できる数値：def＝初期値。キノメノが管理メニュー「調整」で動かし、結果をコピーしてClaudeに渡せる
 const TUNE_DEF = [
-  { k: 'month',      ja: '1か月の長さ（秒）',         en: 'Month length (s)',        min: 10,  max: 120,  step: 5,    def: 60 },
+  { k: 'month',      ja: '1か月の長さ（秒）',         en: 'Month length (s)',        min: 10,  max: 240,  step: 5,    def: 120 },   /* v2.56：60→120（年数が現実から離れすぎないように。給料は2倍・研究のか月は半分で、実際の時間あたりは同じ） */
   { k: 'startMoney', ja: '最初の資金',                en: 'Starting money',          min: 100, max: 3000, step: 50,   def: 500 },
   { k: 'price',      ja: '売値の倍率',                en: 'Sale price ×',            min: 0.5, max: 4,    step: 0.1,  def: 2.5 },
   { k: 'ore',        ja: '鉄・金・ダイヤの出やすさ',  en: 'Ore richness ×',          min: 0.5, max: 3,    step: 0.1,  def: 1.3 },
@@ -71,6 +71,7 @@ const TUNE_DEF = [
 const TUNE = {};
 for (const d of TUNE_DEF) TUNE[d.k] = d.def;
 try { Object.assign(TUNE, JSON.parse(localStorage.getItem('digfactory.tune') || '{}')); } catch (e) { /* 保存できない環境 */ }
+if (!TUNE.mon2) { if (TUNE.month === 60) TUNE.month = 120; TUNE.mon2 = 1; }   /* v2.56：前に保存した調整値の「1か月60秒」は120秒に */
 const saveTune = () => { try { localStorage.setItem('digfactory.tune', JSON.stringify(TUNE)); } catch (e) { /* 無視 */ } };
 const SUB_SEC = 0.02;          // 計算の刻み（秒）
 const ANIM_SEC = 1.4;          // 出発・帰還アニメの長さ
@@ -223,7 +224,8 @@ const OFFICE_LV = { rest: [1, 1.5, 2, 3, 4], cap: [3, 5, 8, 12, 16], forks: [2, 
 const LV_EXP = [180, 600, 1500, 3000, 5400, 9000, 14000, 21000];   // v0.72：上がりやすすぎたので3倍くらいに   // 働いた時間（秒）の合計でレベルアップ
 const HIRE_FEE = lv => BAL.hireFee0 + BAL.hireFeeLv * lv;                           // 雇うときの契約金
 const olT = () => (S ? (S.co0 ? Math.max(0, S.office.lv - 1) : S.office.lv) : 0);   // v2.46：給料などの「段階」（S.co0 は会社レベルが1つ多いので、1つ引く）
-const wageOf = w => (w.boss ? 0 : Math.round((BAL.wage0 + BAL.wageLv * w.lv * (1 + w.lv / 2)) * (1 + 0.2 * olT()) * (1 + 1.2 * Math.max(0, olT() + 1 - 2)) * Math.pow(BAL.wageLateG, Math.max(0, olT() + 1 - BAL.wageLateFrom)) * (S && sk('consult') ? 0.995 : 1)));   /* v2.37：会社Lv7から先は、1レベルごとに×1.25（序盤はそのまま。後半は給料がほとんど効いていなかった） */   // v2.23：会社レベル3から上がる（11で約12倍）・コンサルで0.5%減   // v1.06：給料（月）。上級ほど高く・会社が大きいほど高い。社長は0
+const MON_MUL = 2;   /* v2.56：1か月が2倍の長さになったぶん、月の給料も2倍 */
+const wageOf = w => (w.boss ? 0 : MON_MUL * Math.round((BAL.wage0 + BAL.wageLv * w.lv * (1 + w.lv / 2)) * (1 + 0.2 * olT()) * (1 + 1.2 * Math.max(0, olT() + 1 - 2)) * Math.pow(BAL.wageLateG, Math.max(0, olT() + 1 - BAL.wageLateFrom)) * (S && sk('consult') ? 0.995 : 1)));   /* v2.37：会社Lv7から先は、1レベルごとに×1.25（序盤はそのまま。後半は給料がほとんど効いていなかった） */   // v2.23：会社レベル3から上がる（11で約12倍）・コンサルで0.5%減   // v1.06：給料（月）。上級ほど高く・会社が大きいほど高い。社長は0
 let staffC = { t: -1, a: null, n: 0, len: -1 };
 const staffN = () => { if (staffC.t !== S.time || staffC.a !== S.workers || staffC.len !== S.workers.length) staffC = { t: S.time, a: S.workers, len: S.workers.length, n: S.workers.filter(w => !w.boss).length }; return staffC.n; };     // 雇っている人数（社長は数えない）   /* v2.54：計算の1刻みに1回だけ数える（前は作業員1人ごとに全員を数え直していた） */
 const forkSpeed = lv => Math.min(BAL.forkSpdMax, BAL.forkSpd0) * (S && sk('forkLic') ? 1.05 : 1);   // v2.24：免許で+5%   // v0.98：フォークリフトの速さはレベルで変わらない
@@ -364,7 +366,7 @@ const TXT = {
     dur: (h, m) => (h ? `${h}時間` : '') + `${m}分`, awayCalc: t => `おかえりなさい。留守の間（${t}）の工場を計算しています…`, awayEta: n => `完了まで あと約${n}秒`,
     awayCushion: v => `資金が尽きそうだったので、会長が ${v} を入れてくれました`,
     awayDone: (t, sale, net) => `留守の間（${t}）に、売上 ${fmt(sale)}・資金 ${net >= 0 ? '+' : ''}${fmt(net)}`,
-    hAway: t => `留守の間 ${t} 工場が動いた`, autoSaveNote: 'ゲームは自動でセーブされます（30秒ごと・閉じる時・タイトルに戻る時）。', saveIO: 'セーブの書き出し・読み込み', saveIONote: '機種変更などの時に。今のゲームを書き出して、別の端末で読み込めます（読み込むと、今のゲームは上書きされます）。', exFile: 'ファイルに保存', imFile: 'ファイルから読み込む', exText: '文字でコピー', imText: '文字を貼り付けて読み込む', imTextPh: 'コピーした文字をここに貼り付け', imGo: '読み込む', copied: 'コピーしました', copyNG: 'コピーできませんでした。下の文字を全部選んでコピーしてください', badSave: 'ほりほり工場のセーブではないか、こわれています',
+    hAway: t => `留守の間 ${t} 工場が動いた`, autoSaveNote: 'ゲームは自動でセーブされます（30秒ごと・閉じる時・タイトルに戻る時）。', saveIO: 'セーブの書き出し・読み込み', saveIONote: '機種変更などの時に。今のゲームを書き出して、別の端末で読み込めます（読み込むと、今のゲームは上書きされます）。', exFile: 'ファイルに保存（より正確：資源の位置なども）', imFile: 'ファイルから読み込む', exText: '文字でコピー', imText: '文字を貼り付けて読み込む', imTextPh: 'コピーした文字をここに貼り付け', imGo: '読み込む', copied: 'コピーしました', copyNG: 'コピーできませんでした。下の文字を全部選んでコピーしてください', badSave: 'ほりほり工場のセーブではないか、こわれています',
     finance: '財務', history: '履歴', histEmpty: 'まだありません',
     prio: '優先度', pLow: '低', pMid: '普通', pHigh: '高',
     iRaw: '原料', iProd: '製品', iFrom: '作り方', iInto: '加工すると', iBag: '袋詰め機で5個を1袋にすると、売値が1.2倍になります。',
@@ -502,7 +504,7 @@ const TXT = {
     dur: (h, m) => (h ? `${h}じかん` : '') + `${m}ふん`, awayCalc: t => `おかえりなさい。るすの あいだ（${t}）の こうじょうを けいさん しています…`, awayEta: n => `おわるまで あと やく${n}びょう`,
     awayCushion: v => `おかねが なくなりそうだったので、かいちょうが ${v} いれてくれました`,
     awayDone: (t, sale, net) => `るすの あいだ（${t}）に、うりあげ ${fmt(sale)}・おかね ${net >= 0 ? '+' : ''}${fmt(net)}`,
-    hAway: t => `るすの あいだ ${t} こうじょうが うごいた`, autoSaveNote: 'ゲームは じどうで セーブ されます（30びょうごと・とじる とき・タイトルに もどる とき）。', saveIO: 'セーブの かきだし・よみこみ', saveIONote: 'スマホを かえた ときなどに つかいます。いまの ゲームを かきだして、べつの スマホや パソコンで よみこめます（よみこむと、いまの ゲームは きえて、いれかわります）。', exFile: 'ファイルに ほぞん', imFile: 'ファイルから よみこむ', exText: 'もじで コピー', imText: 'もじを はりつけて よみこむ', imTextPh: 'コピーした もじを ここに はりつけ', imGo: 'よみこむ', copied: 'コピーしました', copyNG: 'コピー できませんでした。したの もじを ぜんぶ えらんで コピーしてください', badSave: 'ほりほりこうじょうの セーブでは ないか、こわれています',
+    hAway: t => `るすの あいだ ${t} こうじょうが うごいた`, autoSaveNote: 'ゲームは じどうで セーブ されます（30びょうごと・とじる とき・タイトルに もどる とき）。', saveIO: 'セーブの かきだし・よみこみ', saveIONote: 'スマホを かえた ときなどに つかいます。いまの ゲームを かきだして、べつの スマホや パソコンで よみこめます（よみこむと、いまの ゲームは きえて、いれかわります）。', exFile: 'ファイルに ほぞん（より せいかく：しげんの いちも）', imFile: 'ファイルから よみこむ', exText: 'もじで コピー', imText: 'もじを はりつけて よみこむ', imTextPh: 'コピーした もじを ここに はりつけ', imGo: 'よみこむ', copied: 'コピーしました', copyNG: 'コピー できませんでした。したの もじを ぜんぶ えらんで コピーしてください', badSave: 'ほりほりこうじょうの セーブでは ないか、こわれています',
     finance: 'おかね', history: 'れきし', histEmpty: 'まだ ありません',
     prio: 'ゆうせん', pLow: 'ひくい', pMid: 'ふつう', pHigh: 'たかい',
     iRaw: 'げんりょう', iProd: 'せいひん', iFrom: 'つくりかた', iInto: 'つくりかえると', iBag: 'ふくろづめきで 5こを 1ふくろに すると、うるねが 1.2ばいに なります。',
@@ -633,7 +635,7 @@ const TXT = {
     dur: (h, m) => (h ? `${h}h ` : '') + `${m}m`, awayCalc: t => `Welcome back. Working out your factory while you were away (${t})…`, awayEta: n => `About ${n}s left`,
     awayCushion: v => `Money was running out, so the chairman put in ${v}`,
     awayDone: (t, sale, net) => `While you were away (${t}): sales ${fmt(sale)}, money ${net >= 0 ? '+' : ''}${fmt(net)}`,
-    hAway: t => `Factory ran for ${t} while away`, autoSaveNote: 'The game saves automatically (every 30s, when closing, and when returning to the title).', saveIO: 'Export / import save', saveIONote: 'For moving to another device. Export this game and import it there (importing overwrites the current game).', exFile: 'Save to file', imFile: 'Load from file', exText: 'Copy as text', imText: 'Paste text to load', imTextPh: 'Paste the copied text here', imGo: 'Load', copied: 'Copied', copyNG: 'Could not copy. Select all of the text below and copy it', badSave: 'This is not a Dig Factory save, or it is damaged',
+    hAway: t => `Factory ran for ${t} while away`, autoSaveNote: 'The game saves automatically (every 30s, when closing, and when returning to the title).', saveIO: 'Export / import save', saveIONote: 'For moving to another device. Export this game and import it there (importing overwrites the current game).', exFile: 'Save to file (more exact: keeps item positions)', imFile: 'Load from file', exText: 'Copy as text', imText: 'Paste text to load', imTextPh: 'Paste the copied text here', imGo: 'Load', copied: 'Copied', copyNG: 'Could not copy. Select all of the text below and copy it', badSave: 'This is not a Dig Factory save, or it is damaged',
     finance: 'Finance', history: 'History', histEmpty: 'Nothing yet',
     prio: 'Priority', pLow: 'Low', pMid: 'Normal', pHigh: 'High',
     iRaw: 'Raw', iProd: 'Product', iFrom: 'Made from', iInto: 'Processes into', iBag: 'Bagging 5 of the same raises the price ×1.2.',
@@ -766,7 +768,7 @@ const TXT_ADD = {
       failRow: (t, st, d, c) => `・プレイ時間${t}（×1で遊んだ時間）・段階${st}・${d}m：${c}` }, facStaff: (n, m) => `作業員 ${n}/${m}人（多いほど速い）`,
     giftMsg: v => `社長、資金が底をつきそうです。\n会長からプレゼントが届きました！\n資金 +${v}（返さなくてよいお金です）`, obs: { goTo: n => `${n}に向かっています`, work: n => `${n}で作業中`, rest: '休憩しています', toRest: '休憩所へ向かっています', vend: '自販機で一休み', idle: '待機中', office: '事務所にいます', bus: 'バスで教習所へ', truck: 'トラックで出荷中', truckWait: 'トラックで出発待ち', fork: 'フォークリフトを運転中', hp: p => `体力 ${p}%`,
       say: { tired: ['疲れてきた', 'ちょっと休みたい', 'ふう…'], far: ['遠い…', 'まだ着かない', 'けっこう歩くな'], lift: ['快適', 'らくちん', 'エレベーター最高'], thirsty: ['のどかわいたな', '何か飲みたい'], work: ['どんどんやろう', 'いい調子', 'もうひとがんばり', '集中、集中'], boss: ['今月の売上はどうかな', 'よし、もうひと掘り', '会長に報告しなきゃ', 'みんな、よくやってる', '社長も現場が好き', 'ビル、もっと高くしたい', '次はどれを研究しよう', '腰が…'], any: ['今日もいい天気（地下だけど）', 'お昼なににしよう', 'がんばるぞ', 'ふんふーん', '社長、見てるかな', 'この仕事、けっこう好き', '腰が…', 'よし'] } },
-    jamSold: (n, v) => `コンベアにたまりすぎていた資源 ${n}個を、まとめて売りました（+${v}）`, dayNow: (y, m, d) => `${y}年${m}月${d}日（給料日は月末）`, bossTitle: '社長', bossProfile: 'この会社の創業者', moveJob: '別の仕事へ', moveJobMsg: '別の持ち場を探しに行きます', bossErrand: ['ちょっとでかけてくる', '私用で出かける', '歯医者に行く', 'ちょっとそこまで', '会合に行く', '会計士に相談', '銀行に行く', 'あとはまかせた', '行ってきます', '早退します', '営業に行くよ', '会議に行く', '商工会に顔出す', '飲み会', '接待に行く', 'ああ忙しい'], titleHi: 'ハロー', giftHist: '会長からプレゼント 1000', bossOut: ['出荷してくる', 'ひとっ走り行ってくる', '安全運転で', 'お得意さんに届けてくる', '行ってきます', 'あとはまかせた', '道、混んでないかな', '帰りにお茶でも買うか', '今日も満載だ', '腕が鳴る', '社長自ら配達だ', 'ちょっとそこまで'], coUpBub: 'レベルアップ可能', soonName: '？？？', soonLv: n => `レベル${n}で解放`, bossFindT: '社長の居場所', bossFindB: 'さがす', bossInOff: '社長は事務所にいます', bossInTruck: '社長はトラックで出荷中です', bossInFork: '社長はフォークリフトに乗っています', bossCalled: '社長を事務所の前に呼びました', bossCallT: '事務所の前に呼ぶ（現場に出ます）', bossCallB: '呼ぶ', bossWhat: 'なに？',
+    jamSold: (n, v) => `コンベアにたまりすぎていた資源 ${n}個を、まとめて売りました（+${v}）`, dayNow: (y, m, d) => `${y}年${m}月${d}日（給料日は月末）`, bossTitle: '社長', bossProfile: 'この会社の創業者', moveJob: '別の仕事へ', moveJobMsg: '別の持ち場を探しに行きます', bossErrand: ['ちょっとでかけてくる', '私用で出かける', '歯医者に行く', 'ちょっとそこまで', '会合に行く', '会計士に相談', '銀行に行く', 'あとはまかせた', '行ってきます', '早退します', '営業に行くよ', '会議に行く', '商工会に顔出す', '飲み会', '接待に行く', 'ああ忙しい'], card: { ex: 'セーブカード（画像）を書き出す', note: '画像のままXなどで共有できます。読み込みは「ファイルから読み込む」で画像を選ぶ。下の「ファイルに保存」は、資源の位置なども残る、より正確なセーブです。', game: 'ほりほり工場', sub: 'セーブカード', lv: '会社レベル', date: '年月', money: '資金', deep: 'いちばん深い所', deepV: n => `地下 ${n}マス`, staff: '作業員', staffV: n => `${n}人`, mach: '機械', machV: n => `${n}台`, howto: ['この画像を「設定 → ファイルから読み込む」で', '選ぶと、続きから遊べます。'], cut: 'ここから下はセーブデータ（切り取らないでね）', done: 'セーブカードを書き出しました', sellAsk: (n, v) => `工場が大きいので、カードに入れるには、コンベアの上の資源 ${n}個を売った扱い（+${v}）にします（いまの工場はそのまま）。資源の位置まで残したい時は「ファイルに保存」を使ってください。書き出しますか？`, tooBig: 'この工場はカードに入りきりません。「ファイルに保存」を使ってください。', noSupport: 'このブラウザでは、セーブカードを作れません', notCard: 'セーブカードの画像として読めませんでした（切り取られていないか確かめてください）', broken: 'セーブカードの中身がこわれていました（画像が縮められた可能性があります）' }, titleHi: 'ハロー', giftHist: '会長からプレゼント 1000', bossOut: ['出荷してくる', 'ひとっ走り行ってくる', '安全運転で', 'お得意さんに届けてくる', '行ってきます', 'あとはまかせた', '道、混んでないかな', '帰りにお茶でも買うか', '今日も満載だ', '腕が鳴る', '社長自ら配達だ', 'ちょっとそこまで'], coUpBub: 'レベルアップ可能', soonName: '？？？', soonLv: n => `レベル${n}で解放`, bossFindT: '社長の居場所', bossFindB: 'さがす', bossInOff: '社長は事務所にいます', bossInTruck: '社長はトラックで出荷中です', bossInFork: '社長はフォークリフトに乗っています', bossCalled: '社長を事務所の前に呼びました', bossCallT: '事務所の前に呼ぶ（現場に出ます）', bossCallB: '呼ぶ', bossWhat: 'なに？',
     stageUp: (n, names) => `岩盤${n}を突破しました！` + (names.length ? `\n新しく：${names.join('・')}` : ''), stagePop: n => `岩盤${n}突破`, hStage: n => `岩盤${n}を突破`,
     greetT: 'ごあいさつ',
     greet: '「ほりほり工場」で遊んでくれて、ありがとうございます！　作者のキノメノです。\nこれは、地面を掘って、運んで、加工して、売る。そんな小さな工場を、少しずつ大きくしていくゲームです。ドリル1台と小さな事務所から始まります。\n最初は、レンガ作りと、トラック・フォークリフトの強化を目指してみてください。会社レベルを1にすると5mの岩盤を破れて、新しい資源が出てきます。\nまだ育てている途中のゲームです。ゆっくり、深くまで掘っていってもらえたらうれしいです。',
@@ -833,7 +835,7 @@ const TXT_ADD = {
     adm: { diary: 'せいさく にっし', liveOn: 'じどう プレイ（みる）', liveOff: 'じどう プレイ（みる）おわり', liveOnMsg: 'じどう プレイちゅう', liveTag: 'じどう プレイちゅう' },
     giftMsg: v => `しゃちょう、おかねが なくなりそうです。\nかいちょうから プレゼントが とどきました！\nおかね +${v}（かえさなくて いい おかねです）`, obs: { goTo: n => `${n}に むかっています`, work: n => `${n}で さぎょう ちゅう`, rest: 'きゅうけい しています', toRest: 'きゅうけいしょへ むかっています', vend: 'じはんきで ひとやすみ', idle: 'たいき ちゅう', office: 'じむしょに います', bus: 'バスで きょうしゅうじょへ', truck: 'トラックで しゅっか ちゅう', truckWait: 'トラックで しゅっぱつ まち', fork: 'フォークリフトを うんてん ちゅう', hp: p => `たいりょく ${p}%`,
       say: { tired: ['つかれてきた', 'ちょっと やすみたい', 'ふう…'], far: ['とおい…', 'まだ つかない', 'けっこう あるくな'], lift: ['かいてき', 'らくちん', 'エレベーター さいこう'], thirsty: ['のど かわいたな', 'なにか のみたい'], work: ['どんどん やろう', 'いい ちょうし', 'もう ひとがんばり', 'しゅうちゅう、しゅうちゅう'], boss: ['こんげつの うりあげは どうかな', 'よし、もうひとほり', 'かいちょうに ほうこく しなきゃ', 'みんな、よく やってる', 'しゃちょうも げんばが すき', 'ビル、もっと たかく したい', 'つぎは どれを けんきゅう しよう', 'こしが…'], any: ['きょうも いい てんき（ちかだけど）', 'おひる なに にしよう', 'がんばるぞ', 'ふんふーん', 'しゃちょう、みてるかな', 'この しごと、けっこう すき', 'こしが…', 'よし'] } },
-    jamSold: (n, v) => `コンベアに たまりすぎていた しげん ${n}こを、まとめて うりました（+${v}）`, dayNow: (y, m, d) => `${y}ねん ${m}がつ ${d}にち（きゅうりょうびは つきの おわり）`, bossTitle: 'しゃちょう', bossProfile: 'この かいしゃを つくった ひと', moveJob: 'べつの しごとへ', moveJobMsg: 'べつの もちばを さがしに いきます', bossErrand: ['ちょっと でかけてくる', 'しようで でかける', 'はいしゃに いく', 'ちょっと そこまで', 'かいごうに いく', 'かいけいしに そうだん', 'ぎんこうに いく', 'あとは まかせた', 'いってきます', 'そうたい します', 'えいぎょうに いくよ', 'かいぎに いく', 'しょうこうかいに かおだす', 'のみかい', 'せったいに いく', 'ああ いそがしい'], titleHi: 'ハロー', giftHist: 'かいちょうから プレゼント 1000', bossOut: ['しゅっか してくる', 'ひとっぱしり いってくる', 'あんぜん うんてんで', 'おとくいさんに とどけてくる', 'いってきます', 'あとは まかせた', 'みち、こんでないかな', 'かえりに おちゃでも かうか', 'きょうも まんさいだ', 'うでが なる', 'しゃちょう みずから はいたつだ', 'ちょっと そこまで'], coUpBub: 'レベルアップ できるよ', soonName: '？？？', soonLv: n => `レベル${n}で つかえる`, bossFindT: 'しゃちょうの いばしょ', bossFindB: 'さがす', bossInOff: 'しゃちょうは じむしょに います', bossInTruck: 'しゃちょうは トラックで しゅっか ちゅうです', bossInFork: 'しゃちょうは フォークリフトに のっています', bossCalled: 'しゃちょうを じむしょの まえに よびました', bossCallT: 'じむしょの まえに よぶ（げんばに でます）', bossCallB: 'よぶ', bossWhat: 'なに？',
+    jamSold: (n, v) => `コンベアに たまりすぎていた しげん ${n}こを、まとめて うりました（+${v}）`, dayNow: (y, m, d) => `${y}ねん ${m}がつ ${d}にち（きゅうりょうびは つきの おわり）`, bossTitle: 'しゃちょう', bossProfile: 'この かいしゃを つくった ひと', moveJob: 'べつの しごとへ', moveJobMsg: 'べつの もちばを さがしに いきます', bossErrand: ['ちょっと でかけてくる', 'しようで でかける', 'はいしゃに いく', 'ちょっと そこまで', 'かいごうに いく', 'かいけいしに そうだん', 'ぎんこうに いく', 'あとは まかせた', 'いってきます', 'そうたい します', 'えいぎょうに いくよ', 'かいぎに いく', 'しょうこうかいに かおだす', 'のみかい', 'せったいに いく', 'ああ いそがしい'], card: { ex: 'セーブカード（がぞう）を かきだす', note: 'がぞうの まま Xなどで みせあえます。よみこみは「ファイルから よみこむ」で がぞうを えらぶ。したの「ファイルに ほぞん」は、しげんの いちも のこる、より せいかくな セーブです。', game: 'ほりほり工場', sub: 'セーブカード', lv: 'かいしゃ レベル', date: 'ねん・つき', money: 'おかね', deep: 'いちばん ふかい ところ', deepV: n => `ちか ${n}マス`, staff: 'さぎょういん', staffV: n => `${n}にん`, mach: 'きかい', machV: n => `${n}だい`, howto: ['この がぞうを「せってい → ファイルから よみこむ」で', 'えらぶと、つづきから あそべます。'], cut: 'ここから したは セーブデータ（きりとらないでね）', done: 'セーブカードを かきだしました', sellAsk: (n, v) => `こうじょうが おおきいので、カードに いれるには、コンベアの うえの しげん ${n}こを うった ことに（+${v}）します（いまの こうじょうは そのまま）。しげんの いちまで のこしたい ときは「ファイルに ほぞん」を つかってね。かきだしますか？`, tooBig: 'この こうじょうは カードに はいりきりません。「ファイルに ほぞん」を つかってね。', noSupport: 'この ブラウザでは、セーブカードを つくれません', notCard: 'セーブカードの がぞうとして よめませんでした（きりとられて いないか たしかめてね）', broken: 'セーブカードの なかみが こわれていました（がぞうが ちぢめられたかも）' }, titleHi: 'ハロー', giftHist: 'かいちょうから プレゼント 1000', bossOut: ['しゅっか してくる', 'ひとっぱしり いってくる', 'あんぜん うんてんで', 'おとくいさんに とどけてくる', 'いってきます', 'あとは まかせた', 'みち、こんでないかな', 'かえりに おちゃでも かうか', 'きょうも まんさいだ', 'うでが なる', 'しゃちょう みずから はいたつだ', 'ちょっと そこまで'], coUpBub: 'レベルアップ できるよ', soonName: '？？？', soonLv: n => `レベル${n}で つかえる`, bossFindT: 'しゃちょうの いばしょ', bossFindB: 'さがす', bossInOff: 'しゃちょうは じむしょに います', bossInTruck: 'しゃちょうは トラックで しゅっか ちゅうです', bossInFork: 'しゃちょうは フォークリフトに のっています', bossCalled: 'しゃちょうを じむしょの まえに よびました', bossCallT: 'じむしょの まえに よぶ（げんばに でます）', bossCallB: 'よぶ', bossWhat: 'なに？',
     stageUp: (n, names) => `がんばん${n}を とっぱ しました！` + (names.length ? `\nあたらしく：${names.join('・')}` : ''), stagePop: n => `がんばん${n} とっぱ`, hStage: n => `がんばん${n}を とっぱ`,
     greetT: 'ごあいさつ',
     greet: '「ほりほりこうじょう」で あそんでくれて、ありがとう ございます！　つくった キノメノです。\nじめんを ほって、はこんで、つくって、うる。ちいさな こうじょうを すこしずつ おおきく していく ゲームです。\nさいしょは、レンガづくりと、トラック・フォークリフトを つよく することを めざしてみてね。かいしゃ レベルを 2に すると 5mの がんばんを われて、あたらしい しげんが でてきます。\nまだ そだてている とちゅうの ゲームです。ゆっくり、ふかくまで ほってみてください。',
@@ -955,7 +957,7 @@ const TXT_ADD = {
       failRow: (t, st, d, c) => `- at ${t}, stage ${st}, ${d}m: ${c}`, diary: 'Dev diary', liveOn: 'Auto play (watch)', liveOff: 'Stop auto play (watch)', liveOnMsg: 'Auto play: the AI decides every 3 seconds', liveTag: 'Auto play' },
     giftMsg: v => `Boss, we are almost out of money.\nA present from the chairman has arrived!\nMoney +${v} (no need to pay it back)`, obs: { goTo: n => `Heading to the ${n}`, work: n => `Working at the ${n}`, rest: 'Resting', toRest: 'Going to rest', vend: 'Break at the vending machine', idle: 'Waiting', office: 'In the office', bus: 'On the bus to driving school', truck: 'Out delivering in a truck', truckWait: 'Waiting in the truck', fork: 'Driving a forklift', hp: p => `Stamina ${p}%`,
       say: { tired: ['Getting tired', 'Could use a break', 'Phew...'], far: ['So far...', 'Not there yet', 'Long walk'], lift: ['Comfy', 'Easy ride', 'Love this elevator'], thirsty: ['Thirsty', 'I want a drink'], work: ["Let's keep going", 'Going well', 'One more push', 'Focus, focus'], boss: ['How are sales this month?', 'One more dig', 'Must report to the chairman', 'Everyone is doing great', 'The boss loves the site too', 'I want a taller building', 'What to research next?', 'My back...'], any: ['Nice weather today (underground)', "What's for lunch", "Let's do this", 'Hmm hmm hmm', 'Is the boss watching?', 'I kind of like this job', 'My back...', 'Right'] } },
-    jamSold: (n, v) => `Sold ${n} items that had piled up on conveyors (+${v})`, dayNow: (y, m, d) => `Year ${y}, month ${m}, day ${d} (payday at month end)`, bossTitle: 'Boss', bossProfile: 'Founder of this company', moveJob: 'Another job', moveJobMsg: 'Off to find another post', bossErrand: ['Heading out for a bit', 'Personal errand', 'Off to the dentist', 'Just down the road', 'Off to a meeting', 'Seeing the accountant', 'Off to the bank', 'I leave it to you', 'See you later', 'Leaving early today', 'Off to sell', 'Meeting time', 'Dropping by the chamber of commerce', 'Drinks tonight', 'Client dinner', 'So busy, so busy'], titleHi: 'Hello', giftHist: 'Present from the chairman: 1000', bossOut: ['Off to deliver', 'Quick run, back soon', 'Drive safe', 'Taking this to a client', 'See you later', 'I leave it to you', 'Hope the road is clear', 'Maybe a drink on the way back', 'Full load again', 'Time to drive', 'The boss delivers in person', 'Just down the road'], coUpBub: 'Level up ready', soonName: '???', soonLv: n => `Unlocks at Lv ${n}`, bossFindT: 'Where is the boss', bossFindB: 'Find', bossInOff: 'The boss is in the office', bossInTruck: 'The boss is out delivering in the truck', bossInFork: 'The boss is driving a forklift', bossCalled: 'Called the boss back to the office', bossCallT: 'Call to the office (goes to work)', bossCallB: 'Call', bossWhat: 'Yes?',
+    jamSold: (n, v) => `Sold ${n} items that had piled up on conveyors (+${v})`, dayNow: (y, m, d) => `Year ${y}, month ${m}, day ${d} (payday at month end)`, bossTitle: 'Boss', bossProfile: 'Founder of this company', moveJob: 'Another job', moveJobMsg: 'Off to find another post', bossErrand: ['Heading out for a bit', 'Personal errand', 'Off to the dentist', 'Just down the road', 'Off to a meeting', 'Seeing the accountant', 'Off to the bank', 'I leave it to you', 'See you later', 'Leaving early today', 'Off to sell', 'Meeting time', 'Dropping by the chamber of commerce', 'Drinks tonight', 'Client dinner', 'So busy, so busy'], card: { ex: 'Export save card (image)', note: 'Share the image as is, on X and elsewhere. To load it, choose the image in Load from file. Save to file below is a more exact save that also keeps item positions.', game: 'Dig Factory Tycoon', sub: 'SAVE CARD', lv: 'Company level', date: 'Date', money: 'Money', deep: 'Deepest', deepV: n => `${n} below ground`, staff: 'Workers', staffV: n => `${n}`, mach: 'Machines', machV: n => `${n}`, howto: ['Choose this image in Settings → Load from file', 'to keep playing from here.'], cut: 'Save data below (do not crop)', done: 'Save card exported', sellAsk: (n, v) => `Your factory is large, so to fit on the card the ${n} items on conveyors are counted as sold (+${v}). Your current game is not changed. To keep item positions, use Save to file. Export the card?`, tooBig: 'This factory does not fit on a card. Please use Save to file.', noSupport: 'This browser cannot make save cards', notCard: 'Could not read this as a save card image (check it is not cropped)', broken: 'The save card data was damaged (the image may have been compressed)' }, titleHi: 'Hello', giftHist: 'Present from the chairman: 1000', bossOut: ['Off to deliver', 'Quick run, back soon', 'Drive safe', 'Taking this to a client', 'See you later', 'I leave it to you', 'Hope the road is clear', 'Maybe a drink on the way back', 'Full load again', 'Time to drive', 'The boss delivers in person', 'Just down the road'], coUpBub: 'Level up ready', soonName: '???', soonLv: n => `Unlocks at Lv ${n}`, bossFindT: 'Where is the boss', bossFindB: 'Find', bossInOff: 'The boss is in the office', bossInTruck: 'The boss is out delivering in the truck', bossInFork: 'The boss is driving a forklift', bossCalled: 'Called the boss back to the office', bossCallT: 'Call to the office (goes to work)', bossCallB: 'Call', bossWhat: 'Yes?',
     stageUp: (n, names) => `Broke through bedrock ${n}!` + (names.length ? `\nNew: ${names.join(', ')}` : ''), stagePop: n => `Bedrock ${n} cleared`, hStage: n => `Broke through bedrock ${n}`,
     greetT: 'Welcome',
     greet: 'Thank you for playing Dig Factory! I am Kinomeno, the maker.\nDig the ground, carry, process and sell: grow a tiny factory, little by little. You start with one drill and a small office.\nFirst, try making bricks and upgrading the truck and forklift. Raise the company to level 2 to break the bedrock at 5m and find new resources.\nThe game is still growing. I hope you enjoy digging deep, at your own pace.',
@@ -1356,7 +1358,7 @@ function newGame() {
     stage: 1,           // 段階（岩盤を掘り抜くと上がる。新しい研究が出る）
     history: [],        // 会社の履歴（年月つき）
     moneyMark: 0,       // 資金の節目（履歴用）
-    boost: { priceT: 0, wageM: 0, speedUntil: 0 },   // 取引の効果：売値2倍の残り秒・給料カットの残り月・速さ10倍の終わる時刻
+    boost: { priceT: 0, wageM: 0, speedUntil: 0 }, mon2: 1,   // 取引の効果：売値2倍の残り秒・給料カットの残り月・速さ10倍の終わる時刻
     fac: [],            // 地上の施設 {type:'fac', f, c, op, t}
     pipes: {},   // v1.72：パイプの層（キー→{x:1 なら交差}）。掘ってあるマスなら、ほかの物と重ねて置ける
     cars: [],           // 温泉のお客さんの車
@@ -3117,7 +3119,7 @@ const resMul = () => Math.pow(BAL.resGrow, S.resN || 0);
 const resCounts = id => !id.startsWith('sk:') || (SKILLS[id.slice(3)] && SKILLS[id.slice(3)].max <= 3);
 const resNOf = d => Object.entries(d.unlock || {}).filter(([k2, v]) => v && (RESEARCH_MACH[k2] || RESEARCH_TOOL[k2] || RESEARCH_FAC[k2] || k2 === 'batch')).length
   + Object.entries(d.skills || {}).reduce((a, [k2, v]) => a + (SKILLS[k2] && SKILLS[k2].max <= 3 ? +v || 0 : 0), 0);
-function resDef(id) { const d = resDef0(id); d.cost = Math.round(d.cost * resMul() / 10) * 10; if (id !== 'sk:labRoom') d.months = Math.max(1, Math.round(d.months * BAL.resMonthMul)); return d; }   // v2.37：研究の期間は1.5倍（研究室の増室はそのまま）
+function resDef(id) { const d = resDef0(id); d.cost = Math.round(d.cost * resMul() / 10) * 10; if (id !== 'sk:labRoom') d.months = Math.max(1, Math.round(d.months * BAL.resMonthMul)); d.months = d.months / MON_MUL; return d; }   /* v2.56：月が2倍なので、か月は半分（0.5か月刻み）。実際の時間は前と同じ */   // v2.37：研究の期間は1.5倍（研究室の増室はそのまま）
 function resDef0(id) {
   if (id.startsWith('m:')) {
     if (!RESEARCH_MACH[id.slice(2)]) return { name: tx().mach[id.slice(2)], desc: '', cost: 0, months: 1, done: !!S.unlock[id.slice(2)] };   // v2.37：研究の無い機械（破砕機）も表に載るようになったので、落ちないように
@@ -3503,6 +3505,21 @@ function deserialize(json) {
   if (!d.drillNo) { d.drillNo = 0; for (const s of d.st.values()) if (s.type === 'drill') s.no = ++d.drillNo; }   // ドリルに番号
   d.sold = d.sold || {}; d.priceLv = d.priceLv || {};
   if (d.loan1 === undefined) d.loan1 = (d.loan || 0) > 0 || d.time > 600;   // 遊び進めたセーブには、最初の融資は出さない
+  if (!d.mon2) {   /* v2.56：1か月が60秒→120秒。セーブに残る「月の番号」を半分に数え直す（今の月・履歴・ボーナスの期限・技術部・コンサル・月ごとの売上・給料カット・年ごとの売上） */
+    d.mon2 = 1; const h = m => Math.floor((m || 0) / 2);
+    d.month = Math.floor((d.time || 0) / TUNE.month);
+    for (const e of d.history || []) e.m = h(e.m);
+    if (d.bonusFx && d.bonusFx.until !== undefined) d.bonusFx.until = h(d.bonusFx.until);
+    if (d.techMon) d.techMon.m = h(d.techMon.m);
+    if (d.consultAt !== undefined) d.consultAt = h(d.consultAt);
+    if (d.boost && d.boost.wageM) d.boost.wageM = Math.ceil(d.boost.wageM / 2);
+    if (d.rev && d.rev.y !== undefined) d.rev.y = Math.floor(d.month / 12);
+    if (d.stats && Array.isArray(d.stats.months)) {   // 2か月ずつまとめて1か月に（新しい方から）
+      const a = d.stats.months, out = [];
+      for (let i = a.length; i > 0; i -= 2) { const x = a[i - 1] || {}, y = i >= 2 ? a[i - 2] : null; out.unshift(y ? { sale: (x.sale || 0) + (y.sale || 0), cost: (x.cost || 0) + (y.cost || 0) } : x); }
+      d.stats.months = out;
+    }
+  }
   if (d.giftN === undefined) { d.giftN = d.loan1 ? 1 : 0; d.rich2k = d.money >= 2000 || !!(d.office && d.office.lv >= 2) || ((d.stats && d.stats.saleTotal) || 0) > 20000; }   /* v2.51：会長のプレゼントの回数 */
   for (const w of d.workers) {
     if (w.lv === undefined) { w.lv = Math.max(0, (w.techLv || 1) - 1); w.exp = w.lv ? LV_EXP[w.lv - 1] : 0; w.vs = 1; w.vt = 1; }
@@ -5598,14 +5615,102 @@ function importSave(text) {
     closePop(); closePanels(); tutAfterLoad(); autoSave(); updateUI(); say(tx().loaded);
   });
 }
+/* ===== v2.56：セーブカード（画像） =====
+   上がカード（工場の絵・会社の数字・住所）、切り取り線から下がセーブの中身（8色・1マス6点の色の帯）。
+   帯の1行目は白黒の目印、2行目は8色の見本（画像が縮められて色が少し変わっても、見本と見比べて読む）。
+   中身：先頭12バイト（'HC'・版・印・長さ4・CRC32 4）＋縮めたセーブ。資源は種類と位置だけ、細かい数字は丸める。 */
+const CARD_W = 1080, CARD_TOP = 720, CARD_B = 6, CARD_COLS = CARD_W / CARD_B, CARD_MAX = 30000;
+const CARD_PAL = [[0, 0, 0], [255, 255, 255], [225, 30, 30], [30, 165, 45], [40, 75, 225], [245, 210, 20], [20, 195, 215], [195, 40, 195]];
+let crcTab = null;
+function crc32(b) { if (!crcTab) { crcTab = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; crcTab[n] = c >>> 0; } } let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = crcTab[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+async function zipBytes(bytes, inflate) { const cs = inflate ? new DecompressionStream('deflate-raw') : new CompressionStream('deflate-raw'); const out = new Response(new Blob([bytes]).stream().pipeThrough(cs)); return new Uint8Array(await out.arrayBuffer()); }
+function cardCompact(json, sell) {   // カード用に詰めたセーブ（文字）。sell：コンベアの上の資源を売った扱いにする
+  const d = JSON.parse(json), X = d.S; let sold = 0, n = 0;
+  if (sell) { for (const it of X.items || []) { try { sold += itemVal(it); } catch (e) { } n++; } X.items = []; sold = Math.round(sold); X.money += sold; if (X.stats) X.stats.saleTotal = (X.stats.saleTotal || 0) + sold; }
+  else X.items = (X.items || []).map(it => [it.k, Math.round(it.x * 100) / 100, Math.round(it.y * 100) / 100, it.of || 0, it.v === undefined ? 0 : Math.round(it.v * 100) / 100]);
+  X.pops = []; X.cars = []; if (X.stats) X.stats.hist = [];
+  const rnd = o => typeof o === 'number' ? (Number.isInteger(o) ? o : Math.round(o * 1000) / 1000) : Array.isArray(o) ? o.map(rnd) : o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, rnd(v)])) : o;
+  d.S = rnd(X); d.card = 1;
+  return { text: JSON.stringify(d), sold, n };
+}
+function cardExpand(text) {   // カードから戻した文字を、ふつうのセーブの形に（資源を元の形に）
+  const d = JSON.parse(text); if (!d || !d.S) return text;
+  d.S.items = (d.S.items || []).map(a => Array.isArray(a) ? Object.assign({ k: a[0], x: a[1], y: a[2], vy: 0, lane: rand(-0.22, 0.22), spd: rand(0.8, 1.2), ox: rand(-0.28, 0.28), oy: rand(-0.28, 0.28), tk: -1 }, a[3] ? { of: a[3] } : {}, a[4] ? { v: a[4] } : {}) : a);
+  delete d.card; return JSON.stringify(d);
+}
+function cardDraw(bytes) {   // カードの絵（canvas）を作る
+  const T = tx(), C = T.card, len = bytes.length, head = new Uint8Array(12);
+  head.set([72, 67, 1, 0]); new DataView(head.buffer).setUint32(4, len); new DataView(head.buffer).setUint32(8, crc32(bytes));
+  const all = new Uint8Array(12 + len); all.set(head); all.set(bytes, 12);
+  const sym = []; let acc = 0, nb = 0; for (const by of all) { acc = (acc << 8) | by; nb += 8; while (nb >= 3) { nb -= 3; sym.push((acc >> nb) & 7); } acc &= (1 << nb) - 1; } if (nb) sym.push((acc << (3 - nb)) & 7);
+  const rows = Math.ceil(sym.length / CARD_COLS), H = Math.max(CARD_W, CARD_TOP + (2 + rows) * CARD_B);
+  const c = document.createElement('canvas'); c.width = CARD_W; c.height = H; const g = c.getContext('2d');
+  g.fillStyle = '#faf7f0'; g.fillRect(0, 0, CARD_W, H);
+  // 工場の絵（いまの画面から）
+  { const bx = 48, by = 56, bw = 440, bh = 474, sw = cv.width, sh = cv.height, sc = Math.max(bw / sw, bh / sh), cw2 = bw / sc, ch2 = bh / sc;
+    g.save(); g.beginPath(); g.roundRect ? g.roundRect(bx, by, bw, bh, 18) : g.rect(bx, by, bw, bh); g.clip(); g.imageSmoothingEnabled = false;
+    try { g.drawImage(cv, (sw - cw2) / 2, Math.max(0, Math.min(sh - ch2, (sh - ch2) * 0.35)), cw2, ch2, bx, by, bw, bh); } catch (e) { }
+    g.restore(); g.strokeStyle = '#968770'; g.lineWidth = 2; g.beginPath(); g.roundRect ? g.roundRect(bx, by, bw, bh, 18) : g.rect(bx, by, bw, bh); g.stroke(); }
+  const font = (w, px) => `${w} ${px}px "Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif`;
+  g.textBaseline = 'top'; g.fillStyle = '#3c342c'; g.font = font(700, 50); g.fillText(C.game, 528, 52);
+  g.fillStyle = '#968770'; g.font = font(500, 26); g.fillText(C.sub, 532, 122);
+  const m = Math.floor(S.time / TUNE.month), rowsT = [[C.lv, String(S.office.lv)], [C.date, T.date(Math.floor(m / 12) + 1, m % 12 + 1)], [C.money, fmt(S.money)], [C.deep, C.deepV(Math.max(0, S.deepest - SKY))], [C.staff, C.staffV(staffN())], [C.mach, C.machV(typeList('mach').length)]];
+  let y = 180; for (const [k, v] of rowsT) { g.fillStyle = '#786e62'; g.font = font(500, 26); g.fillText(k, 532, y); g.fillStyle = '#322c26'; g.font = font(700, 28); g.fillText(v, 780, y); y += 48; }
+  g.fillStyle = '#5a5248'; g.font = font(500, 21); C.howto.forEach((l, i) => g.fillText(l, 532, y + 14 + i * 30));
+  g.fillStyle = '#d0661f'; g.font = font(700, 30); g.fillText('horihori.kinomeno.com', 48, 560);
+  // 切り取り線
+  const yl = CARD_TOP - 24; g.strokeStyle = '#968770'; g.lineWidth = 3; g.setLineDash([11, 11]); g.beginPath(); g.moveTo(0, yl); g.lineTo(CARD_W, yl); g.stroke(); g.setLineDash([]);
+  g.fillStyle = '#d6cebe'; g.beginPath(); g.arc(0, yl, 22, 0, Math.PI * 2); g.arc(CARD_W, yl, 22, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#968770'; g.font = font(500, 19); g.textAlign = 'center'; g.fillText(C.cut, CARD_W / 2, yl - 30); g.textAlign = 'left';
+  // 目印（白黒）・色の見本・中身
+  const blk = (col, row, rgb) => { g.fillStyle = `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`; g.fillRect(col * CARD_B, CARD_TOP + row * CARD_B, CARD_B, CARD_B); };
+  for (let i = 0; i < CARD_COLS; i++) blk(i, 0, CARD_PAL[i % 2]);
+  for (let i = 0; i < CARD_COLS; i++) blk(i, 1, CARD_PAL[i % 8]);
+  const total = Math.floor((H - CARD_TOP) / CARD_B) - 2;
+  for (let i = 0; i < total * CARD_COLS; i++) blk(i % CARD_COLS, 2 + Math.floor(i / CARD_COLS), CARD_PAL[i < sym.length ? sym[i] : (i * 7 + 3) % 8]);
+  return c;
+}
+async function cardExport() {
+  const T = tx(), C = T.card, json = exportSave();
+  if (!window.CompressionStream) { say(C.noSupport, 4000); return; }
+  let pack = cardCompact(json, false), bytes = await zipBytes(new TextEncoder().encode(pack.text));
+  const out = () => { const c = cardDraw(bytes); c.toBlob(b => { if (!b) return; const d = new Date(), p = n => String(n).padStart(2, '0'); const url = URL.createObjectURL(b); const a = document.createElement('a'); a.href = url; a.download = `horihori_card_${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}.png`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); say(C.done, 3500); }, 'image/png'); };
+  if (bytes.length <= CARD_MAX) { out(); return; }
+  pack = cardCompact(json, true); bytes = await zipBytes(new TextEncoder().encode(pack.text));
+  if (bytes.length > CARD_MAX) { say(C.tooBig, 6000); return; }
+  askConfirm(C.sellAsk(fmt(pack.n), fmt(pack.sold)), out);
+}
+async function cardImport(file) {   // 画像からセーブを読む
+  const C = tx().card;
+  try {
+    const bmp = await createImageBitmap(file), W = bmp.width, H = bmp.height, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.drawImage(bmp, 0, 0);
+    const px = g.getImageData(0, 0, W, H).data, sc = W / CARD_W, b = CARD_B * sc;
+    const at = (x, y) => { let r = 0, gg = 0, bb = 0, n = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const xi = Math.min(W - 1, Math.max(0, Math.round(x + dx * b * 0.15))), yi = Math.min(H - 1, Math.max(0, Math.round(y + dy * b * 0.15))), o = (yi * W + xi) * 4; r += px[o]; gg += px[o + 1]; bb += px[o + 2]; n++; } return [r / n, gg / n, bb / n]; };
+    const lum = p => p[0] * 0.3 + p[1] * 0.59 + p[2] * 0.11;
+    let y0 = -1;   // 目印の行（白黒が交互）を探す
+    for (let y = Math.floor(H * 0.2); y < H - b * 3 && y0 < 0; y++) { let ok = true; for (let i = 0; i < 24 && ok; i++) { const L = lum(at((i + 0.5) * b, y)); ok = i % 2 ? L > 170 : L < 85; } if (ok) y0 = y; }
+    if (y0 < 0) throw 0;
+    // 目印の行のまん中へ（上の端から b/2 下）
+    let top = y0; while (top > 0) { const L = lum(at(0.5 * b, top - 1)); if (L > 85) break; top--; } const yMark = top + b / 2;
+    const pal = CARD_PAL.map((_, i) => at((i + 0.5) * b, yMark + b));
+    const near = p => { let bi = 0, bd = 1e9; for (let i = 0; i < 8; i++) { const q = pal[i], d = (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 + (p[2] - q[2]) ** 2; if (d < bd) { bd = d; bi = i; } } return bi; };
+    const sym = i => near(at((i % CARD_COLS + 0.5) * b, yMark + (2 + Math.floor(i / CARD_COLS)) * b));
+    const bytesFrom = (start, count) => { const outB = new Uint8Array(count); let acc = 0, nb = 0, k = 0, i = start; while (k < count) { acc = (acc << 3) | sym(i++); nb += 3; if (nb >= 8) { nb -= 8; outB[k++] = (acc >> nb) & 255; acc &= (1 << nb) - 1; } } return outB; };
+    const all12 = bytesFrom(0, 12); if (all12[0] !== 72 || all12[1] !== 67) throw 0;
+    const dv = new DataView(all12.buffer), len = dv.getUint32(4), crc = dv.getUint32(8); if (len <= 0 || len > 5e6) throw 0;
+    const all = bytesFrom(0, 12 + len), data = all.slice(12); if (crc32(data) !== crc) throw 1;
+    const text = new TextDecoder().decode(await zipBytes(data, true));
+    importSave(cardExpand(text));
+  } catch (e) { say(e === 1 ? C.broken : C.notCard, 5000); }
+}
 function saveIOSection(box) {
   const T = tx(), sec = document.createElement('div'); sec.className = 'saveIO';
   const h = document.createElement('div'); h.className = 'secT'; h.textContent = T.saveIO; sec.append(h);
   const note = document.createElement('div'); note.className = 'sub'; note.textContent = T.saveIONote; sec.append(note);
   const btn = (label, f) => { const b = document.createElement('button'); b.textContent = label; b.addEventListener('click', f); return b; };
   const row1 = document.createElement('div'); row1.className = 'saveIOrow';
-  const file = document.createElement('input'); file.type = 'file'; file.accept = '.horihori,application/json,text/plain'; file.hidden = true;
-  file.addEventListener('change', () => { const f = file.files && file.files[0]; if (!f) return; if (f.size > 30e6) { say(T.badSave); return; } f.text().then(importSave, () => say(T.badSave)); file.value = ''; });
+  const file = document.createElement('input'); file.type = 'file'; file.accept = '.horihori,application/json,text/plain,image/png,image/jpeg,image/webp'; file.hidden = true;
+  file.addEventListener('change', () => { const f = file.files && file.files[0]; if (!f) return; if (f.size > 30e6) { say(T.badSave); return; } if (/^image\//.test(f.type) || /\.(png|jpe?g|webp)$/i.test(f.name)) cardImport(f); else f.text().then(importSave, () => say(T.badSave)); file.value = ''; });   /* v2.56：セーブカード（画像）も読める */
   row1.append(btn(T.exFile, () => {
     const d = new Date(), name = `horihori_${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}_${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}.horihori`;   /* v2.54：時刻も（同じ日のファイルが同じ名前にならない） */
     const url = URL.createObjectURL(new Blob([exportSave()], { type: 'application/json' }));
@@ -5618,7 +5723,9 @@ function saveIOSection(box) {
     const txt = exportSave();
     try { await navigator.clipboard.writeText(txt); say(T.copied); } catch (e) { ta.hidden = false; go.hidden = true; ta.value = txt; ta.select(); say(T.copyNG, 3500); }
   }), btn(T.imText, () => { ta.hidden = false; go.hidden = false; ta.value = ''; ta.focus(); }));
-  sec.append(row1, row2, ta, go);
+  const row0 = document.createElement('div'); row0.className = 'saveIOrow'; row0.append(btn(T.card.ex, () => { cardExport(); }));   /* v2.56：セーブカード（画像） */
+  const n0 = document.createElement('div'); n0.className = 'sub'; n0.textContent = T.card.note;
+  sec.append(row0, n0, row1, row2, ta, go);
   box.append(sec);
 }
 document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => { $(b.dataset.close).hidden = true; }));
@@ -9168,6 +9275,7 @@ window.__game = { specDump: () => {   // 開発用：今の仕様（解放の順
   cp: () => cp, offX: () => offX, groundY: () => groundY(), setGy: k => { gyK = k; },
   loadFrom: n => loadFrom(n),
   hopsN: () => hops.length, hop0: () => hops[0],
+  cardExport: () => cardExport(), cardImport: f => cardImport(f), cardCompact: (j, sell) => cardCompact(j, sell), exportSave: () => exportSave(),
   roofBub: () => roofBub, bossFind: () => bossFind(), bossCall: () => bossCall(), soonList: g => soonList(g), t3PreUp: () => t3PreUp(), giftN: () => S.giftN,
   setTool: t => setTool(t), setDir: d => { dir = d; }, pause: () => { running = false; }, licBus: () => licBus, tutHold: () => tutHold(), tapPlace: p => tapPlace(p), t3Texts: () => tx().t3, t3Plan: () => S.t3 && S.t3.plan, coCost: lv => coCost(lv), coLv: () => coLv(), togglePanel: id => togglePanel(id), follow: o => { followObj = o; followWait = null; }, followState: () => ({ o: !!followObj, k: followObj && followObj.k, w: followWait && (followWait.m ? followWait.m.m : 'up') }),
   checkStage, resAvail, buildCost, allResIds, resDef, autoSave, catchUp, showTitle, leaveTitle, autoPlay, autoStep, workNeed,
