@@ -2,8 +2,8 @@
   {
     "v": "2.59",
     "d": "2026-12-05",
-    "ja": "観察中の作業員が事務所・研究所・施設・自販機コーナーに入ると、その中の様子（断面図）が開き、出ると閉じるようにした。中にいる間の独り言は、断面図の中で出る。ドリルから出た資源が、ドリルの下へ戻るように動いて見えていたのを直した（穴から後ろへ、ばらけて出る）。動かす人がいなくて止まっているドリルからは、最低保証の資源が出ないようにした。",
-    "en": "While observing a worker, entering the office, lab, a facility or a vending corner now opens its inside view, which closes when they leave; their mutterings show up there. Fixed items from a drill looking like they slid back under it (they now leave the hole backward, a little scattered). Drills with nobody operating them no longer get the minimum output."
+    "ja": "観察中の作業員が事務所・研究所・施設・自販機コーナーに入ると、その中の様子（断面図）が開き、出ると閉じるようにした。中にいる間の独り言は、断面図の中で出る。ドリルから出た資源が、ドリルの下へ戻るように動いて見えていたのを直した（穴から後ろへ、ばらけて出る）。動かす人がいなくて止まっているドリルからは、最低保証の資源が出ないようにした。教習所のバスは、乗る人・降りる人が事務所とバスの間を歩くようにし、待つ時間を長く（15秒→45秒）した。休憩中だけでなく待機中の人も乗りに行く。",
+    "en": "While observing a worker, entering the office, lab, a facility or a vending corner now opens its inside view, which closes when they leave; their mutterings show up there. Fixed items from a drill looking like they slid back under it (they now leave the hole backward, a little scattered). Drills with nobody operating them no longer get the minimum output. Driving-school bus riders now walk between the office and the bus, the bus waits longer (15 to 45 seconds), and idle workers board too, not only resting ones."
   },
   {
     "v": "2.58",

@@ -2041,6 +2041,8 @@ const CAR_COLS = ['#d8543c', '#3f7cc4', '#e8c34a', '#5aa36a', '#eeeeea', '#4a4a5
 // 20人か40秒で出発→しばらくして戻って降ろす。全員が取るか8往復で終わり（効果は研究の時点でもう付いている＝演出だけ）
 let licBus = null;   // {ph:'come'|'wait'|'go'|'away'|'back', t, x, riders, sayT}（保存しない）
 const LIC_X = () => OFFICE_C - 1.75;
+let busWalk = [];   /* v2.59（66）：乗り降りの人の絵（事務所の入口⇔バスの戸を歩く。見た目だけ・保存しない） */
+function busWalkAdd(w, toBus, i) { const a = OFFICE_C + 0.7, z = LIC_X() + 1.1; busWalk.push({ id: w.id, x0: toBus ? a : z, x1: toBus ? z : a, t0: S.time + i * 0.45, d: Math.abs(z - a) / 1.4 }); }
 function updateLicBus(dt) {
   if (!sk('forkLic')) return;
   if (!S.lic) S.lic = { n: 0 };
@@ -2051,14 +2053,15 @@ function updateLicBus(dt) {
   b.riders = b.riders.filter(w => S.workers.includes(w));
   if (b.ph === 'come') { b.x = Math.min(LIC_X(), b.x + spd * dt); if (b.x >= LIC_X()) { b.ph = 'wait'; b.t = 0; } }
   else if (b.ph === 'wait') {
-    for (const w of S.workers) if (b.riders.length < 20 && !w.boss && !w.lic && !w.onBus && w.state === 'rest') { w.onBus = 1; b.riders.push(w); }
-    if (b.riders.length >= 20 || (b.t > 15 && b.riders.length)) { b.ph = 'go'; b.t = 0; b.sayT = S.time; }
+    let nb = 0; for (const w of S.workers) if (b.riders.length < 20 && !w.boss && !w.lic && !w.onBus && (w.state === 'rest' || w.state === 'idle')) { w.onBus = 1; if (w.state === 'idle') { w.state = 'rest'; w.path = []; w.target = null; } b.riders.push(w); busWalkAdd(w, true, nb++); }   /* v2.59：待機の人も乗る。待っている間、仕事を探す前にバスへ（機械より先） */
+    const walking = busWalk.some(q => S.time < q.t0 + q.d);
+    if (!walking && (b.riders.length >= 20 || (b.t > 45 && b.riders.length))) { b.ph = 'go'; b.t = 0; b.sayT = S.time; }   /* v2.59：待ち時間を長く（15→45秒）。乗り込む人が歩いている間は出ない */
   } else if (b.ph === 'go') { b.x -= spd * dt; if (b.x < -3) { b.ph = 'away'; b.t = 0; } }
   else if (b.ph === 'away') { if (b.t > 20) { b.ph = 'back'; b.t = 0; } }   // v2.49：短く（人が抜ける時間を減らす）
   else if (b.ph === 'back') {
     b.x = Math.min(LIC_X(), b.x + spd * dt);
     if (b.x >= LIC_X()) {
-      for (const w of b.riders) { w.lic = 1; w.onBus = 0; w.stamina = Math.max(w.stamina, maxStamina(w)); }
+      b.riders.forEach((w, i) => { w.lic = 1; w.onBus = 0; w.stamina = Math.max(w.stamina, maxStamina(w)); busWalkAdd(w, false, i); });   /* v2.59：降りて事務所へ歩く絵 */
       b.riders = []; S.lic.n++; addHist(tx().licBack);
       if (!left().length || S.lic.n >= 8) return licDone();
       b.ph = 'wait'; b.t = 0;
@@ -2070,6 +2073,8 @@ function licDone() {
   S.lic.done = 1; licBus = null; const m = tx().licAll; say(m, 5000, 'good'); addHist(m);
 }
 function drawLicBus(cell) {
+  busWalk = busWalk.filter(q => S.time < q.t0 + q.d);
+  for (const q of busWalk) { const p = (S.time - q.t0) / q.d; if (p < 0) continue; const ww = S.workers.find(x => x.id === q.id); if (!ww) continue; const f = { id: ww.id, boss: ww.boss, lv: ww.lv, stamina: ww.stamina, path: [0], state: 'walk', lx: 0, vT: -9, face: q.x1 < q.x0 ? -1 : 1, dx: q.x1 < q.x0 ? -1 : 1 }; drawWorker((q.x0 + (q.x1 - q.x0) * p) * cell, (YARD_R + 0.5) * cell, f); }
   const b = licBus; if (!b || b.ph === 'away') return;
   const x = b.x * cell, by = groundY(), w = cell * 1.5, h = cell * 0.5;
   drawBusShape(x, by, w, h, b.riders.length);
