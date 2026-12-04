@@ -4237,7 +4237,7 @@ function apply(c, r, dragging) {
     const nbL = NB.map(([dx, dy]) => { const o2 = inB(c + dx, r + dy) && pipeAt(key(c + dx, r + dy)); return o2 ? [o2, o2.l] : null; });   // 混ざって取りやめる時に戻す
     S.pipes[k] = Object.assign(cross ? { x: 1 } : {}, cross ? { l: 15 } : old ? (old.l === undefined ? {} : { l: old.l }) : { l: 0 }); pipeVer++;
     if (cross) { const c1 = cOf(k), r1 = rOf(k); for (const [dx, dy] of NB) { const nk = key(c1 + dx, r1 + dy), o2 = inB(c1 + dx, r1 + dy) && pipeAt(nk); if (o2 && o2.l !== undefined) o2.l |= PBIT[OPP[dName(dx, dy)]]; } pipeVer++; }   /* v2.58：交差は、はじめから縦も横も通した形で置く（隣のパイプとも、4方向ともつながる） */
-    else if (pipeSides) { if (!old) pipeLinkCross(k); pipeSetSides(k, pipeSides, !old); }
+    else if (pipeSides) pipeSetSides(k, pipeSides, !old);   /* v2.59：向きを選んでいる時は、選んだ向きだけ（なぞった順や、隣の口には合わせない。キノメノ：「向きを選んでもオートになってしまう」） */
     else if (!old) pipeLinkCross(k);
     if (!old && !dragging && !cross && !pipeSides) {   /* v2.58：タップで置いた時：続けて置いた隣のパイプへ。無ければ、隣の湧き口が1つだけならそこへ */
       if (pipeLastK !== null && pipeAt(pipeLastK) && performance.now() - pipeLastT < 15000 && Math.abs(cOf(pipeLastK) - c) + Math.abs(rOf(pipeLastK) - r) === 1) pipeLink(pipeLastK, k);
@@ -7628,7 +7628,8 @@ function pipePlanBits(c, r) {   // このマスにパイプを置いた（押し
   const k = key(c, r), o = pipeAt(k);
   if (o && o.x) return 15;
   if (o) { if (pipeSides) return pipeSides; let b = 0; for (const [dx, dy] of NB) if (pHas(k, dName(dx, dy))) b |= PBIT[dName(dx, dy)]; return b; }
-  let b = pipeSides;
+  if (pipeSides) return pipeSides;   // 向きを選んでいる時は、その向きだけ
+  let b = 0;
   for (const [dx, dy] of NB) { const d = dName(dx, dy), nk = key(c + dx, r + dy), o2 = inB(c + dx, r + dy) && pipeAt(nk); if (o2 && (o2.x || (o2.l !== undefined && (o2.l & PBIT[OPP[d]])))) b |= PBIT[d]; }
   if (!pipeSides) {
     if (pipeLastK !== null && pipeAt(pipeLastK) && performance.now() - pipeLastT < 15000 && Math.abs(cOf(pipeLastK) - c) + Math.abs(rOf(pipeLastK) - r) === 1) b |= PBIT[dName(cOf(pipeLastK) - c, rOf(pipeLastK) - r)];
@@ -8569,7 +8570,7 @@ cv.addEventListener('pointermove', e => {
       if (d) { const ps = S.st.get(pk); if (ps && dragSet.has(ps)) ps.dir = d; dragDir = d; }
     }
     apply(hover.c, hover.r, true);
-    if (tool === 'pipe' || tool === 'pipex') { pipeLink(pk, k); pipeLastK = k; pipeLastT = performance.now(); }   /* v2.58：なぞった順につなぐ（湧き口から引き始めてもよい） */
+    if ((tool === 'pipe' && !pipeSides) || tool === 'pipex') { pipeLink(pk, k); pipeLastK = k; pipeLastT = performance.now(); }   /* v2.58：なぞった順につなぐ（湧き口から引き始めてもよい） */
     const ns = S.st.get(k); if (ns && ns.type === 'conv') dragSet.add(ns);
     updateUI();
   }
