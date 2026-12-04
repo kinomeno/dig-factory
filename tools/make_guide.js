@@ -248,10 +248,15 @@ const FAQ_LD = lg => ({ '@context': 'https://schema.org', '@type': 'FAQPage', ma
 
 // ---- 更新情報（tools/updates.json：版ごとに1行。新しい物を上に） ----
 const UPD = JSON.parse(fs.readFileSync(path.join(__dirname, 'updates.json'), 'utf8'));
-function updatesPage(lg) {
-  const rows = UPD.map(u => `<h2>v${esc(u.v)} <span class="sub">${esc(u.d)}</span></h2><p>${esc(u[lg])}</p>`).join(String.fromCharCode(10));
+const UPD_PER = 10, UPD_PAGES = Math.ceil(UPD.length / UPD_PER);   /* v2.54：10件ずつのページに分ける（新しい物が1ページ目） */
+const updFile = p => (p === 1 ? 'updates' : 'updates-' + p);
+function updatesPage(lg, p) {
+  const rows = UPD.slice((p - 1) * UPD_PER, p * UPD_PER).map(u => `<h2>v${esc(u.v)} <span class="sub">${esc(u.d)}</span></h2><p>${esc(u[lg])}</p>`).join(String.fromCharCode(10));
   const lead = lg === 'ja' ? 'ほりほり工場のバージョンごとの変更です。新しい物が上です。' : 'Changes in each version of Dig Factory Tycoon, newest first.';
-  return `<article><h1>${lg === 'ja' ? 'ほりほり工場 更新情報' : 'Dig Factory Tycoon updates'}</h1><p>${esc(lead)}</p>${rows}<p class="sub">${lg === 'ja' ? '制作の様子は「制作日誌」でも読めます。' : 'The making-of is in the dev diary (Japanese).'}</p></article>`;
+  const base = lg === 'ja' ? '/guide/' : '/en/guide/', link = (q, label) => `<a href="${base}${updFile(q)}.html">${esc(label)}</a>`;
+  const nums = [...Array(UPD_PAGES).keys()].map(k => k + 1 === p ? `<b>${k + 1}</b>` : link(k + 1, String(k + 1))).join(' ');
+  const pager = UPD_PAGES > 1 ? `<p class="sub">${p > 1 ? link(p - 1, lg === 'ja' ? '← 新しい更新' : '← Newer') + '　' : ''}${nums}${p < UPD_PAGES ? '　' + link(p + 1, lg === 'ja' ? '前の更新 →' : 'Older →') : ''}</p>` : '';
+  return `<article><h1>${lg === 'ja' ? 'ほりほり工場 更新情報' : 'Dig Factory Tycoon updates'}${p > 1 ? `（${p}）` : ''}</h1><p>${esc(lead)}</p>${pager}${rows}${pager}<p class="sub">${lg === 'ja' ? '制作の様子は「制作日誌」でも読めます。' : 'The making-of is in the dev diary (Japanese).'}</p></article>`;
 }
 
 // ---- 書き出す ----
@@ -272,9 +277,9 @@ for (const lg of ['ja', 'en']) {
   w('faq', page(lg, 'faq', lg === 'ja' ? `${g} よくある質問｜無料？スマホ？セーブは？` : `${g} FAQ | free? mobile? saving?`,
     lg === 'ja' ? 'ほりほり工場のよくある質問。無料で遊べる？スマホは？セーブや放置は？子どもでも遊べる？' : 'Frequently asked questions about Dig Factory Tycoon: is it free, does it work on mobile, how saving and idle progress work.',
     faqPage(lg), FAQ_LD(lg)));
-  w('updates', page(lg, 'updates', lg === 'ja' ? `${g} 更新情報｜バージョンごとの変更` : `${g} updates | changes by version`,
+  for (let p = 1; p <= UPD_PAGES; p++) w(updFile(p), page(lg, updFile(p), (lg === 'ja' ? `${g} 更新情報｜バージョンごとの変更` : `${g} updates | changes by version`) + (p > 1 ? ` (${p})` : ''),
     lg === 'ja' ? `ほりほり工場の更新情報。最新は v${UPD[0].v}（${UPD[0].d}）。最初の遊べる版 v0.01 から、バージョンごとの主な変更。` : `Dig Factory Tycoon update history. Latest: v${UPD[0].v} (${UPD[0].d}). Main changes in each version since the first playable v0.01.`,
-    updatesPage(lg), null));
+    updatesPage(lg, p), null));
 }
 // sitemap.xml（日誌は1本ずつ）
 let diaries = []; try { diaries = JSON.parse(fs.readFileSync(path.join(app, 'diary', 'list.json'), 'utf8')); } catch (e) { }
