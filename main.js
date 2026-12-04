@@ -27,14 +27,14 @@ let BED = YARD_C, CAB = YARD_C;
 const setYard = c => { YARD_C = BED = CAB = c; if (S) S.yardC = c; };   // ヤードの列（-1＝無い）   // トラックの止まる列（1マス）
 // 釣り合いの数字（その他）：単独の数字や、式の中の数字。管理メニュー「釣り合い調整」で全部変えられる
 const BAL = {
-  tankCap: 100, facSlow: 0.1, drillHit: 0.6, grav: 14, loadRate: 10, walkH: 2.2, walkV: 1.2, restSec: 12,
+  tankCap: 100, facSlow: 0.1, drillHit: 0.6, grav: 14, loadRate: 10, walkH: 2.2, walkV: 1.2, restSec: 24,
   valueUp: 1.5, loan: 300, loanMax: 1500, advLv: 2, facSlots: 3, aditMax: 3, aditMaxSpeed: 0.5,
   hireFee0: 40, hireFeeLv: 30, wage0: 22, wageLv: 14, forkSpd0: 1.5, forkSpdG: 1.2, forkSpdMax: 3, forkBuy0: 300, forkBuyStep: 150,
   digCost0: 250, digCostG: 2.8, digMon0: 10, digMonG: 3, landCost0: 15000000, landCostG: 4, awayCost0: 300, awayCostG: 1.25,
   priceUpMul: 1.15, priceCostG: 1.6,
   ironP5: 0.17, ironP10: 0.33, goldP10: 0.035, goldP30: 0.08, diaP30: 0.045, diaP50: 0.11, oilP: 0.012, hotP: 0.03,   // v0.72：鉄・金・ダイヤを出やすく（×1.4）
   offCostG: 3, offCapG: 1.18, capMax: 200, brandMul: 1.1, labAlone: 0.25, beltManned: 1.5, elevSpeed: 6, rareP: 0.006, museumFee: 60, truckAdd0: 8000, truckAddG: 2.5, truck2nd: 3000,
-  resGrow: 1.04, conneP: 0.1, lampMul: 1.15, awayExact: 120, awayStep: 0.05, awayRatio: 0.02, awayMax: 300, itemHp: 2, emitExp: 0.81, multi10: 10, multi100: 100, breakBurst: 10, resMonthMul: 1.5, wageLateG: 1.25, wageLateFrom: 6, itemMax: 110, zoneHard: 0.35, restMin: 3, clayP: 0.14, copperP: 0.1, coalP: 0.09, quartzP: 0.05, silverP: 0.06,
+  resGrow: 1.04, conneP: 0.1, lampMul: 1.15, awayExact: 120, awayStep: 0.05, awayRatio: 0.02, awayMax: 300, itemHp: 2, emitExp: 0.81, multi10: 10, multi100: 100, breakBurst: 10, resMonthMul: 1.5, wageLateG: 1.25, wageLateFrom: 6, itemMax: 110, zoneHard: 0.35, restMin: 8, clayP: 0.14, copperP: 0.1, coalP: 0.09, quartzP: 0.05, silverP: 0.06,
   bossFatPer: 0.13, bossFatRate: 0.0001, beltSlowPow: 3, beltSlowMin: 0.02, truckWait: 180, gift: 1000, co0Cost: 300, awayCushion: 5000,
 };
 const COST = { lamp: 200, drill: 50, fdrill: 120, adrill: 150, conv: 5, sort: 20, sort2: 40, tee: 15, cross: 15, tri: 25, branch: 20, vend: 600, hc: 30000, lab: 200, pipe: 8, pipex: 15, dc_fan: 300, dc_board: 2500, dc_flag: 100, dc_sign: 150, dc_plant: 120, dc_bench: 200, dc_photo: 250, dc_ore: 400, dc_cart: 300, dc_elight: 150, dc_ladder: 100, dc_fence: 80, shop: 300, spa: 800, power: 1000, refinery: 1500, museum: 20000, elev: 30, yard: 500 };
@@ -765,7 +765,7 @@ const TXT_ADD = {
       failRow: (t, st, d, c) => `・プレイ時間${t}（×1で遊んだ時間）・段階${st}・${d}m：${c}` }, facStaff: (n, m) => `作業員 ${n}/${m}人（多いほど速い）`,
     giftMsg: v => `社長、資金が底をつきそうです。\n会長からプレゼントが届きました！\n資金 +${v}（返さなくてよいお金です）`, obs: { goTo: n => `${n}に向かっています`, work: n => `${n}で作業中`, rest: '休憩しています', toRest: '休憩所へ向かっています', vend: '自販機で一休み', idle: '待機中', office: '事務所にいます', bus: 'バスで教習所へ', truck: 'トラックで出荷中', truckWait: 'トラックで出発待ち', fork: 'フォークリフトを運転中', hp: p => `体力 ${p}%`,
       say: { tired: ['疲れてきた', 'ちょっと休みたい', 'ふう…'], far: ['遠い…', 'まだ着かない', 'けっこう歩くな'], lift: ['快適', 'らくちん', 'エレベーター最高'], thirsty: ['のどかわいたな', '何か飲みたい'], work: ['どんどんやろう', 'いい調子', 'もうひとがんばり', '集中、集中'], any: ['今日もいい天気（地下だけど）', 'お昼なににしよう', 'がんばるぞ', 'ふんふーん', '社長、見てるかな', 'この仕事、けっこう好き', '腰が…', 'よし'] } },
-    titleHi: 'ハロー', giftHist: '会長からプレゼント 1000', bossOut: ['ちょっとでかけてくる', '私用で出かける', '歯医者に行く', 'ちょっとそこまで', '会合に行く', '会計士に相談', '銀行に行く', 'あとはまかせた', '行ってきます', '早退します', '営業に行くよ', '会議に行く', '商工会に顔出す', '飲み会', '接待に行く', 'ああ忙しい'], coUpBub: 'レベルアップ可能', soonName: '？？？', soonLv: n => `レベル${n}で解放`, bossFindT: '社長の居場所', bossFindB: 'さがす', bossInOff: '社長は事務所にいます', bossInTruck: '社長はトラックで出荷中です', bossInFork: '社長はフォークリフトに乗っています', bossCalled: '社長を事務所の前に呼びました', bossCallT: '事務所の前に呼ぶ（現場に出ます）', bossCallB: '呼ぶ', bossWhat: 'なに？',
+    jamSold: (n, v) => `コンベアにたまりすぎていた資源 ${n}個を、まとめて売りました（+${v}）`, dayNow: (y, m, d) => `${y}年${m}月${d}日（給料日は月末）`, titleHi: 'ハロー', giftHist: '会長からプレゼント 1000', bossOut: ['出荷してくる', 'ひとっ走り行ってくる', '安全運転で', 'お得意さんに届けてくる', '行ってきます', 'あとはまかせた', '道、混んでないかな', '帰りにお茶でも買うか', '今日も満載だ', '腕が鳴る', '社長自ら配達だ', 'ちょっとそこまで'], coUpBub: 'レベルアップ可能', soonName: '？？？', soonLv: n => `レベル${n}で解放`, bossFindT: '社長の居場所', bossFindB: 'さがす', bossInOff: '社長は事務所にいます', bossInTruck: '社長はトラックで出荷中です', bossInFork: '社長はフォークリフトに乗っています', bossCalled: '社長を事務所の前に呼びました', bossCallT: '事務所の前に呼ぶ（現場に出ます）', bossCallB: '呼ぶ', bossWhat: 'なに？',
     stageUp: (n, names) => `岩盤${n}を突破しました！` + (names.length ? `\n新しく：${names.join('・')}` : ''), stagePop: n => `岩盤${n}突破`, hStage: n => `岩盤${n}を突破`,
     greetT: 'ごあいさつ',
     greet: '「ほりほり工場」で遊んでくれて、ありがとうございます！　作者のキノメノです。\nこれは、地面を掘って、運んで、加工して、売る。そんな小さな工場を、少しずつ大きくしていくゲームです。ドリル1台と小さな事務所から始まります。\n最初は、レンガ作りと、トラック・フォークリフトの強化を目指してみてください。会社レベルを1にすると5mの岩盤を破れて、新しい資源が出てきます。\nまだ育てている途中のゲームです。ゆっくり、深くまで掘っていってもらえたらうれしいです。',
@@ -832,7 +832,7 @@ const TXT_ADD = {
     adm: { diary: 'せいさく にっし', liveOn: 'じどう プレイ（みる）', liveOff: 'じどう プレイ（みる）おわり', liveOnMsg: 'じどう プレイちゅう', liveTag: 'じどう プレイちゅう' },
     giftMsg: v => `しゃちょう、おかねが なくなりそうです。\nかいちょうから プレゼントが とどきました！\nおかね +${v}（かえさなくて いい おかねです）`, obs: { goTo: n => `${n}に むかっています`, work: n => `${n}で さぎょう ちゅう`, rest: 'きゅうけい しています', toRest: 'きゅうけいしょへ むかっています', vend: 'じはんきで ひとやすみ', idle: 'たいき ちゅう', office: 'じむしょに います', bus: 'バスで きょうしゅうじょへ', truck: 'トラックで しゅっか ちゅう', truckWait: 'トラックで しゅっぱつ まち', fork: 'フォークリフトを うんてん ちゅう', hp: p => `たいりょく ${p}%`,
       say: { tired: ['つかれてきた', 'ちょっと やすみたい', 'ふう…'], far: ['とおい…', 'まだ つかない', 'けっこう あるくな'], lift: ['かいてき', 'らくちん', 'エレベーター さいこう'], thirsty: ['のど かわいたな', 'なにか のみたい'], work: ['どんどん やろう', 'いい ちょうし', 'もう ひとがんばり', 'しゅうちゅう、しゅうちゅう'], any: ['きょうも いい てんき（ちかだけど）', 'おひる なに にしよう', 'がんばるぞ', 'ふんふーん', 'しゃちょう、みてるかな', 'この しごと、けっこう すき', 'こしが…', 'よし'] } },
-    titleHi: 'ハロー', giftHist: 'かいちょうから プレゼント 1000', bossOut: ['ちょっと でかけてくる', 'しようで でかける', 'はいしゃに いく', 'ちょっと そこまで', 'かいごうに いく', 'かいけいしに そうだん', 'ぎんこうに いく', 'あとは まかせた', 'いってきます', 'そうたい します', 'えいぎょうに いくよ', 'かいぎに いく', 'しょうこうかいに かおだす', 'のみかい', 'せったいに いく', 'ああ いそがしい'], coUpBub: 'レベルアップ できるよ', soonName: '？？？', soonLv: n => `レベル${n}で つかえる`, bossFindT: 'しゃちょうの いばしょ', bossFindB: 'さがす', bossInOff: 'しゃちょうは じむしょに います', bossInTruck: 'しゃちょうは トラックで しゅっか ちゅうです', bossInFork: 'しゃちょうは フォークリフトに のっています', bossCalled: 'しゃちょうを じむしょの まえに よびました', bossCallT: 'じむしょの まえに よぶ（げんばに でます）', bossCallB: 'よぶ', bossWhat: 'なに？',
+    jamSold: (n, v) => `コンベアに たまりすぎていた しげん ${n}こを、まとめて うりました（+${v}）`, dayNow: (y, m, d) => `${y}ねん ${m}がつ ${d}にち（きゅうりょうびは つきの おわり）`, titleHi: 'ハロー', giftHist: 'かいちょうから プレゼント 1000', bossOut: ['しゅっか してくる', 'ひとっぱしり いってくる', 'あんぜん うんてんで', 'おとくいさんに とどけてくる', 'いってきます', 'あとは まかせた', 'みち、こんでないかな', 'かえりに おちゃでも かうか', 'きょうも まんさいだ', 'うでが なる', 'しゃちょう みずから はいたつだ', 'ちょっと そこまで'], coUpBub: 'レベルアップ できるよ', soonName: '？？？', soonLv: n => `レベル${n}で つかえる`, bossFindT: 'しゃちょうの いばしょ', bossFindB: 'さがす', bossInOff: 'しゃちょうは じむしょに います', bossInTruck: 'しゃちょうは トラックで しゅっか ちゅうです', bossInFork: 'しゃちょうは フォークリフトに のっています', bossCalled: 'しゃちょうを じむしょの まえに よびました', bossCallT: 'じむしょの まえに よぶ（げんばに でます）', bossCallB: 'よぶ', bossWhat: 'なに？',
     stageUp: (n, names) => `がんばん${n}を とっぱ しました！` + (names.length ? `\nあたらしく：${names.join('・')}` : ''), stagePop: n => `がんばん${n} とっぱ`, hStage: n => `がんばん${n}を とっぱ`,
     greetT: 'ごあいさつ',
     greet: '「ほりほりこうじょう」で あそんでくれて、ありがとう ございます！　つくった キノメノです。\nじめんを ほって、はこんで、つくって、うる。ちいさな こうじょうを すこしずつ おおきく していく ゲームです。\nさいしょは、レンガづくりと、トラック・フォークリフトを つよく することを めざしてみてね。かいしゃ レベルを 2に すると 5mの がんばんを われて、あたらしい しげんが でてきます。\nまだ そだてている とちゅうの ゲームです。ゆっくり、ふかくまで ほってみてください。',
@@ -954,7 +954,7 @@ const TXT_ADD = {
       failRow: (t, st, d, c) => `- at ${t}, stage ${st}, ${d}m: ${c}`, diary: 'Dev diary', liveOn: 'Auto play (watch)', liveOff: 'Stop auto play (watch)', liveOnMsg: 'Auto play: the AI decides every 3 seconds', liveTag: 'Auto play' },
     giftMsg: v => `Boss, we are almost out of money.\nA present from the chairman has arrived!\nMoney +${v} (no need to pay it back)`, obs: { goTo: n => `Heading to the ${n}`, work: n => `Working at the ${n}`, rest: 'Resting', toRest: 'Going to rest', vend: 'Break at the vending machine', idle: 'Waiting', office: 'In the office', bus: 'On the bus to driving school', truck: 'Out delivering in a truck', truckWait: 'Waiting in the truck', fork: 'Driving a forklift', hp: p => `Stamina ${p}%`,
       say: { tired: ['Getting tired', 'Could use a break', 'Phew...'], far: ['So far...', 'Not there yet', 'Long walk'], lift: ['Comfy', 'Easy ride', 'Love this elevator'], thirsty: ['Thirsty', 'I want a drink'], work: ["Let's keep going", 'Going well', 'One more push', 'Focus, focus'], any: ['Nice weather today (underground)', "What's for lunch", "Let's do this", 'Hmm hmm hmm', 'Is the boss watching?', 'I kind of like this job', 'My back...', 'Right'] } },
-    titleHi: 'Hello', giftHist: 'Present from the chairman: 1000', bossOut: ['Heading out for a bit', 'Personal errand', 'Off to the dentist', 'Just down the road', 'Off to a meeting', 'Seeing the accountant', 'Off to the bank', 'I leave it to you', 'See you later', 'Leaving early today', 'Off to sell', 'Meeting time', 'Dropping by the chamber of commerce', 'Drinks tonight', 'Client dinner', 'So busy, so busy'], coUpBub: 'Level up ready', soonName: '???', soonLv: n => `Unlocks at Lv ${n}`, bossFindT: 'Where is the boss', bossFindB: 'Find', bossInOff: 'The boss is in the office', bossInTruck: 'The boss is out delivering in the truck', bossInFork: 'The boss is driving a forklift', bossCalled: 'Called the boss back to the office', bossCallT: 'Call to the office (goes to work)', bossCallB: 'Call', bossWhat: 'Yes?',
+    jamSold: (n, v) => `Sold ${n} items that had piled up on conveyors (+${v})`, dayNow: (y, m, d) => `Year ${y}, month ${m}, day ${d} (payday at month end)`, titleHi: 'Hello', giftHist: 'Present from the chairman: 1000', bossOut: ['Off to deliver', 'Quick run, back soon', 'Drive safe', 'Taking this to a client', 'See you later', 'I leave it to you', 'Hope the road is clear', 'Maybe a drink on the way back', 'Full load again', 'Time to drive', 'The boss delivers in person', 'Just down the road'], coUpBub: 'Level up ready', soonName: '???', soonLv: n => `Unlocks at Lv ${n}`, bossFindT: 'Where is the boss', bossFindB: 'Find', bossInOff: 'The boss is in the office', bossInTruck: 'The boss is out delivering in the truck', bossInFork: 'The boss is driving a forklift', bossCalled: 'Called the boss back to the office', bossCallT: 'Call to the office (goes to work)', bossCallB: 'Call', bossWhat: 'Yes?',
     stageUp: (n, names) => `Broke through bedrock ${n}!` + (names.length ? `\nNew: ${names.join(', ')}` : ''), stagePop: n => `Bedrock ${n} cleared`, hStage: n => `Broke through bedrock ${n}`,
     greetT: 'Welcome',
     greet: 'Thank you for playing Dig Factory! I am Kinomeno, the maker.\nDig the ground, carry, process and sell: grow a tiny factory, little by little. You start with one drill and a small office.\nFirst, try making bricks and upgrading the truck and forklift. Raise the company to level 2 to break the bedrock at 5m and find new resources.\nThe game is still growing. I hope you enjoy digging deep, at your own pace.',
@@ -1102,6 +1102,8 @@ const sk = id => (S.skills[id] || 0);
 const lvCap = g => (g === 'belt' ? BELT_CAP.length - 1 : LV[g].cap);   // レベルの上限
 const BELT_CAP = [1, 2, 5, 10, 60];   // v2.34：最大レベルは60（100だと詰まりの悩みが無くなる）   // v0.98：最大レベルも100まで（無制限はやめる）   // コンベア1マスに同時に乗る数（レベルごと。最大レベルは無制限）
 const beltCap = s => BELT_CAP[Math.min(s.lv || 0, BELT_CAP.length - 1)];
+const beltHard = s => 400;   /* v2.54：1マスにこれ以上は入れない数（レベルに関係なく400。渋滞の見た目は残し、ループで何千個もたまって重くなるのだけ止める。キノメノ） */
+const beltFull = (c, r) => { const t = S.st.get(key(c, r)); return !!t && isBelt(t) && (beltN.get(key(c, r)) || 0) >= beltHard(t); };
 // 時間の速さ：最初は×1だけ。スキルで増える（管理メニューの×16はテスト用）
 function speeds() { const a = autoLive ? [1, 2, 4, 8] : [1, 1.5, 2, 2.5].slice(0, 1 + sk('speed')); if (S.adminFast || autoLive) a.push(16); return a; }   // v1.01：研究で手に入る速さは2.5倍まで（自動プレイを見る間は16倍まで）
 const drainMul = () => [1, 0.75, 0.5][sk('welfare')];                         // 福利厚生：疲れにくい
@@ -1295,7 +1297,18 @@ function resetCaches() {
   litKey = ''; lampVer++; boardCache = { sig: '', set: new Set() }; pipeVer++; pnCache = { sig: '', nets: [], at: new Map(), wells: new Map() };
   netCache = { ver: -1, info: new Map() }; pathCache.ver = -1; digCache.ver = -1;
   if (S && S.st) { const n = fixDrillGaps(); if (n) setTimeout(() => say(tx().convFixed(n), 6000, 'good'), 1500); }
+  if (S && S.items && S.items.length > 2000) trimJams();
   if (S && S.money < -1000) S.money = BAL.awayCushion;   /* v2.52：前の版の留守中の見積もりでマイナスになった資金は、+5,000 から（0からは気の毒） */
+}
+function trimJams() {   /* v2.54：前の版で、ループになったコンベアに何千個もたまったセーブ：上限を超えた分をまとめて売る（重さの原因） */
+  const per = new Map();
+  for (const it of S.items) { const k = key(Math.floor(it.x), Math.floor(it.y)); (per.get(k) || per.set(k, []).get(k)).push(it); }
+  let n = 0, v = 0; const drop = new Set();
+  for (const [k, list] of per) { const t = S.st.get(k), cap = t && isBelt(t) ? beltHard(t) : 60; if (list.length <= cap) continue; for (const it of list.slice(cap)) { drop.add(it); n++; v += itemVal(it); } }
+  if (!n) return;
+  S.items = S.items.filter(it => !drop.has(it)); v = Math.round(v);
+  S.money += v; S.stats.saleTotal += v; addHist(tx().jamSold(fmt(n), fmt(v)));
+  setTimeout(() => say(tx().jamSold(fmt(n), fmt(v)), 8000, 'good'), 2000);
 }
 function fixDrillGaps() {   /* v2.52：前の版で、お金が足りずにコンベアが途切れたドリル（真上に、掘った空きマスが続いてからコンベア）を、無料の上向きコンベアでつなぎ直す */
   if (!S.opts || !S.opts.autoConv) return 0;
@@ -1397,7 +1410,7 @@ function isSolid(c, r) {
 function canPut(c, r) {
   if (!inB(c, r) || blk(c, r) !== null) return false;
   const s = S.st.get(key(c, r));
-  return !s || isBelt(s);
+  return !s || (isBelt(s) && !beltFull(c, r));   /* v2.54：あふれたコンベアには出さない（機械は出口が詰まって待つ） */
 }
 
 // ---- 会社の履歴（お知らせ・節目を年月つきで） ----
@@ -1548,9 +1561,11 @@ function workFactor(s) {
 }
 // v2.23：説明板のまわり1マスにある設備（機械・コンベアなど）。飾りか設備が変わった時だけ作り直す
 let boardCache = { sig: '', set: new Set() };
+let boardStep = { t: -1, bk: [] };
 function boardMul(st) {
   const D = S.decos; if (!D) return 1;
-  const bk = Object.keys(D).filter(k => D[k] === 'dc_board');
+  if (boardStep.t !== S.time || boardStep.d !== D) boardStep = { t: S.time, d: D, bk: Object.keys(D).filter(k => D[k] === 'dc_board') };   /* v2.54：飾りの並べ直しは、計算の1刻みに1回だけ（前は資源1個ごとで重かった） */
+  const bk = boardStep.bk;
   if (!bk.length) return 1;
   const sig = bk.join(',') + '|' + S.stVer;
   if (boardCache.sig !== sig) {
@@ -2810,7 +2825,8 @@ function updateItems(dt) {
       if (accepts(m, it)) { absorb(m, it); (it.rm = true); continue; }
       if (thruIn(nc, nr) < THRU_MAX_()) { thruAdd(nc, nr); it.thru = true; it.x = nx; it.y = ny; continue; }   // 対応外：機械の中をとてもゆっくり通り抜ける（混んでいたら手前で待つ）
     }
-    else if (inB(nc, nr) && blk(nc, nr) === null && (nr < SKY || isBelt(S.st.get(key(nc, nr))))) {
+    else if (inB(nc, nr) && blk(nc, nr) === null && (nr < SKY || (isBelt(S.st.get(key(nc, nr))) && !beltFull(nc, nr)))) {
+      if (nr >= SKY) { const nk = key(nc, nr); beltN.set(nk, (beltN.get(nk) || 0) + 1); }   /* 数え直しまでの間も、入った分を足しておく */
       it.x = nx; it.y = ny; continue;
     }
     const edge = 0.42 - Math.abs(it.ox) * 0.4;
@@ -3528,7 +3544,7 @@ async function catchUp(sec) {
   const m0 = S.money, s0 = S.stats.saleTotal, c0 = S.stats.costTotal, r0 = performance.now(), dpt = () => S.stats.deptCost || 0;
   const hm = (S.stats.months || []).slice(-3); let cushion = false;   /* v2.52：中断前に実際に遊んだ直近3か月（見積もりの基準） */
   // 本当に計算する時間（ゲームの秒）：2分以下の放置は全部。それより長い時は放置の2%（最小2分・最大5分）
-  const exact = window.__awayExactForce || (sec <= BAL.awayExact ? sec : clamp(sec * BAL.awayRatio, BAL.awayExact, BAL.awayMax));
+  let exact = window.__awayExactForce || (sec <= BAL.awayExact ? sec : clamp(sec * BAL.awayRatio, BAL.awayExact, BAL.awayMax));
   let done = 0, half = null; simStep = BAL.awayStep;
   while (done < exact) {
     const t0 = performance.now();
@@ -3536,6 +3552,7 @@ async function catchUp(sec) {
       const st = Math.min(20, exact - done); sim(st); done += st;
       if (!half && done >= exact / 2) half = { t: done, m: S.money, s: S.stats.saleTotal, c: S.stats.costTotal, d: dpt() };   // 後ろ半分の始まり
     }
+    if (!window.__awayExactForce && sec > BAL.awayExact && done >= 60 && done < exact && performance.now() - r0 > 6000) { exact = done; half = half && half.t < done ? half : null; }   /* v2.54：大きな工場（iPhoneなど）では、きちんと計算する部分を実際の6秒までに（残りは直近の月の売上で見積もる） */
     $('awayBar').style.width = (sec > exact ? 85 * done / exact : 100 * done / sec) + '%';   /* v2.52：見積もりがある時は、きちんと計算する部分を85%までに広げて見せる（前は2〜5%で止まって、いきなり100%） */
     const el = (performance.now() - r0) / 1000;
     if (el > 0.6 && done < exact) $('awayEta').textContent = T.awayEta(Math.max(1, Math.ceil(el / done * (exact - done))));   // 完了まで あと約○秒
@@ -5814,6 +5831,7 @@ for (const c of [$('mapCv')]) {
   c.addEventListener('pointerup', () => { on = false; });
   c.addEventListener('pointercancel', () => { on = false; });
 }
+for (const id of ['date', 'monthBar']) $(id).addEventListener('click', () => { if (!S || inTitle) return; const m = Math.floor(S.time / TUNE.month), d = Math.floor((S.time % TUNE.month) / TUNE.month * 30) + 1; say(tx().dayNow(Math.floor(m / 12) + 1, m % 12 + 1, d), 2500); });   /* v2.54：今日は何日か（1か月30日） */
 $('homeBtn').addEventListener('click', () => { followObj = null; followWait = null; jumpTo({ c: OFFICE_C, r: YARD_R }); });   /* v2.54：地上に戻る */
 $('mapBtn').addEventListener('click', () => { const el = $('mapPanel'); el.hidden = !el.hidden; if (!el.hidden) renderMap(); updateUI(); });
 makeDraggable($('mapPanel'));

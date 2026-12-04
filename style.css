@@ -888,3 +888,4 @@ body.tutFrame #unlockCard { top: calc(var(--tfh) + 10px) !important; transform: 
 #monthBar { display: inline-block; position: relative; width: 3px; height: .8em; margin-left: 4px; vertical-align: -1px; background: rgba(0,0,0,.12); border-radius: 1px; overflow: hidden; flex: none; }
 #monthBar i { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: currentColor; opacity: .55; }
 #popTrucks .tsell { margin-left: auto; }   /* v2.54：車ごとの「売る」 */
+#hdr #date, #monthBar { cursor: pointer; }   /* v2.54：押すと今日の日付 */
