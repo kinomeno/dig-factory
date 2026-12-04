@@ -361,7 +361,7 @@ const TXT = {
       ['石油と温泉', '岩盤3より深い所では、掘り抜くと温泉が湧くことがあります（岩盤4より深いと石油も）。湧き口はパイプラインでつなぎ、地下1段目まで届くと地上のタンクにたまります。\n地上には温泉（お客さんが車で来る）・発電所（地熱か石油で売電）・製油所（石油から燃料）を建てられます。地上の施設は作業員がいないととても遅くなります。土地が足りなければ「施設」の「土地を買う」で広げられます。'],
     ],
     stageUp: (n, names) => `岩盤レベル${n}突破。` + (names.length ? `${names.join('と')}が可能になりました。` : ''), stagePop: n => `岩盤レベル${n}突破`,
-    nextRock: '次の岩盤を突破すると研究できます',
+    nextRock: 'まだ研究できません（条件がそろうと出ます）', nextCo: n => `会社レベル${n}で研究できます`,
     hStart: '創業（社長ひとり・ドリル1台）', hOffice: n => `事務所をレベル${n}に`, hStage: n => `岩盤レベル${n}を突破`, hMoney: v => `資金が${fmt(v)}を超えた`,
     tCont: 'つづきから', tNew: 'はじめから', confirmNew: 'はじめからにしますか？（今の遊びかけは消えます）', confirmTitle: 'タイトルにもどりますか？（自動でセーブします）',
     dur: (h, m) => (h ? `${h}時間` : '') + `${m}分`, awayCalc: t => `おかえりなさい。留守の間（${t}）の工場を計算しています…`, awayEta: n => `完了まで あと約${n}秒`,
@@ -499,7 +499,7 @@ const TXT = {
       ['せきゆと おんせん', 'がんばん3より ふかい ところでは、ほりぬくと おんせんが わくことが あります（がんばん4より ふかいと せきゆも）。わきぐちから パイプを、つかう しせつの まっした（ちか1だんめ）まで つなぐと、しせつに ながれます。パイプは ほってある ますなら、コンベアや きかいの うえにも おけます。1ぽんの くだには、おゆか せきゆの どちらかだけ。\nちじょうには おんせん・はつでんしょ・せいゆじょを たてられます。さぎょういんが いないと とても おそく なります。とちが たりなければ「しせつ」の「とちを かう」で ひろげられます。'],
     ],
     stageUp: (n, names) => `がんばん レベル${n} とっぱ。` + (names.length ? `${names.join('と')}が できるように なりました。` : ''), stagePop: n => `がんばん レベル${n} とっぱ`,
-    nextRock: 'つぎの がんばんを とっぱすると けんきゅう できます',
+    nextRock: 'まだ けんきゅう できません（じょうけんが そろうと でます）', nextCo: n => `かいしゃレベル${n}で けんきゅう できます`,
     hStart: 'かいしゃを はじめた（しゃちょう ひとり・ドリル1だい）', hOffice: n => `じむしょを レベル${n}に`, hStage: n => `がんばん レベル${n}を とっぱ`, hMoney: v => `おかねが ${fmt(v)}を こえた`,
     tCont: 'つづきから', tNew: 'はじめから', confirmNew: 'はじめから に しますか？（いまの あそびかけは きえます）', confirmTitle: 'タイトルに もどりますか？（じどうで セーブします）',
     dur: (h, m) => (h ? `${h}じかん` : '') + `${m}ふん`, awayCalc: t => `おかえりなさい。るすの あいだ（${t}）の こうじょうを けいさん しています…`, awayEta: n => `おわるまで あと やく${n}びょう`,
@@ -630,7 +630,7 @@ const TXT = {
       ['Oil & hot springs', 'Below bedrock 3, digging out a cell may reveal a hot spring (oil below bedrock 4). Connect the source with pipes up to the first underground row to fill the surface tank.\nOn the surface you can build a Hot spring (guests arrive by car), a Power plant (geothermal or oil) and a Refinery (oil to fuel). Surface facilities are very slow without a worker. Need room? Facilities → Buy land.'],
     ],
     stageUp: (n, names) => `Broke through bedrock level ${n}.` + (names.length ? ` Now available: ${names.join(', ')}.` : ''), stagePop: n => `Bedrock ${n} cleared`,
-    nextRock: 'Break through the next bedrock to research',
+    nextRock: 'Not available yet (appears when its conditions are met)', nextCo: n => `Available at company level ${n}`,
     hStart: 'Company founded (just the boss, one drill)', hOffice: n => `Office upgraded to level ${n}`, hStage: n => `Broke through bedrock level ${n}`, hMoney: v => `Money passed ${fmt(v)}`,
     tCont: 'Continue', tNew: 'New game', confirmNew: 'Start a new game? (your current game will be lost)', confirmTitle: 'Back to the title? (the game is saved automatically)',
     dur: (h, m) => (h ? `${h}h ` : '') + `${m}m`, awayCalc: t => `Welcome back. Working out your factory while you were away (${t})…`, awayEta: n => `About ${n}s left`,
@@ -1901,7 +1901,22 @@ const PBIT = { up: 1, right: 2, down: 4, left: 8 };
 const dName = (dx, dy) => (dx === 1 ? 'right' : dx === -1 ? 'left' : dy === 1 ? 'down' : 'up');
 const pHas = (k, d) => { const o = pipeAt(k); return !!o && (o.l === undefined || !!(o.l & PBIT[d])); };
 const pConn = (k, nk, d) => pHas(k, d) && (!pipeAt(nk) || pHas(nk, OPP[d]));   // 湧き口へは、パイプの側の印だけ
-let pipeLastK = null, pipeLastT = 0;   // 続けて置いた1つ前のパイプ（タップで1つずつ置く人も、線の順につながる）
+let pipeLastK = null, pipeLastT = 0;
+let pipeSides = 0;   /* v2.58：パイプの引く向き（0＝オート：引いた線の順。上1右2下4左8を選ぶと、置いたパイプはその向きにつなぐ） */
+function pipeSetSides(k, bits, fresh) {   // パイプ k を、選んだ向きだけにつなぎ直す（隣のパイプ・湧き口ともつなぐ。混ざる向きは外す）
+  const o = pipeAt(k); if (!o || o.x) return;
+  if (!fresh) { pipeUnlinkAround(k); o.l = 0; } pipeVer++;   // fresh：新しく置いた時（口を向けていた隣とは、先につないである）
+  const c = cOf(k), r = rOf(k);
+  for (const [dx, dy] of NB) {
+    const d = dName(dx, dy); if (!(bits & PBIT[d])) continue;
+    const nk = key(c + dx, r + dy), w = inB(c + dx, r + dy) && S.st.get(nk);
+    if (inB(c + dx, r + dy) && (pipeAt(nk) || (w && w.type === 'well'))) pipeLink(k, nk); else { o.l |= PBIT[d]; pipeVer++; }
+  }
+}
+function pipeLinkCross(k) {   // 隣の交差と、こちらへ口を向けている隣のパイプへつなぐ（交差は、はじめから縦も横も通っている）
+  const c = cOf(k), r = rOf(k);
+  for (const [dx, dy] of NB) { const nk = key(c + dx, r + dy), o = inB(c + dx, r + dy) && pipeAt(nk); if (o && (o.x || (o.l !== undefined && (o.l & PBIT[OPP[dName(dx, dy)]])))) pipeLink(k, nk); }
+}   // 続けて置いた1つ前のパイプ（タップで1つずつ置く人も、線の順につながる）
 function pipeLink(a, b) {   // 隣り合う a→b をつなぐ（パイプか湧き口）。混ざるなら、つながず知らせる
   const dc = cOf(b) - cOf(a), dr = rOf(b) - rOf(a); if (Math.abs(dc) + Math.abs(dr) !== 1) return false;
   const pa = pipeAt(a), pb = pipeAt(b), wa = S.st.get(a), wb = S.st.get(b);
@@ -2911,8 +2926,10 @@ function updateDrills(dt) {
     drillHit(k, s);
   }
 }
+const drillBeltOn = (s, r) => !!(S.opts.autoConv && r >= SKY && !s.off);   /* v2.58：ドリルのマスに薄いコンベア（自動コンベアがオンの時。物はこのコンベアに乗って後ろへ） */
+const drillBack = (s, r) => (drillBeltOn(s, r) && s.came ? OPP[s.came] : OPP[s.dir]);   // 掘った物が出ていく向き（向きを変えたドリルは、入ってきた側＝コンベアの出口へ）
 function drillOutFull(k, s) {   /* v2.55：出口（後ろ）がいっぱいか。いっぱいの間は「止まっている」のままにして、作業員は暇として離れる */
-  const c = cOf(k), r = rOf(k), [bx, by] = DIRS[OPP[s.dir]];
+  const c = cOf(k), r = rOf(k), [bx, by] = DIRS[drillBack(s, r)];
   return beltFull(c + bx, r + by) || (beltN.get(key(c, r)) || 0) >= beltHard();
 }
 function drillFrontOk(k, s) {   // 前を掘れる・前へ進める（drillHit と同じ決まり）
@@ -3034,7 +3051,7 @@ function feverTick(dt) {
   }
 }
 function emitOre(c, r, s, kind) {
-  const [bx, by] = DIRS[OPP[s.dir]];
+  const [bx, by] = DIRS[drillBack(s, r)], belt = drillBeltOn(s, r);
   const bc = c + bx, br = r + by;
   const m = machineAt(bc, br);
   if (m && accepts(m, { k: kind })) { absorb(m, { k: kind }); return; }
@@ -3044,6 +3061,10 @@ function emitOre(c, r, s, kind) {
     // v1.89：見た目だけ、出た直後は「今のドリルの後ろの穴」（掘り進んで前へずれている）から半分顔を出し、押し出されて出てくる
     const [ox, oy] = drillShift(key(c, r), s), pu = drillPunch(s), [fx, fy] = DIRS[s.dir];
     it.pop = { x: c + 0.5 + ox + fx * pu + bx * 0.5 + (it.x - (c + 0.5 + bx * 0.56)), y: r + 0.5 + oy + fy * pu + by * 0.5 + (it.y - (r + 0.5 + by * 0.56)), t0: S.time };
+    if (belt) {   /* v2.58：ドリルの後ろの穴から出て、ドリルのマスの薄いコンベアに乗って（曲がる所は真ん中で曲がって）後ろのマスへ。速さはコンベアと同じ */
+      const hx = c + 0.5 + ox - fx * 0.5, hy = r + 0.5 + oy - fy * 0.5, mx = c + 0.5, my = r + 0.5, L = Math.hypot(mx - hx, my - hy) + Math.hypot(it.x - mx, it.y - my);
+      it.pop = { x: hx, y: hy, mx, my, t0: S.time, d: clamp(L / (valOf({ type: 'conv', lv: 0 }) * TUNE.belt * it.spd), 0.2, 1.6) };
+    }
   }
   else spawnItem(kind, c + 0.5, r + 0.5, c, r);
 }
@@ -3663,7 +3684,7 @@ async function catchUp(sec) {
     { const w0 = parseFloat($('awayBar').style.width) || 85; for (let i = 1; i <= 8; i++) { $('awayBar').style.width = (w0 + (100 - w0) * i / 8) + '%'; await new Promise(r => setTimeout(r, 30)); } }   /* v2.52：最後も一瞬で埋めず、少しかけて伸ばす */
     $('awayBar').style.width = '100%';
   }
-  $('awayBar').parentNode.classList.add('done');   /* v2.58：できたら、バーの色が液体のように青へ変わって、細くなって消える */
+  $('awayBar').parentNode.classList.add('done');   /* v2.58：できたら、バーの色が液体のように青へ変わる（消さない） */
   simStep = SUB_SEC; S.pops = []; catchBusy = false; box.classList.remove('calc'); $('awayEta').textContent = ''; last = performance.now();
   $('awayMsg').textContent = T.awayDone(fmtDur(sec), S.stats.saleTotal - s0, S.money - m0) + (cushion ? String.fromCharCode(10) + T.awayCushion(fmt(BAL.awayCushion)) : '');
   $('awayOk').hidden = false;
@@ -4170,18 +4191,22 @@ function apply(c, r, dragging) {
     if (r < SKY) return;
     if (!canPlaceAt(c, r)) { if (!dragging) say(blk(c, r) ? tx().pipeDug : tx().cantPlace); return; }
     const cross = tool === 'pipex', old = pipeAt(k);
-    if (old && !!old.x === cross) return;
+    if (old && !!old.x === cross) { if (!cross && pipeSides && !dragging) pipeSetSides(k, pipeSides); return; }   /* v2.58：向きを選んでいる時は、押したパイプの向きを付け直す（お金はかからない） */
     if (dragging && old) return;
     const cost = COST[tool];
     if (S.money < cost) { if (!dragging) say(tx().noMoney); return; }
-    S.pipes[k] = Object.assign(cross ? { x: 1 } : {}, old ? (old.l === undefined ? {} : { l: old.l }) : { l: 0 }); pipeVer++;
-    if (!old && !dragging) {   /* v2.58：タップで置いた時：続けて置いた隣のパイプへ。無ければ、隣の湧き口が1つだけならそこへ */
+    const nbL = NB.map(([dx, dy]) => { const o2 = inB(c + dx, r + dy) && pipeAt(key(c + dx, r + dy)); return o2 ? [o2, o2.l] : null; });   // 混ざって取りやめる時に戻す
+    S.pipes[k] = Object.assign(cross ? { x: 1 } : {}, cross ? { l: 15 } : old ? (old.l === undefined ? {} : { l: old.l }) : { l: 0 }); pipeVer++;
+    if (cross) { const c1 = cOf(k), r1 = rOf(k); for (const [dx, dy] of NB) { const nk = key(c1 + dx, r1 + dy), o2 = inB(c1 + dx, r1 + dy) && pipeAt(nk); if (o2 && o2.l !== undefined) o2.l |= PBIT[OPP[dName(dx, dy)]]; } pipeVer++; }   /* v2.58：交差は、はじめから縦も横も通した形で置く（隣のパイプとも、4方向ともつながる） */
+    else if (pipeSides) { if (!old) pipeLinkCross(k); pipeSetSides(k, pipeSides, !old); }
+    else if (!old) pipeLinkCross(k);
+    if (!old && !dragging && !cross && !pipeSides) {   /* v2.58：タップで置いた時：続けて置いた隣のパイプへ。無ければ、隣の湧き口が1つだけならそこへ */
       if (pipeLastK !== null && pipeAt(pipeLastK) && performance.now() - pipeLastT < 15000 && Math.abs(cOf(pipeLastK) - c) + Math.abs(rOf(pipeLastK) - r) === 1) pipeLink(pipeLastK, k);
       else { const ws = NB.map(([dx, dy]) => key(c + dx, r + dy)).filter(nk => inB(cOf(nk), rOf(nk)) && (S.st.get(nk) || {}).type === 'well'); if (ws.length === 1) pipeLink(ws[0], k); }
     }
     pipeLastK = k; pipeLastT = performance.now();
     const n = pipeNetAt(k);
-    if (n && n.mixed) { if (old) S.pipes[k] = old; else delete S.pipes[k]; pipeVer++; say(tx().pipeMix); return; }
+    if (n && n.mixed) { if (old) S.pipes[k] = old; else delete S.pipes[k]; for (const a of nbL) if (a) a[0].l = a[1]; pipeVer++; say(tx().pipeMix); return; }
     if (old) { const back = Math.floor(COST[old.x ? 'pipex' : 'pipe'] / 2); S.money += back; }
     spend(cost, c + 0.5, r + 0.3); return;
   }
@@ -5459,7 +5484,7 @@ function renderPanel(id) {
         const d = resDef(id);
         const title2 = id === 'sk:digLv' ? d.name + (d.lv ? T.digUpTo(d.lv - 1) : '') : d.max > 50 ? `${d.name}　Lv${d.lv}` : d.max > 1 ? `${d.name}　${d.lv}/${d.max}` : d.name;
         let btn;
-        if (d.done || !resAvail(id)) { btn = document.createElement('button'); btn.textContent = d.done ? T.got : T.nextRock; btn.disabled = true; }
+        if (d.done || !resAvail(id)) { btn = document.createElement('button'); btn.textContent = d.done ? T.got : coNeedOf(id) > coLv() ? T.nextCo(coNeedOf(id) - (S.co0 ? 0 : 1)) : T.nextRock; btn.disabled = true; }   /* v2.58：岩盤の条件はもう無い（キノメノ指摘）。会社レベルが足りなければそのレベルを出す */
         else if (id === 'sk:digLv' && !permitOk()) { btn = document.createElement('button'); btn.textContent = T.permitBtn(permitNeed()); btn.disabled = true; }
         else if (id === 'sk:drillAuto') { btn = costBtn(T.startResNow, undefined, () => { startResearch(id); renderPanel('skillPanel'); updateUI(); }); btn.dataset.tut = 'resAuto'; }
         else { btn = costBtn(`${T.startRes}（${d.months}${T.months}）`, d.cost, () => { startResearch(id); renderPanel('skillPanel'); updateUI(); }); if (S.researches.length >= labRooms() || S.researches.some(r => r.id === id)) btn.disabled = true; }
@@ -6341,8 +6366,13 @@ function draw() {
     if (lite && cnt.get(ck) > fpsCtl.cap) { over.set(ck, cnt.get(ck)); continue; }   // 山の絵にするマス
     if (n > fpsCtl.cap) { over.set(ck, n); continue; }
     if (it.pop) {   // v1.89：穴から押し出されて出てくる（0.35秒。ドリルの胴体に半分隠れたところから）
-      const p = (S.time - it.pop.t0) / 0.35;
+      const P = it.pop, p = (S.time - P.t0) / (P.d || 0.35);
       if (p >= 1 || p < 0) delete it.pop;
+      else if (P.mx !== undefined) {   // v2.58：ドリルのマスのコンベアの上を、同じ速さで（穴→真ん中→出口）
+        const a = Math.hypot(P.mx - P.x, P.my - P.y), b = Math.hypot(it.x - P.mx, it.y - P.my), d = p * (a + b);
+        const [px, py] = d < a ? [P.x + (P.mx - P.x) * d / (a || 1), P.y + (P.my - P.y) * d / (a || 1)] : [P.mx + (it.x - P.mx) * (d - a) / (b || 1), P.my + (it.y - P.my) * (d - a) / (b || 1)];
+        drawItemShape(it, px * cell, py * cell, 1); continue;
+      }
       else { const e = 1 - (1 - p) * (1 - p); drawItemShape(it, (it.pop.x + (it.x - it.pop.x) * e) * cell, (it.pop.y + (it.y - it.pop.y) * e) * cell, 1); continue; }
     }
     if (it.thru) ctx.globalAlpha = 0.45;   /* v2.54：受け入れの無い機械を通り抜け中（仕様と分かるように） */
@@ -6613,7 +6643,7 @@ const CURVE_FRAMES = [0, 1, 2, 3].map(f => {
 });
 // その向きのマスへ資源を送り込んでいるコンベアか
 const outDirs = n => (n.type === 'tee' ? [CCW[n.dir], CW[n.dir]] : n.type === 'tri' || n.type === 'sort2' ? [n.dir, CCW[n.dir], CW[n.dir]] : n.type === 'branch' ? [n.dir, n.side === 'left' ? CCW[n.dir] : CW[n.dir]]
-  : n.type === 'cross' ? [n.dir, CW[n.dir], OPP[n.dir], CCW[n.dir]] : n.type === 'drill' ? [OPP[n.dir]] : [n.dir]);   // その物から資源が出ていく向き
+  : n.type === 'cross' ? [n.dir, CW[n.dir], OPP[n.dir], CCW[n.dir]] : n.type === 'drill' ? [drillBack(n, SKY)] : [n.dir]);   // その物から資源が出ていく向き
 function feedsInto(nc, nr, c, r) {
   const n = inB(nc, nr) && S.st.get(key(nc, nr));
   if (!n || !(isBelt(n) || n.type === 'machine' || n.type === 'drill')) return false;
@@ -7194,7 +7224,8 @@ function drawGhost(x, y) {
   if (isDrillTool(tool)) { drawDrill(x, y, { dir: 'down', tid: tool }); return; }
   if (tool === 'lab') { drawLabAt(x / cp, true); return; }
   if (isFacTool(tool)) { ctx.imageSmoothingEnabled = false; ctx.drawImage(sprite(tool), x, y, cp, cp); return; }
-  if (tool === 'pipe' || tool === 'pipex') { drawPipeIcon(x, y, tool === 'pipex', true); return; }
+  if (tool === 'pipex') { drawPipeIcon(x, y, true, true); return; }
+  if (tool === 'pipe') { drawPipePlan(x, y); return; }   /* v2.58：置いたらどうつながるかを見せる（前はどこでも縦の絵だった） */
   if (tool === 'elev') { drawElev(x, y); return; }
   const gd = dir === 'auto' ? (tool === 'conv' ? autoDir(Math.round(x / cp), Math.round(y / cp)) : 'right') : dir;
   if (tool === 'machine') { drawMachine(x, y, { m: machSel, dir: gd, cur: null }); return; }
@@ -7508,6 +7539,11 @@ function drawPipes(out) {
       if (pipeAt(nk) && pConn(k, nk, dName(dx, dy))) { const da = net && net.dist.get(o.x ? k * 2 + (dx ? 0 : 1) : k * 2), db = net && net.dist.get(pNode(nk, dx)); segs.push([x0, y0, (nc + PIPE_O) * cell, (nr + PIPE_O) * cell, net, !!o.x && dx === 0, da !== undefined && db !== undefined && da < db ? -1 : 1]); }   // 施設に近い方へ流れる
       else if (w2 && w2.type === 'well' && pHas(k, dName(dx, dy))) segs.push([x0, y0, (nc + 0.5) * cell, (nr + 0.5) * cell, net, false, -1]);   // 湧き口から出てくる（v2.58：つないだ時だけ）
     }
+    if (!o.x && o.l) for (const [dx, dy] of NB) {   /* v2.58：向きを選んで置いた、まだ何もつながっていない口は、半マスだけ出しておく */
+      const d = dName(dx, dy), nc = c + dx, nr = r + dy, nk = key(nc, nr); if (!(o.l & PBIT[d]) || (dy === -1 && r === SKY && facAt(c))) continue;
+      const w3 = inB(nc, nr) && S.st.get(nk); if ((inB(nc, nr) && pipeAt(nk) && pConn(k, nk, d)) || (w3 && w3.type === 'well')) continue;
+      segs.push([x0, y0, x0 + dx * cell * 0.45, y0 + dy * cell * 0.45, pn.at.get(k * 2), false, 1]);
+    }
     for (const [dx, dy] of [[-1, 0], [0, -1]]) {   // 左・上にある湧き口
       const nc = c + dx, nr = r + dy, w2 = inB(nc, nr) && S.st.get(key(nc, nr));
       if (w2 && w2.type === 'well' && pHas(k, dName(dx, dy))) segs.push([x0, y0, (nc + 0.5) * cell, (nr + 0.5) * cell, pn.at.get(o.x ? k * 2 + (dx ? 0 : 1) : k * 2), false, -1]);
@@ -7535,12 +7571,43 @@ function drawPipes(out) {
   for (const ks of Object.keys(S.pipes)) {
     const k = +ks, c = cOf(k), r = rOf(k); if (out(c, r)) continue;
     const x0 = (c + PIPE_O) * cell, y0 = (r + PIPE_O) * cell;
-    if (S.pipes[ks].x) { ctx.fillStyle = THEME.pipe.line; ctx.fillRect(x0 - w * 0.9, y0 - w * 0.9, w * 1.8, w * 1.8); ctx.fillStyle = THEME.pipe.joint; ctx.fillRect(x0 - w * 0.7, y0 - w * 0.25, w * 1.4, w * 0.5); }
+    if (S.pipes[ks].x) {   /* v2.58：交差は、はじめから縦（下）と横（上）が通った形。横の管が縦の管をまたぐ（影の線で上下が分かる） */
+      const L = cell * 0.5, nv = pn.at.get(k * 2 + 1), nh = pn.at.get(k * 2);
+      ctx.fillStyle = THEME.pipe.line; ctx.fillRect(x0 - w / 2 - 1, y0 - L, w + 2, L * 2); ctx.fillStyle = THEME.pipe.body; ctx.fillRect(x0 - w / 2, y0 - L, w, L * 2);
+      if (nv && nv.kind && !nv.mixed) { ctx.fillStyle = THEME.pipe[nv.kind]; ctx.fillRect(x0 - w * 0.28, y0 - L, w * 0.56, L * 2); }
+      ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(x0 - w / 2 - 1, y0 - w / 2 - 3, w + 2, w + 6);   // 横の管の影
+      ctx.fillStyle = THEME.pipe.line; ctx.fillRect(x0 - L, y0 - w / 2 - 1, L * 2, w + 2); ctx.fillStyle = THEME.pipe.body; ctx.fillRect(x0 - L, y0 - w / 2, L * 2, w);
+      if (nh && nh.kind && !nh.mixed) { ctx.fillStyle = THEME.pipe[nh.kind]; ctx.fillRect(x0 - L, y0 - w * 0.28, L * 2, w * 0.56); }
+      ctx.fillStyle = THEME.pipe.joint; ctx.fillRect(x0 - w * 0.9, y0 - w / 2 - 1, w * 0.35, w + 2); ctx.fillRect(x0 + w * 0.55, y0 - w / 2 - 1, w * 0.35, w + 2);   // 横の管の継ぎ目（またいでいる印）
+    }
     else { ctx.fillStyle = THEME.pipe.line; ctx.fillRect(x0 - w * 0.65, y0 - w * 0.65, w * 1.3, w * 1.3); ctx.fillStyle = THEME.pipe.joint; ctx.fillRect(x0 - w * 0.45, y0 - w * 0.45, w * 0.9, w * 0.9); }
   }
   ctx.restore();
 }
 // メニュー・置く前の絵：パイプ（交差）の小さな絵
+function pipePlanBits(c, r) {   // このマスにパイプを置いた（押した）時に、つながる向き（上1右2下4左8）
+  const k = key(c, r), o = pipeAt(k);
+  if (o && o.x) return 15;
+  if (o) { if (pipeSides) return pipeSides; let b = 0; for (const [dx, dy] of NB) if (pHas(k, dName(dx, dy))) b |= PBIT[dName(dx, dy)]; return b; }
+  let b = pipeSides;
+  for (const [dx, dy] of NB) { const d = dName(dx, dy), nk = key(c + dx, r + dy), o2 = inB(c + dx, r + dy) && pipeAt(nk); if (o2 && (o2.x || (o2.l !== undefined && (o2.l & PBIT[OPP[d]])))) b |= PBIT[d]; }
+  if (!pipeSides) {
+    if (pipeLastK !== null && pipeAt(pipeLastK) && performance.now() - pipeLastT < 15000 && Math.abs(cOf(pipeLastK) - c) + Math.abs(rOf(pipeLastK) - r) === 1) b |= PBIT[dName(cOf(pipeLastK) - c, rOf(pipeLastK) - r)];
+    else { const ws = NB.filter(([dx, dy]) => inB(c + dx, r + dy) && (S.st.get(key(c + dx, r + dy)) || {}).type === 'well'); if (ws.length === 1) b |= PBIT[dName(ws[0][0], ws[0][1])]; }
+  }
+  return b;
+}
+function drawPipePlan(x, y) {   // 置く前の絵：つながる向きへ管（隣に管・湧き口があればそこまで、無ければ半マス）
+  const cell = cp, c = Math.round(x / cell), r = Math.round(y / cell), b = inB(c, r) ? pipePlanBits(c, r) : 0, w = Math.max(3, cell * 0.14), x0 = x + cell * PIPE_O, y0 = y + cell * PIPE_O;
+  ctx.save(); ctx.globalAlpha = 0.7; ctx.lineCap = 'butt';
+  for (const [dx, dy] of NB) {
+    if (!(b & PBIT[dName(dx, dy)])) continue;
+    const nk = key(c + dx, r + dy), w2 = inB(c + dx, r + dy) && S.st.get(nk), far = inB(c + dx, r + dy) && (pipeAt(nk) || (w2 && w2.type === 'well')), L = far ? cell : cell * 0.45;
+    for (const [col, wd] of [[THEME.pipe.line, w + 2], [THEME.pipe.body, w]]) { ctx.strokeStyle = col; ctx.lineWidth = wd; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0 + dx * L, y0 + dy * L); ctx.stroke(); }
+  }
+  ctx.fillStyle = THEME.pipe.line; ctx.fillRect(x0 - w * 0.65, y0 - w * 0.65, w * 1.3, w * 1.3); ctx.fillStyle = THEME.pipe.joint; ctx.fillRect(x0 - w * 0.45, y0 - w * 0.45, w * 0.9, w * 0.9);
+  ctx.restore();
+}
 function drawPipeIcon(x, y, cross, ghost) {
   const cell = cp, w = Math.max(3, cell * (ghost ? 0.13 : 0.16)), x0 = x + cell * (ghost ? PIPE_O : 0.5), y0 = y + cell * (ghost ? PIPE_O : 0.5);
   ctx.save(); if (ghost) ctx.globalAlpha = 0.7;
@@ -8181,7 +8248,7 @@ function updateUI() {
   $('skillBtn').hidden = !S.lab.built;
   $('tradeBtn').hidden = S.office.lv < 1;
   const curName = tool === 'none' || tool === 'pan' ? '' : tool === 'machine' ? T.mach[machSel] : tool === 'lab' ? T.labName : T[tool];
-  const dirTool = tool === 'conv' || tool === 'sort' || tool === 'sort2' || tool === 'tee' || tool === 'cross' || tool === 'tri' || tool === 'branch' || tool === 'machine';
+  const pipeTool = tool === 'pipe', dirTool = pipeTool || tool === 'conv' || tool === 'sort' || tool === 'sort2' || tool === 'tee' || tool === 'cross' || tool === 'tri' || tool === 'branch' || tool === 'machine';
   $('menuCur').textContent = curName ? `（${curName}）` : '';
   // 選択中の道具（左下に表示）：名前・向き・費用
   const ct = $('curTool');
@@ -8197,6 +8264,8 @@ function updateUI() {
   } else ct.dataset.txt = '';
   document.querySelectorAll('.dir').forEach(b => b.classList.toggle('active', b.dataset.dir === dir));
   $('dirBar').hidden = !dirTool; document.querySelector('.dir[data-dir="auto"]').hidden = tool !== 'conv';
+  document.querySelectorAll('#dirBar .dir').forEach(b => { if (b.dataset.dir !== 'auto') b.hidden = pipeTool; });   /* v2.58：パイプは、引く向きのボタン（点線の四角の1辺が太い）に替える */
+  document.querySelectorAll('.pside').forEach(b => { b.hidden = !pipeTool; const v = +b.dataset.ps; b.classList.toggle('active', v ? !!(pipeSides & v) : !pipeSides); });
   cv.classList.toggle('grab', tool === 'pan' && !(gesture && gesture.type === 'pan'));
   cv.classList.toggle('grabbing', !!(gesture && gesture.type === 'pan'));
   cv.classList.toggle('place', tool !== 'pan' && tool !== 'none');
@@ -8508,6 +8577,7 @@ function applyMove(dt) {
 }
 
 document.querySelectorAll('.dir').forEach(b => b.addEventListener('click', () => { dir = b.dataset.dir; memSet(toolId(), dir); updateUI(); }));
+document.querySelectorAll('.pside').forEach(b => b.addEventListener('click', () => { const v = +b.dataset.ps; pipeSides = v ? pipeSides ^ v : 0; updateUI(); }));   /* v2.58：向きは何個でも選べる。オートで全部外す */
 $('playBtn').addEventListener('click', () => { running = !running; updateUI(); });
 $('speedBtn').addEventListener('click', () => { speedIdx = (speedIdx + 1) % speeds().length; updateUI(); });
 $('zoomIn').addEventListener('click', () => zoomAt(cw / 2, ch / 2, 1.25));
@@ -9457,7 +9527,7 @@ window.__game = { specDump: () => {   // 開発用：今の仕様（解放の順
       tools: toolIds.map(t => ({ t, name: T[t] || t, desc: unlockDesc('t:' + t) })),
       research: allResIds().map(id => { let d = {}; try { d = resDef(id); } catch (e) { } return { id, name: d.name, cost: d.cost, months: d.months, desc: unlockDesc(id) || d.desc || '' }; }) };
   }, tapAt: p => tapAt(p), bossFatFrame: (f, e) => bossFatFrame(f, e), key: (c, r) => key(c, r), updateMachines: dt => updateMachines(dt), itemSprite: (k, of) => itemSprite(k, of), ITEMS: () => ITEMS, get YARD_R() { return YARD_R; }, get OFFICE_C() { return OFFICE_C; }, get SKY() { return SKY; }, // 動作確認用
-  get S() { return S; }, titleHiT: () => titleHi, cellAt: (x, y) => cellAtXY(x, y), draw: () => draw(), openPop: t => openPop(t), launchAt: e => { launchT = performance.now() - e * 1000; }, tutTarget: () => tutTarget(), closePop: () => closePop(), tripStart: () => tripStart(), cappedAllDone: () => cappedAllDone(), TRIP_NEED, toggle: id => togglePanel(id), openCatT: c => { openCat = c; renderSub(); updateUI(); }, tutStart: () => startTutorial(), tutSet: st => tutSet(st), setNoDraw: v => { noDraw = !!v; }, BAL, openBalance, balChanged, TUNE, OFFICE_LV, AI_W, BELT_CAP, fpsCtl, row, canPlaceAt, officeUp, buyFork, finishResearch, sim, apply, gainSkill, startResearch, saveTo, loadFrom, speeds, bayTruck, levelUp, levelUpAll, departNow, cam, diggable, hire,
+  get S() { return S; }, titleHiT: () => titleHi, pipePlan: (c, r) => pipePlanBits(c, r), cellAt: (x, y) => cellAtXY(x, y), draw: () => draw(), openPop: t => openPop(t), launchAt: e => { launchT = performance.now() - e * 1000; }, tutTarget: () => tutTarget(), closePop: () => closePop(), tripStart: () => tripStart(), cappedAllDone: () => cappedAllDone(), TRIP_NEED, toggle: id => togglePanel(id), openCatT: c => { openCat = c; renderSub(); updateUI(); }, tutStart: () => startTutorial(), tutSet: st => tutSet(st), setNoDraw: v => { noDraw = !!v; }, BAL, openBalance, balChanged, TUNE, OFFICE_LV, AI_W, BELT_CAP, fpsCtl, row, canPlaceAt, officeUp, buyFork, finishResearch, sim, apply, gainSkill, startResearch, saveTo, loadFrom, speeds, bayTruck, levelUp, levelUpAll, departNow, cam, diggable, hire,
   cp: () => cp, offX: () => offX, groundY: () => groundY(), setGy: k => { gyK = k; },
   loadFrom: n => loadFrom(n),
   hopsN: () => hops.length, hop0: () => hops[0],
