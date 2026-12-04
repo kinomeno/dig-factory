@@ -898,3 +898,6 @@ body.tutFrame #unlockCard { top: calc(var(--tfh) + 10px) !important; transform: 
 .saveCorner { border: 1px solid var(--line, rgba(0,0,0,.12)); border-radius: 8px; padding: 8px 10px; margin: 8px 0; }
 .saveCorner .cornerT { font-weight: 700; font-size: 13px; margin-bottom: 4px; }
 .saveCorner .saveIOrow { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+/* v2.57：録画用のタップの輪（細い実線・光らない） */
+.tapRing { position: fixed; width: 40px; height: 40px; margin: -20px 0 0 -20px; border: 2px solid rgba(255,255,255,.95); box-shadow: 0 0 0 1px rgba(40,40,46,.45), inset 0 0 0 1px rgba(40,40,46,.25); border-radius: 50%; pointer-events: none; z-index: 9999; animation: tapRing .35s ease-out forwards; }
+@keyframes tapRing { from { transform: scale(.25); opacity: .95; } to { transform: scale(1.15); opacity: 0; } }

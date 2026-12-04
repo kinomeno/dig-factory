@@ -2,8 +2,8 @@
   {
     "d": "2026-12-05",
     "v": "2.57",
-    "ja": "知らせを押した時や「さがす」の時、画面がなめらかに移動してから、メニューが開くようにした。トラックの強化の値段を2倍にした。教習所（フォークリフト免許）の研究は、会社レベル5からにした。",
-    "en": "Tapping a message or Find now glides the view there smoothly before opening the menu. Truck upgrades cost twice as much. The forklift license research now appears at company level 5."
+    "ja": "知らせを押した時や「さがす」の時、画面がなめらかに移動してから、メニューが開くようにした。トラックの強化の値段を2倍にした。教習所（フォークリフト免許）の研究は、会社レベル5からにした。深い層でも、粘土がまれに出るようにした（家に要る瓦が作れなくなる詰みを防ぐ）。仕分けコンベアの横の出口が受け取れない時、そこに白黒の遮断機が出るようにした。設定に「録画用：タップした所に輪」を足した。タイトル画面の「ハロー」が、開いた時に出てしまう不具合を直した。",
+    "en": "Tapping a message or Find now glides the view there smoothly before opening the menu. Truck upgrades cost twice as much. The forklift license research now appears at company level 5. Clay now appears rarely in deep layers too (so you can still make roof tiles for houses). A small black-and-white gate shows on a sorter exit that cannot take items. New setting: show a ring where you tap (for recording). Fixed the title hello showing up on load."
   },
   {
     "d": "2026-12-05",
