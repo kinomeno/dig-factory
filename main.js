@@ -1300,6 +1300,8 @@ function resetCaches() {
   netCache = { ver: -1, info: new Map() }; pathCache.ver = -1; digCache.ver = -1;
   if (S && S.st) { const n = fixDrillGaps(); if (n) setTimeout(() => say(tx().convFixed(n), 6000, 'good'), 1500); }
   if (S && S.items && S.items.length > 2000) trimJams();
+  if (S && S.fleet) for (const t of S.fleet) delete t.say;   /* v2.55：前の版のトラックの一言（実際の時計の値）が残っていると、しゃべり続ける */
+  if (S && S.workers) for (const w of S.workers) delete w.bub;
   if (S && S.money < -1000) S.money = BAL.awayCushion;   /* v2.52：前の版の留守中の見積もりでマイナスになった資金は、+5,000 から（0からは気の毒） */
 }
 function trimJams() {   /* v2.54：前の版で、ループになったコンベアに何千個もたまったセーブ：上限を超えた分をまとめて売る（重さの原因） */
@@ -1698,7 +1700,7 @@ function obsTalk(w) {   /* v2.54：観察中だけ、ときどき独り言（ふ
   else if (w.path && w.path.length > 12 && r < 0.6) text = pk(L.far);
   else if (Object.keys(S.vends || {}).length && w.stamina / maxStamina(w) < 0.6 && r < 0.4) text = pk(L.thirsty);
   else if (w.state === 'work' && r < 0.5) text = pk(L.work);
-  else text = pk(w.boss ? L.boss : L.any);   /* v2.54：社長は社長の独り言（「社長、見てるかな」などは言わない） */
+  else text = pk(w.boss ? L.any.filter(x => !/社長|しゃちょう|boss/i.test(x)) : L.any);   /* v2.55：社長も作業員と同じ独り言（「社長、見てるかな」だけ言わない） */
   w.bub = { text, until: now + 2800 };
 }
 function addHop(k, of, c, r, dx, dy) {
@@ -3075,7 +3077,7 @@ function updateTruck(dt) {
       // 満杯で出発。積みかけでも、積む物が15秒来なければ、積んだ分で出発（売上が止まったままにならない）
       const drvComing = !opOf(t) && S.workers.some(o => o.target === t && o.state === 'toWork');   // v2.23：運転手が向かっている途中なら、自動でも5秒まで待つ
       t.drvWait = truckReady(t) && drvComing ? (t.drvWait || 0) + dt : 0;
-      if (truckReady(t) && (opOf(t) || S.tut)) {   /* v2.49：トラックは運転手が乗るまで出発しない（前は研究「自動化」で無人でも出発し、人の50分の1の速さで、往復に数か月かかって詰んでいた） */ t.phase = 'leaving'; t.t = 0; t.wait = 0; t.drvWait = 0; S.destN = ((S.destN || 0) + 1) % 1000; t.dest = S.destN; { const dr = opOf(t); if (dr && dr.boss && dr === followObj && !S.tut && !catchBusy) {   /* v2.55：社長を観察している時だけ */ const L = tx().bossOut; t.say = { text: L[Math.floor(Math.random() * L.length)], until: performance.now() + 2600 }; } } }   // v2.40：行き先（順番に）   /* v2.54：社長が運転する時は一言 */   // v1.88：基本は満タンで出発   // v1.39：運転手がいないと出発しない
+      if (truckReady(t) && (opOf(t) || S.tut)) {   /* v2.49：トラックは運転手が乗るまで出発しない（前は研究「自動化」で無人でも出発し、人の50分の1の速さで、往復に数か月かかって詰んでいた） */ t.phase = 'leaving'; t.t = 0; t.wait = 0; t.drvWait = 0; S.destN = ((S.destN || 0) + 1) % 1000; t.dest = S.destN; }   // v2.40：行き先（順番に）   /* v2.54：社長が運転する時は一言 */   // v1.88：基本は満タンで出発   // v1.39：運転手がいないと出発しない
       continue;
     }
     if (t.phase === 'standby') { if (!bayFull()) { t.phase = 'returning'; t.t = 0; } continue; }   // 空きがあれば入る
@@ -7454,7 +7456,7 @@ function drawTruck1(t) {   // 1マスの小さなトラック。右からヤー�
   for (const wx of [bx + cell * 0.22, bx + cell * 0.8]) { ctx.beginPath(); ctx.arc(wx, y + cell * 0.82, cell * 0.1, 0, Math.PI * 2); ctx.fill(); }
   drawLvPix(bx + cell * 0.08, y + cell * 0.55, cell * 0.52, t.lv !== undefined ? t.lv : S.truck.lv);   // 荷台の横に1ドットずつ
   ctx.restore();
-  if (t.say) { if (performance.now() > t.say.until) delete t.say; else bubbles.push([bx + cell * 0.8 + p * cell * (COLS + 2 - BED), groundY() - cell * 0.55, t.say.text, true]); }   /* v2.54：社長の一言（トラックについて画面の外へ） */
+  /* v2.55：トラックの一言はやめた（セーブに残って、読み込み直すとしゃべり続けていた） */
 }
 
 // 遊び方の挿絵：ゲームのドット絵を並べる
