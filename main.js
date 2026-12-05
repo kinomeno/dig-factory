@@ -1,11 +1,11 @@
-// ほりほり工場 / Dig Factory Tycoon v2.87（作業フォルダ名：採掘ゲーム）
+// ほりほり工場 / Dig Factory Tycoon v2.88（作業フォルダ名：採掘ゲーム）
 // 画面をマス目に割り、地形・設備を描く。資源だけは別レイヤーで、マスに縛られず自由に動く。
 // 横は固定の列数、縦（深さ）は無制限。拡大縮小・上下移動できる。
 // 地上の事務所から作業員がドリル・機械へ歩いて行って操作する。
 (() => {
 'use strict';
 
-const VERSION = '2.87';
+const VERSION = '2.88';
 const NOTE_URL = 'https://note.com/kinomeno/n/n8ecbf906a59a';   // 紹介記事
 const X_URL = 'https://x.com/kinome_no';   // キノメノのX（決まったら入れる。空の間はXのボタンを出さない）
 // テスト用の管理メニュー：実機テストのため、当面は公開版でも出す（キノメノ指示 2026-11-23）。
@@ -83,7 +83,7 @@ const START_ZOOM = 1.8;        // 最初は拡大した状態から
 // レベル（マスごと。レベル1が最弱）
 // val/cost の表を使い切ったら、vg（力）・cg（値段）の倍率で伸び続ける。cap＝上限
 const LV = {
-  drill:   { v0: 0.5, vg: 1.5, c0: 30, cg: 1.12, cg2: 1.1, cgAt: 150, cap: Infinity },   /* v2.87：値段の伸び×1.12（Lv150からは×1.10） */   // v2.41：1.095→1.1（1回に複数出る・突破のどどどで稼ぎが増えた分、強化を高く）   // v1.08：値段の伸びは×1.095（岩盤10＝ドリル約210レベル＝数Bに合わせる）   // v0.95：強さは×1.5ずつ・値段は×1.3ずつ（次の岩盤まで約21レベル）   // v0.79：1レベルごとに力が2倍（上限なし。岩盤はドリルの強化で破る）                                   // 1回で削る力
+  drill:   { v0: 0.5, vg: 1.5, c0: 30, cg0: 1.12, cgAt0: 0, cg: 1.12, cg2: 1.1, cgAt: 150, cap: Infinity },   /* v2.87：値段の伸び×1.12（Lv150からは×1.10） */   // v2.41：1.095→1.1（1回に複数出る・突破のどどどで稼ぎが増えた分、強化を高く）   // v1.08：値段の伸びは×1.095（岩盤10＝ドリル約210レベル＝数Bに合わせる）   // v0.95：強さは×1.5ずつ・値段は×1.3ずつ（次の岩盤まで約21レベル）   // v0.79：1レベルごとに力が2倍（上限なし。岩盤はドリルの強化で破る）                                   // 1回で削る力
   belt:    { val: [0.6, 0.68, 0.76, 0.83, 0.91, 0.99, 1.07, 1.14, 1.22, 1.3],   /* v2.87：10段・最高1.30・最低0.60 */   // v0.95：上がり方を半分以下・最大も半分以下に（前は 0.8〜3）
               cost: [30, 300, 3000, 30000, 1e6, 3e7, 1e9, 1e10, 1e11] },   /* v2.87：段を細かく・1B以上も3段 */   // v1.12：最高レベル（Lv5）は約1B。レベルだけで渋滞が解決しないように   // コンベアの速さ（マス/秒）。Lv1〜5。最後（Lv5＝乗る数が無制限）はとても高い
   machine: { v0: 1, vg: 1.3, c0: 100, cg: 2.5, cap: 5 },   // レベルアップは5回まで（強化だけで解決しないように。効率化・施設を生かす余地を残す）   // 強化の値段は1レベルごとに2.5倍（作った物の売値は1.5倍ずつ上がるので、伸びすぎないように）                                    // 加工の速さ（倍）
@@ -99,7 +99,7 @@ function lvVal(g, lv) {
 function lvCost(g, lv) {
   const d = LV[g];
   if (d.cost) return lv < d.cost.length ? d.cost[lv] : Math.round(d.cost[d.cost.length - 1] * Math.pow(d.cg, lv - d.cost.length + 1));
-  if (d.cgAt && lv > d.cgAt) return Math.round(d.c0 * Math.pow(d.cg, d.cgAt) * Math.pow(d.cg2, lv - d.cgAt));   // v2.87
+  if (d.cgAt) { const a0 = Math.min(d.cgAt0 || 0, d.cgAt), e = Math.min(lv, a0), m = Math.max(0, Math.min(lv, d.cgAt) - a0), l = Math.max(0, lv - d.cgAt); return Math.round(d.c0 * Math.pow(d.cg0 || d.cg, e) * Math.pow(d.cg, m) * Math.pow(d.cg2, l)); }   // v2.87：中盤 cg・Lv cgAt から cg2。v2.88：序盤（Lv cgAt0 まで）は cg0
   return Math.round(d.c0 * Math.pow(d.cg, lv));
 }
 
@@ -240,7 +240,7 @@ const rockLv = layer => layer - 1;                                      // 画�
 const stageOf = deepest => { let n = 1; while (deepest - SKY >= layerDepth(n)) n++; return n; };
 // 事務所のレベル：休憩の速さ・定員
 const OFFICE_LV = { rest: [1, 1.5, 2, 3, 4], cap: [3, 5, 8, 12, 16], forks: [2, 3, 4, 6, 8], cost: [600, 2000, 14000, 80000, 492000] };   // v1.98：レベル2は2000・3と4はなめらかに。5から先は前と同じ（492000から3倍ずつ）   // レベル2＝岩盤0を破れる・研究所。その先は4倍ずつ（会社レベルが大きな目標。インフレ）
-const LV_EXP = [180, 600, 1500, 3000, 5400, 9000, 14000, 21000];   // v0.72：上がりやすすぎたので3倍くらいに   // 働いた時間（秒）の合計でレベルアップ
+const LV_EXP = [360, 1200, 3000, 6000, 10800, 18000, 28000, 42000, 54600, 71000];   /* v2.88：上がりにくく（約2倍）・最大Lv10 */   // v0.72：上がりやすすぎたので3倍くらいに   // 働いた時間（秒）の合計でレベルアップ
 const HIRE_FEE = lv => BAL.hireFee0 + BAL.hireFeeLv * lv;                           // 雇うときの契約金
 const olT = () => (S ? (S.co0 ? Math.max(0, S.office.lv - 1) : S.office.lv) : 0);   // v2.46：給料などの「段階」（S.co0 は会社レベルが1つ多いので、1つ引く）
 const MON_MUL = 2;   /* v2.56：1か月が2倍の長さになったぶん、月の給料も2倍 */
@@ -292,6 +292,7 @@ const SKILLS = {
   depart:   { max: 1, cost: [5e8], months: [3] },     // 出発：事務所に出発ボタン
   slot2:    { max: 1, cost: [800000], months: [3] },   /* v2.60（68）：セーブスロット増設。解放したブラウザでは、ずっとセーブ1と2を切り替えられる（研究にもう出さない） */
   conne:    { max: 5, cost: k => Math.round(5000 * Math.pow(4, k) / 100) * 100, months: k => 2 + k },   // コネ採用：雇える人数が増える（1段ごとに+10%・最低+2人。200人は超えない）      // 屋上庭園：休憩が少し速い（見た目も）
+  slowLife: { max: 1, cost: [300000], months: [2] },   /* v2.88：スローライフ。再生の速さに×0.5が加わる */
   vein:     { max: 10, cost: k => Math.round(3000 * Math.pow(1.8, k) / 100) * 100, months: k => 2 + k },   // 鉱脈探知：珍しい物が出やすくなる（1段ごとに+25%）
   labRoom:  { max: 3, cost: [3000, 12000, 40000], months: [3, 5, 8] },   // 研究室の増室（v1.46：最大4室に戻す）
   yardPlus: { max: 1, cost: [1500], months: [2] },
@@ -815,6 +816,7 @@ const TXT_ADD = {
       build: ['建造', '事務所を、宇宙へ行ける形に作り直します。'], depart: ['出発', '事務所に「出発」ボタンができます。'],
       slot2: ['セーブスロット増設', 'タイトル画面で、セーブ1とセーブ2を切り替えられるようになります（このブラウザでは、ずっと使えます）。'],
       conne: ['コネ採用', '雇える人数が増えます（1段ごとに+10%・最低+2人。最大200人）。'],
+      slowLife: ['スローライフ', '再生の速さに×0.5（ゆっくり）が加わります。速さのボタンで、いちばん速い次に出ます。'],
       homeBtn: ['地上に戻るボタン', '画面の上のボタン列に、地上へ一気に戻るボタン（家の絵）が出ます。'], treasure: ['人間国宝見学', '作業員の経験がたまる速さが上がります（1段ごとに+25%）。'], statue: ['社長像', '事務所の前に、自分の銅像を建てたいと言い出した。'], forkLic: ['フォークリフト免許', 'みんなでフォークリフトの免許を取りに行きます。フォークリフトが少し速くなります（+5%）。'], consult: ['コンサルタント契約', 'コンサルタントが、経営に有益なアドバイスをくれます。'], techPlus: ['技術部増員', '技術部が、1か月に6か所まで強化できるようになります（研究前は3か所）。'], garden: ['屋上庭園', '事務所の屋上が森に。休憩が少し速くなります。虫も増えます。'],
       vein: ['鉱脈探知', '地面の中の鉱脈が、灰色の粒で見えるようになります（掘り始めると資源の色に）。珍しい物（化石・埴輪など）も出やすくなります（1段ごとに+25%）。'], labRoom: ['研究室の増室', '研究室が1つ増え、同時に研究できる数が増えます（最大4室）。研究所にいる研究員の数だけ、並んで進みます。'], land: ['土地買収', '自分の土地が1列ずつ広がります（左→右→左…の順。研究するごとに高くなる）。'], digLv: ['掘削レベル', '硬い岩盤（10mにLv1、その後は10mごと）を1段ずつ破れるようになります（Lv0は会社レベル1で破れる）。'] },
     deal: { land: ['地上げ', '土地買収のレベルが1つ上がります（土地が1列広がる）。', '地上げ'] },
@@ -889,6 +891,7 @@ const TXT_ADD = {
       build: ['ロケットづくり', 'じむしょを、うちゅうへ いける かたちに つくりなおします。'], depart: ['しゅっぱつ', 'じむしょに「しゅっぱつ」ボタンが できます。'],
       slot2: ['セーブ ふやし', 'タイトルで、セーブ1と セーブ2を きりかえられるように なるよ（この ブラウザでは ずっと つかえる）。'],
       conne: ['コネ さいよう', 'やとえる にんずうが ふえます（さいだい 200にん）。'],
+      slowLife: ['スローライフ', 'さいせいの はやさに ×0.5（ゆっくり）が ふえるよ。'],
       homeBtn: ['ちじょうに もどる ボタン', 'がめんの うえに、ちじょうへ いっきに もどる ボタン（いえの え）が でます。'], treasure: ['にんげん こくほう けんがく', 'さぎょういんの けいけんが はやく たまります。'], forkLic: ['フォークリフト めんきょ', 'みんなで フォークリフトの めんきょを とりに いきます。フォークリフトが すこし はやく なります。'], consult: ['コンサルタント けいやく', 'コンサルタントが、けいえいに やくだつ アドバイスを くれます。'], statue: ['しゃちょうぞう', 'じむしょの まえに、しゃちょうの どうぞうが たちます。'],
       techPlus: ['ぎじゅつぶ ぞういん', 'ぎじゅつぶが、1かげつに 6かしょまで きょうか できるように なります（まえは 3かしょ）。'], garden: ['おくじょう ていえん', 'じむしょの おくじょうが もりに。きゅうけいが すこし はやく なります。'],
       truck2: ['トラック ぞうしゃ', 'トラックが 1だい ふえます。'] },
@@ -1006,6 +1009,7 @@ const TXT_ADD = {
       build: ['Construction', 'Rebuilds the office into something that can reach space.'], depart: ['Departure', 'Adds a Depart button to the office.'],
       slot2: ['Extra save slot', 'Switch between save 1 and save 2 on the title screen (stays available in this browser).'],
       conne: ['Connections', 'More staff you can hire (+10% per level, at least +2; up to 200).'],
+      slowLife: ['Slow Life', 'Adds a ×0.5 (slow) playback speed. It comes after the fastest speed on the speed button.'],
       homeBtn: ['Back to surface button', 'Adds a button (a house icon) at the top that jumps straight back to the surface.'], treasure: ['Master craftsman tour', 'Workers gain experience faster (+25% per level).'], forkLic: ['Forklift license', 'Everyone goes to get a forklift license. Forklifts get a little faster (+5%).'], consult: ['Consultant contract', 'A consultant gives you valuable management advice.'], statue: ['Boss statue', 'A bronze statue of the boss stands at the entrance.'], techPlus: ['More engineers', 'The engineering team can upgrade up to 6 things a month (3 before).'], garden: ['Rooftop garden', 'A forest on the office roof. Rest is a little faster.'],
       vein: ['Vein finder', 'Ore veins underground show as grey specks (in colour once you dig into them). Rare finds (fossils, haniwa...) also appear more often (+25% per level).'], labRoom: ['Extra lab room', 'Adds a lab room so more research can run at once (up to 4). Each research needs its own researcher in the Lab.'], land: ['Land purchase', 'Your land grows by one column (left, right, left... in turn; each purchase costs more).'], digLv: ['Dig level', 'Break hard bedrock (Lv1 at 10m, then every 10m), one layer per level (Lv0 breaks at company level 1).'] },
     deal: { land: ['Land deal', 'Raises Land purchase by one level (one more column of land).', 'Land'] },
@@ -1137,7 +1141,7 @@ const beltCap = s => BELT_CAP[Math.min(s.lv || 0, BELT_CAP.length - 1)];
 const beltHard = s => 600;   /* v2.54：1マスにこれ以上は入れない数（レベルに関係なく600。渋滞の見た目は残し、ループで何千個もたまって重くなるのだけ止める。キノメノ） */
 const beltFull = (c, r) => { const t = S.st.get(key(c, r)); return !!t && isBelt(t) && (beltN.get(key(c, r)) || 0) >= beltHard(t); };
 // 時間の速さ：最初は×1だけ。スキルで増える（管理メニューの×16はテスト用）
-function speeds() { const a = autoLive ? [1, 2, 4, 8] : [1, 1.5, 2, 2.5].slice(0, 1 + sk('speed')); if (S.adminFast || autoLive) a.push(16); return a; }   // v1.01：研究で手に入る速さは2.5倍まで（自動プレイを見る間は16倍まで）
+function speeds() { const a = autoLive ? [1, 2, 4, 8] : [1, 1.5, 2, 2.5].slice(0, 1 + sk('speed')); if (!autoLive && S && sk('slowLife')) a.push(0.5); if (S.adminFast || autoLive) a.push(16); return a; }   // v1.01：研究で手に入る速さは2.5倍まで（自動プレイを見る間は16倍まで）
 const drainMul = () => [1, 0.75, 0.5][sk('welfare')];                         // 福利厚生：疲れにくい
 // 会社レベル：表の先も上限なし。値段はインフレ（3倍ずつ）、定員は1.3倍ずつ、フォークリフトは1台ずつ、休憩は0.25ずつ
 const offLast = a => a[a.length - 1];
@@ -1295,7 +1299,7 @@ const digCost = b => Math.round((10 + Math.sqrt(b.h * b.yieldN) * 6) * TUNE.digC
 
 // ---- 作業員 ----
 // 作業員：見た目の個性は出さず「Lv」で管理。内部で少しだけばらつき（体力 vs・腕 vt）
-const maxStamina = w => Math.round((60 + 10 * w.lv) * (w.vs || 1) * (w.boss ? 10 : BONUS_STAM[bonusLv()]));   // 働ける秒数（v1.77：社長は一般の作業員の10倍・v1.79：ボーナスで割り増し）
+const maxStamina = w => Math.round((60 + 1.8 * Math.min(w.lv, 10)) * (w.vs || 1) * (w.boss ? 10 : BONUS_STAM[bonusLv()]));   // 働ける秒数（v1.77：社長は一般の作業員の10倍・v1.79：ボーナスで割り増し）
 const techFactor = w => (1 + 0.15 * w.lv) * (w.vt || 1);              // 作業の速さ
 function addWorker(lv) {
   const w = {
@@ -1317,7 +1321,7 @@ function updateBoss(dt) {
   S.bossFat = (S.bossFat || 0) + Math.sign(t - (S.bossFat || 0)) * Math.min(Math.abs(t - (S.bossFat || 0)), dt * BAL.bossFatRate);   // 1分で0.6%ずつ（あれ？太ってない？）
 }
 // 作業員のレベルの上限：8（人間国宝見学で+2ずつ）。8の先に要る経験は1.3倍ずつ
-const maxWorkerLv = () => Infinity;   // v0.79：上限なし
+const maxWorkerLv = () => 10;   /* v2.88：最大Lv10（前は上限なし） */
 const expNeed = lv => (lv < LV_EXP.length ? LV_EXP[lv] : Math.round(LV_EXP[LV_EXP.length - 1] * Math.pow(1.3, lv - LV_EXP.length + 1)));
 const hireLv = () => Math.min(2, sk('hr'));   // 雇う人のレベル（人事力で上がる）
 function gainExp(w, dt) {
@@ -1486,7 +1490,7 @@ const CO_UNLOCK = { 'sk:drillAuto': 0,   // v2.37：1レベルで「すぐ置け
   't:sort2': 9, 't:tri': 9, 't:pipe': 9, 'f:spa': 9,   /* v2.58：パイプは、温泉・発電所・製油所のどれかの研究が終わった時（キノメノ21） */
   'sk:statue': 9,
   'm:factory': 10, 'm:glassF': 10, 'f:power': 10, 'm:hopper': 14,   /* v2.67：ホッパー */
-  't:cross': 11, 'm:caster': 11, 'm:post': 14, 'sk:conne': 11, 'sk:slot2': 11,
+  't:cross': 11, 'm:caster': 11, 'm:post': 14, 'sk:slowLife': 11, 'sk:slot2': 11,
   't:fdrill': 12, 'm:metalwork': 12, 'f:hc': 12, 'f:park': 13, 'm:valve': 13, 'm:shower': 13,   /* v2.68（30）噴水のある公園 */
   'm:chem': 15, 'm:washer': 15, 'sk:consult': 15, 'sk:goldUp': 15,
   'm:cutter': 16, 't:adrill': 16, 'sk:sortPlus': 16, 'sk:techPlus': 16,
@@ -1517,6 +1521,7 @@ function resAvail(id) {
   if (id === 'sk:build') return sk('trip') > 0 && tripFull();
   if (id === 'sk:depart') return sk('build') > 0;
   if (id === 'sk:digLv') return false;   // v0.79：掘削レベルは廃止（岩盤はドリルの強化で破る）   // 次の岩盤のぶんだけ・会社レベルの分だけ研究できる（会社レベルが主な目標）
+  if (id === 'sk:conne') return false;   // v2.88：コネ採用は廃止（どうせ200人になる）。研究済みの段の効き目はそのまま
   if (id === 'sk:beltMax') return false;   // v0.49：コンベアはLv5まで（この研究は無くなった）
   if (id === 'sk:dragPlus') return false;   // v0.61：基本機能になった
   return coLv() >= coNeedOf(id);   // v1.04：会社レベルだけで出る
@@ -3431,7 +3436,7 @@ function cappedAllDone() {   // 上限のある研究が全部そろったか
   for (const m of Object.keys(RESEARCH_MACH)) if (!S.unlock[m]) return false;
   for (const f of Object.keys(RESEARCH_FAC)) if (!S.unlock[f]) return false;
   if (!S.unlock.batch) return false;
-  for (const [k, d] of Object.entries(SKILLS)) { if (TRIP_SK.includes(k) || ['beltMax', 'dragPlus', 'digLv', 'truck2'].includes(k) || !(d.max < 99)) continue; if (k === 'slot2' && slotsOn()) continue; if (sk(k) < d.max) return false; }   /* v2.85：セーブスロットは、このブラウザで解放済みなら研究に出ないので、済み扱い（前はロケットの研究が出なかった） */
+  for (const [k, d] of Object.entries(SKILLS)) { if (TRIP_SK.includes(k) || ['beltMax', 'dragPlus', 'digLv', 'truck2', 'conne'].includes(k) || !(d.max < 99)) continue; if (k === 'slot2' && slotsOn()) continue; if (sk(k) < d.max) return false; }   /* v2.85：セーブスロットは、このブラウザで解放済みなら研究に出ないので、済み扱い（前はロケットの研究が出なかった） */
   return true;
 }
 const tripNeedLeft = k => (S.trip && TRIP_NEED[k] ? Math.max(0, TRIP_NEED[k] - (S.trip.got[k] || 0)) : 0);
@@ -3792,6 +3797,7 @@ function deserialize(json) {
   if (d.giftN === undefined) { d.giftN = d.loan1 ? 1 : 0; d.rich2k = d.money >= 2000 || !!(d.office && d.office.lv >= 2) || ((d.stats && d.stats.saleTotal) || 0) > 20000; }   /* v2.51：会長のプレゼントの回数 */
   for (const w of d.workers) {
     if (w.lv === undefined) { w.lv = Math.max(0, (w.techLv || 1) - 1); w.exp = w.lv ? LV_EXP[w.lv - 1] : 0; w.vs = 1; w.vt = 1; }
+    if (w.lv > 10) w.lv = 10;   // v2.88：最大Lv10
     const t = w.target;
     w.target = t === null || t === undefined ? null : t === 'lab' ? d.lab
       : typeof t === 'string' && t[0] === 'f' ? d.forks[+t.slice(1)] || null
@@ -8865,9 +8871,9 @@ function updateUI() {
   { const dt = T.date(Math.floor(month / 12) + 1, month % 12 + 1), de = $('date'); if (de.textContent !== dt) { const grow = dt.length !== de.textContent.length; de.textContent = dt; if (grow) fitHeader(); } }
   { const mb = $('monthFill'); if (mb && S) { const h = Math.round(100 * ((S.time % TUNE.month) / TUNE.month)); if (mb.dataset.h !== String(h)) { mb.dataset.h = h; mb.style.height = h + '%'; } } }   /* v2.54：月の進み具合（給料日までどれくらいか） */   // v2.27：日付の字数が変わったら、ヘッダーのはみ出しを測り直す
   const pTxt = running ? T.pause : T.play; if ($('playBtn').textContent !== pTxt) { $('playBtn').textContent = pTxt; fitHeader(); }   // 字が変わったら、はみ出しを測り直す
-  const spN = speedIdx + 1, spB = $('speedBtn');   // 速いほど ▶ が増える（数字は出さない）。文字だと iPhone で絵文字になって幅が変わるので、三角を描く
+  const spSlow = (speeds()[speedIdx] || 1) < 1, spN = spSlow ? 0 : speedIdx + 1, spB = $('speedBtn');   /* v2.88：×0.5 は中の抜けた三角1つ */   // 速いほど ▶ が増える（数字は出さない）。文字だと iPhone で絵文字になって幅が変わるので、三角を描く
   if (spB.dataset.n !== String(spN)) { spB.dataset.n = spN; const W = 16, tw = 6, step = spN > 1 ? (W - tw) / (spN - 1) : 0, x0 = spN > 1 ? 0 : (W - tw) / 2;   // いつも同じ幅（16）に収める。数が多いほど詰める
-    spB.innerHTML = `<svg viewBox="0 0 ${W} 8" width="20" height="10" fill="currentColor" aria-hidden="true">${[...Array(spN)].map((_, i) => `<path d="M${x0 + i * step} 0L${x0 + i * step + tw} 4L${x0 + i * step} 8Z"/>`).join('')}</svg>`; }
+    spB.innerHTML = spN === 0 ? `<svg viewBox="0 0 ${W} 8" width="20" height="10" aria-hidden="true"><path d="M${(W - tw) / 2 + 0.6} 0.9L${(W + tw) / 2 - 0.4} 4L${(W - tw) / 2 + 0.6} 7.1Z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>` : `<svg viewBox="0 0 ${W} 8" width="20" height="10" fill="currentColor" aria-hidden="true">${[...Array(spN)].map((_, i) => `<path d="M${x0 + i * step} 0L${x0 + i * step + tw} 4L${x0 + i * step} 8Z"/>`).join('')}</svg>`; }
   spB.title = spB.ariaLabel = '×' + speeds()[speedIdx];
   const spHide = speeds().length < 2; if ($('speedBtn').hidden !== spHide) { $('speedBtn').hidden = spHide; fitHeader(); }   // 速くできるようになるまで出さない（出た時は、はみ出しを測り直す）
   // 端まで来た向きの▲▼◀▶は消す
