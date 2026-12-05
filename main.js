@@ -1,11 +1,11 @@
-// ほりほり工場 / Dig Factory Tycoon v2.80（作業フォルダ名：採掘ゲーム）
+// ほりほり工場 / Dig Factory Tycoon v2.81（作業フォルダ名：採掘ゲーム）
 // 画面をマス目に割り、地形・設備を描く。資源だけは別レイヤーで、マスに縛られず自由に動く。
 // 横は固定の列数、縦（深さ）は無制限。拡大縮小・上下移動できる。
 // 地上の事務所から作業員がドリル・機械へ歩いて行って操作する。
 (() => {
 'use strict';
 
-const VERSION = '2.80';
+const VERSION = '2.81';
 const NOTE_URL = 'https://note.com/kinomeno/n/n8ecbf906a59a';   // 紹介記事
 const X_URL = 'https://x.com/kinome_no';   // キノメノのX（決まったら入れる。空の間はXのボタンを出さない）
 // テスト用の管理メニュー：実機テストのため、当面は公開版でも出す（キノメノ指示 2026-11-23）。
@@ -213,7 +213,7 @@ const MACHINES = {
   caster:   { cost: 900, time: 5, recipes: [{ in: 'ironbar', n: 1, out: 'ironPot' }, { in: 'copperBar', n: 1, out: 'copperPot' }, { in: 'silicone', n: 1, out: 'squeeze' }] },     // 鋳造機：延べ棒→鍋
   glassF:   { cost: 700, time: 4, recipes: [{ in: 'gravel', n: 2, out: 'glass' }, { in: 'quartz', n: 1, out: 'luxGlass' }] },         // ガラス炉：純粋な石英は高級ガラス
   assembler: { cost: 3000, time: 6, recipes: [{ ins: { steelPart: 1, ironPlate: 1 }, out: 'engine' }, { ins: { cable: 1, copperPlate: 1 }, out: 'switchboard' }, { ins: { goldTile: 1, glossTile: 1 }, out: 'decoPanel' }, { ins: { lens: 1, copperPlate: 1 }, out: 'telescope' }, { ins: { plastic: 1, cable: 1 }, out: 'rcCar' }, { ins: { rcBlock: 1, kawara: 1, window: 1 }, out: 'house' }, { ins: { rcCar: 1, paint: 1 }, out: 'goldRc' }, { ins: { house: 1, paint: 1 }, out: 'mansion' }] },   /* v2.75：金の塗料で もう1段 */
-  chem:     { cost: 2500, time: 5, recipes: [{ in: 'coal', n: 2, out: 'plastic' }, { ins: { silicon: 1, coal: 1 }, out: 'silicone' }, { in: 'drumOil', n: 1, out: 'plastic', outN: 6 }, { ins: { drumOil: 1, goldleaf: 1 }, out: 'paint' }, { ins: { drumOil: 1, goldDust: 1 }, out: 'paint' }, { in: 'yunohana', n: 1, out: 'bathSalt' }] },   /* v2.75：湯の花 → 入浴剤 */   /* v2.74：石油の缶 → プラスチック6・金の塗料 */   // v1.49 化学プラント（石炭からプラスチック。石油は地上のタンクにしか来ないので）   // v1.06 組立機（最後の段）
+  chem:     { cost: 2500, time: 5, recipes: [{ in: 'coal', n: 2, out: 'plastic' }, { ins: { silicon: 1, coal: 1 }, out: 'silicone' }, { in: 'drumOil', n: 1, out: 'plastic', outN: 6 }, { ins: { drumOil: 1, goldleaf: 1 }, out: 'paint' }, { ins: { drumOil: 1, goldDust: 1 }, out: 'paint' }, { in: 'yunohana', n: 1, out: 'bathSalt' }], oilIn: 1 },   /* v2.81：周りの角に石油の管が重なれば、石油を直接受け取る（20杯で石油の缶1つ分） */   /* v2.75：湯の花 → 入浴剤 */   /* v2.74：石油の缶 → プラスチック6・金の塗料 */   // v1.49 化学プラント（石炭からプラスチック。石油は地上のタンクにしか来ないので）   // v1.06 組立機（最後の段）
   metalwork: { cost: 1500, time: 5, recipes: [{ in: 'wire', n: 2, out: 'wireMesh' }, { in: 'silverBar', n: 2, out: 'silverware' }, { in: 'steel', n: 1, out: 'steelPart' }, { in: 'ironPlate', n: 1, out: 'drum' }] },   /* v2.74：鉄板 → ドラム缶 */   // 金属加工機   // 横穴掘削口：その深さの資源が、前から出続ける（岩盤と岩盤の間に1つずつ）
   boxer:    { cost: 1200, time: 3, bag: 5, box: true },   /* v2.66（27）箱詰め機：中身が同じ袋5つを1箱に（売値1.15倍・何種類でも同時に） */
   hopper:   { cost: 800, time: 1, recipes: [], hop: 2000, noOp: true },
@@ -401,7 +401,7 @@ const TXT = {
     fac: { park: '噴水のある公園', spa: '温泉', power: '発電所', refinery: '製油所', vend: '自販機コーナー', hc: 'ホームセンター', shop: 'お店' }, facRes: 'この施設を地上に建てられるようになります。', resFac: '地上の施設',
     facDesc: { park: 'お湯をほんの少し使う、噴水のある公園。お湯が来ている間は噴水が上がり、近所の人が遊びに来ます（お金は入りません。作業員は要りません）', shop: '土・石・砂利を、庭やお花の好きな人に売る小さなお店。フォークリフトが運んで並べます（種類ごとに10個まで）。お客さんは1人ずつ、ゆっくり選んで、出荷より少し高く（1.05倍）買っていきます。', hc: '園芸・DIY用品から日用品まで、掘りたてほやほやの商品です。出荷するより高く売れます。', vend: '作業員の休憩が少し速くなります（1台ごとに+10%・3台まで）。休み明けの人が1本買います（100）。', spa: '湧いた温泉を利用した施設。観光客に人気です。売店に お湯の缶・湯の花・入浴剤を並べると（フォークリフトが運びます・種類ごとに10個まで）、3人に1人が帰りに1個買っていきます。', power: 'お湯（地熱）か石油で発電して、その場で売電。', refinery: '石油2つから燃料1つ。燃料はヤードからトラックで売ります。' },
     facNoOp: '作業員なし（とても遅い）', facBuilt: n => `${n}を建設`, guests: n => `お客さん ${n}組`, spaShop: '売店', tankOil: '石油', tankHot: 'お湯',
-    pipe: 'パイプライン', pipeDesc: '湧き口から地上の施設まで、マスの辺の上に管を引きます（置く前に「横／縦」を選ぶ）。掘ってあるマスの辺なら、コンベアや機械と重ねて置けます。管の端（□）が同じ角で重なるとつながります。湧き口・施設・シャワー室は、その周りの角に管の端が重なるとつながります。1本の管には、お湯か石油の片方だけ流せます。', pipex: 'パイプの交差', pipexDesc: '縦2本・横2本分の大きな立体交差（マスの角に置く）。縦の管どうし、横の管どうしだけがつながり、縦と横は混ざりません（お湯と石油の管を横切らせる時に）。', pipeMix: 'お湯と石油が混ざるので、つなげません', pipeDug: 'パイプは、掘ってあるマスの辺にだけ置けます', pipeFlow: '流れています', pipeIdle: '流れていません', pipeRm: 'パイプ撤去', pipeRmRule: 'パイプだけを外す（線を押すと1本・マスの真ん中で4辺）', pipeAxH: '横', pipeAxV: '縦', layerPipe: 'パイプレイヤー', layerMach: '機械レイヤー', pipeMig: (n, b) => `パイプを新しい形（マスの辺の上）に置き換えました${n ? `。どこにもつながっていなかった${n}本は払い戻し（${fmt(b)}）` : ''}`, facLiqNone: 'パイプがつながっていません（湧き口から施設の真下までつなぐ）',
+    pipe: 'パイプライン', pipeDesc: '湧き口から地上の施設まで、マスの辺の上に管を引きます（置く前に「横／縦」を選ぶ）。掘ってあるマスの辺なら、コンベアや機械と重ねて置けます。管の端（□）が同じ角で重なるとつながります。湧き口・施設・シャワー室・化学プラント（石油）は、その周りの角に管の端が重なるとつながります。1本の管には、お湯か石油の片方だけ流せます。', pipex: 'パイプの交差', pipexDesc: '縦2本・横2本分の大きな立体交差（マスの角に置く）。縦の管どうし、横の管どうしだけがつながり、縦と横は混ざりません（お湯と石油の管を横切らせる時に）。', pipeMix: 'お湯と石油が混ざるので、つなげません', pipeDug: 'パイプは、掘ってあるマスの辺にだけ置けます', pipeFlow: '流れています', pipeIdle: '流れていません', pipeRm: 'パイプ撤去', pipeRmRule: 'パイプだけを外す（線を押すと1本・マスの真ん中で4辺）', pipeAxH: '横', pipeAxV: '縦', layerPipe: 'パイプレイヤー', layerMach: '機械レイヤー', pipeMig: (n, b) => `パイプを新しい形（マスの辺の上）に置き換えました${n ? `。どこにもつながっていなかった${n}本は払い戻し（${fmt(b)}）` : ''}`, facLiqNone: 'パイプがつながっていません（湧き口から施設の真下までつなぐ）',
     wellName: { oil: '油井', hot: '温泉の湧き口' }, wellDesc: { oil: '石油が湧き続けます（1秒に0.5）。', hot: 'お湯が湧き続けます（1秒に1）。' },
     wellOn: '施設につながっています', wellOff: 'まだ施設につながっていません（湧き口の角から、施設の下の角まで管を引く）', spaOily: '石油が混ざったパイプなので、お湯を入れません（お湯だけの管でつなぎ直す）',
     found: { oil: '石油が出た！パイプラインで地上につなごう', hot: '温泉が湧いた！パイプラインで地上につなごう' }, 
@@ -541,7 +541,7 @@ const TXT = {
     fac: { park: 'ふんすいの ある こうえん', spa: 'おんせん', power: 'はつでんしょ', refinery: 'せいゆじょ', vend: 'じはんき', hc: 'ホームセンター', shop: 'おみせ' }, facRes: 'この しせつを ちじょうに たてられるように なります。', resFac: 'ちじょうの しせつ',
     facDesc: { park: 'おゆを ほんの すこし つかう、ふんすいの ある こうえん。おゆが きている あいだは ふんすいが あがり、きんじょの ひとが あそびに きます（おかねは はいりません。さぎょういんは いりません）', shop: 'つち・いし・じゃりを うる ちいさな おみせ。フォークリフトが はこんで ならべます（しゅるいごとに 10こまで）。おきゃくさんは ひとりずつ、ゆっくり えらんで、しゅっかより すこし たかく かって いきます。', hc: 'フォークリフトが せいひんを みせの まえまで はこび、たなに ならべます（しゅるいごとに 10こまで）。おきゃくさんが 1.5ばいで かって いきます。', vend: 'さぎょういんの きゅうけいが すこし はやく なります。やすみあけの ひとが 1ぽん かいます（100）。', spa: 'おゆを つかって、おきゃくさんが くるまで きます。かえる ときに りょうきん。ばいてんに おゆの かん・ゆのはな・にゅうよくざいを ならべると、3にんに 1にんが かって かえります。', power: 'おゆ か せきゆで はつでんして、うります。', refinery: 'せきゆ 2つから ねんりょう 1つ。トラックで うります。' },
     facNoOp: 'さぎょういん なし（とても おそい）', facBuilt: n => `${n}を たてた`, guests: n => `おきゃくさん ${n}くみ`, spaShop: 'ばいてん', tankOil: 'せきゆ', tankHot: 'おゆ',
-    pipe: 'パイプ', pipeDesc: 'わきぐちから ちじょうの しせつまで、ますの へりに くだを ひきます（おく まえに「よこ／たて」を えらぶ）。ほってある ますの へりなら、コンベアや きかいと かさねて おけます。くだの はし（□）が おなじ かどで かさなると つながります。わきぐちや しせつは、まわりの かどに くだの はしが かさなると つながります。1ぽんの くだには、おゆか せきゆの どちらかだけ。', pipex: 'パイプの こうさ', pipexDesc: 'たて 2ほん・よこ 2ほんぶんの おおきな りったい こうさ（ますの かどに おく）。たては たてと、よこは よことだけ つながり、まざりません。', pipeMix: 'おゆと せきゆが まざるので、つなげません', pipeDug: 'パイプは ほってある ますの へりにだけ おけます', pipeFlow: 'ながれています', pipeIdle: 'ながれていません', pipeRm: 'パイプ とりのぞき', pipeRmRule: 'パイプだけを はずす（せんを おすと 1ぽん・ますの まんなかで 4へん）', pipeAxH: 'よこ', pipeAxV: 'たて', layerPipe: 'パイプ レイヤー', layerMach: 'きかい レイヤー', pipeMig: (n, b) => `パイプを あたらしい かたち（ますの へり）に おきかえました${n ? `。どこにも つながっていなかった ${n}ほんは はらいもどし（${fmt(b)}）` : ''}`, facLiqNone: 'パイプが つながっていません（わきぐちから しせつの まっしたまで）',
+    pipe: 'パイプ', pipeDesc: 'わきぐちから ちじょうの しせつまで、ますの へりに くだを ひきます（おく まえに「よこ／たて」を えらぶ）。ほってある ますの へりなら、コンベアや きかいと かさねて おけます。くだの はし（□）が おなじ かどで かさなると つながります。わきぐちや しせつ・シャワーしつ・かがく プラント（せきゆ）は、まわりの かどに くだの はしが かさなると つながります。1ぽんの くだには、おゆか せきゆの どちらかだけ。', pipex: 'パイプの こうさ', pipexDesc: 'たて 2ほん・よこ 2ほんぶんの おおきな りったい こうさ（ますの かどに おく）。たては たてと、よこは よことだけ つながり、まざりません。', pipeMix: 'おゆと せきゆが まざるので、つなげません', pipeDug: 'パイプは ほってある ますの へりにだけ おけます', pipeFlow: 'ながれています', pipeIdle: 'ながれていません', pipeRm: 'パイプ とりのぞき', pipeRmRule: 'パイプだけを はずす（せんを おすと 1ぽん・ますの まんなかで 4へん）', pipeAxH: 'よこ', pipeAxV: 'たて', layerPipe: 'パイプ レイヤー', layerMach: 'きかい レイヤー', pipeMig: (n, b) => `パイプを あたらしい かたち（ますの へり）に おきかえました${n ? `。どこにも つながっていなかった ${n}ほんは はらいもどし（${fmt(b)}）` : ''}`, facLiqNone: 'パイプが つながっていません（わきぐちから しせつの まっしたまで）',
     wellName: { oil: 'ゆせい', hot: 'おんせんの わきぐち' }, wellDesc: { oil: 'せきゆが わきつづけます。', hot: 'おゆが わきつづけます。' },
     wellOn: 'しせつに つながっています', wellOff: 'まだ しせつに つながっていません（わきぐちの かどから、しせつの したの かどまで）', spaOily: 'せきゆが まざった パイプなので、おゆを いれません',
     found: { oil: 'せきゆが でた！パイプで ちじょうに つなごう', hot: 'おんせんが わいた！パイプで ちじょうに つなごう' }, 
@@ -674,7 +674,7 @@ const TXT = {
     fac: { park: 'Fountain park', spa: 'Hot spring', power: 'Power plant', refinery: 'Refinery', vend: 'Vending corner', hc: 'Home center', shop: 'Shop' }, facRes: 'Lets you build this facility on the surface.', resFac: 'Surface facilities',
     facDesc: { park: 'A park with a fountain that uses a tiny bit of hot water. While water flows the fountain runs and neighbours come to play (no income, no workers needed).', shop: 'A little shop that sells soil, stone and gravel to gardeners. Forklifts bring them in and shelve them (up to 10 of each). One customer at a time takes their time and pays a bit more than shipping (1.05x).', hc: 'Forklifts bring products (fresh from the mine and from the yard) to the store and shelve them (bags stay bags; up to 10 of each; extras go to the yard). Customers drive in and pay 1.5x the shipping price.', vend: 'Workers rest a little faster (+10% each, up to 3). A worker buys a drink after each break (100).', spa: 'Uses hot water. Guests come by car and pay when they leave. Stock the shop with hot water drums, hot spring flakes or bath salts (the forklift brings them, up to 10 each) and 1 in 3 guests buys one on the way out.', power: 'Burns hot water (geothermal) or oil and sells the power on the spot.', refinery: '2 oil make 1 fuel. Fuel goes to the yard and sells by truck.' },
     facNoOp: 'No worker (very slow)', facBuilt: n => `Built ${n}`, guests: n => `${n} guests`, spaShop: 'Shop', tankOil: 'Oil', tankHot: 'Hot water',
-    pipe: 'Pipeline', pipeDesc: 'Lays pipe along cell edges from a source to a surface facility (choose Horizontal or Vertical first). Any edge of a dug cell works, even next to conveyors and machines. Pipes join where their ends (□) meet at the same corner. Sources, facilities and shower rooms connect when a pipe end meets one of their corners. One network carries only hot water or only oil.', pipex: 'Pipe crossing', pipexDesc: 'A large overpass, two lengths each way (placed on a cell corner). Vertical joins only vertical and horizontal only horizontal, so they never mix.', pipeMix: 'Hot water and oil would mix, so they cannot be joined', pipeDug: 'Pipes can only go on edges of dug cells', pipeFlow: 'Flowing', pipeIdle: 'Not flowing', pipeRm: 'Remove pipes', pipeRmRule: 'Removes pipes only (tap a line for one piece, a cell center for its four edges)', pipeAxH: 'Horiz', pipeAxV: 'Vert', layerPipe: 'Pipe layer', layerMach: 'Machine layer', pipeMig: (n, b) => `Pipes were converted to the new style (along cell edges)${n ? `. ${n} pieces that connected to nothing were refunded (${fmt(b)})` : ''}`, facLiqNone: 'No pipe connected (pipe from a source to the cell below this facility)',
+    pipe: 'Pipeline', pipeDesc: 'Lays pipe along cell edges from a source to a surface facility (choose Horizontal or Vertical first). Any edge of a dug cell works, even next to conveyors and machines. Pipes join where their ends (□) meet at the same corner. Sources, facilities, shower rooms and chemical plants (oil) connect when a pipe end meets one of their corners. One network carries only hot water or only oil.', pipex: 'Pipe crossing', pipexDesc: 'A large overpass, two lengths each way (placed on a cell corner). Vertical joins only vertical and horizontal only horizontal, so they never mix.', pipeMix: 'Hot water and oil would mix, so they cannot be joined', pipeDug: 'Pipes can only go on edges of dug cells', pipeFlow: 'Flowing', pipeIdle: 'Not flowing', pipeRm: 'Remove pipes', pipeRmRule: 'Removes pipes only (tap a line for one piece, a cell center for its four edges)', pipeAxH: 'Horiz', pipeAxV: 'Vert', layerPipe: 'Pipe layer', layerMach: 'Machine layer', pipeMig: (n, b) => `Pipes were converted to the new style (along cell edges)${n ? `. ${n} pieces that connected to nothing were refunded (${fmt(b)})` : ''}`, facLiqNone: 'No pipe connected (pipe from a source to the cell below this facility)',
     wellName: { oil: 'Oil well', hot: 'Hot spring source' }, wellDesc: { oil: 'Oil keeps flowing (0.5/s).', hot: 'Hot water keeps flowing (1/s).' },
     wellOn: 'Connected to a facility', wellOff: 'Not connected yet (run pipe from a corner of the source to a bottom corner of a facility)', spaOily: 'Oil is mixed into this pipe, so no hot water goes in (reconnect with a hot-water-only pipe)',
     found: { oil: 'Struck oil! Connect it to the surface with pipes', hot: 'Hot spring found! Connect it to the surface with pipes' }, 
@@ -1751,6 +1751,7 @@ function updateMachines(dt) {
     if (def.post) continue;   /* v2.78：詰所は物を作らない */
     if (def.shower) { showerMachine(m, k, def, dt); continue; }
     if (def.valve) { valveMachine(m, k, def, dt); continue; }
+    if (def.oilIn && !m.off && (m.liq || 0) >= MACHINES.valve.valve - 1e-6 && (m.buf.drumOil || 0) < 3) { m.liq = Math.max(0, m.liq - MACHINES.valve.valve); m.buf.drumOil = (m.buf.drumOil || 0) + 1; }   /* v2.81：管の石油 20杯 → 中の石油の缶1つ（3つまで） */
     if (!def.bag && !def.src && def.recipes.length > 1) { parMachine(m, k, def, dt); continue; }   // 作り方が複数：並行して作る
     if (!m.cur && def.src) { m.cur = { k: aditOre(rOf(k)) }; m.prog = 0; }   // 横穴：材料なしで次の1個を掘り出す
     if (!m.cur) {
@@ -2099,12 +2100,12 @@ function pipeNets() {
   for (const ks of Object.keys(S.px || {})) { const [a, b, c2, d] = pxEnds(+ks); link(a, b); link(c2, d); }
   const nets = [], at = new Map(), byRoot = new Map(), wells = new Map(), valves = new Map(), touch = [];
   for (const v of par.keys()) { const rt = fd(v); let net = byRoot.get(rt); if (!net) { net = { id: nets.length, verts: [], wells: [], facs: [], kinds: new Set(), flow: false, dist: new Map() }; nets.push(net); byRoot.set(rt, net); } net.verts.push(v); at.set(v, net); }
-  const contact = (c, r, cb, cons) => { for (const v of cellCorners(c, r)) { const n = at.get(v); if (n) { cb(n); touch.push({ v, bx: c + 0.5, by: r + 0.5, net: n, cons }); } } };
+  const contact = (c, r, cb, cons, use) => { for (const v of cellCorners(c, r)) { const n = at.get(v); if (n) { cb(n); touch.push({ v, bx: c + 0.5, by: r + 0.5, net: n, cons, use }); } } };   // use：その建物が使う液体（null＝どちらでも）
   for (const [k, s] of S.st) {
     if (s.type === 'well') contact(cOf(k), rOf(k), n => { if (!n.wells.includes(k)) { n.wells.push(k); n.kinds.add(s.kind); } if (!wells.has(k)) wells.set(k, n); }, false);
-    else if (s.type === 'machine' && MACHINES[s.m] && (MACHINES[s.m].valve || MACHINES[s.m].shower)) contact(cOf(k), rOf(k), n => { if (!valves.has(s)) valves.set(s, []); if (!valves.get(s).includes(n)) valves.get(s).push(n); }, true);
+    else if (s.type === 'machine' && MACHINES[s.m] && (MACHINES[s.m].valve || MACHINES[s.m].shower || MACHINES[s.m].oilIn)) contact(cOf(k), rOf(k), n => { if (!valves.has(s)) valves.set(s, []); if (!valves.get(s).includes(n)) valves.get(s).push(n); }, true, MACHINES[s.m].shower ? ['hot'] : MACHINES[s.m].oilIn ? ['oil'] : null);
   }
-  for (const f of S.fac) if (LIQ_FAC[f.f]) contact(f.c, YARD_R, n => { if (!n.facs.includes(f)) n.facs.push(f); }, true);
+  for (const f of S.fac) if (LIQ_FAC[f.f]) contact(f.c, YARD_R, n => { if (!n.facs.includes(f)) n.facs.push(f); }, true, LIQ_FAC[f.f]);
   const dq = [];   // 使う所（施設・バルブ・シャワー室）の角からの距離（流れの向きの絵に使う）
   for (const q of touch) if (q.cons && !q.net.dist.has(q.v)) { q.net.dist.set(q.v, 0); dq.push(q.v); }
   for (let i = 0; i < dq.length; i++) { const v = dq[i], n = at.get(v), d = n.dist.get(v); for (const u of adj.get(v)) if (!n.dist.has(u)) { n.dist.set(u, d + 1); dq.push(u); } }
@@ -2156,10 +2157,10 @@ function updateLiquids(dt) {
   if (S.liqT < 1) return;
   S.liqT -= 1;
   const valves = new Map();   /* v2.74：網ごとのバルブ（動いている物） */
-  for (const m of typeList('mach')) { if (!MACHINES[m.m] || !(MACHINES[m.m].valve || MACHINES[m.m].shower) || m.off) continue; const n = valveNet(m); if (n) { if (!valves.has(n)) valves.set(n, []); valves.get(n).push(m); } }
+  for (const m of typeList('mach')) { if (!MACHINES[m.m] || !(MACHINES[m.m].valve || MACHINES[m.m].shower || MACHINES[m.m].oilIn) || m.off) continue; const n = valveNet(m); if (n) { if (!valves.has(n)) valves.set(n, []); valves.get(n).push(m); } }
   for (const net of pipeNets().nets) {
     net.flow = false;
-    const vs = (valves.get(net) || []).filter(m => (!(m.liq > 0) || m.lk === net.kind) && !(MACHINES[m.m].shower && (net.kind !== 'hot' || net.mixed)));   /* v2.76：シャワー室はお湯だけ（石油の混ざった管からは取らない） */
+    const vs = (valves.get(net) || []).filter(m => (!(m.liq > 0) || m.lk === net.kind) && !(MACHINES[m.m].shower && (net.kind !== 'hot' || net.mixed)) && !(MACHINES[m.m].oilIn && net.kind !== 'oil'));   /* v2.81：化学プラントは石油だけ */   /* v2.76：シャワー室はお湯だけ（石油の混ざった管からは取らない） */
     if (!net.kind || (!net.facs.length && !vs.length)) continue;
     let left = net.wells.filter(wk => (S.st.get(wk) || {}).kind === net.kind).length * WELL_RATE[net.kind];   // v2.30：混ざった網では、流す方の湧き口だけ
     const take = net.facs.filter(f => LIQ_FAC[f.f].includes(net.kind) && (!(f.liq > 0) || f.lk === net.kind) && !(net.mixed && (f.f === 'spa' || f.f === 'park')));   /* v2.58：石油の混ざった網のお湯は、温泉に送らない（油の混ざったお風呂には入らない。キノメノ28） */
@@ -7713,7 +7714,7 @@ function drawMachine(x, y, m) {
     glyph(tx().glyph[m.m], x, y + cell * 0.02, THEME.machText, 0.38);
   }
   if (m.cur && m.type === 'machine' && !(fpsCtl.lite >= 2)) drawMachAnim(x, y, m);
-  if ((MACHINES[m.m].valve || MACHINES[m.m].shower) && !m.cur && (m.liq || 0) > 0) { ctx.fillStyle = THEME.gaugeBg; ctx.fillRect(x + 4, y + cell - 7, cell - 8, 3); ctx.fillStyle = THEME.pipe[m.lk || 'hot']; ctx.fillRect(x + 4, y + cell - 7, (cell - 8) * Math.min(1, m.liq / MACHINES[m.m].valve), 3); }   /* v2.74：バルブの中の量 */
+  if ((MACHINES[m.m].valve || MACHINES[m.m].shower || (MACHINES[m.m].oilIn && !m.cur)) && !m.cur && (m.liq || 0) > 0) { ctx.fillStyle = THEME.gaugeBg; ctx.fillRect(x + 4, y + cell - 7, cell - 8, 3); ctx.fillStyle = THEME.pipe[m.lk || 'hot']; ctx.fillRect(x + 4, y + cell - 7, (cell - 8) * Math.min(1, m.liq / MACHINES[m.m].valve), 3); }   /* v2.74：バルブの中の量 */
   if (m.hold && m.hold.length && MACHINES[m.m].hop) { ctx.fillStyle = THEME.gaugeBg; ctx.fillRect(x + 4, y + cell - 7, cell - 8, 3); ctx.fillStyle = THEME.machProg; ctx.fillRect(x + 4, y + cell - 7, Math.max(1, (cell - 8) * m.hold.length / MACHINES[m.m].hop), 3); }   /* v2.67：ホッパーのたまり具合 */   // 加工中のアニメーション（重い時は止める）
   ctx.drawImage(cachedCell('mo' + m.dir, () => {   // 出口の矢印
     const [dx, dy] = DIRS[m.dir];
@@ -8130,6 +8131,7 @@ function drawPipes(out, alpha, part) {   // v2.80：辺の上の管・立体交�
   }
   for (const q of pn.touch) {   // 建物の角から、建物の方へ短い＝（つながっている印）
     if (!vis(q.v) || (part && (q.by < SKY) !== top)) continue;
+    if (q.use && q.net.kind && !q.use.includes(q.net.kind)) continue;   /* v2.81：中身が決まった管は、その液体を使う建物にだけ＝を出す（となりの施設と角を分け合う時） */
     const x0 = vcOf(q.v), y0 = vrOf(q.v), dx = q.bx - x0, dy = q.by - y0, L = Math.hypot(dx, dy) || 1, k = 0.34 / L;
     segs.push([x0 * cell, y0 * cell, (x0 + dx * k) * cell, (y0 + dy * k) * cell, q.net, q.cons ? 1 : -1]);
   }

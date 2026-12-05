@@ -1,5 +1,11 @@
 [
   {
+    "v": "2.81",
+    "d": "2026-12-05",
+    "ja": "化学プラントも石油のパイプにつながるようにした（周りの角に管の端が重なれば、石油を直接受け取る。20杯で石油の缶1つ分）。中身がお湯か石油に決まった管は、その液体を使う建物にだけ短い管の印を出すようにした（となりの施設と角を分け合っている時に、使わない方へ流れ込んで見えないように）。",
+    "en": "Chemical plants can now connect to oil pipes too (a pipe end on one of their corners feeds oil straight in; 20 units make one oil drum's worth). Once a pipe carries hot water or oil, the short stubs only point into buildings that use that liquid, so a pipe on a shared corner no longer looks like it feeds the neighbor."
+  },
+  {
     "v": "2.80",
     "d": "2026-12-05",
     "ja": "パイプを作り直した。管はマスの辺の上に置く（置く前に「横／縦」を選ぶ）。管の端（□）が同じ角で重なるとつながる。湧き口・地上の施設・シャワー室は、その周りの角に管の端が重なるとつながり、短い管の印が出る。パイプの交差は縦2本・横2本分の大きな立体交差になり、縦と横は混ざらない。「掘削・撤去」に「パイプ撤去」を足した（線を押すと1本、マスの真ん中で4辺、交差は丸ごと）。ふつうの撤去はパイプに触れない。ヘッダーにレイヤーの切り替え（両方→機械→パイプ）を足し、選んでいない方は薄く見える。パイプの道具を持つ間はパイプレイヤーになる。今までのパイプは読み込んだ時に新しい形へ置き換わり、どこにもつながっていなかった物は払い戻しになる。",
