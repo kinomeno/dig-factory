@@ -977,3 +977,10 @@ body.dash #pipeModeBtn { bottom: calc(var(--dash) + var(--edge) + 48px); }
 #title .tslot button .ss { font-size: 9.5px; letter-spacing: .02em; opacity: .85; white-space: nowrap; }
 #title .tslot button.empty .ss { opacity: .6; }
 #title .tslot button.active { background: rgba(255,255,255,.95); color: #2b2b2e; box-shadow: 0 1px 3px rgba(20,40,70,.18); }
+/* v2.89：音（いまは管理モードだけ） */
+#title .tsnd { margin-top: 8px; display: flex; justify-content: center; }
+#title .tsnd button { font-size: 11px; padding: 4px 12px; background: rgba(255,255,255,.6); }
+#title .tsnd button.active { background: var(--selbg); color: #fff; }
+.sndVol { width: 150px; accent-color: var(--selbg); }
+.songList { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
+.songList button { font-size: 11px; padding: 4px 8px; }

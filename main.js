@@ -1,11 +1,11 @@
-// ほりほり工場 / Dig Factory Tycoon v2.88（作業フォルダ名：採掘ゲーム）
+// ほりほり工場 / Dig Factory Tycoon v2.89（作業フォルダ名：採掘ゲーム）
 // 画面をマス目に割り、地形・設備を描く。資源だけは別レイヤーで、マスに縛られず自由に動く。
 // 横は固定の列数、縦（深さ）は無制限。拡大縮小・上下移動できる。
 // 地上の事務所から作業員がドリル・機械へ歩いて行って操作する。
 (() => {
 'use strict';
 
-const VERSION = '2.88';
+const VERSION = '2.89';
 const NOTE_URL = 'https://note.com/kinomeno/n/n8ecbf906a59a';   // 紹介記事
 const X_URL = 'https://x.com/kinome_no';   // キノメノのX（決まったら入れる。空の間はXのボタンを出さない）
 // テスト用の管理メニュー：実機テストのため、当面は公開版でも出す（キノメノ指示 2026-11-23）。
@@ -13,6 +13,7 @@ const X_URL = 'https://x.com/kinome_no';   // キノメノのX（決まったら
 // 55 管理モード：タイトル画面の下の版の数字（v1.xx）を、3秒以内に5回続けて押すと入る／もう一度で出る。ブラウザに覚える
 // v2.41 itch.io 版：index.html で window.KN_ITCH = 1 を立てる。管理モードは隠す（window.KN_ITCH_ADMIN = 1 で戻せる）。版の表示に (itch.io)。うらがわへは、もともと本サイトの住所の時しか送らない
 const ITCH = !!(typeof window !== 'undefined' && window.KN_ITCH), ITCH_LOCK = ITCH && !window.KN_ITCH_ADMIN;
+if (window.SND) window.SND.gate = () => adminMode();   /* v2.89：音はいまは管理モードだけ */
 const adminMode = () => { if (ITCH_LOCK) return false; try { return localStorage.getItem('dfAdminMode') === '1'; } catch (e) { return false; } };
 const DEV = adminMode() || (!ITCH_LOCK && new URLSearchParams(location.search).has('dev'));
 
@@ -795,6 +796,7 @@ const TXT_ADD = {
       failRow: (t, st, d, c) => `・プレイ時間${t}（×1で遊んだ時間）・段階${st}・${d}m：${c}` }, facStaff: (n, m) => `作業員 ${n}/${m}人（多いほど速い）`,
     giftMsg: v => `社長、資金が底をつきそうです。\n会長からプレゼントが届きました！\n資金 +${v}（返さなくてよいお金です）`, obs: { goTo: n => `${n}に向かっています`, work: n => `${n}で作業中`, rest: '休憩しています', toRest: '休憩所へ向かっています', vend: '自販機で一休み', shower: 'シャワー室で一休み', idle: '待機中', office: '事務所にいます', bus: 'バスで教習所へ', truck: 'トラックで出荷中', truckWait: 'トラックで出発待ち', fork: 'フォークリフトを運転中', hp: p => `体力 ${p}%`,
       say: { tired: ['疲れてきた', 'ちょっと休みたい', 'ふう…'], far: ['遠い…', 'まだ着かない', 'けっこう歩くな'], lift: ['快適', 'らくちん', 'エレベーター最高'], thirsty: ['のどかわいたな', '何か飲みたい'], work: ['どんどんやろう', 'いい調子', 'もうひとがんばり', '集中、集中'], boss: ['今月の売上はどうかな', 'よし、もうひと掘り', '会長に報告しなきゃ', 'みんな、よくやってる', '社長も現場が好き', 'ビル、もっと高くしたい', '次はどれを研究しよう', '腰が…'], any: ['今日もいい天気（地下だけど）', 'お昼なににしよう', 'がんばるぞ', 'ふんふーん', '社長、見てるかな', 'この仕事、けっこう好き', '腰が…', 'よし'] } },
+    sndOpt: '音', bgmVol: '曲の音量', seVol: '効果音の音量', songOpt: '曲', songBy: '曲：志村ユリカ', sndT: on => '音：' + (on ? 'オン' : 'オフ'),   /* v2.89：音（いまは管理モードだけ） */
     jamSold: (n, v) => `コンベアにたまりすぎていた資源 ${n}個を、まとめて売りました（+${v}）`, dayNow: (y, m, d) => `${y}年${m}月${d}日（給料日は月末）`, bossTitle: '社長', bossProfile: 'この会社の創業者', moveJob: '別の仕事へ', moveJobMsg: '別の持ち場を探しに行きます', bossErrand: ['ちょっとでかけてくる', '私用で出かける', '歯医者に行く', 'ちょっとそこまで', '会合に行く', '会計士に相談', '銀行に行く', 'あとはまかせた', '行ってきます', '早退します', '営業に行くよ', '会議に行く', '商工会に顔出す', '飲み会', '接待に行く', 'ああ忙しい'], card: { ex: 'セーブカード（画像）を書き出す', exT: '書き出す', exNote: 'セーブカードは画像のまま、Xなどで共有できます（セーブカードは、作業員の位置など一部の情報を省いています。そのままの状態を残すなら「セーブファイルを保存」）。', imT: '読み込む', imNote: 'セーブカード（画像）でも、セーブファイルでも読み込めます（今のゲームは上書きされます）。', load: '読み込む', game: 'ほりほり工場', sub: 'セーブカード', lv: '会社レベル', date: '年月', money: '資金', deep: 'いちばん深い所', deepV: n => `地下 ${n}マス`, staff: '作業員', staffV: n => `${n}人`, mach: '機械', machV: n => `${n}台`, howto: ['この画像を「設定 → 読み込む」で選ぶと、', '続きから遊べます。'], cut: 'ここから下はセーブデータ（切り取らないでね）', done: 'セーブカードを書き出しました', sellAsk: (n, v) => `このセーブデータは大きいので、カードに入れるには、コンベアの上の資源 ${n}個を売った扱い（+${v}）にします（いまの工場はそのまま）。資源の位置なども残すなら、「セーブファイルを保存」の方が正確です。カードを書き出しますか？`, tooBig: 'この工場はカードに入りきりません。「セーブファイルを保存」を使ってください。', noSupport: 'このブラウザでは、セーブカードを作れません', notCard: 'セーブカードの画像として読めませんでした（切り取られていないか確かめてください）', broken: 'セーブカードの中身がこわれていました（画像が縮められた可能性があります）' }, tapRingOpt: '録画用：タップした所に輪', titleHi: 'ハロー', giftHist: '会長からプレゼント 1000', bossOut: ['出荷してくる', 'ひとっ走り行ってくる', '安全運転で', 'お得意さんに届けてくる', '行ってきます', 'あとはまかせた', '道、混んでないかな', '帰りにお茶でも買うか', '今日も満載だ', '腕が鳴る', '社長自ら配達だ', 'ちょっとそこまで'], coUpBub: 'レベルアップ可能', soonName: '？？？', soonLv: n => `レベル${n}で解放`, bossFindT: '社長の居場所', bossFindB: 'さがす', bossInOff: '社長は事務所にいます', bossInTruck: '社長はトラックで出荷中です', bossInFork: '社長はフォークリフトに乗っています', bossCalled: '社長を事務所の前に呼びました', bossCallT: '事務所の前に呼ぶ（現場に出ます）', bossCallB: '呼ぶ', bossWhat: 'なに？',
     stageUp: (n, names) => `岩盤${n}を突破しました！` + (names.length ? `\n新しく：${names.join('・')}` : ''), stagePop: n => `岩盤${n}突破`, hStage: n => `岩盤${n}を突破`,
     greetT: 'ごあいさつ',
@@ -864,6 +866,7 @@ const TXT_ADD = {
     adm: { diary: 'せいさく にっし', liveOn: 'じどう プレイ（みる）', liveOff: 'じどう プレイ（みる）おわり', liveOnMsg: 'じどう プレイちゅう', liveTag: 'じどう プレイちゅう' },
     giftMsg: v => `しゃちょう、おかねが なくなりそうです。\nかいちょうから プレゼントが とどきました！\nおかね +${v}（かえさなくて いい おかねです）`, obs: { goTo: n => `${n}に むかっています`, work: n => `${n}で さぎょう ちゅう`, rest: 'きゅうけい しています', toRest: 'きゅうけいしょへ むかっています', vend: 'じはんきで ひとやすみ', shower: 'シャワーしつで ひとやすみ', idle: 'たいき ちゅう', office: 'じむしょに います', bus: 'バスで きょうしゅうじょへ', truck: 'トラックで しゅっか ちゅう', truckWait: 'トラックで しゅっぱつ まち', fork: 'フォークリフトを うんてん ちゅう', hp: p => `たいりょく ${p}%`,
       say: { tired: ['つかれてきた', 'ちょっと やすみたい', 'ふう…'], far: ['とおい…', 'まだ つかない', 'けっこう あるくな'], lift: ['かいてき', 'らくちん', 'エレベーター さいこう'], thirsty: ['のど かわいたな', 'なにか のみたい'], work: ['どんどん やろう', 'いい ちょうし', 'もう ひとがんばり', 'しゅうちゅう、しゅうちゅう'], boss: ['こんげつの うりあげは どうかな', 'よし、もうひとほり', 'かいちょうに ほうこく しなきゃ', 'みんな、よく やってる', 'しゃちょうも げんばが すき', 'ビル、もっと たかく したい', 'つぎは どれを けんきゅう しよう', 'こしが…'], any: ['きょうも いい てんき（ちかだけど）', 'おひる なに にしよう', 'がんばるぞ', 'ふんふーん', 'しゃちょう、みてるかな', 'この しごと、けっこう すき', 'こしが…', 'よし'] } },
+    sndOpt: 'おと', bgmVol: 'きょくの おおきさ', seVol: 'こうかおんの おおきさ', songOpt: 'きょく', songBy: 'きょく：しむら ゆりか', sndT: on => 'おと：' + (on ? 'オン' : 'オフ'),
     jamSold: (n, v) => `コンベアに たまりすぎていた しげん ${n}こを、まとめて うりました（+${v}）`, dayNow: (y, m, d) => `${y}ねん ${m}がつ ${d}にち（きゅうりょうびは つきの おわり）`, bossTitle: 'しゃちょう', bossProfile: 'この かいしゃを つくった ひと', moveJob: 'べつの しごとへ', moveJobMsg: 'べつの もちばを さがしに いきます', bossErrand: ['ちょっと でかけてくる', 'しようで でかける', 'はいしゃに いく', 'ちょっと そこまで', 'かいごうに いく', 'かいけいしに そうだん', 'ぎんこうに いく', 'あとは まかせた', 'いってきます', 'そうたい します', 'えいぎょうに いくよ', 'かいぎに いく', 'しょうこうかいに かおだす', 'のみかい', 'せったいに いく', 'ああ いそがしい'], card: { ex: 'セーブカード（がぞう）を かきだす', exT: 'かきだす', exNote: 'セーブカードは がぞうの まま、Xなどで みせあえます（セーブカードは、さぎょういんの いちなど いちぶを はぶいています。そのままを のこすなら「セーブファイルを ほぞん」）。', imT: 'よみこむ', imNote: 'セーブカード（がぞう）でも、セーブファイルでも よみこめます（いまの ゲームは うわがき されます）。', load: 'よみこむ', game: 'ほりほり工場', sub: 'セーブカード', lv: 'かいしゃ レベル', date: 'ねん・つき', money: 'おかね', deep: 'いちばん ふかい ところ', deepV: n => `ちか ${n}マス`, staff: 'さぎょういん', staffV: n => `${n}にん`, mach: 'きかい', machV: n => `${n}だい`, howto: ['この がぞうを「せってい → よみこむ」で えらぶと、', 'つづきから あそべます。'], cut: 'ここから したは セーブデータ（きりとらないでね）', done: 'セーブカードを かきだしました', sellAsk: (n, v) => `こうじょうが おおきいので、カードに いれるには、コンベアの うえの しげん ${n}こを うった ことに（+${v}）します（いまの こうじょうは そのまま）。しげんの いちまで のこしたい ときは「セーブファイルを ほぞん」の ほうが せいかくです。カードを かきだしますか？`, tooBig: 'この こうじょうは カードに はいりきりません。「セーブファイルを ほぞん」を つかってね。', noSupport: 'この ブラウザでは、セーブカードを つくれません', notCard: 'セーブカードの がぞうとして よめませんでした（きりとられて いないか たしかめてね）', broken: 'セーブカードの なかみが こわれていました（がぞうが ちぢめられたかも）' }, tapRingOpt: 'ろくがよう：タップした ところに わ', titleHi: 'ハロー', giftHist: 'かいちょうから プレゼント 1000', bossOut: ['しゅっか してくる', 'ひとっぱしり いってくる', 'あんぜん うんてんで', 'おとくいさんに とどけてくる', 'いってきます', 'あとは まかせた', 'みち、こんでないかな', 'かえりに おちゃでも かうか', 'きょうも まんさいだ', 'うでが なる', 'しゃちょう みずから はいたつだ', 'ちょっと そこまで'], coUpBub: 'レベルアップ できるよ', soonName: '？？？', soonLv: n => `レベル${n}で つかえる`, bossFindT: 'しゃちょうの いばしょ', bossFindB: 'さがす', bossInOff: 'しゃちょうは じむしょに います', bossInTruck: 'しゃちょうは トラックで しゅっか ちゅうです', bossInFork: 'しゃちょうは フォークリフトに のっています', bossCalled: 'しゃちょうを じむしょの まえに よびました', bossCallT: 'じむしょの まえに よぶ（げんばに でます）', bossCallB: 'よぶ', bossWhat: 'なに？',
     stageUp: (n, names) => `がんばん${n}を とっぱ しました！` + (names.length ? `\nあたらしく：${names.join('・')}` : ''), stagePop: n => `がんばん${n} とっぱ`, hStage: n => `がんばん${n}を とっぱ`,
     greetT: 'ごあいさつ',
@@ -988,6 +991,7 @@ const TXT_ADD = {
       failRow: (t, st, d, c) => `- at ${t}, stage ${st}, ${d}m: ${c}`, diary: 'Dev diary', liveOn: 'Auto play (watch)', liveOff: 'Stop auto play (watch)', liveOnMsg: 'Auto play: the AI decides every 3 seconds', liveTag: 'Auto play' },
     giftMsg: v => `Boss, we are almost out of money.\nA present from the chairman has arrived!\nMoney +${v} (no need to pay it back)`, obs: { goTo: n => `Heading to the ${n}`, work: n => `Working at the ${n}`, rest: 'Resting', toRest: 'Going to rest', vend: 'Break at the vending machine', shower: 'Shower break', idle: 'Waiting', office: 'In the office', bus: 'On the bus to driving school', truck: 'Out delivering in a truck', truckWait: 'Waiting in the truck', fork: 'Driving a forklift', hp: p => `Stamina ${p}%`,
       say: { tired: ['Getting tired', 'Could use a break', 'Phew...'], far: ['So far...', 'Not there yet', 'Long walk'], lift: ['Comfy', 'Easy ride', 'Love this elevator'], thirsty: ['Thirsty', 'I want a drink'], work: ["Let's keep going", 'Going well', 'One more push', 'Focus, focus'], boss: ['How are sales this month?', 'One more dig', 'Must report to the chairman', 'Everyone is doing great', 'The boss loves the site too', 'I want a taller building', 'What to research next?', 'My back...'], any: ['Nice weather today (underground)', "What's for lunch", "Let's do this", 'Hmm hmm hmm', 'Is the boss watching?', 'I kind of like this job', 'My back...', 'Right'] } },
+    sndOpt: 'Sound', bgmVol: 'Music volume', seVol: 'Effects volume', songOpt: 'Music', songBy: 'Music: Yurika Shimura', sndT: on => 'Sound: ' + (on ? 'On' : 'Off'),
     jamSold: (n, v) => `Sold ${n} items that had piled up on conveyors (+${v})`, dayNow: (y, m, d) => `Year ${y}, month ${m}, day ${d} (payday at month end)`, bossTitle: 'Boss', bossProfile: 'Founder of this company', moveJob: 'Another job', moveJobMsg: 'Off to find another post', bossErrand: ['Heading out for a bit', 'Personal errand', 'Off to the dentist', 'Just down the road', 'Off to a meeting', 'Seeing the accountant', 'Off to the bank', 'I leave it to you', 'See you later', 'Leaving early today', 'Off to sell', 'Meeting time', 'Dropping by the chamber of commerce', 'Drinks tonight', 'Client dinner', 'So busy, so busy'], card: { ex: 'Export save card (image)', exT: 'Export', exNote: 'Share a save card image as is, on X and elsewhere (a save card leaves out some details, such as where workers are; to keep everything exactly, use Save a save file).', imT: 'Load', imNote: 'Load a save card image or a save file (your current game will be replaced).', load: 'Load', game: 'Dig Factory Tycoon', sub: 'SAVE CARD', lv: 'Company level', date: 'Date', money: 'Money', deep: 'Deepest', deepV: n => `${n} below ground`, staff: 'Workers', staffV: n => `${n}`, mach: 'Machines', machV: n => `${n}`, howto: ['Choose this image in Settings → Load', 'to keep playing from here.'], cut: 'Save data below (do not crop)', done: 'Save card exported', sellAsk: (n, v) => `Your factory is large, so to fit on the card the ${n} items on conveyors are counted as sold (+${v}). Your current game is not changed. This save is large: Save a save file keeps item positions and is more exact. Export the card?`, tooBig: 'This factory does not fit on a card. Please use Save a save file.', noSupport: 'This browser cannot make save cards', notCard: 'Could not read this as a save card image (check it is not cropped)', broken: 'The save card data was damaged (the image may have been compressed)' }, tapRingOpt: 'For recording: show a ring where you tap', titleHi: 'Hello', giftHist: 'Present from the chairman: 1000', bossOut: ['Off to deliver', 'Quick run, back soon', 'Drive safe', 'Taking this to a client', 'See you later', 'I leave it to you', 'Hope the road is clear', 'Maybe a drink on the way back', 'Full load again', 'Time to drive', 'The boss delivers in person', 'Just down the road'], coUpBub: 'Level up ready', soonName: '???', soonLv: n => `Unlocks at Lv ${n}`, bossFindT: 'Where is the boss', bossFindB: 'Find', bossInOff: 'The boss is in the office', bossInTruck: 'The boss is out delivering in the truck', bossInFork: 'The boss is driving a forklift', bossCalled: 'Called the boss back to the office', bossCallT: 'Call to the office (goes to work)', bossCallB: 'Call', bossWhat: 'Yes?',
     stageUp: (n, names) => `Broke through bedrock ${n}!` + (names.length ? `\nNew: ${names.join(', ')}` : ''), stagePop: n => `Bedrock ${n} cleared`, hStage: n => `Broke through bedrock ${n}`,
     greetT: 'Welcome',
@@ -1572,7 +1576,14 @@ function spend(cost, wx, wy, label, quiet) {
   S.money -= cost; S.stats.cur.cost += cost; S.stats.costTotal += cost;
   if (!quiet) pop((label ? label + ' ' : '') + '-' + fmt(cost), wx, wy, 'cost');
 }
+/* v2.89：効果音。画面に見えている所だけ・計算中や自動プレイでは鳴らさない */
+function sfx(n, c, r) {
+  const A = window.SND; if (!A || !A.on() || catchBusy || autoBusy || noDraw || autoLive || inTitle) return;
+  if (c !== undefined) { const sx = offX + (c - cam.x) * cp, sy = (r - cam.y) * cp; if (sx < -cp || sx > cw + cp || sy < -cp || sy > ch + cp) return; }
+  A.se(n);
+}
 function earn(v, wx, wy) {
+  if (v > 0) sfx('sell', wx, wy);
   S.money += v;
   if (v >= 0) { S.stats.cur.sale += v; S.stats.saleTotal += v; }
   pop((v >= 0 ? '+' : '') + fmt(v), wx, wy, v >= 0 ? 'sale' : 'cost');
@@ -3188,7 +3199,7 @@ function drillHit(k, s) {
     else s.stuck = true;
     return;
   }
-  s.stuck = false; s.hit = S.time;
+  s.stuck = false; s.hit = S.time; sfx('drill', tc, tr);
   if (fpsCtl.lite < 2 && !noDraw && !autoBusy && !catchBusy) dust(tc, tr, s.dir, g);   // 当たった所に土の粒（重い時は出さない）
   const pw = drillPw(s);
   g.p += pw;
@@ -3227,6 +3238,7 @@ function bonusPile(c, kinds) {   // ご褒美を地上に積む（放置の計�
 function bedBonus(c, g, s) {
   const lv = rockLv(g.layer), n = 15 + 10 * lv, kinds = Array.from({ length: n }, () => oreFrom(g));
   if (catchBusy || autoBusy || !s) { bonusPile(c, kinds); return; }
+  sfx('rock', c, rOf(stationKey(s)));   // v2.89
   s.fever = { left: kinds, t: 0, w: 0, c };   // v1.96：ドリルの後ろから順に出す（フィーバー）
   const msg = tx().bedBonus(lv, n); say(msg, 5000, 'good', { c, r: SKY }); addHist(msg);
 }
@@ -3624,7 +3636,7 @@ function officeUp() {
   const ol = S.office.lv;
   if (S.money < coCost(ol)) { say(tx().noMoney); return; }
   spend(coCost(ol), OFFICE_C + 1, YARD_R); S.office.lv++; addHist(tx().hOffice(S.office.lv));
-  confetti();   /* v2.85：会社レベルアップの紙吹雪 */
+  confetti(); sfx('levelup');   /* v2.85：会社レベルアップの紙吹雪・v2.89：短いファンファーレ */
   if (S.office.lv % 10 === 0) { const msg = tx().brandUp(S.office.lv, Math.round((brandMul() - 1) * 100)); say(msg, 6000, 'good'); addHist(msg); }   // 区切り
 
   if (S.co0 && coLv() >= 2 && !S.lab.built) autoLab();   // v2.46：新しい案内のゲームは、会社レベル2で研究所がひとりでに建つ
@@ -3834,7 +3846,12 @@ function slotInfo(n) {   // v2.86：スロットの中身の一言（年月・�
   try { const raw = n === 2 ? localStorage.getItem('digfactory.auto2') : localStorage.getItem('digfactory.auto') || localStorage.getItem(SAVE_KEY(1)); if (!raw) return null;
     const j = JSON.parse(raw), d = j && j.S ? (typeof j.S === 'string' ? JSON.parse(j.S) : j.S) : j, mo = Math.floor((d.time || 0) / TUNE.month); return { y: Math.floor(mo / 12) + 1, m: mo % 12 + 1, lv: (d.office && d.office.lv) || 0 }; } catch (e) { return null; }
 }
+function sndUI() {   /* v2.89：タイトルの音のオン・オフ（いまは管理モードだけ） */
+  const el = $('tSnd'); if (!el) return; el.hidden = !(window.SND && adminMode()); if (el.hidden) return;
+  const b = $('tSndBtn'); b.textContent = tx().sndT(SND.pref.on); b.classList.toggle('active', !!SND.pref.on);
+}
 function slotUI() {   // タイトルの「セーブ1／セーブ2」
+  sndUI();
   const el = $('tSlot'); if (!el) return; el.hidden = !slotsOn(); if (el.hidden) return;
   const T = tx(); el.querySelectorAll('button').forEach(b => { const n = +b.dataset.slot, inf = slotInfo(n); b.replaceChildren(); const a = document.createElement('span'); a.className = 'sn'; a.textContent = T.slotN(n); const c = document.createElement('span'); c.className = 'ss'; c.textContent = inf ? T.slotSub(inf.y, inf.m, inf.lv) : T.slotEmpty; b.append(a, c); b.classList.toggle('active', n === curSlot()); b.classList.toggle('empty', !inf); });   /* v2.86：名前の下に、そのセーブの年月と会社レベル（無ければ「空き」） */
   $('tCont').hidden = !savedJson();
@@ -6185,6 +6202,17 @@ function renderPanel(id) {
       }
       row.append(lab, opts); box.append(row);
     }
+    if (window.SND && adminMode()) {   /* v2.89：音（いまは管理モードだけ）。ブラウザに覚える */
+      const A = window.SND, mk = (labT, el) => { const row = document.createElement('div'); row.className = 'prow labeled'; const lab = document.createElement('span'); lab.className = 'lab'; lab.textContent = labT; const opts = document.createElement('span'); opts.className = 'opts'; opts.append(el); row.append(lab, opts); box.append(row); return opts; };
+      { const sp = document.createElement('span'); for (const v of [true, false]) { const b = document.createElement('button'); b.textContent = v ? T.on : T.off; b.classList.toggle('active', !!A.pref.on === v); b.addEventListener('click', () => { A.set('on', v); A.unlock(); renderPanel('settings'); sndUI(); }); sp.append(b); } mk(T.sndOpt, sp); }
+      if (A.pref.on) {
+        for (const [k, labT] of [['bgm', T.bgmVol], ['se', T.seVol]]) { const r = document.createElement('input'); r.type = 'range'; r.min = 0; r.max = 1; r.step = 0.05; r.value = A.pref[k]; r.className = 'sndVol'; r.addEventListener('input', () => A.set(k, +r.value)); if (k === 'se') r.addEventListener('change', () => A.se('good')); mk(labT, r); }
+        const sl = document.createElement('div'); sl.className = 'songList';
+        for (const so of A.SONGS) { const b = document.createElement('button'); b.textContent = so[lang] || so.ja; b.classList.toggle('active', A.pref.song === so.id); b.addEventListener('click', () => { A.set('song', so.id); A.unlock(); renderPanel('settings'); }); sl.append(b); }
+        mk(T.songOpt, sl);
+        const nt = document.createElement('div'); nt.className = 'sub'; nt.textContent = T.songBy; box.append(nt);
+      }
+    }
     {   /* v2.57：録画用：タップした所に細い輪（キノメノ10） */
       const row = document.createElement('div'); row.className = 'prow labeled';
       const lab = document.createElement('span'); lab.className = 'lab'; lab.textContent = T.tapRingOpt;
@@ -6504,6 +6532,8 @@ function saveIOSection(box) {
   box.append(sec);
 }
 document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => { $(b.dataset.close).hidden = true; }));
+document.addEventListener('click', e => { if (e.target && e.target.closest && e.target.closest('button')) sfx('click'); }, true);   /* v2.89 */
+if ($('tSndBtn')) $('tSndBtn').addEventListener('click', () => { if (!window.SND) return; SND.set('on', !SND.pref.on); SND.unlock(); sndUI(); });
 document.querySelectorAll('#tSlot [data-slot]').forEach(b => b.addEventListener('click', () => { try { localStorage.setItem(SLOT_KEY, b.dataset.slot); } catch (e) { } slotUI(); }));   /* v2.60：セーブ1／2を切り替える（つづきから・はじめからは、選んだ方に） */
 document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => {
   lang = b.dataset.lang;
@@ -8991,6 +9021,7 @@ function say(t, ms, mood, at, who) {
   msgAt = at || null; el.classList.toggle('jump', !!msgAt);
   if (!t) { el.innerHTML = ''; xAvoidMsg(); return; }
   mood = mood || moodOf(t);
+  if (mood === 'good' || mood === 'bad') sfx(mood);   // v2.89
   el.innerHTML = ''; el.className = 'msg ' + mood + (msgAt ? ' jump' : '');
   const tx_ = document.createElement('span'); tx_.className = 'mtext'; tx_.textContent = t;
   if (who || secOn()) el.append(secIcon(mood, null, who || 'sec'), tx_); else el.append(tx_);
