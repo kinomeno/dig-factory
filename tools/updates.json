@@ -1,5 +1,11 @@
 [
   {
+    "v": "2.67",
+    "d": "2026-12-05",
+    "ja": "ホッパーを足した（会社レベル10）。何でも全部で2000個までためておけて、「出す間隔（1〜60秒）」と「出す数（0〜50個）」を選んで少しずつ流せる。最初は5秒で0個（ためるだけ）。作業員は要らない。いっぱいになると、物は中を通り抜ける。",
+    "en": "Added the Hopper (company level 10). It stores up to 2000 items of any kind and releases them a few at a time: choose the interval (1–60 s) and the amount (0–50). It starts at 5 s / 0 (store only). No worker needed. When full, items pass straight through."
+  },
+  {
     "v": "2.66",
     "d": "2026-12-05",
     "ja": "箱詰め機を足した（会社レベル16）。中身が同じ袋を5つ集めて、木箱1つにする（売値は入った袋の合計の1.15倍）。何種類でも同時に詰められる。",

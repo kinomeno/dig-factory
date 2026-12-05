@@ -495,6 +495,24 @@ window.DF_SPRITES = {
    ".kkkkkkkkkkkkkk.",
    "................"
   ],
+  "hopper": [
+   "................",
+   ".kkkkkkkkkkkkkk.",
+   ".kGGGGGGGGGGGGk.",
+   ".kGnNoNnyNnNNGk.",
+   ".kGNnNnNnNnNnGk.",
+   "..kGNnNnNnNnGk..",
+   "..kGgNnNnNngGk..",
+   "...kGgNnNngGk...",
+   "...kGggNnggGk...",
+   "....kGggggGk....",
+   "....kGggggGk....",
+   ".....kGddGk.....",
+   ".....kkddkk.....",
+   "......kddk......",
+   "......kkkk......",
+   "................"
+  ],
  "chem": [
    "..........kk....",
    "..........kdk...",

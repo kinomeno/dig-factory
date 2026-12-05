@@ -1,11 +1,11 @@
-// ほりほり工場 / Dig Factory Tycoon v2.66（作業フォルダ名：採掘ゲーム）
+// ほりほり工場 / Dig Factory Tycoon v2.67（作業フォルダ名：採掘ゲーム）
 // 画面をマス目に割り、地形・設備を描く。資源だけは別レイヤーで、マスに縛られず自由に動く。
 // 横は固定の列数、縦（深さ）は無制限。拡大縮小・上下移動できる。
 // 地上の事務所から作業員がドリル・機械へ歩いて行って操作する。
 (() => {
 'use strict';
 
-const VERSION = '2.66';
+const VERSION = '2.67';
 const NOTE_URL = 'https://note.com/kinomeno/n/n8ecbf906a59a';   // 紹介記事
 const X_URL = 'https://x.com/kinome_no';   // キノメノのX（決まったら入れる。空の間はXのボタンを出さない）
 // テスト用の管理メニュー：実機テストのため、当面は公開版でも出す（キノメノ指示 2026-11-23）。
@@ -208,6 +208,7 @@ const MACHINES = {
   chem:     { cost: 2500, time: 5, recipes: [{ in: 'coal', n: 2, out: 'plastic' }, { ins: { silicon: 1, coal: 1 }, out: 'silicone' }] },   // v1.49 化学プラント（石炭からプラスチック。石油は地上のタンクにしか来ないので）   // v1.06 組立機（最後の段）
   metalwork: { cost: 1500, time: 5, recipes: [{ in: 'wire', n: 2, out: 'wireMesh' }, { in: 'silverBar', n: 2, out: 'silverware' }, { in: 'steel', n: 1, out: 'steelPart' }] },   // 金属加工機   // 横穴掘削口：その深さの資源が、前から出続ける（岩盤と岩盤の間に1つずつ）
   boxer:    { cost: 1200, time: 3, bag: 5, box: true },   /* v2.66（27）箱詰め機：中身が同じ袋5つを1箱に（売値1.15倍・何種類でも同時に） */
+  hopper:   { cost: 800, time: 1, recipes: [], hop: 2000 },   /* v2.67（26）ホッパー：何でも2000個までためて、決めた間隔で決めた数ずつ出す（作業員は要らない） */
 };
 // 岩盤と岩盤の間（ゾーン）：0＝5mより上、1＝5〜10m、2＝10〜20m…。横穴掘削口はゾーンごとに1つ
 const zoneOf = r => { let n = 0; while (SKY + layerDepth(n + 1) < r) n++; return n; };
@@ -237,7 +238,7 @@ const staffN = () => { if (staffC.t !== S.time || staffC.a !== S.workers || staf
 const forkSpeed = lv => Math.min(BAL.forkSpdMax, BAL.forkSpd0) * (S && sk('forkLic') ? 1.05 : 1);   // v2.24：免許で+5%   // v0.98：フォークリフトの速さはレベルで変わらない
 const FORK_BUY = n => BAL.forkBuy0 + BAL.forkBuyStep * (n - 1);                     // n台目のフォークリフトの値段
 // 研究所で研究して使えるようになる機械 [費用, 月数]。レンガ焼成機・クラッシャーは最初から
-const RESEARCH_MACH = { chem: [15000, 3], assembler: [20000, 4], sieve: [800, 2], roller: [3000, 3], caster: [3500, 3], glassF: [2500, 3], metalwork: [6000, 4], adit: [800, 2], smelter: [600, 2], bagger: [500, 2], boxer: [6000, 3], factory: [1500, 3], washer: [1200, 3], cutter: [1800, 3], polisher: [2500, 4], drawer: [1500, 3], atelier: [5000, 4] };
+const RESEARCH_MACH = { chem: [15000, 3], assembler: [20000, 4], sieve: [800, 2], roller: [3000, 3], caster: [3500, 3], glassF: [2500, 3], metalwork: [6000, 4], adit: [800, 2], smelter: [600, 2], bagger: [500, 2], boxer: [6000, 3], hopper: [3000, 3], factory: [1500, 3], washer: [1200, 3], cutter: [1800, 3], polisher: [2500, 4], drawer: [1500, 3], atelier: [5000, 4] };
 const RESEARCH_BATCH = [800, 2];
 // 研究で増える設置物：高速ドリル・自動ドリル（ふさがると向きを変える）・T字路・交差
 const RESEARCH_TOOL = { vend: [1200, 1], lamp: [2000, 2], elev: [300, 1], fdrill: [800, 2], adrill: [1500, 3], tee: [300, 1], cross: [400, 2], pipe: [900, 2], branch: [600, 1], tri: [900, 2], sort2: [1500, 2] };
@@ -328,7 +329,7 @@ const TXT = {
     mach: { kiln: 'レンガ焼成機', crusher: 'クラッシャー', smelter: '溶鉱炉', factory: '商品製造機', bagger: '袋詰め機',
       washer: 'クリーニング機', cutter: 'カット機', polisher: '研磨機' },
     glyph: { kiln: '窯', crusher: '砕', smelter: '炉', factory: '製', bagger: '袋', washer: '洗', cutter: '切', polisher: '磨' },
-    bagRule: '同じ物5個 → 1袋（売値1.2倍・何種類でも同時に）', boxRule: '中身が同じ袋5つ → 木箱1つ（売値1.15倍・何種類でも同時に）',
+    bagRule: '同じ物5個 → 1袋（売値1.2倍・何種類でも同時に）', boxRule: '中身が同じ袋5つ → 木箱1つ（売値1.15倍・何種類でも同時に）', hopRule: '何でも2000個までためる。決めた間隔で、決めた数ずつ前に出す（作業員は要らない）', hopT: '出す間隔', hopN: '出す数', hopIn: '中身', hopEject: '中身を全部出す', hopSec: n => `${n}秒`, hopPcs: n => `${n}個`, hopHold: (n, m) => `${n}/${m}個`,
     office: '事務所', workers: '作業員', hire: '雇う', stamina: '体力', tech: '技術',
     wage: '給料', perMonth: '/月', fee: '契約金', payroll: '人件費（毎月）', 
     nobody: 'まだいません',
@@ -469,7 +470,7 @@ const TXT = {
     mach: { kiln: 'レンガやき', crusher: 'クラッシャー', smelter: 'ようこうろ', factory: 'しょうひん こうば', bagger: 'ふくろづめき',
       washer: 'あらいき', cutter: 'カットき', polisher: 'みがきき' },
     glyph: { kiln: 'か', crusher: 'く', smelter: 'ろ', factory: 'せ', bagger: 'ふ', washer: 'あ', cutter: 'き', polisher: 'み' },
-    bagRule: 'おなじ もの 5こ → 1ふくろ（うりね 1.2ばい・なんしゅるいでも いっしょに）', boxRule: 'なかみが おなじ ふくろ 5つ → きばこ 1つ（うりね 1.15ばい・なんしゅるいでも いっしょに）',
+    bagRule: 'おなじ もの 5こ → 1ふくろ（うりね 1.2ばい・なんしゅるいでも いっしょに）', boxRule: 'なかみが おなじ ふくろ 5つ → きばこ 1つ（うりね 1.15ばい・なんしゅるいでも いっしょに）', hopRule: 'なんでも 2000こまで ためる。きめた あいだで、きめた かずずつ まえに だす（さぎょういんは いらない）', hopT: 'だす あいだ', hopN: 'だす かず', hopIn: 'なかみ', hopEject: 'なかみを ぜんぶ だす', hopSec: n => `${n}びょう`, hopPcs: n => `${n}こ`, hopHold: (n, m) => `${n}/${m}こ`,
     office: 'じむしょ', workers: 'さぎょういん', hire: 'やとう', stamina: 'たいりょく', tech: 'うでまえ',
     wage: 'きゅうりょう', perMonth: '/つき', fee: 'やとう おかね', payroll: 'きゅうりょう（まいつき）', 
     nobody: 'まだ いません',
@@ -601,7 +602,7 @@ const TXT = {
     mach: { kiln: 'Brick kiln', crusher: 'Crusher', smelter: 'Smelter', factory: 'Workshop', bagger: 'Bagger',
       washer: 'Washer', cutter: 'Cutter', polisher: 'Polisher' },
     glyph: { kiln: 'K', crusher: 'C', smelter: 'S', factory: 'W', bagger: 'B', washer: 'Wa', cutter: 'Cu', polisher: 'P' },
-    bagRule: '5 of the same → 1 bag (value ×1.2, any number of kinds)', boxRule: '5 bags with the same contents → 1 crate (value ×1.15, any number of kinds)',
+    bagRule: '5 of the same → 1 bag (value ×1.2, any number of kinds)', boxRule: '5 bags with the same contents → 1 crate (value ×1.15, any number of kinds)', hopRule: 'Stores up to 2000 of anything. Releases the chosen number at the chosen interval (no worker needed)', hopT: 'Interval', hopN: 'Release', hopIn: 'Inside', hopEject: 'Release all', hopSec: n => `${n}s`, hopPcs: n => `×${n}`, hopHold: (n, m) => `${n}/${m}`,
     office: 'Office', workers: 'Workers', hire: 'Hire', stamina: 'Stamina', tech: 'Skill',
     wage: 'Wage', perMonth: '/mo', fee: 'Signing fee', payroll: 'Payroll (monthly)', 
     nobody: 'Nobody yet',
@@ -772,7 +773,7 @@ const TXT_ADD = {
       goldDust: '金粉', tile: 'タイル', glossTile: 'つやタイル', wire: 'ワイヤー', goldleaf: '金箔', decoIron: '高級装飾品（鉄）', decoGold: '高級装飾品（金）',
       ammonite: 'アンモナイト', fossil: '化石', haniwa: '埴輪', rareMin: '稀少鉱物', relic: '古代文明の宝', mummy: 'ミイラ' },
     fac: { museum: '博物館' }, facDesc: { museum: 'フォークリフトが珍しい物を運び込み、展示します（種類ごとに10個まで）。お客さんが来て入場料（展示の種類が多いほど高い）。2つ目からは売店で1.5倍で売れていきます。' },
-    mach: { drawer: '伸線機', atelier: '装飾工房', adit: '横穴掘削口', sieve: 'ふるい', roller: '圧延機', caster: '鋳造機', glassF: 'ガラス炉', metalwork: '金属加工機', assembler: '組立機', chem: '化学プラント', boxer: '箱詰め機' }, glyph: { boxer: '箱', chem: '化', assembler: '組', drawer: '伸', atelier: '飾', adit: '横', sieve: '篩', roller: '圧', caster: '鋳', glassF: '硝', metalwork: '金' },
+    mach: { drawer: '伸線機', atelier: '装飾工房', adit: '横穴掘削口', sieve: 'ふるい', roller: '圧延機', caster: '鋳造機', glassF: 'ガラス炉', metalwork: '金属加工機', assembler: '組立機', chem: '化学プラント', boxer: '箱詰め機', hopper: 'ホッパー' }, glyph: { boxer: '箱', hopper: 'ホ', chem: '化', assembler: '組', drawer: '伸', atelier: '飾', adit: '横', sieve: '篩', roller: '圧', caster: '鋳', glassF: '硝', metalwork: '金' },
     adm: { diary: '制作日誌', failLog: 'AIの失敗記録', failNone: 'AIの失敗記録はまだありません（自動プレイで銀行の融資を受けると、ここに原因が残ります）',
       failHead: (r, t) => `自動プレイが銀行の融資を受けた記録（新しい順）\n学んだこと：お金を残す倍率 ×${r}・トラック強化の早さ ×${t}`,
       failRow: (t, st, d, c) => `・プレイ時間${t}（×1で遊んだ時間）・段階${st}・${d}m：${c}` }, facStaff: (n, m) => `作業員 ${n}/${m}人（多いほど速い）`,
@@ -842,7 +843,7 @@ const TXT_ADD = {
       goldDust: 'きんぷん', tile: 'タイル', glossTile: 'つやつや タイル', wire: 'ワイヤー', goldleaf: 'きんぱく', decoIron: 'こうきゅう かざり（てつ）', decoGold: 'こうきゅう かざり（きん）',
       ammonite: 'アンモナイト', fossil: 'かせき', haniwa: 'はにわ', rareMin: 'めずらしい こうせき', relic: 'こだいの たから', mummy: 'ミイラ' },
     fac: { museum: 'はくぶつかん' }, facDesc: { museum: 'めずらしい ものを かざります。おきゃくさんが きて にゅうじょうりょう。' },
-    mach: { drawer: 'ひきのばし き', atelier: 'かざり こうぼう', adit: 'よこあな', sieve: 'ふるい', roller: 'のばし き', caster: 'いもの き', glassF: 'ガラス ろ', metalwork: 'きんぞく かこう き', assembler: 'くみたて き', chem: 'かがく こうじょう', boxer: 'はこづめき' }, glyph: { boxer: 'は', chem: 'か', assembler: 'く', drawer: '伸', atelier: '飾', adit: '横', sieve: 'ふ', roller: 'の', caster: 'い', glassF: 'が', metalwork: 'き' }, facStaff: (n, m) => `さぎょういん ${n}/${m}にん（おおいほど はやい）`,
+    mach: { drawer: 'ひきのばし き', atelier: 'かざり こうぼう', adit: 'よこあな', sieve: 'ふるい', roller: 'のばし き', caster: 'いもの き', glassF: 'ガラス ろ', metalwork: 'きんぞく かこう き', assembler: 'くみたて き', chem: 'かがく こうじょう', boxer: 'はこづめき', hopper: 'ホッパー' }, glyph: { boxer: 'は', hopper: 'ほ', chem: 'か', assembler: 'く', drawer: '伸', atelier: '飾', adit: '横', sieve: 'ふ', roller: 'の', caster: 'い', glassF: 'が', metalwork: 'き' }, facStaff: (n, m) => `さぎょういん ${n}/${m}にん（おおいほど はやい）`,
     adm: { diary: 'せいさく にっし', liveOn: 'じどう プレイ（みる）', liveOff: 'じどう プレイ（みる）おわり', liveOnMsg: 'じどう プレイちゅう', liveTag: 'じどう プレイちゅう' },
     giftMsg: v => `しゃちょう、おかねが なくなりそうです。\nかいちょうから プレゼントが とどきました！\nおかね +${v}（かえさなくて いい おかねです）`, obs: { goTo: n => `${n}に むかっています`, work: n => `${n}で さぎょう ちゅう`, rest: 'きゅうけい しています', toRest: 'きゅうけいしょへ むかっています', vend: 'じはんきで ひとやすみ', idle: 'たいき ちゅう', office: 'じむしょに います', bus: 'バスで きょうしゅうじょへ', truck: 'トラックで しゅっか ちゅう', truckWait: 'トラックで しゅっぱつ まち', fork: 'フォークリフトを うんてん ちゅう', hp: p => `たいりょく ${p}%`,
       say: { tired: ['つかれてきた', 'ちょっと やすみたい', 'ふう…'], far: ['とおい…', 'まだ つかない', 'けっこう あるくな'], lift: ['かいてき', 'らくちん', 'エレベーター さいこう'], thirsty: ['のど かわいたな', 'なにか のみたい'], work: ['どんどん やろう', 'いい ちょうし', 'もう ひとがんばり', 'しゅうちゅう、しゅうちゅう'], boss: ['こんげつの うりあげは どうかな', 'よし、もうひとほり', 'かいちょうに ほうこく しなきゃ', 'みんな、よく やってる', 'しゃちょうも げんばが すき', 'ビル、もっと たかく したい', 'つぎは どれを けんきゅう しよう', 'こしが…'], any: ['きょうも いい てんき（ちかだけど）', 'おひる なに にしよう', 'がんばるぞ', 'ふんふーん', 'しゃちょう、みてるかな', 'この しごと、けっこう すき', 'こしが…', 'よし'] } },
@@ -963,7 +964,7 @@ const TXT_ADD = {
       goldDust: 'Gold dust', tile: 'Tile', glossTile: 'Glossy tile', wire: 'Wire', goldleaf: 'Gold leaf', decoIron: 'Luxury ornament (iron)', decoGold: 'Luxury ornament (gold)',
       ammonite: 'Ammonite', fossil: 'Fossil', haniwa: 'Haniwa', rareMin: 'Rare mineral', relic: 'Ancient treasure', mummy: 'Mummy' },
     fac: { museum: 'Museum' }, facDesc: { museum: 'Shows the rare things you dig up. Visitors pay admission (more kinds, higher fee). Duplicates sell at the shop ×1.5.' },
-    mach: { drawer: 'Wire drawer', atelier: 'Ornament workshop', adit: 'Adit', sieve: 'Sieve', roller: 'Rolling mill', caster: 'Caster', glassF: 'Glass furnace', metalwork: 'Metalworks', assembler: 'Assembler', chem: 'Chemical plant', boxer: 'Crate packer' }, glyph: { boxer: 'Bx', drawer: 'W', atelier: 'O', adit: 'A', sieve: 'Sv', roller: 'R', caster: 'Ca', glassF: 'G', metalwork: 'M', assembler: 'A', chem: 'Ch' }, facStaff: (n, m) => `Workers ${n}/${m} (more = faster)`,
+    mach: { drawer: 'Wire drawer', atelier: 'Ornament workshop', adit: 'Adit', sieve: 'Sieve', roller: 'Rolling mill', caster: 'Caster', glassF: 'Glass furnace', metalwork: 'Metalworks', assembler: 'Assembler', chem: 'Chemical plant', boxer: 'Crate packer', hopper: 'Hopper' }, glyph: { boxer: 'Bx', hopper: 'Hp', drawer: 'W', atelier: 'O', adit: 'A', sieve: 'Sv', roller: 'R', caster: 'Ca', glassF: 'G', metalwork: 'M', assembler: 'A', chem: 'Ch' }, facStaff: (n, m) => `Workers ${n}/${m} (more = faster)`,
     adm: { failLog: 'AI failure log', failNone: 'No AI failures yet (they are recorded when auto play takes a bank loan)',
       failHead: (r, t) => `Times auto play took a bank loan (newest first)\nLearned: money reserve ×${r}, truck priority ×${t}`,
       failRow: (t, st, d, c) => `- at ${t}, stage ${st}, ${d}m: ${c}`, diary: 'Dev diary', liveOn: 'Auto play (watch)', liveOff: 'Stop auto play (watch)', liveOnMsg: 'Auto play: the AI decides every 3 seconds', liveTag: 'Auto play' },
@@ -1082,7 +1083,7 @@ const inB = (c, r) => c >= S.landL && c <= S.landR && r >= 0;   // 自分の土�
 const isBelt = s => !!s && (s.type === 'conv' || s.type === 'sort' || s.type === 'sort2' || s.type === 'tee' || s.type === 'cross' || s.type === 'tri' || s.type === 'branch');
 const isLineLike = s => isBelt(s) || (!!s && s.type === 'pipe');   // コンベア・パイプ：撤去・上書きを尋ねない
 const isDrillTool = t => t === 'drill' || t === 'fdrill' || t === 'adrill';
-const isStation = s => !!s && (s.type === 'drill' || s.type === 'machine' || isBelt(s));   // 作業員がつく物（コンベア類も）
+const isStation = s => !!s && (s.type === 'drill' || (s.type === 'machine' && !(MACHINES[s.m] && MACHINES[s.m].hop)) || isBelt(s));   /* v2.67：ホッパーは作業員がつかない */   // 作業員がつく物（コンベア類も）
 const isYard = (c, r) => r === YARD_R && c === YARD_C;
 const isOffice = (c, r) => r === YARD_R && (c === OFFICE_C || c === OFFICE_C + 1);
 const isLab = (c, r) => S.lab.built && c === S.lab.c && r <= YARD_R && r >= YARD_R + 1 - Math.ceil(0.95 + (labRooms() - 1) * 0.42 + 0.2);   // 増室して上に積んだ階も   // 研究所（1マス・地上のどこでも）
@@ -1465,7 +1466,7 @@ const CO_UNLOCK = { 'sk:drillAuto': 0,   // v2.37：1レベルで「すぐ置け
   'm:drawer': 8, 't:lamp': 8, 'sk:vein': 8,
   't:sort2': 9, 't:tri': 9, 't:pipe': 9, 'f:spa': 9,   /* v2.58：パイプは、温泉・発電所・製油所のどれかの研究が終わった時（キノメノ21） */
   'sk:statue': 9,
-  'm:factory': 10, 'm:glassF': 10, 'f:power': 10,
+  'm:factory': 10, 'm:glassF': 10, 'f:power': 10, 'm:hopper': 10,   /* v2.67：ホッパー */
   't:cross': 11, 'm:caster': 11, 'sk:conne': 11, 'sk:slot2': 11,
   't:fdrill': 12, 'm:metalwork': 12, 'f:hc': 12,
   'm:chem': 13, 'm:washer': 13, 'sk:consult': 13, 'sk:goldUp': 13,
@@ -1558,6 +1559,7 @@ function outBlocked(c, r, dir, it) {
 }
 function accepts(m, it) {
   const def = MACHINES[m.m];
+  if (def.hop) return (m.hold ? m.hold.length : 0) < def.hop;   /* v2.67（26）ホッパー：何でも、全部で2000個まで（いっぱいなら通り抜け） */
   if (def.box) {   /* v2.66（27）箱詰め機：中身のある袋だけ（中身ごとに数える） */
     if (it.k !== 'bag' || !it.of || !ITEMS[it.of]) return false;
     const b = m.bags || (m.bags = {});
@@ -1574,7 +1576,8 @@ function accepts(m, it) {
 const boxBag = (m, of) => { const n = (m.bags && m.bags[of]) || 1; return { k: 'bag', of, v: ((m.boxV && m.boxV[of]) || ITEMS[of].v * 5 * 1.2 * n) / n }; };   // 箱詰め機の中の袋1つ（値段は入った袋の平均）
 function absorb(m, it) {
   if (it === followObj || (followWait && followWait.from === it)) { followWait = { m, t: S.time }; followObj = null; }   // v2.41：ついていく物が機械に入った → 機械の前で待つ（次に出てくる物へ乗りかえる）
-  if (MACHINES[m.m].box) { const b = m.bags || (m.bags = {}), bv = m.boxV || (m.boxV = {}); b[it.of] = (b[it.of] || 0) + 1; bv[it.of] = (bv[it.of] || 0) + (it.v || 0); }   // v2.66：袋の値段も合わせて覚える
+  if (MACHINES[m.m].hop) { const h = m.hold || (m.hold = []), o = { k: it.k }; if (it.v !== undefined) o.v = it.v; if (it.of !== undefined) o.of = it.of; h.push(o); }
+  else if (MACHINES[m.m].box) { const b = m.bags || (m.bags = {}), bv = m.boxV || (m.boxV = {}); b[it.of] = (b[it.of] || 0) + 1; bv[it.of] = (bv[it.of] || 0) + (it.v || 0); }   // v2.66：袋の値段も合わせて覚える
   else if (MACHINES[m.m].bag) { const b = m.bags || (m.bags = {}); b[it.k] = (b[it.k] || 0) + 1; }
   else m.buf[it.k] = (m.buf[it.k] || 0) + 1;
 }
@@ -1638,10 +1641,28 @@ function parMachine(m, k, def, dt) {
   });
   m.cur = first ? first.cur : null; m.prog = first ? first.prog : 0;
 }
+/* v2.67（26）ホッパー：ためた物を、来た順に出す。hopT 秒ごとに hopN 個（0＝ためるだけ）。出せない時は待つ（待つ分は1回分まで） */
+const HOP_T = [1, 2, 5, 10, 30, 60], HOP_N = [0, 1, 2, 5, 10, 20, 50];
+function hopEmit(m, k) {
+  const h = m.hold; if (!h || !h.length) return false;
+  const keep = m.cur; m.cur = h[0]; const ok = emitFront(k, m); m.cur = keep;
+  if (ok) h.shift(); return ok;
+}
+function hopMachine(m, k, def, dt) {
+  const h = m.hold || (m.hold = []);
+  if (m.eject) { if (!h.length) m.eject = false; else { let i = 0; while (i++ < 4 && hopEmit(m, k)); } return; }
+  const n = m.hopN || 0, T = m.hopT || 5;
+  if (!n || !h.length) { m.hopAcc = 0; m.hopQ = 0; return; }
+  m.hopAcc = (m.hopAcc || 0) + dt;
+  if (m.hopAcc >= T) { m.hopAcc %= T; m.hopQ = Math.min(n, (m.hopQ || 0) + n); }
+  let i = 0; while (m.hopQ > 0 && i++ < 10 && hopEmit(m, k)) m.hopQ--;
+}
+const hopHave = t => { const c = {}; for (const it of t.hold || []) { const nm = hcName(hcKey(it)) || tx().items[it.k]; c[nm] = (c[nm] || 0) + 1; } return Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([a, n]) => `${a}×${n}`).join(' ') || '-'; };
 function updateMachines(dt) {
   for (const m of typeList('mach')) {
     const k = stationKey(m); if (k < 0) continue;
     const def = MACHINES[m.m];
+    if (def.hop) { hopMachine(m, k, def, dt); continue; }
     if (m.eject) {   // 材料を排出中：1回に1個ずつ前へ出す（出せない時は待つ）
       const left = Object.entries(m.bags && def.bag ? m.bags : m.buf).find(([, n]) => n > 0);
       if (!left) m.eject = false;
@@ -3440,7 +3461,7 @@ function coUnlockSay() {
 // その物が何か（機械は作り方・道具は説明・研究は研究の説明）
 function unlockDesc(id) {
   const T = tx();
-  if (id.startsWith('m:')) { const def = MACHINES[id.slice(2)]; if (!def) return ''; return def.box ? T.boxRule : def.bag ? T.bagRule : def.src ? T.aditRule : recLines(def); }
+  if (id.startsWith('m:')) { const def = MACHINES[id.slice(2)]; if (!def) return ''; return def.hop ? T.hopRule : def.box ? T.boxRule : def.bag ? T.bagRule : def.src ? T.aditRule : recLines(def); }
   if (id.startsWith('f:')) return (T.facDesc || {})[id.slice(2)] || '';
   if (isFacTool(id) && (T.facDesc || {})[id]) return T.facDesc[id];   // v2.40：お店（研究なしで置ける施設）
   if (id.startsWith('sk:') || id === 'batch') { try { return resDef(id).desc || ''; } catch (e) { return ''; } }
@@ -4476,6 +4497,7 @@ function spillMachine(m, c, r) {
   for (const [k2, n] of Object.entries(m.buf || {})) for (let i = 0; i < n; i++) out.push(k2);
   const bagsOut = [];   // v2.66：箱詰め機の中の袋は、袋のまま落とす
   for (const [k2, n] of Object.entries(m.bags || {})) for (let i = 0; i < n; i++) { if (def.box) bagsOut.push(boxBag(m, k2)); else out.push(k2); }
+  for (const it of m.hold || []) { const o = spawnItem(it.k, c + 0.5, r + 0.5, c, r); if (it.v !== undefined) { o.v = it.v; o.of = it.of; } }   /* v2.67：ホッパーの中身も落とす */
   if (m.cur && !def.src) {   // 加工中の物は、材料に戻す
     if (m.cur.k === 'crate') { for (let i = 0; i < def.bag; i++) bagsOut.push({ k: 'bag', of: m.cur.of, v: m.cur.v / 1.15 / valueMul(m) / def.bag }); }
     else if (m.cur.k === 'bag') { for (let i = 0; i < def.bag; i++) out.push(m.cur.of); }
@@ -4486,7 +4508,7 @@ function spillMachine(m, c, r) {
 }
 // 会社レベルで解放される強化の上限（会社レベルが主な目標。上げるほど強くできる）
 const CO_CAP = { drill: ol => 4 + 15 * ol, truck: ol => 2 + 2 * ol, fork: ol => 2 + 2 * ol, machine: ol => 1 + ol, belt: ol => 1 + ol };
-const capOf0 = t => (t !== 'truck' && t.type === 'machine' && MACHINES[t.m].src ? BAL.aditMax : lvCap(grpOf(t)));
+const capOf0 = t => (t !== 'truck' && t.type === 'machine' && MACHINES[t.m].hop ? 0 : t !== 'truck' && t.type === 'machine' && MACHINES[t.m].src ? BAL.aditMax : lvCap(grpOf(t)));   /* v2.67：ホッパーは強化なし */
 const capOf = t => { const g = grpOf(t), c0 = capOf0(t); return CO_CAP[g] ? Math.min(c0, CO_CAP[g](S.office.lv)) : c0; };
 // 会社レベルが足りなくて止まっている時：あと何レベルの会社で上げられるか（でなければ null）
 function coNeed(t) {
@@ -4751,6 +4773,7 @@ function buildPop() {
     return;
   }
   for (const id of ['popInfo', 'popLevel', 'popLvUp']) $(id).hidden = false;
+  if (t !== 'truck' && t.type === 'machine' && MACHINES[t.m] && MACHINES[t.m].hop) $('popLevel').hidden = $('popLvUp').hidden = true;   /* v2.67：ホッパーは強化なし */
   $('popTitle').textContent = isTruck ? T.truck : isFork ? T.forkName
     : t.type === 'drill' ? T[t.tid || 'drill'] + (t.no ? ' ' + t.no : '') : t.type === 'sort' ? T.sortTitle : t.type === 'tee' || t.type === 'cross' || t.type === 'tri' || t.type === 'branch' || t.type === 'sort2' ? T[t.type]
     : t.type === 'machine' ? T.mach[t.m] : T.convDir;
@@ -4784,7 +4807,7 @@ function helpItemList() {
   sec(T.hFacs, facs.map(f => [thumb(f), f === 'lab' ? T.labName : T.fac[f], f === 'lab' ? T.labDesc : T.facDesc[f]]));
   const tools = ['drill', 'fdrill', 'adrill', 'conv', 'sort', 'sort2', 'tee', 'cross', 'pipe', 'pipex', 'elev'].filter(t => ['drill', 'conv', 'sort'].includes(t) || S.unlock[t === 'pipex' ? 'pipe' : t]);
   sec(T.hTools, tools.map(t => [thumb(t), T[t], T.toolDesc[t] || '']));
-  sec(T.hMachs, MACHINE_ORDER.filter(m => S.unlock[m]).map(m => { const def = MACHINES[m]; return [thumb('m:' + m), T.mach[m], def.box ? T.boxRule : def.bag ? T.bagRule : def.src ? T.aditRule : def.recipes.map(x => `${recIn(x)} → ${T.items[x.out]}`).join(' / ')]; }));
+  sec(T.hMachs, MACHINE_ORDER.filter(m => S.unlock[m]).map(m => { const def = MACHINES[m]; return [thumb('m:' + m), T.mach[m], def.hop ? T.hopRule : def.box ? T.boxRule : def.bag ? T.bagRule : def.src ? T.aditRule : def.recipes.map(x => `${recIn(x)} → ${T.items[x.out]}`).join(' / ')]; }));
   sec(T.hRes, catalogIds().map(k => [itemPic(k), T.items[k], itemInfo(k).split('\n')[0]]));
   return box;
 }
@@ -4850,13 +4873,13 @@ function popInfoText() {
   const opLine = isStation(t) ? '\n' + (opW ? T.manned(`Lv${opW.lv}`) : unmannedOf(t) > 0 ? T.unmannedAuto : T.unmanned) : '';   // v2.07：人がいなくても動いている時は（オートモード）
   if (t.type === 'machine') {
     const def = MACHINES[t.m];
-    const rule = def.box ? T.boxRule : def.bag ? T.bagRule : def.src ? T.aditRule
+    const rule = def.hop ? T.hopRule : def.box ? T.boxRule : def.bag ? T.bagRule : def.src ? T.aditRule
       : def.recipes.map(x => `${recIn(x)} → ${T.items[x.out]}`).join(' / ');
-    const have = def.bag ? (Object.entries(t.bags || {}).map(([k2, n]) => `${T.items[k2]}×${n}`).join(' ') || '-')
+    const have = def.hop ? hopHave(t) : def.bag ? (Object.entries(t.bags || {}).map(([k2, n]) => `${T.items[k2]}×${n}`).join(' ') || '-')
       : Object.entries(t.buf).filter(([, n]) => n > 0).map(([k2, n]) => `${T.items[k2]}×${n}`).join(' ') || '-';
     const K = T.kv, rows = [];
-    if (def.bag || def.src) rows.push([K.rec, rule]); else rows.push([K.rec, def.recipes.map(x => `${recIn(x)} → ${T.items[x.out]}`).join('\n')]);   // 作り方は1行に1つ
-    rows.push([K.out, `${ARROW[t.dir]}`], [K.inp, have], [K.st, t.cur ? T.making : T.waiting]);
+    if (def.bag || def.src || def.hop) rows.push([K.rec, rule]); else rows.push([K.rec, def.recipes.map(x => `${recIn(x)} → ${T.items[x.out]}`).join('\n')]);   // 作り方は1行に1つ
+    rows.push([K.out, `${ARROW[t.dir]}`], [def.hop ? T.hopIn : K.inp, have], [K.st, def.hop ? T.hopHold((t.hold || []).length, def.hop) : t.cur ? T.making : T.waiting]);
     if (isStation(t)) rows.push([K.op, opW ? `Lv${opW.lv}` : K.none]);
     return { kv: rows };
   }
@@ -4865,13 +4888,17 @@ function popInfoText() {
 function updateEject() {   // 機械の「材料を排出」ボタン
   const t = popTarget, b = $('popEject'), T = tx();
   const ok = t && t !== 'truck' && t.type === 'machine' && !MACHINES[t.m].src;
-  const n = ok ? Object.values(MACHINES[t.m].bag ? t.bags || {} : t.buf || {}).reduce((a, v) => a + v, 0) : 0;
+  const n = !ok ? 0 : MACHINES[t.m].hop ? (t.hold || []).length : Object.values(MACHINES[t.m].bag ? t.bags || {} : t.buf || {}).reduce((a, v) => a + v, 0);
   b.hidden = !ok; if (!ok) return;
-  b.textContent = t.eject ? T.ejecting(n) : T.eject + (n ? `（${n}）` : ''); b.disabled = !n && !t.eject; b.classList.toggle('active', !!t.eject);
+  b.textContent = t.eject ? T.ejecting(n) : (MACHINES[t.m].hop ? T.hopEject : T.eject) + (n ? `（${n}）` : ''); b.disabled = !n && !t.eject; b.classList.toggle('active', !!t.eject);
 }
 function updatePop() {
   $('pop').classList.toggle('workerPop', !!(popTarget && popTarget.type === 'worker'));   /* v2.55：作業員の窓は「ついていく」が主、「別の仕事へ」は控えめ */
   updateEject();
+  { const t = popTarget, on = !!(t && t !== 'truck' && t.type === 'machine' && MACHINES[t.m] && MACHINES[t.m].hop);   /* v2.67：ホッパーの出し方 */
+    $('popHopRow').hidden = $('popHopNRow').hidden = !on;
+    if (on) { const T = tx(), fill = (id, arr, attr, f, cur) => { const el = $(id), sig = lang + arr.join(); if (el.dataset.sig !== sig) { el.dataset.sig = sig; el.replaceChildren(...arr.map(v => { const b = document.createElement('button'); b.dataset[attr] = v; b.textContent = f(v); return b; })); } el.querySelectorAll('button').forEach(b => b.classList.toggle('active', +b.dataset[attr] === cur)); };
+      fill('popHopT', HOP_T, 'ht', T.hopSec, t.hopT || 5); fill('popHopN', HOP_N, 'hn', T.hopPcs, t.hopN || 0); } }
   { const t = popTarget, on = !!(t && t !== 'truck' && (t.type === 'sort' || (t.type === 'pend' && t.tid === 'sort')) && sk('sortPlus2'));   // 68：のみ／以外
     $('popInvRow').hidden = !on; if (on) document.querySelectorAll('#pop [data-pinv]').forEach(b => b.classList.toggle('active', (b.dataset.pinv === '1') === !!t.inv)); }
   if (!popTarget || popTarget.type === 'digcell' || popTarget.type === 'item' || popTarget.type === 'worker' || popTarget.type === 'pick' || popTarget.type === 'elev' || popTarget.type === 'elevPlace' || popTarget.type === 'lid' || popTarget.type === 'lamp' || popTarget.type === 'deco') return;   // v1.81：飾りも（前は説明がすぐ上書きされて消えた）
@@ -4990,6 +5017,7 @@ document.querySelectorAll('#pop [data-pinv]').forEach(b => b.addEventListener('c
 document.querySelectorAll('#pop [data-ps]').forEach(b => b.addEventListener('click', () => {
   if (popTarget && popTarget !== 'truck') { popTarget.side = b.dataset.ps; updatePop(); }
 }));
+['popHopT', 'popHopN'].forEach(id => $(id).addEventListener('click', e => { const b = e.target.closest('button'), t = popTarget; if (!b || !t || t.type !== 'machine' || !MACHINES[t.m] || !MACHINES[t.m].hop) return; if (b.dataset.ht) t.hopT = +b.dataset.ht; if (b.dataset.hn !== undefined) t.hopN = +b.dataset.hn; t.hopAcc = 0; t.hopQ = 0; updatePop(); }));   /* v2.67 */
 $('popEject').addEventListener('click', () => { const t = popTarget; if (t && t.type === 'machine') { t.eject = !t.eject; updatePop(); } });
 $('popLvUp').addEventListener('click', () => { if (popTarget && popTarget.type === 'worker') { const w = popTarget.w; if (w && w.target) { leavePost(w); say(tx().moveJobMsg, 2500); } closePop(); updateUI(); return; } if (popTarget) { levelUp(popTarget); updatePop(); updateUI(); } });   /* v2.54：作業員の窓では「別の仕事へ」 */
 document.querySelectorAll('#pop [data-pp]').forEach(b => b.addEventListener('click', () => { if (popTarget && popTarget !== 'truck') { popTarget.prio = +b.dataset.pp; updatePop(); } }));
@@ -5116,7 +5144,7 @@ function keepBtn(id) {   // 保管庫の1行（同じ物・同じレベル ×n�
   b.append(thumb(rid));
   const lab = document.createElement('span'); lab.className = 'nm'; lab.append(document.createTextNode(name));
   const sm = document.createElement('small'); sm.textContent = `Lv${lv + 1} ×${n}`; lab.append(sm); b.append(lab);
-  if (rid.startsWith('m:')) { const def = MACHINES[rid.slice(2)]; const rc = document.createElement('span'); rc.className = 'rec'; rc.textContent = def.box ? T.boxRule : def.bag ? T.bagRule : def.src ? T.aditRule : recLines(def); b.append(rc); }
+  if (rid.startsWith('m:')) { const def = MACHINES[rid.slice(2)]; const rc = document.createElement('span'); rc.className = 'rec'; rc.textContent = def.hop ? T.hopRule : def.box ? T.boxRule : def.bag ? T.bagRule : def.src ? T.aditRule : recLines(def); b.append(rc); }
   b.classList.toggle('active', !!(keepSel && keepSel.id === rid && keepSel.lv === lv && toolId() === rid));
   b.addEventListener('click', () => {
     if (keepSel && keepSel.id === rid && keepSel.lv === lv && toolId() === rid) { tool = 'none'; keepSel = null; }
@@ -5136,7 +5164,7 @@ function toolBtn(id) {
   if (cost) { const sm = document.createElement('small'); sm.textContent = fmt(cost); lab.append(sm); }
   if (isNewTool(id)) { const nt = document.createElement('small'); nt.className = 'newtag'; nt.textContent = 'new'; lab.append(nt); }
   b.append(lab);
-  if (id.startsWith('m:')) { const def = MACHINES[id.slice(2)]; const rc = document.createElement('span'); rc.className = 'rec'; rc.textContent = def.box ? T.boxRule : def.bag ? T.bagRule : def.src ? T.aditRule : recLines(def); b.append(rc); }
+  if (id.startsWith('m:')) { const def = MACHINES[id.slice(2)]; const rc = document.createElement('span'); rc.className = 'rec'; rc.textContent = def.hop ? T.hopRule : def.box ? T.boxRule : def.bag ? T.bagRule : def.src ? T.aditRule : recLines(def); b.append(rc); }
   else if (id.startsWith('dc_')) { const rc = document.createElement('span'); rc.className = 'rec'; rc.textContent = (T.decoShort || {})[id === 'dc_fan' || id === 'dc_board' ? id : 'deco'] || ''; b.append(rc); }   // v2.23：飾りにも効き目
   b.classList.toggle('active', toolId() === id && !keepSel);
   if (id === 'keepin') { const rc = document.createElement('span'); rc.className = 'rec'; rc.textContent = T.keepRule; b.append(rc); }
@@ -5870,6 +5898,7 @@ function saveShapeClean(x) {   // 形の点検：知らない資源・機械・�
   const items = a => (Array.isArray(a) ? a : []).filter(okIt);
   x.rows = x.rows.filter(e => Array.isArray(e) && int(e[0], 0, SAVE_LIM.rows) && Array.isArray(e[1]) && e[1].length === COLS).map(e => [e[0], e[1].map(b => obj(b) ? b : null)]);
   x.st = x.st.filter(e => Array.isArray(e) && int(+e[0], 0, SAVE_LIM.rows * COLS) && obj(e[1]) && typeof e[1].type === 'string' && (e[1].type !== 'machine' || !!MACHINES[e[1].m]));
+  for (const e of x.st) { const m = e[1]; if (m.type !== 'machine') continue; if (m.hold !== undefined) m.hold = items(m.hold).slice(0, 2000).map(it => { const o = { k: it.k }; if (Number.isFinite(it.v)) o.v = it.v; if (it.of) o.of = it.of; return o; }); if (m.hopT !== undefined && !HOP_T.includes(m.hopT)) m.hopT = 5; if (m.hopN !== undefined && !HOP_N.includes(m.hopN)) m.hopN = 0; }   /* v2.67：ホッパーの中身と設定 */
   x.workers = x.workers.filter(obj).slice(0, SAVE_LIM.workers);
   x.money = Math.max(-1e15, Math.min(1e15, x.money)); x.time = Math.max(0, Math.min(1e10, x.time));
   if (x.items !== undefined) x.items = items(x.items).filter(it => Number.isFinite(it.x) && Number.isFinite(it.y));
@@ -7375,7 +7404,8 @@ function drawMachine(x, y, m) {
     ctx.strokeStyle = THEME.machLine; ctx.lineWidth = 1.5; ctx.strokeRect(x + 1.5, y + 1.5, cell - 3, cell - 3);
     glyph(tx().glyph[m.m], x, y + cell * 0.02, THEME.machText, 0.38);
   }
-  if (m.cur && m.type === 'machine' && !(fpsCtl.lite >= 2)) drawMachAnim(x, y, m);   // 加工中のアニメーション（重い時は止める）
+  if (m.cur && m.type === 'machine' && !(fpsCtl.lite >= 2)) drawMachAnim(x, y, m);
+  if (m.hold && m.hold.length && MACHINES[m.m].hop) { ctx.fillStyle = THEME.gaugeBg; ctx.fillRect(x + 4, y + cell - 7, cell - 8, 3); ctx.fillStyle = THEME.machProg; ctx.fillRect(x + 4, y + cell - 7, Math.max(1, (cell - 8) * m.hold.length / MACHINES[m.m].hop), 3); }   /* v2.67：ホッパーのたまり具合 */   // 加工中のアニメーション（重い時は止める）
   ctx.drawImage(cachedCell('mo' + m.dir, () => {   // 出口の矢印
     const [dx, dy] = DIRS[m.dir];
     ctx.translate(cp / 2 + dx * cp * 0.38, cp / 2 + dy * cp * 0.38); ctx.rotate(Math.atan2(dy, dx));
@@ -8279,7 +8309,7 @@ function advList() {   // 今の提案（大事な順）。sig が変わるま�
     const m = MACHINE_ORDER.find(mm => S.unlock[mm] && !have.has(mm) && (MACHINES[mm].recipes || []).some(rc => rc.in === k || (rc.ins && rc.ins[k])));
     if (m) { add('use' + k, A.useRes(T.items[k], T.mach[m]), null); break; }
   }
-  const idle = MACHINE_ORDER.find(mm => S.unlock[mm] && !have.has(mm) && !MACHINES[mm].src && mm !== 'bagger');
+  const idle = MACHINE_ORDER.find(mm => S.unlock[mm] && !have.has(mm) && !MACHINES[mm].src && !MACHINES[mm].hop && mm !== 'bagger');
   if (idle && typeList('mach').length >= 2) add('newMach' + idle, A.newMach(T.mach[idle]), { c: OFFICE_C, r: YARD_R, open: () => { openCat = 'build'; openGrp = 'machine'; renderSub(); updateUI(); } });
   if (S.money > (oc || 0) * 5 && S.money > 5000) add('rich', A.rich, { c: OFFICE_C, r: YARD_R, open: () => togglePanel('powerPanel') }, Math.floor(Math.log10(S.money)));
   const ok = S.advOk || {};
@@ -9785,7 +9815,7 @@ window.__game = { specDump: () => {   // 開発用：今の仕様（解放の順
   cp: () => cp, offX: () => offX, groundY: () => groundY(), setGy: k => { gyK = k; },
   loadFrom: n => loadFrom(n),
   hopsN: () => hops.length, hop0: () => hops[0],
-  cardExport: () => cardExport(), cardImport: f => cardImport(f), checkSave: t => checkSave(t), cellMixOf: b => cellMixOf(b), itemSprite: (k, of) => itemSprite(k, of), accepts: (m, it) => accepts(m, it), spillMachine: (m, c, r) => spillMachine(m, c, r), setLite: n => { fpsCtl.lite = n; fpsCtl.highT = -1e9; }, revYear: () => revYear(), importSave: t => importSave(t), undoImport: () => undoImport(), kvGet: k => kvDB.get(k), preKey: () => preKey(), cardCompact: (j, sell) => cardCompact(j, sell), exportSave: () => exportSave(),
+  cardExport: () => cardExport(), cardImport: f => cardImport(f), checkSave: t => checkSave(t), cellMixOf: b => cellMixOf(b), itemSprite: (k, of) => itemSprite(k, of), openPop: t => openPop(t), isStation: s => isStation(s), accepts: (m, it) => accepts(m, it), spillMachine: (m, c, r) => spillMachine(m, c, r), setLite: n => { fpsCtl.lite = n; fpsCtl.highT = -1e9; }, revYear: () => revYear(), importSave: t => importSave(t), undoImport: () => undoImport(), kvGet: k => kvDB.get(k), preKey: () => preKey(), cardCompact: (j, sell) => cardCompact(j, sell), exportSave: () => exportSave(),
   jumpTo: (at, i) => jumpTo(at, i),
   roofBub: () => roofBub, bossFind: () => bossFind(), bossCall: () => bossCall(), soonList: g => soonList(g), t3PreUp: () => t3PreUp(), giftN: () => S.giftN,
   setTool: t => setTool(t), setDir: d => { dir = d; }, pause: () => { running = false; }, licBus: () => licBus, tutHold: () => tutHold(), tapPlace: p => tapPlace(p), t3Texts: () => tx().t3, t3Plan: () => S.t3 && S.t3.plan, coCost: lv => coCost(lv), coLv: () => coLv(), togglePanel: id => togglePanel(id), follow: o => { followObj = o; followWait = null; }, followState: () => ({ o: !!followObj, k: followObj && followObj.k, w: followWait && (followWait.m ? followWait.m.m : 'up') }),
