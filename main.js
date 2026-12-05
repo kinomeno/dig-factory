@@ -1,11 +1,11 @@
-// ほりほり工場 / Dig Factory Tycoon v2.65（作業フォルダ名：採掘ゲーム）
+// ほりほり工場 / Dig Factory Tycoon v2.66（作業フォルダ名：採掘ゲーム）
 // 画面をマス目に割り、地形・設備を描く。資源だけは別レイヤーで、マスに縛られず自由に動く。
 // 横は固定の列数、縦（深さ）は無制限。拡大縮小・上下移動できる。
 // 地上の事務所から作業員がドリル・機械へ歩いて行って操作する。
 (() => {
 'use strict';
 
-const VERSION = '2.65';
+const VERSION = '2.66';
 const NOTE_URL = 'https://note.com/kinomeno/n/n8ecbf906a59a';   // 紹介記事
 const X_URL = 'https://x.com/kinome_no';   // キノメノのX（決まったら入れる。空の間はXのボタンを出さない）
 // テスト用の管理メニュー：実機テストのため、当面は公開版でも出す（キノメノ指示 2026-11-23）。
@@ -119,6 +119,7 @@ const ITEMS = {
   diaCut:   { v: 120, c: ['#e9f9ff', '#2d6886'], s: 'gem' },
   gem:      { v: 200, c: ['#f2fcff', '#1f5a7a'], s: 'gem' },
   bag:      { v: 0,   c: ['#d8c9a0', '#6d5f3c'], s: 'bag' },
+  crate:    { v: 0,   c: ['#b08a55', '#5b4426'], s: 'crate' },   /* v2.66（27）木箱：同じ中身の袋5つ（中身は of・値段は v） */
   fuel:     { v: 40,  c: ['#e0a040', '#6a4410'], s: 'rect' },   // 燃料（製油所で石油から）
   tile:      { v: 6,   c: ['#d9d4c8', '#7d776b'], s: 'square' },   // タイル（石を切断）
   glossTile: { v: 14,  c: ['#f4f1ea', '#8a8478'], s: 'square' },   // つやタイル（タイルを研磨）
@@ -206,6 +207,7 @@ const MACHINES = {
   assembler: { cost: 3000, time: 6, recipes: [{ ins: { steelPart: 1, ironPlate: 1 }, out: 'engine' }, { ins: { cable: 1, copperPlate: 1 }, out: 'switchboard' }, { ins: { goldTile: 1, glossTile: 1 }, out: 'decoPanel' }, { ins: { lens: 1, copperPlate: 1 }, out: 'telescope' }, { ins: { plastic: 1, cable: 1 }, out: 'rcCar' }, { ins: { rcBlock: 1, kawara: 1, window: 1 }, out: 'house' }] },
   chem:     { cost: 2500, time: 5, recipes: [{ in: 'coal', n: 2, out: 'plastic' }, { ins: { silicon: 1, coal: 1 }, out: 'silicone' }] },   // v1.49 化学プラント（石炭からプラスチック。石油は地上のタンクにしか来ないので）   // v1.06 組立機（最後の段）
   metalwork: { cost: 1500, time: 5, recipes: [{ in: 'wire', n: 2, out: 'wireMesh' }, { in: 'silverBar', n: 2, out: 'silverware' }, { in: 'steel', n: 1, out: 'steelPart' }] },   // 金属加工機   // 横穴掘削口：その深さの資源が、前から出続ける（岩盤と岩盤の間に1つずつ）
+  boxer:    { cost: 1200, time: 3, bag: 5, box: true },   /* v2.66（27）箱詰め機：中身が同じ袋5つを1箱に（売値1.15倍・何種類でも同時に） */
 };
 // 岩盤と岩盤の間（ゾーン）：0＝5mより上、1＝5〜10m、2＝10〜20m…。横穴掘削口はゾーンごとに1つ
 const zoneOf = r => { let n = 0; while (SKY + layerDepth(n + 1) < r) n++; return n; };
@@ -235,7 +237,7 @@ const staffN = () => { if (staffC.t !== S.time || staffC.a !== S.workers || staf
 const forkSpeed = lv => Math.min(BAL.forkSpdMax, BAL.forkSpd0) * (S && sk('forkLic') ? 1.05 : 1);   // v2.24：免許で+5%   // v0.98：フォークリフトの速さはレベルで変わらない
 const FORK_BUY = n => BAL.forkBuy0 + BAL.forkBuyStep * (n - 1);                     // n台目のフォークリフトの値段
 // 研究所で研究して使えるようになる機械 [費用, 月数]。レンガ焼成機・クラッシャーは最初から
-const RESEARCH_MACH = { chem: [15000, 3], assembler: [20000, 4], sieve: [800, 2], roller: [3000, 3], caster: [3500, 3], glassF: [2500, 3], metalwork: [6000, 4], adit: [800, 2], smelter: [600, 2], bagger: [500, 2], factory: [1500, 3], washer: [1200, 3], cutter: [1800, 3], polisher: [2500, 4], drawer: [1500, 3], atelier: [5000, 4] };
+const RESEARCH_MACH = { chem: [15000, 3], assembler: [20000, 4], sieve: [800, 2], roller: [3000, 3], caster: [3500, 3], glassF: [2500, 3], metalwork: [6000, 4], adit: [800, 2], smelter: [600, 2], bagger: [500, 2], boxer: [6000, 3], factory: [1500, 3], washer: [1200, 3], cutter: [1800, 3], polisher: [2500, 4], drawer: [1500, 3], atelier: [5000, 4] };
 const RESEARCH_BATCH = [800, 2];
 // 研究で増える設置物：高速ドリル・自動ドリル（ふさがると向きを変える）・T字路・交差
 const RESEARCH_TOOL = { vend: [1200, 1], lamp: [2000, 2], elev: [300, 1], fdrill: [800, 2], adrill: [1500, 3], tee: [300, 1], cross: [400, 2], pipe: [900, 2], branch: [600, 1], tri: [900, 2], sort2: [1500, 2] };
@@ -326,7 +328,7 @@ const TXT = {
     mach: { kiln: 'レンガ焼成機', crusher: 'クラッシャー', smelter: '溶鉱炉', factory: '商品製造機', bagger: '袋詰め機',
       washer: 'クリーニング機', cutter: 'カット機', polisher: '研磨機' },
     glyph: { kiln: '窯', crusher: '砕', smelter: '炉', factory: '製', bagger: '袋', washer: '洗', cutter: '切', polisher: '磨' },
-    bagRule: '同じ物5個 → 1袋（売値1.2倍・何種類でも同時に）',
+    bagRule: '同じ物5個 → 1袋（売値1.2倍・何種類でも同時に）', boxRule: '中身が同じ袋5つ → 木箱1つ（売値1.15倍・何種類でも同時に）',
     office: '事務所', workers: '作業員', hire: '雇う', stamina: '体力', tech: '技術',
     wage: '給料', perMonth: '/月', fee: '契約金', payroll: '人件費（毎月）', 
     nobody: 'まだいません',
@@ -467,7 +469,7 @@ const TXT = {
     mach: { kiln: 'レンガやき', crusher: 'クラッシャー', smelter: 'ようこうろ', factory: 'しょうひん こうば', bagger: 'ふくろづめき',
       washer: 'あらいき', cutter: 'カットき', polisher: 'みがきき' },
     glyph: { kiln: 'か', crusher: 'く', smelter: 'ろ', factory: 'せ', bagger: 'ふ', washer: 'あ', cutter: 'き', polisher: 'み' },
-    bagRule: 'おなじ もの 5こ → 1ふくろ（うりね 1.2ばい・なんしゅるいでも いっしょに）',
+    bagRule: 'おなじ もの 5こ → 1ふくろ（うりね 1.2ばい・なんしゅるいでも いっしょに）', boxRule: 'なかみが おなじ ふくろ 5つ → きばこ 1つ（うりね 1.15ばい・なんしゅるいでも いっしょに）',
     office: 'じむしょ', workers: 'さぎょういん', hire: 'やとう', stamina: 'たいりょく', tech: 'うでまえ',
     wage: 'きゅうりょう', perMonth: '/つき', fee: 'やとう おかね', payroll: 'きゅうりょう（まいつき）', 
     nobody: 'まだ いません',
@@ -599,7 +601,7 @@ const TXT = {
     mach: { kiln: 'Brick kiln', crusher: 'Crusher', smelter: 'Smelter', factory: 'Workshop', bagger: 'Bagger',
       washer: 'Washer', cutter: 'Cutter', polisher: 'Polisher' },
     glyph: { kiln: 'K', crusher: 'C', smelter: 'S', factory: 'W', bagger: 'B', washer: 'Wa', cutter: 'Cu', polisher: 'P' },
-    bagRule: '5 of the same → 1 bag (value ×1.2, any number of kinds)',
+    bagRule: '5 of the same → 1 bag (value ×1.2, any number of kinds)', boxRule: '5 bags with the same contents → 1 crate (value ×1.15, any number of kinds)',
     office: 'Office', workers: 'Workers', hire: 'Hire', stamina: 'Stamina', tech: 'Skill',
     wage: 'Wage', perMonth: '/mo', fee: 'Signing fee', payroll: 'Payroll (monthly)', 
     nobody: 'Nobody yet',
@@ -766,11 +768,11 @@ const TXT_ADD = {
     aditRule: '材料なし → その深さの資源（出続ける。岩盤の段にだけ・1段に1つ・レベルアップは3回まで）', 
     
     items: { clay: '粘土', copper: '銅', coal: '石炭', quartz: '水晶', silver: '銀', kawara: '瓦', pottery: '陶器', copperBar: '銅の延べ棒', silverBar: '銀の延べ棒', steel: '鋼', ironPlate: '鉄板', copperPlate: '銅板',
-      glass: 'ガラス', luxGlass: '高級ガラス', silicon: 'シリコン', silicone: 'シリコーン', squeeze: 'スクイーズ', ironPot: '鉄鍋', copperPot: '銅鍋', wireMesh: '金網', silverware: '銀食器', steelPart: '鋼の部品', concrete: 'コンクリートブロック', copperWire: '銅線', cable: '電線', goldTile: '金縁タイル', lens: 'レンズ', engine: '機械', switchboard: '配電盤', decoPanel: '装飾パネル', telescope: '望遠鏡', plastic: 'プラスチック', hose: 'ホース', bucket: 'バケツ', rcCar: 'ラジコン', decoGravel: '化粧砂利', rebar: '鉄筋', rcBlock: '鉄筋コンクリート', window: '窓ガラス', house: '家', kintsugi: '金継ぎの器', glasses: 'めがね',
+      glass: 'ガラス', luxGlass: '高級ガラス', crate: '木箱', silicon: 'シリコン', silicone: 'シリコーン', squeeze: 'スクイーズ', ironPot: '鉄鍋', copperPot: '銅鍋', wireMesh: '金網', silverware: '銀食器', steelPart: '鋼の部品', concrete: 'コンクリートブロック', copperWire: '銅線', cable: '電線', goldTile: '金縁タイル', lens: 'レンズ', engine: '機械', switchboard: '配電盤', decoPanel: '装飾パネル', telescope: '望遠鏡', plastic: 'プラスチック', hose: 'ホース', bucket: 'バケツ', rcCar: 'ラジコン', decoGravel: '化粧砂利', rebar: '鉄筋', rcBlock: '鉄筋コンクリート', window: '窓ガラス', house: '家', kintsugi: '金継ぎの器', glasses: 'めがね',
       goldDust: '金粉', tile: 'タイル', glossTile: 'つやタイル', wire: 'ワイヤー', goldleaf: '金箔', decoIron: '高級装飾品（鉄）', decoGold: '高級装飾品（金）',
       ammonite: 'アンモナイト', fossil: '化石', haniwa: '埴輪', rareMin: '稀少鉱物', relic: '古代文明の宝', mummy: 'ミイラ' },
     fac: { museum: '博物館' }, facDesc: { museum: 'フォークリフトが珍しい物を運び込み、展示します（種類ごとに10個まで）。お客さんが来て入場料（展示の種類が多いほど高い）。2つ目からは売店で1.5倍で売れていきます。' },
-    mach: { drawer: '伸線機', atelier: '装飾工房', adit: '横穴掘削口', sieve: 'ふるい', roller: '圧延機', caster: '鋳造機', glassF: 'ガラス炉', metalwork: '金属加工機', assembler: '組立機', chem: '化学プラント' }, glyph: { chem: '化', assembler: '組', drawer: '伸', atelier: '飾', adit: '横', sieve: '篩', roller: '圧', caster: '鋳', glassF: '硝', metalwork: '金' },
+    mach: { drawer: '伸線機', atelier: '装飾工房', adit: '横穴掘削口', sieve: 'ふるい', roller: '圧延機', caster: '鋳造機', glassF: 'ガラス炉', metalwork: '金属加工機', assembler: '組立機', chem: '化学プラント', boxer: '箱詰め機' }, glyph: { boxer: '箱', chem: '化', assembler: '組', drawer: '伸', atelier: '飾', adit: '横', sieve: '篩', roller: '圧', caster: '鋳', glassF: '硝', metalwork: '金' },
     adm: { diary: '制作日誌', failLog: 'AIの失敗記録', failNone: 'AIの失敗記録はまだありません（自動プレイで銀行の融資を受けると、ここに原因が残ります）',
       failHead: (r, t) => `自動プレイが銀行の融資を受けた記録（新しい順）\n学んだこと：お金を残す倍率 ×${r}・トラック強化の早さ ×${t}`,
       failRow: (t, st, d, c) => `・プレイ時間${t}（×1で遊んだ時間）・段階${st}・${d}m：${c}` }, facStaff: (n, m) => `作業員 ${n}/${m}人（多いほど速い）`,
@@ -836,11 +838,11 @@ const TXT_ADD = {
     priceNote: 'うった ことの ある ものだけ でます。つくった ものも、おなじように ねだんが あがります。', yardHas: 'おきばの なかみ',
     close: 'とじる',
     items: { clay: 'ねんど', copper: 'どう', coal: 'せきたん', quartz: 'すいしょう', silver: 'ぎん', kawara: 'かわら', pottery: 'とうき', copperBar: 'どうの のべぼう', silverBar: 'ぎんの のべぼう', steel: 'はがね', ironPlate: 'てっぱん', copperPlate: 'どうばん',
-      glass: 'ガラス', luxGlass: 'こうきゅう ガラス', silicon: 'シリコン', silicone: 'シリコーン', squeeze: 'スクイーズ', ironPot: 'てつの なべ', copperPot: 'どうの なべ', wireMesh: 'かなあみ', silverware: 'ぎんの しょっき', steelPart: 'はがねの ぶひん', concrete: 'コンクリート', copperWire: 'どうせん', cable: 'でんせん', goldTile: 'きんぶち タイル', lens: 'レンズ', engine: 'きかい', switchboard: 'はいでんばん', decoPanel: 'かざり パネル', telescope: 'ぼうえんきょう', plastic: 'プラスチック', hose: 'ホース', bucket: 'バケツ', rcCar: 'ラジコン', decoGravel: 'きれいな じゃり', rebar: 'てっきん', rcBlock: 'てっきん コンクリート', window: 'まどガラス', house: 'いえ', kintsugi: 'きんつぎの うつわ', glasses: 'めがね',
+      glass: 'ガラス', luxGlass: 'こうきゅう ガラス', crate: 'きばこ', silicon: 'シリコン', silicone: 'シリコーン', squeeze: 'スクイーズ', ironPot: 'てつの なべ', copperPot: 'どうの なべ', wireMesh: 'かなあみ', silverware: 'ぎんの しょっき', steelPart: 'はがねの ぶひん', concrete: 'コンクリート', copperWire: 'どうせん', cable: 'でんせん', goldTile: 'きんぶち タイル', lens: 'レンズ', engine: 'きかい', switchboard: 'はいでんばん', decoPanel: 'かざり パネル', telescope: 'ぼうえんきょう', plastic: 'プラスチック', hose: 'ホース', bucket: 'バケツ', rcCar: 'ラジコン', decoGravel: 'きれいな じゃり', rebar: 'てっきん', rcBlock: 'てっきん コンクリート', window: 'まどガラス', house: 'いえ', kintsugi: 'きんつぎの うつわ', glasses: 'めがね',
       goldDust: 'きんぷん', tile: 'タイル', glossTile: 'つやつや タイル', wire: 'ワイヤー', goldleaf: 'きんぱく', decoIron: 'こうきゅう かざり（てつ）', decoGold: 'こうきゅう かざり（きん）',
       ammonite: 'アンモナイト', fossil: 'かせき', haniwa: 'はにわ', rareMin: 'めずらしい こうせき', relic: 'こだいの たから', mummy: 'ミイラ' },
     fac: { museum: 'はくぶつかん' }, facDesc: { museum: 'めずらしい ものを かざります。おきゃくさんが きて にゅうじょうりょう。' },
-    mach: { drawer: 'ひきのばし き', atelier: 'かざり こうぼう', adit: 'よこあな', sieve: 'ふるい', roller: 'のばし き', caster: 'いもの き', glassF: 'ガラス ろ', metalwork: 'きんぞく かこう き', assembler: 'くみたて き', chem: 'かがく こうじょう' }, glyph: { chem: 'か', assembler: 'く', drawer: '伸', atelier: '飾', adit: '横', sieve: 'ふ', roller: 'の', caster: 'い', glassF: 'が', metalwork: 'き' }, facStaff: (n, m) => `さぎょういん ${n}/${m}にん（おおいほど はやい）`,
+    mach: { drawer: 'ひきのばし き', atelier: 'かざり こうぼう', adit: 'よこあな', sieve: 'ふるい', roller: 'のばし き', caster: 'いもの き', glassF: 'ガラス ろ', metalwork: 'きんぞく かこう き', assembler: 'くみたて き', chem: 'かがく こうじょう', boxer: 'はこづめき' }, glyph: { boxer: 'は', chem: 'か', assembler: 'く', drawer: '伸', atelier: '飾', adit: '横', sieve: 'ふ', roller: 'の', caster: 'い', glassF: 'が', metalwork: 'き' }, facStaff: (n, m) => `さぎょういん ${n}/${m}にん（おおいほど はやい）`,
     adm: { diary: 'せいさく にっし', liveOn: 'じどう プレイ（みる）', liveOff: 'じどう プレイ（みる）おわり', liveOnMsg: 'じどう プレイちゅう', liveTag: 'じどう プレイちゅう' },
     giftMsg: v => `しゃちょう、おかねが なくなりそうです。\nかいちょうから プレゼントが とどきました！\nおかね +${v}（かえさなくて いい おかねです）`, obs: { goTo: n => `${n}に むかっています`, work: n => `${n}で さぎょう ちゅう`, rest: 'きゅうけい しています', toRest: 'きゅうけいしょへ むかっています', vend: 'じはんきで ひとやすみ', idle: 'たいき ちゅう', office: 'じむしょに います', bus: 'バスで きょうしゅうじょへ', truck: 'トラックで しゅっか ちゅう', truckWait: 'トラックで しゅっぱつ まち', fork: 'フォークリフトを うんてん ちゅう', hp: p => `たいりょく ${p}%`,
       say: { tired: ['つかれてきた', 'ちょっと やすみたい', 'ふう…'], far: ['とおい…', 'まだ つかない', 'けっこう あるくな'], lift: ['かいてき', 'らくちん', 'エレベーター さいこう'], thirsty: ['のど かわいたな', 'なにか のみたい'], work: ['どんどん やろう', 'いい ちょうし', 'もう ひとがんばり', 'しゅうちゅう、しゅうちゅう'], boss: ['こんげつの うりあげは どうかな', 'よし、もうひとほり', 'かいちょうに ほうこく しなきゃ', 'みんな、よく やってる', 'しゃちょうも げんばが すき', 'ビル、もっと たかく したい', 'つぎは どれを けんきゅう しよう', 'こしが…'], any: ['きょうも いい てんき（ちかだけど）', 'おひる なに にしよう', 'がんばるぞ', 'ふんふーん', 'しゃちょう、みてるかな', 'この しごと、けっこう すき', 'こしが…', 'よし'] } },
@@ -957,11 +959,11 @@ const TXT_ADD = {
     aditRule: 'No input → resources of its depth (keeps coming; only on a bedrock row, one per row)', 
     
     items: { clay: 'Clay', copper: 'Copper', coal: 'Coal', quartz: 'Crystal', silver: 'Silver', kawara: 'Roof tile', pottery: 'Pottery', copperBar: 'Copper bar', silverBar: 'Silver bar', steel: 'Steel', ironPlate: 'Iron plate', copperPlate: 'Copper plate',
-      glass: 'Glass', luxGlass: 'Fine glass', silicon: 'Silicon', silicone: 'Silicone', squeeze: 'Squishy toys', ironPot: 'Iron pot', copperPot: 'Copper pot', wireMesh: 'Wire mesh', silverware: 'Silverware', steelPart: 'Steel parts', concrete: 'Concrete block', copperWire: 'Copper wire', cable: 'Cable', goldTile: 'Gold-rim tile', lens: 'Lens', engine: 'Engine', switchboard: 'Switchboard', decoPanel: 'Deco panel', telescope: 'Telescope', plastic: 'Plastic', hose: 'Hose', bucket: 'Bucket', rcCar: 'RC car', decoGravel: 'Decorative gravel', rebar: 'Rebar', rcBlock: 'Reinforced concrete', window: 'Window', house: 'House', kintsugi: 'Kintsugi bowl', glasses: 'Glasses',
+      glass: 'Glass', luxGlass: 'Fine glass', crate: 'Crate', silicon: 'Silicon', silicone: 'Silicone', squeeze: 'Squishy toys', ironPot: 'Iron pot', copperPot: 'Copper pot', wireMesh: 'Wire mesh', silverware: 'Silverware', steelPart: 'Steel parts', concrete: 'Concrete block', copperWire: 'Copper wire', cable: 'Cable', goldTile: 'Gold-rim tile', lens: 'Lens', engine: 'Engine', switchboard: 'Switchboard', decoPanel: 'Deco panel', telescope: 'Telescope', plastic: 'Plastic', hose: 'Hose', bucket: 'Bucket', rcCar: 'RC car', decoGravel: 'Decorative gravel', rebar: 'Rebar', rcBlock: 'Reinforced concrete', window: 'Window', house: 'House', kintsugi: 'Kintsugi bowl', glasses: 'Glasses',
       goldDust: 'Gold dust', tile: 'Tile', glossTile: 'Glossy tile', wire: 'Wire', goldleaf: 'Gold leaf', decoIron: 'Luxury ornament (iron)', decoGold: 'Luxury ornament (gold)',
       ammonite: 'Ammonite', fossil: 'Fossil', haniwa: 'Haniwa', rareMin: 'Rare mineral', relic: 'Ancient treasure', mummy: 'Mummy' },
     fac: { museum: 'Museum' }, facDesc: { museum: 'Shows the rare things you dig up. Visitors pay admission (more kinds, higher fee). Duplicates sell at the shop ×1.5.' },
-    mach: { drawer: 'Wire drawer', atelier: 'Ornament workshop', adit: 'Adit', sieve: 'Sieve', roller: 'Rolling mill', caster: 'Caster', glassF: 'Glass furnace', metalwork: 'Metalworks', assembler: 'Assembler', chem: 'Chemical plant' }, glyph: { drawer: 'W', atelier: 'O', adit: 'A', sieve: 'Sv', roller: 'R', caster: 'Ca', glassF: 'G', metalwork: 'M', assembler: 'A', chem: 'Ch' }, facStaff: (n, m) => `Workers ${n}/${m} (more = faster)`,
+    mach: { drawer: 'Wire drawer', atelier: 'Ornament workshop', adit: 'Adit', sieve: 'Sieve', roller: 'Rolling mill', caster: 'Caster', glassF: 'Glass furnace', metalwork: 'Metalworks', assembler: 'Assembler', chem: 'Chemical plant', boxer: 'Crate packer' }, glyph: { boxer: 'Bx', drawer: 'W', atelier: 'O', adit: 'A', sieve: 'Sv', roller: 'R', caster: 'Ca', glassF: 'G', metalwork: 'M', assembler: 'A', chem: 'Ch' }, facStaff: (n, m) => `Workers ${n}/${m} (more = faster)`,
     adm: { failLog: 'AI failure log', failNone: 'No AI failures yet (they are recorded when auto play takes a bank loan)',
       failHead: (r, t) => `Times auto play took a bank loan (newest first)\nLearned: money reserve ×${r}, truck priority ×${t}`,
       failRow: (t, st, d, c) => `- at ${t}, stage ${st}, ${d}m: ${c}`, diary: 'Dev diary', liveOn: 'Auto play (watch)', liveOff: 'Stop auto play (watch)', liveOnMsg: 'Auto play: the AI decides every 3 seconds', liveTag: 'Auto play' },
@@ -1098,7 +1100,7 @@ const ROOT = { clay: 'soil', kawara: 'soil', pottery: 'soil', concrete: 'stone',
   gold: 'gold', goldbar: 'gold', jewel: 'gold', goldleaf: 'gold', dia: 'dia', diaClean: 'dia', diaCut: 'dia', gem: 'dia', decoIron: 'dia', decoGold: 'dia', fuel: 'fuel',
   ammonite: 'dia', fossil: 'dia', haniwa: 'dia', rareMin: 'dia', relic: 'dia', mummy: 'dia' };
 const ROOT_ORDER = ['soil', 'stone', 'iron', 'gold', 'dia', 'fuel'];
-const rootOf = it => ROOT[it.k === 'bag' ? it.of : it.k] || 'soil';
+const rootOf = it => ROOT[it.k === 'bag' || it.k === 'crate' ? it.of : it.k] || 'soil';
 const PRICE_BASE = { soil: 120, stone: 160, iron: 350, gold: 900, dia: 2200, fuel: 1500 };   // 売値アップ1回目の値段
 const priceLv = r => (S.priceLv && S.priceLv[r]) || 0;
 const priceMul = r => Math.pow(BAL.priceUpMul, priceLv(r));                                         // 1回ごとに1.15倍
@@ -1469,7 +1471,7 @@ const CO_UNLOCK = { 'sk:drillAuto': 0,   // v2.37：1レベルで「すぐ置け
   'm:chem': 13, 'm:washer': 13, 'sk:consult': 13, 'sk:goldUp': 13,
   'm:cutter': 14, 't:adrill': 14, 'sk:sortPlus': 14, 'sk:techPlus': 14,
   'm:assembler': 15, 'f:refinery': 15,
-  'sk:newTech': 13, 'sk:yardPlus': 16,
+  'sk:newTech': 13, 'sk:yardPlus': 16, 'm:boxer': 16,   /* v2.66：箱詰め機 */
   'sk:sortPlus2': 17,
   'sk:treasure': 18, 'f:museum': 18,
   'm:polisher': 19, 'sk:veteran': 19,
@@ -1556,17 +1558,24 @@ function outBlocked(c, r, dir, it) {
 }
 function accepts(m, it) {
   const def = MACHINES[m.m];
+  if (def.box) {   /* v2.66（27）箱詰め機：中身のある袋だけ（中身ごとに数える） */
+    if (it.k !== 'bag' || !it.of || !ITEMS[it.of]) return false;
+    const b = m.bags || (m.bags = {});
+    return (b[it.of] || 0) < BUF_MAX;
+  }
   if (def.bag) {   // 袋詰め機：3種類まで同時に詰められる
-    if (it.k === 'bag') return false;
+    if (it.k === 'bag' || it.k === 'crate') return false;   // 袋・木箱は袋に入れない
     const b = m.bags || (m.bags = {});
     return (b[it.k] || 0) < BUF_MAX;   // v0.98：何種類でも同時に
   }
   const rec = def.recipes.find(x => x.in === it.k || (x.ins && x.ins[it.k]));
   return !!rec && (m.buf[it.k] || 0) < BUF_MAX;   // 材料は500個まで中で待つ。いっぱいの材料は、機械の中を通って出口へ（機械を並べれば解決できる）
 }
+const boxBag = (m, of) => { const n = (m.bags && m.bags[of]) || 1; return { k: 'bag', of, v: ((m.boxV && m.boxV[of]) || ITEMS[of].v * 5 * 1.2 * n) / n }; };   // 箱詰め機の中の袋1つ（値段は入った袋の平均）
 function absorb(m, it) {
   if (it === followObj || (followWait && followWait.from === it)) { followWait = { m, t: S.time }; followObj = null; }   // v2.41：ついていく物が機械に入った → 機械の前で待つ（次に出てくる物へ乗りかえる）
-  if (MACHINES[m.m].bag) { const b = m.bags || (m.bags = {}); b[it.k] = (b[it.k] || 0) + 1; }
+  if (MACHINES[m.m].box) { const b = m.bags || (m.bags = {}), bv = m.boxV || (m.boxV = {}); b[it.of] = (b[it.of] || 0) + 1; bv[it.of] = (bv[it.of] || 0) + (it.v || 0); }   // v2.66：袋の値段も合わせて覚える
+  else if (MACHINES[m.m].bag) { const b = m.bags || (m.bags = {}); b[it.k] = (b[it.k] || 0) + 1; }
   else m.buf[it.k] = (m.buf[it.k] || 0) + 1;
 }
 const machineAt = (c, r) => { const s = inB(c, r) && S.st.get(key(c, r)); return s && s.type === 'machine' ? s : null; };
@@ -1636,7 +1645,7 @@ function updateMachines(dt) {
     if (m.eject) {   // 材料を排出中：1回に1個ずつ前へ出す（出せない時は待つ）
       const left = Object.entries(m.bags && def.bag ? m.bags : m.buf).find(([, n]) => n > 0);
       if (!left) m.eject = false;
-      else { const keep = m.cur; m.cur = { k: left[0] }; if (emitFront(k, m)) { const src = def.bag ? m.bags : m.buf; src[left[0]]--; if (!src[left[0]]) delete src[left[0]]; } m.cur = keep; continue; }
+      else { const keep = m.cur; m.cur = def.box ? boxBag(m, left[0]) : { k: left[0] }; if (emitFront(k, m)) { if (def.box && m.boxV) m.boxV[left[0]] = Math.max(0, (m.boxV[left[0]] || 0) - m.cur.v); const src = def.bag ? m.bags : m.buf; src[left[0]]--; if (!src[left[0]]) delete src[left[0]]; } m.cur = keep; continue; }
     }
     if (!def.bag && !def.src && def.recipes.length > 1) { parMachine(m, k, def, dt); continue; }   // 作り方が複数：並行して作る
     if (!m.cur && def.src) { m.cur = { k: aditOre(rOf(k)) }; m.prog = 0; }   // 横穴：材料なしで次の1個を掘り出す
@@ -1644,7 +1653,12 @@ function updateMachines(dt) {
       if (def.bag) {
         const b = m.bags || (m.bags = {});
         const kind = Object.keys(b).find(k2 => b[k2] >= def.bag);
-        if (kind) {
+        if (kind && def.box) {   // v2.66：袋5つ → 木箱（入った袋の値段の合計×1.15）
+          const bv = m.boxV || (m.boxV = {}), per = (bv[kind] || 0) / b[kind], sum = per * def.bag;
+          m.cur = { k: 'crate', of: kind, v: (sum > 0 ? sum * 1.15 : sum) * valueMul(m) };
+          b[kind] -= def.bag; bv[kind] = Math.max(0, (bv[kind] || 0) - sum); if (!b[kind]) { delete b[kind]; delete bv[kind]; }
+          m.prog = 0;
+        } else if (kind) {
           const v1 = ITEMS[kind].v;
           m.cur = { k: 'bag', of: kind, v: (v1 > 0 ? v1 * def.bag * 1.2 : v1 * def.bag) * valueMul(m) };
           b[kind] -= def.bag; if (!b[kind]) delete b[kind];
@@ -1826,7 +1840,7 @@ function dockFix() {   // v2.04：前の版で自分の土地の外に積まれ�
 function toSurface(it) {
   if (it === followObj) { followObj = null; followWait = { up: S.time, x: it.x, y: it.y }; }   // v2.41：地上に着いたら、少し見せて終わり
   const c = clamp(Math.floor(it.x), 0, COLS - 1);
-  if ((c === OFFICE_C || c === OFFICE_C + 1) && S.trip && tripAdd(it.k === 'bag' ? it.of : it.k, it.k === 'bag' ? 5 : 1)) return;   // 事務所の真下：足りない材料は倉庫へ
+  if ((c === OFFICE_C || c === OFFICE_C + 1) && S.trip && tripAdd(it.k === 'bag' || it.k === 'crate' ? it.of : it.k, it.k === 'bag' ? 5 : it.k === 'crate' ? 25 : 1)) return;   // 事務所の真下：足りない材料は倉庫へ
   if (c === YARD_C || !owned(c)) {   // ヤードには直接上げられない：近くの荷おろし場へ（事務所・研究所の列はさける）。v2.04：自分の土地の外には積まない（作業員が行けず、リフトに乗れなくて詰む）
     const c2 = dockCol(c);
     (S.dock[c2] || (S.dock[c2] = [])).push({ k: it.k, v: it.v, of: it.of, rx: Math.random(), ry: Math.random() }); return;
@@ -1847,10 +1861,10 @@ function pickDock(f) {
 }
 // v2.19 ホームセンター：フォークリフトが製品を店の前まで運ぶ（地上に出てきた物も、ヤードの物も）。いっぱいの物はヤードへ
 // v2.20：袋は「袋（中身）」という別の商品として並べて売る（中身が製品の袋だけ）。棚の名前は 'bag:中身'
-const hcKey = it => it.k === 'bag' ? (it.of ? 'bag:' + it.of : '') : it.k;
-const hcProd = k => !!k && (k.startsWith('bag:') ? !!ITEMS[k.slice(4)] && hcProd(k.slice(4)) : (!RAW_KINDS.has(k) && k !== 'bag' && !isRare(k) && k !== 'fuel'));
-const hcItem = k => k.startsWith('bag:') ? { k: 'bag', of: k.slice(4), v: ITEMS[k.slice(4)].v * 5 * 1.2 } : { k };
-const hcName = k => { const T = tx(); return k.startsWith('bag:') ? `${T.items.bag}（${T.items[k.slice(4)]}）` : T.items[k]; };
+const hcKey = it => it.k === 'bag' ? (it.of ? 'bag:' + it.of : '') : it.k === 'crate' ? (it.of ? 'crate:' + it.of : '') : it.k;
+const hcProd = k => !!k && !k.startsWith('crate:') && k !== 'crate' && (k.startsWith('bag:') ? !!ITEMS[k.slice(4)] && hcProd(k.slice(4)) : (!RAW_KINDS.has(k) && k !== 'bag' && !isRare(k) && k !== 'fuel'));
+const hcItem = k => k.startsWith('bag:') ? { k: 'bag', of: k.slice(4), v: ITEMS[k.slice(4)].v * 5 * 1.2 } : k.startsWith('crate:') ? { k: 'crate', of: k.slice(6), v: ITEMS[k.slice(6)].v * 25 * 1.2 * 1.15 } : { k };
+const hcName = k => { const T = tx(); return k.startsWith('bag:') ? `${T.items.bag}（${T.items[k.slice(4)]}）` : k.startsWith('crate:') ? `${T.items.crate}（${T.items[k.slice(6)]}）` : T.items[k]; };
 // v2.23：博物館も同じ仕組み（珍品だけ）。中身はホームセンター＝f.stock・博物館＝S.museum
 const SHOP_KINDS = new Set(['soil', 'stone', 'gravel']);
 const facSlotsOf = f => f && f.f === 'shop' ? 1 : BAL.facSlots;   // v2.40：お店は店番1人   // v2.40：お店に置ける物（土・石・砂利）
@@ -3313,7 +3327,7 @@ function updateBossFork(dt) {
   if (f.state === 'toYard') { if (goTo(YARD_C + 0.5)) { f.state = 'load'; f.waitT = 0; } }
   else if (f.state === 'load') {   // 足りない材料だけを横取り
     for (let i = S.yard.length - 1; i >= 0 && f.load.length < cap; i--) {
-      const it = S.yard[i], k = it.k === 'bag' ? it.of : it.k, n = it.k === 'bag' ? 5 : 1;
+      const it = S.yard[i], k = it.k === 'bag' || it.k === 'crate' ? it.of : it.k, n = it.k === 'bag' ? 5 : it.k === 'crate' ? 25 : 1;
       if (tripNeedLeft(k) - f.load.filter(x => x.k === k).length >= n) { for (let j = 0; j < n; j++) f.load.push({ k }); S.yard.splice(i, 1); }
     }
     f.waitT = (f.waitT || 0) + dt;
@@ -3426,7 +3440,7 @@ function coUnlockSay() {
 // その物が何か（機械は作り方・道具は説明・研究は研究の説明）
 function unlockDesc(id) {
   const T = tx();
-  if (id.startsWith('m:')) { const def = MACHINES[id.slice(2)]; if (!def) return ''; return def.bag ? T.bagRule : def.src ? T.aditRule : recLines(def); }
+  if (id.startsWith('m:')) { const def = MACHINES[id.slice(2)]; if (!def) return ''; return def.box ? T.boxRule : def.bag ? T.bagRule : def.src ? T.aditRule : recLines(def); }
   if (id.startsWith('f:')) return (T.facDesc || {})[id.slice(2)] || '';
   if (isFacTool(id) && (T.facDesc || {})[id]) return T.facDesc[id];   // v2.40：お店（研究なしで置ける施設）
   if (id.startsWith('sk:') || id === 'batch') { try { return resDef(id).desc || ''; } catch (e) { return ''; } }
@@ -4460,12 +4474,15 @@ function removeAt(k) {
 function spillMachine(m, c, r) {
   const def = MACHINES[m.m], out = [];
   for (const [k2, n] of Object.entries(m.buf || {})) for (let i = 0; i < n; i++) out.push(k2);
-  for (const [k2, n] of Object.entries(m.bags || {})) for (let i = 0; i < n; i++) out.push(k2);
+  const bagsOut = [];   // v2.66：箱詰め機の中の袋は、袋のまま落とす
+  for (const [k2, n] of Object.entries(m.bags || {})) for (let i = 0; i < n; i++) { if (def.box) bagsOut.push(boxBag(m, k2)); else out.push(k2); }
   if (m.cur && !def.src) {   // 加工中の物は、材料に戻す
-    if (m.cur.k === 'bag') { for (let i = 0; i < def.bag; i++) out.push(m.cur.of); }
+    if (m.cur.k === 'crate') { for (let i = 0; i < def.bag; i++) bagsOut.push({ k: 'bag', of: m.cur.of, v: m.cur.v / 1.15 / valueMul(m) / def.bag }); }
+    else if (m.cur.k === 'bag') { for (let i = 0; i < def.bag; i++) out.push(m.cur.of); }
     else { const rec = (def.recipes || []).find(x => x.out === m.cur.k); if (rec) for (const x of recInsOf(rec)) for (let i = 0; i < recNOf(rec, x); i++) out.push(x); }
   }
   for (const k2 of out) spawnItem(k2, c + 0.5, r + 0.5, c, r);
+  for (const b of bagsOut) Object.assign(spawnItem('bag', c + 0.5, r + 0.5, c, r), { of: b.of, v: b.v });
 }
 // 会社レベルで解放される強化の上限（会社レベルが主な目標。上げるほど強くできる）
 const CO_CAP = { drill: ol => 4 + 15 * ol, truck: ol => 2 + 2 * ol, fork: ol => 2 + 2 * ol, machine: ol => 1 + ol, belt: ol => 1 + ol };
@@ -4679,7 +4696,7 @@ function buildPop() {
     return;
   }
   if (t.type === 'item') {   // 資源の説明：名前・種類・売値・どこで出る／何から作る・何に加工できる
-    $('popTitle').textContent = t.k === 'bag' && t.of ? `${T.items.bag}（${T.items[t.of]}）` : T.items[t.k];
+    $('popTitle').textContent = (t.k === 'bag' || t.k === 'crate') && t.of ? `${T.items[t.k]}（${T.items[t.of]}）` : T.items[t.k];
     for (const id of ['popDirs', 'popFilterRow', 'popSideRow', 'popLevel', 'popLvUp', 'popRemove', 'popAction', 'popPrioRow']) $(id).hidden = true;
     $('popInfo').hidden = false; $('popInfo').innerText = itemInfo(t.k, t.of);
     if (t.obj && S.items.includes(t.obj)) { const a = $('popAction'); a.hidden = false; a.disabled = false; a.classList.remove('active'); a.textContent = T.followB; }   // v2.38：この資源についていく
@@ -4767,7 +4784,7 @@ function helpItemList() {
   sec(T.hFacs, facs.map(f => [thumb(f), f === 'lab' ? T.labName : T.fac[f], f === 'lab' ? T.labDesc : T.facDesc[f]]));
   const tools = ['drill', 'fdrill', 'adrill', 'conv', 'sort', 'sort2', 'tee', 'cross', 'pipe', 'pipex', 'elev'].filter(t => ['drill', 'conv', 'sort'].includes(t) || S.unlock[t === 'pipex' ? 'pipe' : t]);
   sec(T.hTools, tools.map(t => [thumb(t), T[t], T.toolDesc[t] || '']));
-  sec(T.hMachs, MACHINE_ORDER.filter(m => S.unlock[m]).map(m => { const def = MACHINES[m]; return [thumb('m:' + m), T.mach[m], def.bag ? T.bagRule : def.src ? T.aditRule : def.recipes.map(x => `${recIn(x)} → ${T.items[x.out]}`).join(' / ')]; }));
+  sec(T.hMachs, MACHINE_ORDER.filter(m => S.unlock[m]).map(m => { const def = MACHINES[m]; return [thumb('m:' + m), T.mach[m], def.box ? T.boxRule : def.bag ? T.bagRule : def.src ? T.aditRule : def.recipes.map(x => `${recIn(x)} → ${T.items[x.out]}`).join(' / ')]; }));
   sec(T.hRes, catalogIds().map(k => [itemPic(k), T.items[k], itemInfo(k).split('\n')[0]]));
   return box;
 }
@@ -4803,7 +4820,7 @@ function itemInfo(k, of) {
   if (made.length) lines.push(`${T.iFrom}：${made.join('、')}`);
   if (k === 'fuel') lines.push(`${T.iFrom}：${T.facDesc.refinery}`);
   if (into.length) lines.push(`${T.iInto}：${into.join('、')}`);
-  if (k !== 'bag') lines.push(T.iBag);
+  if (k !== 'bag' && k !== 'crate') lines.push(T.iBag);
   return lines.join('\n');
 }
 // レシピの材料の書き方（「鉄の延べ棒×1＋宝石×1」など）
@@ -4833,7 +4850,7 @@ function popInfoText() {
   const opLine = isStation(t) ? '\n' + (opW ? T.manned(`Lv${opW.lv}`) : unmannedOf(t) > 0 ? T.unmannedAuto : T.unmanned) : '';   // v2.07：人がいなくても動いている時は（オートモード）
   if (t.type === 'machine') {
     const def = MACHINES[t.m];
-    const rule = def.bag ? T.bagRule : def.src ? T.aditRule
+    const rule = def.box ? T.boxRule : def.bag ? T.bagRule : def.src ? T.aditRule
       : def.recipes.map(x => `${recIn(x)} → ${T.items[x.out]}`).join(' / ');
     const have = def.bag ? (Object.entries(t.bags || {}).map(([k2, n]) => `${T.items[k2]}×${n}`).join(' ') || '-')
       : Object.entries(t.buf).filter(([, n]) => n > 0).map(([k2, n]) => `${T.items[k2]}×${n}`).join(' ') || '-';
@@ -5099,7 +5116,7 @@ function keepBtn(id) {   // 保管庫の1行（同じ物・同じレベル ×n�
   b.append(thumb(rid));
   const lab = document.createElement('span'); lab.className = 'nm'; lab.append(document.createTextNode(name));
   const sm = document.createElement('small'); sm.textContent = `Lv${lv + 1} ×${n}`; lab.append(sm); b.append(lab);
-  if (rid.startsWith('m:')) { const def = MACHINES[rid.slice(2)]; const rc = document.createElement('span'); rc.className = 'rec'; rc.textContent = def.bag ? T.bagRule : def.src ? T.aditRule : recLines(def); b.append(rc); }
+  if (rid.startsWith('m:')) { const def = MACHINES[rid.slice(2)]; const rc = document.createElement('span'); rc.className = 'rec'; rc.textContent = def.box ? T.boxRule : def.bag ? T.bagRule : def.src ? T.aditRule : recLines(def); b.append(rc); }
   b.classList.toggle('active', !!(keepSel && keepSel.id === rid && keepSel.lv === lv && toolId() === rid));
   b.addEventListener('click', () => {
     if (keepSel && keepSel.id === rid && keepSel.lv === lv && toolId() === rid) { tool = 'none'; keepSel = null; }
@@ -5119,7 +5136,7 @@ function toolBtn(id) {
   if (cost) { const sm = document.createElement('small'); sm.textContent = fmt(cost); lab.append(sm); }
   if (isNewTool(id)) { const nt = document.createElement('small'); nt.className = 'newtag'; nt.textContent = 'new'; lab.append(nt); }
   b.append(lab);
-  if (id.startsWith('m:')) { const def = MACHINES[id.slice(2)]; const rc = document.createElement('span'); rc.className = 'rec'; rc.textContent = def.bag ? T.bagRule : def.src ? T.aditRule : recLines(def); b.append(rc); }
+  if (id.startsWith('m:')) { const def = MACHINES[id.slice(2)]; const rc = document.createElement('span'); rc.className = 'rec'; rc.textContent = def.box ? T.boxRule : def.bag ? T.bagRule : def.src ? T.aditRule : recLines(def); b.append(rc); }
   else if (id.startsWith('dc_')) { const rc = document.createElement('span'); rc.className = 'rec'; rc.textContent = (T.decoShort || {})[id === 'dc_fan' || id === 'dc_board' ? id : 'deco'] || ''; b.append(rc); }   // v2.23：飾りにも効き目
   b.classList.toggle('active', toolId() === id && !keepSel);
   if (id === 'keepin') { const rc = document.createElement('span'); rc.className = 'rec'; rc.textContent = T.keepRule; b.append(rc); }
@@ -5342,7 +5359,7 @@ function cutRooms(kind) {
     if (sk('autoHire')) rooms.push({ key: 'hr', name: T.sk.autoHire[0], n: (S.opts || {}).autoHire !== false ? 2 : 0, desk: true });
     if (sk('autoUpg')) rooms.push({ key: 'tech', name: T.sk.autoUpg[0], n: (S.opts || {}).autoUpg !== false ? 2 : 0, desk: false, machine: true });   // 38：技術部は机ではなく機械をいじる
     if (sk('autoPrice')) rooms.push({ key: 'sales', name: T.sk.autoPrice[0], n: (S.opts || {}).autoPrice !== false ? 2 : 0, desk: true, phone: true });   // 83：営業部は電話中
-    const exh = [...RARE.map(x => x[0]).filter(k => S.seenIt && S.seenIt[k]), ...ITEM_ORDER.filter(k => S.seenIt && S.seenIt[k] && !RAW_KINDS.has(k) && !isRare(k) && k !== 'bag').sort((a2, b2) => ITEMS[b2].v - ITEMS[a2].v)].slice(0, 6);
+    const exh = [...RARE.map(x => x[0]).filter(k => S.seenIt && S.seenIt[k]), ...ITEM_ORDER.filter(k => S.seenIt && S.seenIt[k] && !RAW_KINDS.has(k) && !isRare(k) && k !== 'bag' && k !== 'crate').sort((a2, b2) => ITEMS[b2].v - ITEMS[a2].v)].slice(0, 6);
     if (exh.length) rooms.push({ key: 'exhibit', name: T.roomExhibit, n: 0, exhibit: exh });   // 23：展示室
     rooms.push({ key: 'rest', name: T.roomRest, n: S.workers.filter(w => !w.boss && (w.state === 'rest' || w.state === 'idle')).length, sofa: true });   // v1.12：待機の部屋はなくし、休憩室に
   } else {
@@ -6154,13 +6171,13 @@ function openInfo(id) { openCat = null; renderSub(); closePanels(); closePop(); 
 document.querySelectorAll('[data-itab]').forEach(b => b.addEventListener('click', () => { showInfoTab(b.dataset.itab); updateUI(); }));
 // 商品カタログ：今つくれる・売れる物（原料は出る段階、製品は研究した機械）と、説明・今の売値
 // 仕分けで選べる資源：今手に入る物だけ（カタログと同じ）。今選んでいる物は残す
-const sortChoices = cur => { const ids = catalogIds(); return ITEM_ORDER.filter(k => ids.includes(k) || k === cur || (k === 'bag' && S.unlock.bagger)); };
+const sortChoices = cur => { const ids = catalogIds(); return ITEM_ORDER.filter(k => ids.includes(k) || k === cur || (k === 'bag' && S.unlock.bagger) || (k === 'crate' && S.unlock.boxer)); };
 function catalogIds() {
   const have = new Set(['soil']);
   if (S.stage >= 1) have.add('stone');   // v1.04：鉄・金・ダイヤは、掘り出したら（seenIt）出る
   for (let pass = 0; pass < 5; pass++) for (const m of MACHINE_ORDER) if (S.unlock[m]) for (const rc of (MACHINES[m].recipes || [])) if (rc.ins ? Object.keys(rc.ins).every(k2 => have.has(k2)) : have.has(rc.in)) have.add(rc.out);
   if (S.unlock.refinery) have.add('fuel');
-  for (const k in S.seenIt || {}) if (ITEMS[k] && k !== 'bag') have.add(k);   // 掘り出したことのある資源（粘土・銅なども）
+  for (const k in S.seenIt || {}) if (ITEMS[k] && k !== 'bag' && k !== 'crate') have.add(k);   // 掘り出したことのある資源（粘土・銅なども）
   for (let pass = 0; pass < 5; pass++) for (const m of MACHINE_ORDER) if (S.unlock[m]) for (const rc of (MACHINES[m].recipes || [])) if (rc.ins ? Object.keys(rc.ins).every(k2 => have.has(k2)) : have.has(rc.in)) have.add(rc.out);
   for (const [k] of RARE) if (S.sold[k] || (S.museum && S.museum[k])) have.add(k);   // 見つけたことのある珍しい物
   return ITEM_ORDER.filter(k => have.has(k));
@@ -7250,6 +7267,7 @@ function shapeMask(sh) {
     else if (sh === 'lens') on = ((X - 8) ** 2) / 30 + ((Y - 8) ** 2) / 12 <= 1;   // レンズ（横から見た凸レンズ）
     else if (sh === 'board') on = x >= 2 && x <= 13 && y >= 3 && y <= 12 && !((x === 5 || x === 10) && y >= 5 && y <= 10 && y % 2 === 1);   // 板に部品（配電盤・パネル）
     else if (sh === 'scope') on = Math.abs((X - 8) - (Y - 8) * -1.1) <= 2.2 && X >= 2 && X <= 14 && Y >= 2 && Y <= 14 || (x >= 6 && x <= 9 && y >= 12 && y <= 14);   // 望遠鏡（ななめの筒）
+    else if (sh === 'crate') on = x >= 2 && x <= 13 && y >= 3 && y <= 13;   /* v2.66：木箱 */
     else if (sh === 'bag') on = (((X - 8) ** 2) / 30 + ((Y - 10) ** 2) / 22 <= 1) || (x >= 6 && x <= 9 && y >= 2 && y <= 5);
     m.push(on);
   }
@@ -7287,6 +7305,7 @@ function itemSprite(k, of) {
   }
   if (k === 'bag' && of) { g.fillStyle = ITEMS[of].c[0]; g.fillRect(6, 9, 4, 3); g.fillStyle = ITEMS[of].c[1]; g.fillRect(6, 12, 4, 1); }   // 中身の色
   if (k === 'bag') { g.fillStyle = line; g.fillRect(5, 5, 6, 1); }   // 袋のひも
+  if (k === 'crate') { g.fillStyle = line; g.fillRect(2, 7, 12, 1); g.fillRect(2, 11, 12, 1); g.fillRect(4, 3, 1, 11); g.fillRect(11, 3, 1, 11); if (of) { g.fillStyle = ITEMS[of].c[0]; g.fillRect(6, 4, 4, 2); } }   // 板の継ぎ目・中身の色（すき間から見える）
   SPR_CACHE.set(id, c2);
   return c2;
 }
@@ -8313,7 +8332,7 @@ function xAvoidMsg() {
 const colIds = () => [
   'p:boss', 'b:statue', 'p:worker', 'p:sec', 'p:hr', 'p:tech', 'p:sales', 'p:consult', 'p:guest_0', 'p:guest_1', 'p:guest', 'p:guest_3', 'p:guest_4', 'p:bather', 'v:fork', 'v:bossFork', 'v:truck', 'v:bus', 'v:sedan', 'v:kei', 'v:guestCar_0', 'v:guestCar', 'v:guestCar_2', 'v:guestCar_3', 'v:guestCar_4', 'v:guestCar_5', 'x:plane', 'x:birds', 'x:stake', 'x:rocket', 'w:hot', 'w:oil', 'b:office', 'lab', ...FAC_IDS,
   'drill', 'fdrill', 'adrill', 'conv', 'sort', 'sort2', 'tee', 'branch', 'tri', 'cross', 'pipe', 'pipex', 'elev', 'lamp', 'vend', 'dc_fan', 'dc_board', ...DECO_IDS,
-  ...MACHINE_ORDER.map(m => 'm:' + m), ...ITEM_ORDER.filter(k => k !== 'bag').map(k => 'i:' + k)];
+  ...MACHINE_ORDER.map(m => 'm:' + m), ...ITEM_ORDER.filter(k => k !== 'bag' && k !== 'crate').map(k => 'i:' + k)];
 // v2.58：コレクションはブラウザにも覚える（別のセーブを読み込んでも消えない。リセットは管理メニュー。キノメノ69）
 const COL_KEY = 'digfactory.col';
 let colB = null;
@@ -8346,7 +8365,7 @@ function colScanIn(on) {
   if (S.bossFork) on('v:bossFork');
   if (S.lab.built) on('lab');
   for (const f of S.fac) on(f.f);
-  for (const k in S.seenIt || {}) if (k !== 'bag') on('i:' + k);
+  for (const k in S.seenIt || {}) if (k !== 'bag' && k !== 'crate') on('i:' + k);
   for (const st of S.st.values()) {
     if (st.type === 'machine') on('m:' + st.m); else if (st.type === 'drill') on(st.tid || 'drill');
     else if (['conv', 'sort', 'sort2', 'tee', 'cross', 'tri', 'branch', 'pipe'].includes(st.type)) on(st.type);
@@ -8649,7 +8668,7 @@ function tapAt(p) {
     const addKinds = (list, c0, r0) => {   // 資源は種類ごとにまとめる（数つき）
       const cnt = new Map();
       for (const it of list) { const id = it.k + '|' + (it.of || ''); const e = cnt.get(id) || { k: it.k, of: it.of, n: 0, obj: it }; e.n++; cnt.set(id, e); }
-      for (const e of [...cnt.values()].sort((x, y) => y.n - x.n)) cands.push([(e.k === 'bag' && e.of ? `${T.items.bag}（${T.items[e.of]}）` : T.items[e.k]) + (e.n > 1 ? ` ×${e.n}` : ''), () => openPop({ type: 'item', k: e.k, of: e.of, c: c0, r: r0, obj: e.obj })]);
+      for (const e of [...cnt.values()].sort((x, y) => y.n - x.n)) cands.push([((e.k === 'bag' || e.k === 'crate') && e.of ? `${T.items[e.k]}（${T.items[e.of]}）` : T.items[e.k]) + (e.n > 1 ? ` ×${e.n}` : ''), () => openPop({ type: 'item', k: e.k, of: e.of, c: c0, r: r0, obj: e.obj })]);
     };
     if (p.wx !== undefined) addKinds(S.items.filter(it => Math.hypot(it.x - p.wx, it.y - p.wy) < 0.4), p.c, p.r);   // 資源（動いている物）
     if (p.wx !== undefined) { const w0 = S.workers.find(w => w.state !== 'off' && w.state !== 'rest' && w.state !== 'idle' && !(w.state === 'drive' && w.target && w.target.type === 'truck' && w.target.phase !== 'here') && Math.hypot(w.x - p.wx, w.y - p.wy) < 0.38); if (w0) cands.push([w0.boss ? T.bossTitle : `${T.workerName}　${T.lv(w0.lv)}`,   /* v2.54：社長も選べる */ () => openPop({ type: 'worker', w: w0, c: p.c, r: p.r })]); }   // v2.38：作業員
@@ -9243,7 +9262,7 @@ function autoStep(build = true) {
     const wellKinds = new Set(all.filter(([, x]) => x.type === 'well').map(([, x]) => x.kind));
     const ok = fid === 'museum' ? RARE.some(([k2]) => S.sold[k2] || S.yard.some(it => it.k === k2))   // 博物館は珍しい物を見つけてから
       : fid === 'shop' ? S.money > 3000   // v2.40 お店：少しお金がたまったら
-      : fid === 'hc' ? Object.keys(S.sold).some(k2 => k2[0] !== '@' && !RAW_KINDS.has(k2) && !isRare(k2) && k2 !== 'bag' && k2 !== 'fuel')   // v1.68 ホームセンター：製品を作って売っていたら（前はAIの条件に無く、建たなかった）
+      : fid === 'hc' ? Object.keys(S.sold).some(k2 => k2[0] !== '@' && !RAW_KINDS.has(k2) && !isRare(k2) && k2 !== 'bag' && k2 !== 'crate' && k2 !== 'fuel')   // v1.68 ホームセンター：製品を作って売っていたら（前はAIの条件に無く、建たなかった）
       : (LIQ_FAC[fid] || []).some(l => wellKinds.has(l)) && !(fid === 'power' && wellKinds.size === 1 && wellKinds.has('hot') && !S.fac.some(x => x.f === 'spa'));   // v1.72：合う湧き口があれば（お湯だけなら温泉を先に）
     if (!ok || !S.unlock[fid] || S.fac.some(x => x.f === fid)) continue;
     const c = autoFreeCol(), cost = buildCost(fid);
@@ -9766,7 +9785,7 @@ window.__game = { specDump: () => {   // 開発用：今の仕様（解放の順
   cp: () => cp, offX: () => offX, groundY: () => groundY(), setGy: k => { gyK = k; },
   loadFrom: n => loadFrom(n),
   hopsN: () => hops.length, hop0: () => hops[0],
-  cardExport: () => cardExport(), cardImport: f => cardImport(f), checkSave: t => checkSave(t), cellMixOf: b => cellMixOf(b), itemSprite: k => itemSprite(k), setLite: n => { fpsCtl.lite = n; fpsCtl.highT = -1e9; }, revYear: () => revYear(), importSave: t => importSave(t), undoImport: () => undoImport(), kvGet: k => kvDB.get(k), preKey: () => preKey(), cardCompact: (j, sell) => cardCompact(j, sell), exportSave: () => exportSave(),
+  cardExport: () => cardExport(), cardImport: f => cardImport(f), checkSave: t => checkSave(t), cellMixOf: b => cellMixOf(b), itemSprite: (k, of) => itemSprite(k, of), accepts: (m, it) => accepts(m, it), spillMachine: (m, c, r) => spillMachine(m, c, r), setLite: n => { fpsCtl.lite = n; fpsCtl.highT = -1e9; }, revYear: () => revYear(), importSave: t => importSave(t), undoImport: () => undoImport(), kvGet: k => kvDB.get(k), preKey: () => preKey(), cardCompact: (j, sell) => cardCompact(j, sell), exportSave: () => exportSave(),
   jumpTo: (at, i) => jumpTo(at, i),
   roofBub: () => roofBub, bossFind: () => bossFind(), bossCall: () => bossCall(), soonList: g => soonList(g), t3PreUp: () => t3PreUp(), giftN: () => S.giftN,
   setTool: t => setTool(t), setDir: d => { dir = d; }, pause: () => { running = false; }, licBus: () => licBus, tutHold: () => tutHold(), tapPlace: p => tapPlace(p), t3Texts: () => tx().t3, t3Plan: () => S.t3 && S.t3.plan, coCost: lv => coCost(lv), coLv: () => coLv(), togglePanel: id => togglePanel(id), follow: o => { followObj = o; followWait = null; }, followState: () => ({ o: !!followObj, k: followObj && followObj.k, w: followWait && (followWait.m ? followWait.m.m : 'up') }),

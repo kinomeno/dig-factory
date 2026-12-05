@@ -1,5 +1,11 @@
 [
   {
+    "v": "2.66",
+    "d": "2026-12-05",
+    "ja": "箱詰め機を足した（会社レベル16）。中身が同じ袋を5つ集めて、木箱1つにする（売値は入った袋の合計の1.15倍）。何種類でも同時に詰められる。",
+    "en": "Added the Crate packer (company level 16). It packs 5 bags with the same contents into 1 crate (worth 1.15× the bags inside). It can pack any number of kinds at once."
+  },
+  {
     "v": "2.65",
     "d": "2026-12-05",
     "ja": "水晶の先の加工を足した。溶鉱炉で水晶＋石炭からシリコン、化学プラントでシリコン＋石炭からシリコーン、鋳造機でシリコーンを型に流してスクイーズ（小さなおもちゃがいっぱい）。",

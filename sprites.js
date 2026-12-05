@@ -477,7 +477,25 @@ window.DF_SPRITES = {
    ".kskkkkkkkskcck.",
    "kkkkkkkkkkkkkkkk"
   ],
-  "chem": [
+  "boxer": [
+   "................",
+   "....kkkkkkkk....",
+   "....GGGGGGGG....",
+   ".....gggggg.....",
+   "......dddd......",
+   ".kkkkkkkkkkkkkk.",
+   ".kGGGGGGGGGGGGk.",
+   ".kGgnnnnnnnnggk.",
+   ".kGgnNNnNNnNggk.",
+   ".kGgnnnnnnnnggk.",
+   ".kGgnNNnNNnNggk.",
+   ".kGgnNNnNNnNggk.",
+   ".kGgnnnnnnnnggk.",
+   ".kddddddddddddk.",
+   ".kkkkkkkkkkkkkk.",
+   "................"
+  ],
+ "chem": [
    "..........kk....",
    "..........kdk...",
    "..kkkk....kdk...",
