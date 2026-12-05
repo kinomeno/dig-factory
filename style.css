@@ -944,3 +944,9 @@ button.pside[data-ps="0"] { font-size: 11px; padding-left: 6px; padding-right: 6
 #layerTag[hidden] { display: none; }
 body.hideUI #layerTag { display: none !important; }
 #layerBtn.active { background: #2b2b2e; color: #fff; }
+
+/* v2.83：パイプ撤去中の「全部撤去」（画面下の右はし・道具の表示と同じ段） */
+#pipeAllBtn { position: fixed; right: calc(var(--edge) + 4px); bottom: calc(var(--edge) + 4px); z-index: 6; padding: 6px 12px; font-size: 13px; color: #fff; background: #b04a3a; border: 1px solid #7d2f24; border-radius: 4px; cursor: pointer; }
+#pipeAllBtn[hidden] { display: none; }
+body.hideUI #pipeAllBtn, body.title #pipeAllBtn { display: none !important; }
+body.dash #pipeAllBtn { bottom: calc(var(--dash) + var(--edge) + 4px); }

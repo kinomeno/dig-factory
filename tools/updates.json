@@ -1,5 +1,11 @@
 [
   {
+    "v": "2.83",
+    "d": "2026-12-05",
+    "ja": "パイプ撤去を選んでいる間、画面の右下に「パイプを全部撤去」ボタンを出すようにした。押すと本数と払い戻しを確かめてから、パイプと交差をまとめて外す。",
+    "en": "While Remove pipes is selected, a Remove all pipes button appears at the bottom right. It asks for confirmation (showing the count and refund) and then removes every pipe and crossing."
+  },
+  {
     "v": "2.82",
     "d": "2026-12-05",
     "ja": "地上の施設へ入る短い管の印を、橋や施設の絵の奥に描くようにした（重なって見えにくかったため）。パイプレイヤーでは、今までどおり手前に見える。",
