@@ -1,5 +1,11 @@
 [
   {
+    "v": "2.76",
+    "d": "2026-12-05",
+    "ja": "シャワー室を足した（会社レベル12）。パイプのとなりに置くか、お湯の缶をコンベアで入れる（10個まで）。疲れた作業員は、事務所より近ければシャワー室で休む（3人まで・休む時間は事務所と同じ）。1人でお湯7杯、缶1つで約3人分。空いたドラム缶は前から出てくるので、バルブに戻せる。石油の混ざったパイプからはお湯を取らない。",
+    "en": "Added the shower room (company level 12). Place it next to a pipe, or feed it hot water drums by conveyor (up to 10). Tired workers rest there when it is closer than the office (3 at a time, same rest time as the office). Each person uses 7 units of hot water, so a drum lasts about 3 people. Empty drums come out the front and can go back to a valve. It does not take water from pipes mixed with oil."
+  },
+  {
     "v": "2.75",
     "d": "2026-12-05",
     "ja": "お湯の缶の先を足した。焼成機で お湯の缶 → 湯の花、化学プラントで 湯の花 → 入浴剤。温泉に売店ができ、お湯の缶・湯の花・入浴剤をフォークリフトが並べると（種類ごとに10個まで）、お客さんの3人に1人が帰りに1個買っていく（出荷の1.3倍）。お湯の缶・湯の花・入浴剤はホームセンターには並べない。金の塗料の使い道：組立機で ラジコン＋金の塗料 → 金のラジコン、家＋金の塗料 → 豪邸。",

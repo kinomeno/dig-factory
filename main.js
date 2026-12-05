@@ -1,11 +1,11 @@
-// ほりほり工場 / Dig Factory Tycoon v2.75（作業フォルダ名：採掘ゲーム）
+// ほりほり工場 / Dig Factory Tycoon v2.76（作業フォルダ名：採掘ゲーム）
 // 画面をマス目に割り、地形・設備を描く。資源だけは別レイヤーで、マスに縛られず自由に動く。
 // 横は固定の列数、縦（深さ）は無制限。拡大縮小・上下移動できる。
 // 地上の事務所から作業員がドリル・機械へ歩いて行って操作する。
 (() => {
 'use strict';
 
-const VERSION = '2.75';
+const VERSION = '2.76';
 const NOTE_URL = 'https://note.com/kinomeno/n/n8ecbf906a59a';   // 紹介記事
 const X_URL = 'https://x.com/kinome_no';   // キノメノのX（決まったら入れる。空の間はXのボタンを出さない）
 // テスト用の管理メニュー：実機テストのため、当面は公開版でも出す（キノメノ指示 2026-11-23）。
@@ -217,7 +217,8 @@ const MACHINES = {
   metalwork: { cost: 1500, time: 5, recipes: [{ in: 'wire', n: 2, out: 'wireMesh' }, { in: 'silverBar', n: 2, out: 'silverware' }, { in: 'steel', n: 1, out: 'steelPart' }, { in: 'ironPlate', n: 1, out: 'drum' }] },   /* v2.74：鉄板 → ドラム缶 */   // 金属加工機   // 横穴掘削口：その深さの資源が、前から出続ける（岩盤と岩盤の間に1つずつ）
   boxer:    { cost: 1200, time: 3, bag: 5, box: true },   /* v2.66（27）箱詰め機：中身が同じ袋5つを1箱に（売値1.15倍・何種類でも同時に） */
   hopper:   { cost: 800, time: 1, recipes: [], hop: 2000, noOp: true },
-  valve:    { cost: 1500, time: 2, recipes: [], valve: 20, noOp: true },   /* v2.74 バルブ：パイプに接したマスに置くと、お湯・石油を空のドラム缶に詰める（1缶＝20杯ぶん。作業員は要らない） */   /* v2.67（26）ホッパー：何でも2000個までためて、決めた間隔で決めた数ずつ出す（作業員は要らない） */
+  valve:    { cost: 1500, time: 2, recipes: [], valve: 20, noOp: true },
+  shower:   { cost: 2000, time: 1, recipes: [], shower: 20, noOp: true },   /* v2.76（35）シャワー室：パイプのお湯か、お湯の缶（コンベアで10個まで）で、疲れた作業員がその場で休む（3人まで・1人7杯・缶1つで約3人）。空いた缶は前から出す */   /* v2.74 バルブ：パイプに接したマスに置くと、お湯・石油を空のドラム缶に詰める（1缶＝20杯ぶん。作業員は要らない） */   /* v2.67（26）ホッパー：何でも2000個までためて、決めた間隔で決めた数ずつ出す（作業員は要らない） */
 };
 // 岩盤と岩盤の間（ゾーン）：0＝5mより上、1＝5〜10m、2＝10〜20m…。横穴掘削口はゾーンごとに1つ
 const zoneOf = r => { let n = 0; while (SKY + layerDepth(n + 1) < r) n++; return n; };
@@ -247,7 +248,7 @@ const staffN = () => { if (staffC.t !== S.time || staffC.a !== S.workers || staf
 const forkSpeed = lv => Math.min(BAL.forkSpdMax, BAL.forkSpd0) * (S && sk('forkLic') ? 1.05 : 1);   // v2.24：免許で+5%   // v0.98：フォークリフトの速さはレベルで変わらない
 const FORK_BUY = n => BAL.forkBuy0 + BAL.forkBuyStep * (n - 1);                     // n台目のフォークリフトの値段
 // 研究所で研究して使えるようになる機械 [費用, 月数]。レンガ焼成機・クラッシャーは最初から
-const RESEARCH_MACH = { chem: [15000, 3], assembler: [20000, 4], sieve: [800, 2], roller: [3000, 3], caster: [3500, 3], glassF: [2500, 3], metalwork: [6000, 4], adit: [800, 2], smelter: [600, 2], bagger: [500, 2], boxer: [6000, 3], hopper: [3000, 3], valve: [4000, 3], factory: [1500, 3], washer: [1200, 3], cutter: [1800, 3], polisher: [2500, 4], drawer: [1500, 3], atelier: [5000, 4] };
+const RESEARCH_MACH = { chem: [15000, 3], assembler: [20000, 4], sieve: [800, 2], roller: [3000, 3], caster: [3500, 3], glassF: [2500, 3], metalwork: [6000, 4], adit: [800, 2], smelter: [600, 2], bagger: [500, 2], boxer: [6000, 3], hopper: [3000, 3], valve: [4000, 3], shower: [4000, 3], factory: [1500, 3], washer: [1200, 3], cutter: [1800, 3], polisher: [2500, 4], drawer: [1500, 3], atelier: [5000, 4] };
 const RESEARCH_BATCH = [800, 2];
 // 研究で増える設置物：高速ドリル・自動ドリル（ふさがると向きを変える）・T字路・交差
 const RESEARCH_TOOL = { vend: [1200, 1], lamp: [2000, 2], elev: [300, 1], fdrill: [800, 2], adrill: [1500, 3], tee: [300, 1], cross: [400, 2], pipe: [900, 2], branch: [600, 1], tri: [900, 2], sort2: [1500, 2] };
@@ -338,7 +339,7 @@ const TXT = {
     mach: { kiln: 'レンガ焼成機', crusher: 'クラッシャー', smelter: '溶鉱炉', factory: '商品製造機', bagger: '袋詰め機',
       washer: 'クリーニング機', cutter: 'カット機', polisher: '研磨機' },
     glyph: { kiln: '窯', crusher: '砕', smelter: '炉', factory: '製', bagger: '袋', washer: '洗', cutter: '切', polisher: '磨' },
-    bagRule: '同じ物5個 → 1袋（売値1.2倍・何種類でも同時に）', boxRule: '中身が同じ袋5つ → 木箱1つ（売値1.15倍・何種類でも同時に）', hopRule: '何でも2000個までためる。決めた間隔で、決めた数ずつ前に出す（作業員は要らない）', hopT: '出す間隔', hopN: '出す数', hopIn: '中身', hopEject: '中身を全部出す', valveRule: 'パイプのとなりに置くと、空のドラム缶にお湯か石油を詰める（20杯で1缶・作業員は要らない）。お湯や石油は、同じパイプの施設と平等に分ける', valveRun: '稼働', valveOn: '稼働', valveOff: '停止', valveTank: (n, m, k) => `${k === 'oil' ? '石油' : 'お湯'} ${n}/${m}`, valveNoPipe: 'となりにパイプがありません', valveStop: '停止中', hopSec: n => `${n}秒`, hopPcs: n => `${n}個`, hopHold: (n, m) => `${n}/${m}個`,
+    bagRule: '同じ物5個 → 1袋（売値1.2倍・何種類でも同時に）', boxRule: '中身が同じ袋5つ → 木箱1つ（売値1.15倍・何種類でも同時に）', hopRule: '何でも2000個までためる。決めた間隔で、決めた数ずつ前に出す（作業員は要らない）', hopT: '出す間隔', hopN: '出す数', hopIn: '中身', hopEject: '中身を全部出す', valveRule: 'パイプのとなりに置くと、空のドラム缶にお湯か石油を詰める（20杯で1缶・作業員は要らない）。お湯や石油は、同じパイプの施設と平等に分ける', valveRun: '稼働', valveOn: '稼働', valveOff: '停止', valveTank: (n, m, k) => `${k === 'oil' ? '石油' : 'お湯'} ${n}/${m}`, valveNoPipe: 'となりにパイプがありません', valveStop: '停止中', showerRule: 'パイプのとなりに置くか、お湯の缶をコンベアで入れる（10個まで）。疲れた作業員が事務所まで戻らず、ここで休む（3人まで・1人お湯7杯・缶1つで約3人分）。空いた缶は前から出す', showerTank: (n, d, w) => `お湯 ${n}/20　お湯の缶 ${d}　使っている人 ${w}/3`, showerNone: 'お湯がありません（となりのパイプか、お湯の缶）', showerLine: ['さっぱり', 'ふう、生き返った', 'いいお湯でした'], hopSec: n => `${n}秒`, hopPcs: n => `${n}個`, hopHold: (n, m) => `${n}/${m}個`,
     office: '事務所', workers: '作業員', hire: '雇う', stamina: '体力', tech: '技術',
     wage: '給料', perMonth: '/月', fee: '契約金', payroll: '人件費（毎月）', 
     nobody: 'まだいません',
@@ -479,7 +480,7 @@ const TXT = {
     mach: { kiln: 'レンガやき', crusher: 'クラッシャー', smelter: 'ようこうろ', factory: 'しょうひん こうば', bagger: 'ふくろづめき',
       washer: 'あらいき', cutter: 'カットき', polisher: 'みがきき' },
     glyph: { kiln: 'か', crusher: 'く', smelter: 'ろ', factory: 'せ', bagger: 'ふ', washer: 'あ', cutter: 'き', polisher: 'み' },
-    bagRule: 'おなじ もの 5こ → 1ふくろ（うりね 1.2ばい・なんしゅるいでも いっしょに）', boxRule: 'なかみが おなじ ふくろ 5つ → きばこ 1つ（うりね 1.15ばい・なんしゅるいでも いっしょに）', hopRule: 'なんでも 2000こまで ためる。きめた あいだで、きめた かずずつ まえに だす（さぎょういんは いらない）', hopT: 'だす あいだ', hopN: 'だす かず', hopIn: 'なかみ', hopEject: 'なかみを ぜんぶ だす', valveRule: 'パイプの となりに おくと、からの ドラムかんに おゆか せきゆを つめる（20ぱいで 1かん・さぎょういんは いらない）。おゆや せきゆは、おなじ パイプの しせつと はんぶんこ', valveRun: 'うごかす', valveOn: 'うごかす', valveOff: 'とめる', valveTank: (n, m, k) => `${k === 'oil' ? 'せきゆ' : 'おゆ'} ${n}/${m}`, valveNoPipe: 'となりに パイプが ありません', valveStop: 'とまっている', hopSec: n => `${n}びょう`, hopPcs: n => `${n}こ`, hopHold: (n, m) => `${n}/${m}こ`,
+    bagRule: 'おなじ もの 5こ → 1ふくろ（うりね 1.2ばい・なんしゅるいでも いっしょに）', boxRule: 'なかみが おなじ ふくろ 5つ → きばこ 1つ（うりね 1.15ばい・なんしゅるいでも いっしょに）', hopRule: 'なんでも 2000こまで ためる。きめた あいだで、きめた かずずつ まえに だす（さぎょういんは いらない）', hopT: 'だす あいだ', hopN: 'だす かず', hopIn: 'なかみ', hopEject: 'なかみを ぜんぶ だす', valveRule: 'パイプの となりに おくと、からの ドラムかんに おゆか せきゆを つめる（20ぱいで 1かん・さぎょういんは いらない）。おゆや せきゆは、おなじ パイプの しせつと はんぶんこ', valveRun: 'うごかす', valveOn: 'うごかす', valveOff: 'とめる', valveTank: (n, m, k) => `${k === 'oil' ? 'せきゆ' : 'おゆ'} ${n}/${m}`, valveNoPipe: 'となりに パイプが ありません', valveStop: 'とまっている', showerRule: 'パイプの となりに おくか、おゆの かんを コンベアで いれる（10こまで）。つかれた さぎょういんが じむしょまで もどらず、ここで やすむ（3にんまで・1にん おゆ 7はい・かん 1つで やく 3にんぶん）。からの かんは まえから でる', showerTank: (n, d, w) => `おゆ ${n}/20　おゆの かん ${d}　つかっている ひと ${w}/3`, showerNone: 'おゆが ありません（となりの パイプか、おゆの かん）', showerLine: ['さっぱり', 'ふう', 'いい おゆ でした'], hopSec: n => `${n}びょう`, hopPcs: n => `${n}こ`, hopHold: (n, m) => `${n}/${m}こ`,
     office: 'じむしょ', workers: 'さぎょういん', hire: 'やとう', stamina: 'たいりょく', tech: 'うでまえ',
     wage: 'きゅうりょう', perMonth: '/つき', fee: 'やとう おかね', payroll: 'きゅうりょう（まいつき）', 
     nobody: 'まだ いません',
@@ -611,7 +612,7 @@ const TXT = {
     mach: { kiln: 'Brick kiln', crusher: 'Crusher', smelter: 'Smelter', factory: 'Workshop', bagger: 'Bagger',
       washer: 'Washer', cutter: 'Cutter', polisher: 'Polisher' },
     glyph: { kiln: 'K', crusher: 'C', smelter: 'S', factory: 'W', bagger: 'B', washer: 'Wa', cutter: 'Cu', polisher: 'P' },
-    bagRule: '5 of the same → 1 bag (value ×1.2, any number of kinds)', boxRule: '5 bags with the same contents → 1 crate (value ×1.15, any number of kinds)', hopRule: 'Stores up to 2000 of anything. Releases the chosen number at the chosen interval (no worker needed)', hopT: 'Interval', hopN: 'Release', hopIn: 'Inside', hopEject: 'Release all', valveRule: 'Place next to a pipe to fill empty drums with hot water or oil (20 units per drum, no worker needed). Liquid is shared equally with the facilities on the same pipe', valveRun: 'Running', valveOn: 'On', valveOff: 'Off', valveTank: (n, m, k) => `${k === 'oil' ? 'Oil' : 'Hot water'} ${n}/${m}`, valveNoPipe: 'No pipe next to it', valveStop: 'Stopped', hopSec: n => `${n}s`, hopPcs: n => `×${n}`, hopHold: (n, m) => `${n}/${m}`,
+    bagRule: '5 of the same → 1 bag (value ×1.2, any number of kinds)', boxRule: '5 bags with the same contents → 1 crate (value ×1.15, any number of kinds)', hopRule: 'Stores up to 2000 of anything. Releases the chosen number at the chosen interval (no worker needed)', hopT: 'Interval', hopN: 'Release', hopIn: 'Inside', hopEject: 'Release all', valveRule: 'Place next to a pipe to fill empty drums with hot water or oil (20 units per drum, no worker needed). Liquid is shared equally with the facilities on the same pipe', valveRun: 'Running', valveOn: 'On', valveOff: 'Off', valveTank: (n, m, k) => `${k === 'oil' ? 'Oil' : 'Hot water'} ${n}/${m}`, valveNoPipe: 'No pipe next to it', valveStop: 'Stopped', showerRule: 'Place next to a pipe, or feed hot water drums in by conveyor (up to 10). Tired workers rest here instead of walking back to the office (3 at a time, 7 units of hot water each, about 3 people per drum). Empty drums come out the front', showerTank: (n, d, w) => `Hot water ${n}/20  Drums ${d}  In use ${w}/3`, showerNone: 'No hot water (a pipe next to it, or hot water drums)', showerLine: ['Refreshing!', 'Ahh, much better', 'Nice and hot'], hopSec: n => `${n}s`, hopPcs: n => `×${n}`, hopHold: (n, m) => `${n}/${m}`,
     office: 'Office', workers: 'Workers', hire: 'Hire', stamina: 'Stamina', tech: 'Skill',
     wage: 'Wage', perMonth: '/mo', fee: 'Signing fee', payroll: 'Payroll (monthly)', 
     nobody: 'Nobody yet',
@@ -782,11 +783,11 @@ const TXT_ADD = {
       goldDust: '金粉', tile: 'タイル', glossTile: 'つやタイル', wire: 'ワイヤー', goldleaf: '金箔', decoIron: '高級装飾品（鉄）', decoGold: '高級装飾品（金）',
       ammonite: 'アンモナイト', fossil: '化石', haniwa: '埴輪', rareMin: '稀少鉱物', relic: '古代文明の宝', mummy: 'ミイラ' },
     fac: { museum: '博物館' }, facDesc: { museum: 'フォークリフトが珍しい物を運び込み、展示します（種類ごとに10個まで）。お客さんが来て入場料（展示の種類が多いほど高い）。2つ目からは売店で1.5倍で売れていきます。' },
-    mach: { drawer: '伸線機', atelier: '装飾工房', adit: '横穴掘削口', sieve: 'ふるい', roller: '圧延機', caster: '鋳造機', glassF: 'ガラス炉', metalwork: '金属加工機', assembler: '組立機', chem: '化学プラント', boxer: '箱詰め機', hopper: 'ホッパー', valve: 'バルブ' }, glyph: { boxer: '箱', hopper: 'ホ', valve: 'バ', chem: '化', assembler: '組', drawer: '伸', atelier: '飾', adit: '横', sieve: '篩', roller: '圧', caster: '鋳', glassF: '硝', metalwork: '金' },
+    mach: { drawer: '伸線機', atelier: '装飾工房', adit: '横穴掘削口', sieve: 'ふるい', roller: '圧延機', caster: '鋳造機', glassF: 'ガラス炉', metalwork: '金属加工機', assembler: '組立機', chem: '化学プラント', boxer: '箱詰め機', hopper: 'ホッパー', valve: 'バルブ', shower: 'シャワー室' }, glyph: { boxer: '箱', hopper: 'ホ', valve: 'バ', shower: 'シ', chem: '化', assembler: '組', drawer: '伸', atelier: '飾', adit: '横', sieve: '篩', roller: '圧', caster: '鋳', glassF: '硝', metalwork: '金' },
     adm: { diary: '制作日誌', failLog: 'AIの失敗記録', failNone: 'AIの失敗記録はまだありません（自動プレイで銀行の融資を受けると、ここに原因が残ります）',
       failHead: (r, t) => `自動プレイが銀行の融資を受けた記録（新しい順）\n学んだこと：お金を残す倍率 ×${r}・トラック強化の早さ ×${t}`,
       failRow: (t, st, d, c) => `・プレイ時間${t}（×1で遊んだ時間）・段階${st}・${d}m：${c}` }, facStaff: (n, m) => `作業員 ${n}/${m}人（多いほど速い）`,
-    giftMsg: v => `社長、資金が底をつきそうです。\n会長からプレゼントが届きました！\n資金 +${v}（返さなくてよいお金です）`, obs: { goTo: n => `${n}に向かっています`, work: n => `${n}で作業中`, rest: '休憩しています', toRest: '休憩所へ向かっています', vend: '自販機で一休み', idle: '待機中', office: '事務所にいます', bus: 'バスで教習所へ', truck: 'トラックで出荷中', truckWait: 'トラックで出発待ち', fork: 'フォークリフトを運転中', hp: p => `体力 ${p}%`,
+    giftMsg: v => `社長、資金が底をつきそうです。\n会長からプレゼントが届きました！\n資金 +${v}（返さなくてよいお金です）`, obs: { goTo: n => `${n}に向かっています`, work: n => `${n}で作業中`, rest: '休憩しています', toRest: '休憩所へ向かっています', vend: '自販機で一休み', shower: 'シャワー室で一休み', idle: '待機中', office: '事務所にいます', bus: 'バスで教習所へ', truck: 'トラックで出荷中', truckWait: 'トラックで出発待ち', fork: 'フォークリフトを運転中', hp: p => `体力 ${p}%`,
       say: { tired: ['疲れてきた', 'ちょっと休みたい', 'ふう…'], far: ['遠い…', 'まだ着かない', 'けっこう歩くな'], lift: ['快適', 'らくちん', 'エレベーター最高'], thirsty: ['のどかわいたな', '何か飲みたい'], work: ['どんどんやろう', 'いい調子', 'もうひとがんばり', '集中、集中'], boss: ['今月の売上はどうかな', 'よし、もうひと掘り', '会長に報告しなきゃ', 'みんな、よくやってる', '社長も現場が好き', 'ビル、もっと高くしたい', '次はどれを研究しよう', '腰が…'], any: ['今日もいい天気（地下だけど）', 'お昼なににしよう', 'がんばるぞ', 'ふんふーん', '社長、見てるかな', 'この仕事、けっこう好き', '腰が…', 'よし'] } },
     jamSold: (n, v) => `コンベアにたまりすぎていた資源 ${n}個を、まとめて売りました（+${v}）`, dayNow: (y, m, d) => `${y}年${m}月${d}日（給料日は月末）`, bossTitle: '社長', bossProfile: 'この会社の創業者', moveJob: '別の仕事へ', moveJobMsg: '別の持ち場を探しに行きます', bossErrand: ['ちょっとでかけてくる', '私用で出かける', '歯医者に行く', 'ちょっとそこまで', '会合に行く', '会計士に相談', '銀行に行く', 'あとはまかせた', '行ってきます', '早退します', '営業に行くよ', '会議に行く', '商工会に顔出す', '飲み会', '接待に行く', 'ああ忙しい'], card: { ex: 'セーブカード（画像）を書き出す', exT: '書き出す', exNote: 'セーブカードは画像のまま、Xなどで共有できます（セーブカードは、作業員の位置など一部の情報を省いています。そのままの状態を残すなら「セーブファイルを保存」）。', imT: '読み込む', imNote: 'セーブカード（画像）でも、セーブファイルでも読み込めます（今のゲームは上書きされます）。', load: '読み込む', game: 'ほりほり工場', sub: 'セーブカード', lv: '会社レベル', date: '年月', money: '資金', deep: 'いちばん深い所', deepV: n => `地下 ${n}マス`, staff: '作業員', staffV: n => `${n}人`, mach: '機械', machV: n => `${n}台`, howto: ['この画像を「設定 → 読み込む」で選ぶと、', '続きから遊べます。'], cut: 'ここから下はセーブデータ（切り取らないでね）', done: 'セーブカードを書き出しました', sellAsk: (n, v) => `このセーブデータは大きいので、カードに入れるには、コンベアの上の資源 ${n}個を売った扱い（+${v}）にします（いまの工場はそのまま）。資源の位置なども残すなら、「セーブファイルを保存」の方が正確です。カードを書き出しますか？`, tooBig: 'この工場はカードに入りきりません。「セーブファイルを保存」を使ってください。', noSupport: 'このブラウザでは、セーブカードを作れません', notCard: 'セーブカードの画像として読めませんでした（切り取られていないか確かめてください）', broken: 'セーブカードの中身がこわれていました（画像が縮められた可能性があります）' }, tapRingOpt: '録画用：タップした所に輪', titleHi: 'ハロー', giftHist: '会長からプレゼント 1000', bossOut: ['出荷してくる', 'ひとっ走り行ってくる', '安全運転で', 'お得意さんに届けてくる', '行ってきます', 'あとはまかせた', '道、混んでないかな', '帰りにお茶でも買うか', '今日も満載だ', '腕が鳴る', '社長自ら配達だ', 'ちょっとそこまで'], coUpBub: 'レベルアップ可能', soonName: '？？？', soonLv: n => `レベル${n}で解放`, bossFindT: '社長の居場所', bossFindB: 'さがす', bossInOff: '社長は事務所にいます', bossInTruck: '社長はトラックで出荷中です', bossInFork: '社長はフォークリフトに乗っています', bossCalled: '社長を事務所の前に呼びました', bossCallT: '事務所の前に呼ぶ（現場に出ます）', bossCallB: '呼ぶ', bossWhat: 'なに？',
     stageUp: (n, names) => `岩盤${n}を突破しました！` + (names.length ? `\n新しく：${names.join('・')}` : ''), stagePop: n => `岩盤${n}突破`, hStage: n => `岩盤${n}を突破`,
@@ -852,9 +853,9 @@ const TXT_ADD = {
       goldDust: 'きんぷん', tile: 'タイル', glossTile: 'つやつや タイル', wire: 'ワイヤー', goldleaf: 'きんぱく', decoIron: 'こうきゅう かざり（てつ）', decoGold: 'こうきゅう かざり（きん）',
       ammonite: 'アンモナイト', fossil: 'かせき', haniwa: 'はにわ', rareMin: 'めずらしい こうせき', relic: 'こだいの たから', mummy: 'ミイラ' },
     fac: { museum: 'はくぶつかん' }, facDesc: { museum: 'めずらしい ものを かざります。おきゃくさんが きて にゅうじょうりょう。' },
-    mach: { drawer: 'ひきのばし き', atelier: 'かざり こうぼう', adit: 'よこあな', sieve: 'ふるい', roller: 'のばし き', caster: 'いもの き', glassF: 'ガラス ろ', metalwork: 'きんぞく かこう き', assembler: 'くみたて き', chem: 'かがく こうじょう', boxer: 'はこづめき', hopper: 'ホッパー', valve: 'バルブ' }, glyph: { boxer: 'は', hopper: 'ほ', valve: 'ば', chem: 'か', assembler: 'く', drawer: '伸', atelier: '飾', adit: '横', sieve: 'ふ', roller: 'の', caster: 'い', glassF: 'が', metalwork: 'き' }, facStaff: (n, m) => `さぎょういん ${n}/${m}にん（おおいほど はやい）`,
+    mach: { drawer: 'ひきのばし き', atelier: 'かざり こうぼう', adit: 'よこあな', sieve: 'ふるい', roller: 'のばし き', caster: 'いもの き', glassF: 'ガラス ろ', metalwork: 'きんぞく かこう き', assembler: 'くみたて き', chem: 'かがく こうじょう', boxer: 'はこづめき', hopper: 'ホッパー', valve: 'バルブ', shower: 'シャワーしつ' }, glyph: { boxer: 'は', hopper: 'ほ', valve: 'ば', shower: 'し', chem: 'か', assembler: 'く', drawer: '伸', atelier: '飾', adit: '横', sieve: 'ふ', roller: 'の', caster: 'い', glassF: 'が', metalwork: 'き' }, facStaff: (n, m) => `さぎょういん ${n}/${m}にん（おおいほど はやい）`,
     adm: { diary: 'せいさく にっし', liveOn: 'じどう プレイ（みる）', liveOff: 'じどう プレイ（みる）おわり', liveOnMsg: 'じどう プレイちゅう', liveTag: 'じどう プレイちゅう' },
-    giftMsg: v => `しゃちょう、おかねが なくなりそうです。\nかいちょうから プレゼントが とどきました！\nおかね +${v}（かえさなくて いい おかねです）`, obs: { goTo: n => `${n}に むかっています`, work: n => `${n}で さぎょう ちゅう`, rest: 'きゅうけい しています', toRest: 'きゅうけいしょへ むかっています', vend: 'じはんきで ひとやすみ', idle: 'たいき ちゅう', office: 'じむしょに います', bus: 'バスで きょうしゅうじょへ', truck: 'トラックで しゅっか ちゅう', truckWait: 'トラックで しゅっぱつ まち', fork: 'フォークリフトを うんてん ちゅう', hp: p => `たいりょく ${p}%`,
+    giftMsg: v => `しゃちょう、おかねが なくなりそうです。\nかいちょうから プレゼントが とどきました！\nおかね +${v}（かえさなくて いい おかねです）`, obs: { goTo: n => `${n}に むかっています`, work: n => `${n}で さぎょう ちゅう`, rest: 'きゅうけい しています', toRest: 'きゅうけいしょへ むかっています', vend: 'じはんきで ひとやすみ', shower: 'シャワーしつで ひとやすみ', idle: 'たいき ちゅう', office: 'じむしょに います', bus: 'バスで きょうしゅうじょへ', truck: 'トラックで しゅっか ちゅう', truckWait: 'トラックで しゅっぱつ まち', fork: 'フォークリフトを うんてん ちゅう', hp: p => `たいりょく ${p}%`,
       say: { tired: ['つかれてきた', 'ちょっと やすみたい', 'ふう…'], far: ['とおい…', 'まだ つかない', 'けっこう あるくな'], lift: ['かいてき', 'らくちん', 'エレベーター さいこう'], thirsty: ['のど かわいたな', 'なにか のみたい'], work: ['どんどん やろう', 'いい ちょうし', 'もう ひとがんばり', 'しゅうちゅう、しゅうちゅう'], boss: ['こんげつの うりあげは どうかな', 'よし、もうひとほり', 'かいちょうに ほうこく しなきゃ', 'みんな、よく やってる', 'しゃちょうも げんばが すき', 'ビル、もっと たかく したい', 'つぎは どれを けんきゅう しよう', 'こしが…'], any: ['きょうも いい てんき（ちかだけど）', 'おひる なに にしよう', 'がんばるぞ', 'ふんふーん', 'しゃちょう、みてるかな', 'この しごと、けっこう すき', 'こしが…', 'よし'] } },
     jamSold: (n, v) => `コンベアに たまりすぎていた しげん ${n}こを、まとめて うりました（+${v}）`, dayNow: (y, m, d) => `${y}ねん ${m}がつ ${d}にち（きゅうりょうびは つきの おわり）`, bossTitle: 'しゃちょう', bossProfile: 'この かいしゃを つくった ひと', moveJob: 'べつの しごとへ', moveJobMsg: 'べつの もちばを さがしに いきます', bossErrand: ['ちょっと でかけてくる', 'しようで でかける', 'はいしゃに いく', 'ちょっと そこまで', 'かいごうに いく', 'かいけいしに そうだん', 'ぎんこうに いく', 'あとは まかせた', 'いってきます', 'そうたい します', 'えいぎょうに いくよ', 'かいぎに いく', 'しょうこうかいに かおだす', 'のみかい', 'せったいに いく', 'ああ いそがしい'], card: { ex: 'セーブカード（がぞう）を かきだす', exT: 'かきだす', exNote: 'セーブカードは がぞうの まま、Xなどで みせあえます（セーブカードは、さぎょういんの いちなど いちぶを はぶいています。そのままを のこすなら「セーブファイルを ほぞん」）。', imT: 'よみこむ', imNote: 'セーブカード（がぞう）でも、セーブファイルでも よみこめます（いまの ゲームは うわがき されます）。', load: 'よみこむ', game: 'ほりほり工場', sub: 'セーブカード', lv: 'かいしゃ レベル', date: 'ねん・つき', money: 'おかね', deep: 'いちばん ふかい ところ', deepV: n => `ちか ${n}マス`, staff: 'さぎょういん', staffV: n => `${n}にん`, mach: 'きかい', machV: n => `${n}だい`, howto: ['この がぞうを「せってい → よみこむ」で えらぶと、', 'つづきから あそべます。'], cut: 'ここから したは セーブデータ（きりとらないでね）', done: 'セーブカードを かきだしました', sellAsk: (n, v) => `こうじょうが おおきいので、カードに いれるには、コンベアの うえの しげん ${n}こを うった ことに（+${v}）します（いまの こうじょうは そのまま）。しげんの いちまで のこしたい ときは「セーブファイルを ほぞん」の ほうが せいかくです。カードを かきだしますか？`, tooBig: 'この こうじょうは カードに はいりきりません。「セーブファイルを ほぞん」を つかってね。', noSupport: 'この ブラウザでは、セーブカードを つくれません', notCard: 'セーブカードの がぞうとして よめませんでした（きりとられて いないか たしかめてね）', broken: 'セーブカードの なかみが こわれていました（がぞうが ちぢめられたかも）' }, tapRingOpt: 'ろくがよう：タップした ところに わ', titleHi: 'ハロー', giftHist: 'かいちょうから プレゼント 1000', bossOut: ['しゅっか してくる', 'ひとっぱしり いってくる', 'あんぜん うんてんで', 'おとくいさんに とどけてくる', 'いってきます', 'あとは まかせた', 'みち、こんでないかな', 'かえりに おちゃでも かうか', 'きょうも まんさいだ', 'うでが なる', 'しゃちょう みずから はいたつだ', 'ちょっと そこまで'], coUpBub: 'レベルアップ できるよ', soonName: '？？？', soonLv: n => `レベル${n}で つかえる`, bossFindT: 'しゃちょうの いばしょ', bossFindB: 'さがす', bossInOff: 'しゃちょうは じむしょに います', bossInTruck: 'しゃちょうは トラックで しゅっか ちゅうです', bossInFork: 'しゃちょうは フォークリフトに のっています', bossCalled: 'しゃちょうを じむしょの まえに よびました', bossCallT: 'じむしょの まえに よぶ（げんばに でます）', bossCallB: 'よぶ', bossWhat: 'なに？',
     stageUp: (n, names) => `がんばん${n}を とっぱ しました！` + (names.length ? `\nあたらしく：${names.join('・')}` : ''), stagePop: n => `がんばん${n} とっぱ`, hStage: n => `がんばん${n}を とっぱ`,
@@ -973,11 +974,11 @@ const TXT_ADD = {
       goldDust: 'Gold dust', tile: 'Tile', glossTile: 'Glossy tile', wire: 'Wire', goldleaf: 'Gold leaf', decoIron: 'Luxury ornament (iron)', decoGold: 'Luxury ornament (gold)',
       ammonite: 'Ammonite', fossil: 'Fossil', haniwa: 'Haniwa', rareMin: 'Rare mineral', relic: 'Ancient treasure', mummy: 'Mummy' },
     fac: { museum: 'Museum' }, facDesc: { museum: 'Shows the rare things you dig up. Visitors pay admission (more kinds, higher fee). Duplicates sell at the shop ×1.5.' },
-    mach: { drawer: 'Wire drawer', atelier: 'Ornament workshop', adit: 'Adit', sieve: 'Sieve', roller: 'Rolling mill', caster: 'Caster', glassF: 'Glass furnace', metalwork: 'Metalworks', assembler: 'Assembler', chem: 'Chemical plant', boxer: 'Crate packer', hopper: 'Hopper', valve: 'Valve' }, glyph: { boxer: 'Bx', hopper: 'Hp', valve: 'V', drawer: 'W', atelier: 'O', adit: 'A', sieve: 'Sv', roller: 'R', caster: 'Ca', glassF: 'G', metalwork: 'M', assembler: 'A', chem: 'Ch' }, facStaff: (n, m) => `Workers ${n}/${m} (more = faster)`,
+    mach: { drawer: 'Wire drawer', atelier: 'Ornament workshop', adit: 'Adit', sieve: 'Sieve', roller: 'Rolling mill', caster: 'Caster', glassF: 'Glass furnace', metalwork: 'Metalworks', assembler: 'Assembler', chem: 'Chemical plant', boxer: 'Crate packer', hopper: 'Hopper', valve: 'Valve', shower: 'Shower room' }, glyph: { boxer: 'Bx', hopper: 'Hp', valve: 'V', shower: 'Sh', drawer: 'W', atelier: 'O', adit: 'A', sieve: 'Sv', roller: 'R', caster: 'Ca', glassF: 'G', metalwork: 'M', assembler: 'A', chem: 'Ch' }, facStaff: (n, m) => `Workers ${n}/${m} (more = faster)`,
     adm: { failLog: 'AI failure log', failNone: 'No AI failures yet (they are recorded when auto play takes a bank loan)',
       failHead: (r, t) => `Times auto play took a bank loan (newest first)\nLearned: money reserve ×${r}, truck priority ×${t}`,
       failRow: (t, st, d, c) => `- at ${t}, stage ${st}, ${d}m: ${c}`, diary: 'Dev diary', liveOn: 'Auto play (watch)', liveOff: 'Stop auto play (watch)', liveOnMsg: 'Auto play: the AI decides every 3 seconds', liveTag: 'Auto play' },
-    giftMsg: v => `Boss, we are almost out of money.\nA present from the chairman has arrived!\nMoney +${v} (no need to pay it back)`, obs: { goTo: n => `Heading to the ${n}`, work: n => `Working at the ${n}`, rest: 'Resting', toRest: 'Going to rest', vend: 'Break at the vending machine', idle: 'Waiting', office: 'In the office', bus: 'On the bus to driving school', truck: 'Out delivering in a truck', truckWait: 'Waiting in the truck', fork: 'Driving a forklift', hp: p => `Stamina ${p}%`,
+    giftMsg: v => `Boss, we are almost out of money.\nA present from the chairman has arrived!\nMoney +${v} (no need to pay it back)`, obs: { goTo: n => `Heading to the ${n}`, work: n => `Working at the ${n}`, rest: 'Resting', toRest: 'Going to rest', vend: 'Break at the vending machine', shower: 'Shower break', idle: 'Waiting', office: 'In the office', bus: 'On the bus to driving school', truck: 'Out delivering in a truck', truckWait: 'Waiting in the truck', fork: 'Driving a forklift', hp: p => `Stamina ${p}%`,
       say: { tired: ['Getting tired', 'Could use a break', 'Phew...'], far: ['So far...', 'Not there yet', 'Long walk'], lift: ['Comfy', 'Easy ride', 'Love this elevator'], thirsty: ['Thirsty', 'I want a drink'], work: ["Let's keep going", 'Going well', 'One more push', 'Focus, focus'], boss: ['How are sales this month?', 'One more dig', 'Must report to the chairman', 'Everyone is doing great', 'The boss loves the site too', 'I want a taller building', 'What to research next?', 'My back...'], any: ['Nice weather today (underground)', "What's for lunch", "Let's do this", 'Hmm hmm hmm', 'Is the boss watching?', 'I kind of like this job', 'My back...', 'Right'] } },
     jamSold: (n, v) => `Sold ${n} items that had piled up on conveyors (+${v})`, dayNow: (y, m, d) => `Year ${y}, month ${m}, day ${d} (payday at month end)`, bossTitle: 'Boss', bossProfile: 'Founder of this company', moveJob: 'Another job', moveJobMsg: 'Off to find another post', bossErrand: ['Heading out for a bit', 'Personal errand', 'Off to the dentist', 'Just down the road', 'Off to a meeting', 'Seeing the accountant', 'Off to the bank', 'I leave it to you', 'See you later', 'Leaving early today', 'Off to sell', 'Meeting time', 'Dropping by the chamber of commerce', 'Drinks tonight', 'Client dinner', 'So busy, so busy'], card: { ex: 'Export save card (image)', exT: 'Export', exNote: 'Share a save card image as is, on X and elsewhere (a save card leaves out some details, such as where workers are; to keep everything exactly, use Save a save file).', imT: 'Load', imNote: 'Load a save card image or a save file (your current game will be replaced).', load: 'Load', game: 'Dig Factory Tycoon', sub: 'SAVE CARD', lv: 'Company level', date: 'Date', money: 'Money', deep: 'Deepest', deepV: n => `${n} below ground`, staff: 'Workers', staffV: n => `${n}`, mach: 'Machines', machV: n => `${n}`, howto: ['Choose this image in Settings → Load', 'to keep playing from here.'], cut: 'Save data below (do not crop)', done: 'Save card exported', sellAsk: (n, v) => `Your factory is large, so to fit on the card the ${n} items on conveyors are counted as sold (+${v}). Your current game is not changed. This save is large: Save a save file keeps item positions and is more exact. Export the card?`, tooBig: 'This factory does not fit on a card. Please use Save a save file.', noSupport: 'This browser cannot make save cards', notCard: 'Could not read this as a save card image (check it is not cropped)', broken: 'The save card data was damaged (the image may have been compressed)' }, tapRingOpt: 'For recording: show a ring where you tap', titleHi: 'Hello', giftHist: 'Present from the chairman: 1000', bossOut: ['Off to deliver', 'Quick run, back soon', 'Drive safe', 'Taking this to a client', 'See you later', 'I leave it to you', 'Hope the road is clear', 'Maybe a drink on the way back', 'Full load again', 'Time to drive', 'The boss delivers in person', 'Just down the road'], coUpBub: 'Level up ready', soonName: '???', soonLv: n => `Unlocks at Lv ${n}`, bossFindT: 'Where is the boss', bossFindB: 'Find', bossInOff: 'The boss is in the office', bossInTruck: 'The boss is out delivering in the truck', bossInFork: 'The boss is driving a forklift', bossCalled: 'Called the boss back to the office', bossCallT: 'Call to the office (goes to work)', bossCallB: 'Call', bossWhat: 'Yes?',
     stageUp: (n, names) => `Broke through bedrock ${n}!` + (names.length ? `\nNew: ${names.join(', ')}` : ''), stagePop: n => `Bedrock ${n} cleared`, hStage: n => `Broke through bedrock ${n}`,
@@ -1477,7 +1478,7 @@ const CO_UNLOCK = { 'sk:drillAuto': 0,   // v2.37：1レベルで「すぐ置け
   'sk:statue': 9,
   'm:factory': 10, 'm:glassF': 10, 'f:power': 10, 'm:hopper': 10,   /* v2.67：ホッパー */
   't:cross': 11, 'm:caster': 11, 'sk:conne': 11, 'sk:slot2': 11,
-  't:fdrill': 12, 'm:metalwork': 12, 'f:hc': 12, 'f:park': 12, 'm:valve': 12,   /* v2.68（30）噴水のある公園 */
+  't:fdrill': 12, 'm:metalwork': 12, 'f:hc': 12, 'f:park': 12, 'm:valve': 12, 'm:shower': 12,   /* v2.68（30）噴水のある公園 */
   'm:chem': 13, 'm:washer': 13, 'sk:consult': 13, 'sk:goldUp': 13,
   'm:cutter': 14, 't:adrill': 14, 'sk:sortPlus': 14, 'sk:techPlus': 14,
   'm:assembler': 15, 'f:refinery': 15,
@@ -1568,6 +1569,7 @@ function outBlocked(c, r, dir, it) {
 }
 function accepts(m, it) {
   const def = MACHINES[m.m];
+  if (def.shower) return it.k === 'drumHot' && (m.buf.drumHot || 0) < 10;   /* v2.76 シャワー室：お湯の缶だけ（10個まで） */
   if (def.valve) return it.k === 'drum' && (m.buf.drum || 0) < 50;   /* v2.74 バルブ：空のドラム缶だけ（50個まで待てる） */
   if (def.hop) return (m.hold ? m.hold.length : 0) < def.hop;   /* v2.67（26）ホッパー：何でも、全部で2000個まで（いっぱいなら通り抜け） */
   if (def.box) {   /* v2.66（27）箱詰め機：中身のある袋だけ（中身ごとに数える） */
@@ -1677,6 +1679,32 @@ function valveMachine(m, k, def, dt) {
   }
   if (m.cur) { m.prog = Math.min(def.time, m.prog + dt); if (m.prog >= def.time && emitFront(k, m)) m.cur = null; }
 }
+/* v2.76（35）シャワー室：お湯は バルブと同じく となりのパイプから（お湯だけ）。缶は1人分が足りない時に開け、空いた缶は前から出す */
+const SHOWER_USE = 7;
+const isShower = m => !!m && m.type === 'machine' && !!MACHINES[m.m] && !!MACHINES[m.m].shower;
+const showerUsers = k => S.workers.filter(w => w.shower === k && (w.state === 'shower' || w.state === 'toShower')).length;
+const showerWater = m => (m.liq || 0) + (m.buf.drumHot || 0) * 20;
+function showerMachine(m, k, def, dt) {
+  if (!m.cur && m.emptyN > 0) { m.emptyN--; m.cur = { k: 'drum', v: ITEMS.drum.v }; m.prog = 0; }
+  if (m.cur) { m.prog = Math.min(def.time, m.prog + dt); if (m.prog >= def.time && emitFront(k, m)) m.cur = null; }
+}
+function showerTake(m) {   // 1人分のお湯を使う（足りなければ缶を開ける）
+  if ((m.liq || 0) < SHOWER_USE - 1e-6 && (m.buf.drumHot || 0) > 0) { m.buf.drumHot--; if (!m.buf.drumHot) delete m.buf.drumHot; m.liq = (m.liq || 0) + 20; m.lk = 'hot'; m.emptyN = (m.emptyN || 0) + 1; }
+  if ((m.liq || 0) < SHOWER_USE - 1e-6) return false;
+  m.liq -= SHOWER_USE; return true;
+}
+function showerFor(w, offLen) {   // 事務所より近くて、お湯と空きのあるシャワー室
+  let best = null; const wk = wKey(w);
+  for (const m of typeList('mach')) {
+    if (!isShower(m)) continue;
+    const k = stationKey(m); if (k < 0) continue;
+    const u = showerUsers(k); if (u >= 3 || showerWater(m) < SHOWER_USE * (u + 1) - 1e-6) continue;
+    const p = pathBetween(wk, postKey(m)); if (!p || p.length >= (best ? best.p.length : offLen)) continue;
+    best = { k, p };
+  }
+  return best;
+}
+const showerState = t => { const T = tx(), k = stationKey(t); return showerWater(t) < SHOWER_USE - 1e-6 ? T.showerNone : T.showerTank(Math.floor(t.liq || 0), t.buf.drumHot || 0, k < 0 ? 0 : showerUsers(k)); };
 const valveState = t => { const T = tx(), n = valveNet(t); return t.off ? T.valveStop : !n ? T.valveNoPipe : T.valveTank(Math.floor(t.liq || 0), MACHINES.valve.valve, t.lk || n.kind || 'hot'); };
 const hopHave = t => { const c = {}; for (const it of t.hold || []) { const nm = hcName(hcKey(it)) || tx().items[it.k]; c[nm] = (c[nm] || 0) + 1; } return Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([a, n]) => `${a}×${n}`).join(' ') || '-'; };
 function updateMachines(dt) {
@@ -1689,6 +1717,7 @@ function updateMachines(dt) {
       if (!left) m.eject = false;
       else { const keep = m.cur; m.cur = def.box ? boxBag(m, left[0]) : { k: left[0] }; if (emitFront(k, m)) { if (def.box && m.boxV) m.boxV[left[0]] = Math.max(0, (m.boxV[left[0]] || 0) - m.cur.v); const src = def.bag ? m.bags : m.buf; src[left[0]]--; if (!src[left[0]]) delete src[left[0]]; } m.cur = keep; continue; }
     }
+    if (def.shower) { showerMachine(m, k, def, dt); continue; }
     if (def.valve) { valveMachine(m, k, def, dt); continue; }
     if (!def.bag && !def.src && def.recipes.length > 1) { parMachine(m, k, def, dt); continue; }   // 作り方が複数：並行して作る
     if (!m.cur && def.src) { m.cur = { k: aditOre(rOf(k)) }; m.prog = 0; }   // 横穴：材料なしで次の1個を掘り出す
@@ -1762,6 +1791,7 @@ function workerDoing(w) {   /* v2.54：観察中の作業員の、いまの様�
   if (st === 'toRest') return O.toRest;
   if (st === 'rest') return O.rest;
   if (st === 'toVend' || st === 'vend') return O.vend;
+  if (st === 'toShower' || st === 'shower') return O.shower;
   if (st === 'off') return O.office;
   return O.idle;
 }
@@ -1787,6 +1817,7 @@ let obsIn = null, obsCand = null, obsCandT = 0;   // { id, kind:'fac'|'office'|'
 function obsPlace(w) {
   if (w.state === 'work' && w.target && w.target.type === 'fac' && w.target.f !== 'vend') return { id: 'f' + w.target.c, kind: 'fac', t: w.target };
   if (w.state === 'work' && w.target && w.target.type === 'lab') return { id: 'lab', kind: 'lab' };
+  if (w.state === 'shower' && w.shower !== undefined && S.st.get(w.shower)) return { id: 's' + w.shower, kind: 'fac', t: S.st.get(w.shower) };   /* v2.76 */
   if (w.state === 'vend' && w.vend && S.st.get(w.vend.k)) return { id: 'v' + w.vend.k, kind: 'fac', t: S.st.get(w.vend.k) };
   if (w.state === 'rest' || w.state === 'idle' || w.state === 'off') return { id: 'office', kind: 'office' };
   return null;
@@ -2094,10 +2125,10 @@ function updateLiquids(dt) {
   if (S.liqT < 1) return;
   S.liqT -= 1;
   const valves = new Map();   /* v2.74：網ごとのバルブ（動いている物） */
-  for (const m of typeList('mach')) { if (!MACHINES[m.m] || !MACHINES[m.m].valve || m.off) continue; const n = valveNet(m); if (n) { if (!valves.has(n)) valves.set(n, []); valves.get(n).push(m); } }
+  for (const m of typeList('mach')) { if (!MACHINES[m.m] || !(MACHINES[m.m].valve || MACHINES[m.m].shower) || m.off) continue; const n = valveNet(m); if (n) { if (!valves.has(n)) valves.set(n, []); valves.get(n).push(m); } }
   for (const net of pipeNets().nets) {
     net.flow = false;
-    const vs = (valves.get(net) || []).filter(m => !(m.liq > 0) || m.lk === net.kind);
+    const vs = (valves.get(net) || []).filter(m => (!(m.liq > 0) || m.lk === net.kind) && !(MACHINES[m.m].shower && (net.kind !== 'hot' || net.mixed)));   /* v2.76：シャワー室はお湯だけ（石油の混ざった管からは取らない） */
     if (!net.kind || (!net.facs.length && !vs.length)) continue;
     let left = net.wells.filter(wk => (S.st.get(wk) || {}).kind === net.kind).length * WELL_RATE[net.kind];   // v2.30：混ざった網では、流す方の湧き口だけ
     const take = net.facs.filter(f => LIQ_FAC[f.f].includes(net.kind) && (!(f.liq > 0) || f.lk === net.kind) && !(net.mixed && (f.f === 'spa' || f.f === 'park')));   /* v2.58：石油の混ざった網のお湯は、温泉に送らない（油の混ざったお風呂には入らない。キノメノ28） */
@@ -3491,7 +3522,7 @@ function coUnlockSay() {
 // その物が何か（機械は作り方・道具は説明・研究は研究の説明）
 function unlockDesc(id) {
   const T = tx();
-  if (id.startsWith('m:')) { const def = MACHINES[id.slice(2)]; if (!def) return ''; return def.valve ? T.valveRule : def.hop ? T.hopRule : def.box ? T.boxRule : def.bag ? T.bagRule : def.src ? T.aditRule : recLines(def); }
+  if (id.startsWith('m:')) { const def = MACHINES[id.slice(2)]; if (!def) return ''; return def.shower ? T.showerRule : def.valve ? T.valveRule : def.hop ? T.hopRule : def.box ? T.boxRule : def.bag ? T.bagRule : def.src ? T.aditRule : recLines(def); }
   if (id.startsWith('f:')) return (T.facDesc || {})[id.slice(2)] || '';
   if (isFacTool(id) && (T.facDesc || {})[id]) return T.facDesc[id];   // v2.40：お店（研究なしで置ける施設）
   if (id.startsWith('sk:') || id === 'batch') { try { return resDef(id).desc || ''; } catch (e) { return ''; } }
@@ -4121,6 +4152,19 @@ function updateWorkers(dt) {
       case 'toRest':
         if (walk(w, dt)) w.state = 'rest';
         break;
+      case 'toShower': {   /* v2.76 シャワー室へ歩く → 着いたら1人分のお湯を使う（無ければ事務所へ） */
+        const m = S.st.get(w.shower);
+        if (!isShower(m)) { goRest(w); break; }
+        if (walk(w, dt)) { if (showerTake(m)) w.state = 'shower'; else { delete w.shower; w.path = pathBetween(wKey(w), OFFICE_K) || []; w.state = 'toRest'; } }
+        break;
+      }
+      case 'shower': {   // 休憩と同じ速さで回復（休憩の時間は要る）
+        const m = S.st.get(w.shower);
+        if (!isShower(m)) { delete w.shower; w.state = 'idle'; w.lastLook = -9; break; }
+        w.stamina = Math.min(maxS, w.stamina + dt * maxS * restRes() / BAL.restSec);
+        if (w.stamina >= maxS) { delete w.shower; w.state = 'idle'; w.lastLook = -9; if (!catchBusy && !autoBusy) { const L = tx().showerLine; bubble(w, L[Math.floor(Math.random() * L.length)]); } }
+        break;
+      }
       case 'toIdle':   // 休まずに次の持ち場へ（事務所に戻ってから探す）
         if (walk(w, dt)) { w.state = 'idle'; w.lastLook = -9; }
         break;
@@ -4181,8 +4225,10 @@ function workNeed(st) {
 function goRest(w) {
   if (w.target && w.target.op === w.id) w.target.op = null;
   w.target = null;
-  w.path = pathBetween(wKey(w), OFFICE_K) || [];
-  w.state = 'toRest';
+  const op = pathBetween(wKey(w), OFFICE_K);
+  w.path = op || [];
+  w.state = 'toRest'; delete w.shower;
+  if (!w.boss && !tripGather && w.stamina < maxStamina(w) * 0.5) { const sh = showerFor(w, op ? op.length : 1e9); if (sh) { w.path = sh.p; w.state = 'toShower'; w.shower = sh.k; } }   /* v2.76：事務所より近いシャワー室があれば、そこで休む */
 }
 // 雇う：選ばずに「Lv0（人事力でLv1・Lv2）を増員」
 function hire() {
@@ -4748,7 +4794,7 @@ function popCell() {
 }
 let popAnchor = null;   // メニューを開いた時の位置（中身の行数が変わっても、ボタンが動かないように）
 function tutDirHide() { const t = popTarget; if (t && tutDirLock() && (t.type === 'drill' || (t.type === 'pend' && isDrillTool(t.tid || '')))) $('popDirs').hidden = true; }   // v1.90
-function openPop(t) { closePanels(); $('popInfo').dataset.sig = ''; if (cutBub && cutBub.kind === 'fac') { cutBub = null; $('cutBub').hidden = true; } popTarget = t; popAnchor = null; $('popView').hidden = true; buildPop(); $('pop').hidden = false; placePop(); }
+function openPop(t) { closePanels(); $('popInfo').dataset.sig = ''; if (cutBub && cutBub.kind === 'fac') { cutBub = null; $('cutBub').hidden = true; } popTarget = t; popAnchor = null; $('popView').hidden = !isShower(t); buildPop(); $('pop').hidden = false; placePop(); }
 function buildPop() {
   $('popInfo').dataset.sig = ''; $('popKeep').hidden = true;
   if ($('popTrucks')) { $('popTrucks').hidden = true; $('popTrucks').dataset.sig = ''; }   // v2.43：「どちらを選ぶ？」などに前のトラック一覧を残さない
@@ -4798,7 +4844,7 @@ function buildPop() {
     $('popTitle').textContent = t.type === 'fac' ? T.fac[t.f] : t.type === 'well' ? T.wellName[t.kind] : (pipeAt(key(t.c, t.r)) || {}).x ? T.pipex : T.pipe;
     for (const id of ['popDirs', 'popFilterRow', 'popSideRow', 'popLevel', 'popLvUp', 'popAction']) $(id).hidden = true;
     $('popRemove').hidden = t.type === 'well'; $('popPrioRow').hidden = t.type !== 'fac' || t.f === 'vend';
-    $('popView').hidden = !((t.type === 'fac' && t.f !== 'vend') || (t.type === 'lamp' && t.vend));   // 施設の中の様子（v2.09：自販機コーナーも）
+    $('popView').hidden = !((t.type === 'fac' && t.f !== 'vend') || (t.type === 'lamp' && t.vend) || isShower(t));   /* v2.76：シャワー室の中 */   // 施設の中の様子（v2.09：自販機コーナーも）
     if (t.type === 'well') { $('popAction').hidden = false; $('popAction').disabled = false; $('popAction').textContent = T.lidOn; $('popAction').classList.remove('active'); }   // 湧き口：ふたをする
     $('popInfo').hidden = false;
     updatePop();
@@ -4868,7 +4914,7 @@ function helpItemList() {
   sec(T.hFacs, facs.map(f => [thumb(f), f === 'lab' ? T.labName : T.fac[f], f === 'lab' ? T.labDesc : T.facDesc[f]]));
   const tools = ['drill', 'fdrill', 'adrill', 'conv', 'sort', 'sort2', 'tee', 'cross', 'pipe', 'pipex', 'elev'].filter(t => ['drill', 'conv', 'sort'].includes(t) || S.unlock[t === 'pipex' ? 'pipe' : t]);
   sec(T.hTools, tools.map(t => [thumb(t), T[t], T.toolDesc[t] || '']));
-  sec(T.hMachs, MACHINE_ORDER.filter(m => S.unlock[m]).map(m => { const def = MACHINES[m]; return [thumb('m:' + m), T.mach[m], def.valve ? T.valveRule : def.hop ? T.hopRule : def.box ? T.boxRule : def.bag ? T.bagRule : def.src ? T.aditRule : def.recipes.map(x => `${recIn(x)} → ${T.items[x.out]}`).join(' / ')]; }));
+  sec(T.hMachs, MACHINE_ORDER.filter(m => S.unlock[m]).map(m => { const def = MACHINES[m]; return [thumb('m:' + m), T.mach[m], def.shower ? T.showerRule : def.valve ? T.valveRule : def.hop ? T.hopRule : def.box ? T.boxRule : def.bag ? T.bagRule : def.src ? T.aditRule : def.recipes.map(x => `${recIn(x)} → ${T.items[x.out]}`).join(' / ')]; }));
   sec(T.hRes, catalogIds().map(k => [itemPic(k), T.items[k], itemInfo(k).split('\n')[0]]));
   return box;
 }
@@ -4934,13 +4980,13 @@ function popInfoText() {
   const opLine = isStation(t) ? '\n' + (opW ? T.manned(`Lv${opW.lv}`) : unmannedOf(t) > 0 ? T.unmannedAuto : T.unmanned) : '';   // v2.07：人がいなくても動いている時は（オートモード）
   if (t.type === 'machine') {
     const def = MACHINES[t.m];
-    const rule = def.valve ? T.valveRule : def.hop ? T.hopRule : def.box ? T.boxRule : def.bag ? T.bagRule : def.src ? T.aditRule
+    const rule = def.shower ? T.showerRule : def.valve ? T.valveRule : def.hop ? T.hopRule : def.box ? T.boxRule : def.bag ? T.bagRule : def.src ? T.aditRule
       : def.recipes.map(x => `${recIn(x)} → ${T.items[x.out]}`).join(' / ');
     const have = def.hop ? hopHave(t) : def.bag ? (Object.entries(t.bags || {}).map(([k2, n]) => `${T.items[k2]}×${n}`).join(' ') || '-')
       : Object.entries(t.buf).filter(([, n]) => n > 0).map(([k2, n]) => `${T.items[k2]}×${n}`).join(' ') || '-';
     const K = T.kv, rows = [];
-    if (def.bag || def.src || def.hop || def.valve) rows.push([K.rec, rule]); else rows.push([K.rec, def.recipes.map(x => `${recIn(x)} → ${T.items[x.out]}`).join('\n')]);   // 作り方は1行に1つ
-    rows.push([K.out, `${ARROW[t.dir]}`], [def.hop ? T.hopIn : K.inp, have], [K.st, def.valve ? valveState(t) : def.hop ? T.hopHold((t.hold || []).length, def.hop) : t.cur ? T.making : T.waiting]);
+    if (def.bag || def.src || def.hop || def.valve || def.shower) rows.push([K.rec, rule]); else rows.push([K.rec, def.recipes.map(x => `${recIn(x)} → ${T.items[x.out]}`).join('\n')]);   // 作り方は1行に1つ
+    rows.push([K.out, `${ARROW[t.dir]}`], [def.hop ? T.hopIn : K.inp, have], [K.st, def.shower ? showerState(t) : def.valve ? valveState(t) : def.hop ? T.hopHold((t.hold || []).length, def.hop) : t.cur ? T.making : T.waiting]);
     if (isStation(t)) rows.push([K.op, opW ? `Lv${opW.lv}` : K.none]);
     return { kv: rows };
   }
@@ -5208,7 +5254,7 @@ function keepBtn(id) {   // 保管庫の1行（同じ物・同じレベル ×n�
   b.append(thumb(rid));
   const lab = document.createElement('span'); lab.className = 'nm'; lab.append(document.createTextNode(name));
   const sm = document.createElement('small'); sm.textContent = `Lv${lv + 1} ×${n}`; lab.append(sm); b.append(lab);
-  if (rid.startsWith('m:')) { const def = MACHINES[rid.slice(2)]; const rc = document.createElement('span'); rc.className = 'rec'; rc.textContent = def.valve ? T.valveRule : def.hop ? T.hopRule : def.box ? T.boxRule : def.bag ? T.bagRule : def.src ? T.aditRule : recLines(def); b.append(rc); }
+  if (rid.startsWith('m:')) { const def = MACHINES[rid.slice(2)]; const rc = document.createElement('span'); rc.className = 'rec'; rc.textContent = def.shower ? T.showerRule : def.valve ? T.valveRule : def.hop ? T.hopRule : def.box ? T.boxRule : def.bag ? T.bagRule : def.src ? T.aditRule : recLines(def); b.append(rc); }
   b.classList.toggle('active', !!(keepSel && keepSel.id === rid && keepSel.lv === lv && toolId() === rid));
   b.addEventListener('click', () => {
     if (keepSel && keepSel.id === rid && keepSel.lv === lv && toolId() === rid) { tool = 'none'; keepSel = null; }
@@ -5228,7 +5274,7 @@ function toolBtn(id) {
   if (cost) { const sm = document.createElement('small'); sm.textContent = fmt(cost); lab.append(sm); }
   if (isNewTool(id)) { const nt = document.createElement('small'); nt.className = 'newtag'; nt.textContent = 'new'; lab.append(nt); }
   b.append(lab);
-  if (id.startsWith('m:')) { const def = MACHINES[id.slice(2)]; const rc = document.createElement('span'); rc.className = 'rec'; rc.textContent = def.valve ? T.valveRule : def.hop ? T.hopRule : def.box ? T.boxRule : def.bag ? T.bagRule : def.src ? T.aditRule : recLines(def); b.append(rc); }
+  if (id.startsWith('m:')) { const def = MACHINES[id.slice(2)]; const rc = document.createElement('span'); rc.className = 'rec'; rc.textContent = def.shower ? T.showerRule : def.valve ? T.valveRule : def.hop ? T.hopRule : def.box ? T.boxRule : def.bag ? T.bagRule : def.src ? T.aditRule : recLines(def); b.append(rc); }
   else if (id.startsWith('dc_')) { const rc = document.createElement('span'); rc.className = 'rec'; rc.textContent = (T.decoShort || {})[id === 'dc_fan' || id === 'dc_board' ? id : 'deco'] || ''; b.append(rc); }   // v2.23：飾りにも効き目
   b.classList.toggle('active', toolId() === id && !keepSel);
   if (id === 'keepin') { const rc = document.createElement('span'); rc.className = 'rec'; rc.textContent = T.keepRule; b.append(rc); }
@@ -5466,6 +5512,33 @@ function drawVendView(cv2, t) {
     facHeads.push([x + 8, floor - 16]);
   });
   if (cutBub && cutBub.kind === 'fac') { if (performance.now() < (cutBub.showAt || 0)) $('cutBub').hidden = true; else if (performance.now() <= cutBub.until) placeCutBub(cv2, facHeads.length ? facHeads[cutBub.who % facHeads.length] : [W / 2, 20], cutBub.text); }
+}
+/* v2.76 シャワー室の断面図：タイルの壁に3つの仕切り。使っている人の所だけお湯が落ちる（しずくがゆっくり下へ・明るさは変えない） */
+function drawShowerView(cv2, t) {
+  if (!cv2 || cv2.offsetParent === null || !t) return;
+  const W = cv2.clientWidth || 240, H = 78, dpr = window.devicePixelRatio || 1;
+  if (cv2.width !== Math.round(W * dpr) || cv2.height !== Math.round(H * dpr)) { cv2.width = Math.round(W * dpr); cv2.height = Math.round(H * dpr); cv2.style.height = H + 'px'; }
+  const g = cv2.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.imageSmoothingEnabled = false;
+  const tm = performance.now() / 1000, anim = !(fpsCtl.lite >= 2), floor = H - 10;
+  g.fillStyle = '#6e5a44'; g.fillRect(0, 0, W, H); g.fillStyle = '#e4ecef'; g.fillRect(3, 3, W - 6, H - 6);
+  g.fillStyle = 'rgba(120,150,165,.18)'; for (let x = 3; x < W - 3; x += 8) g.fillRect(x, 3, 1, H - 6); for (let y = 3; y < H - 3; y += 8) g.fillRect(3, y, W - 6, 1);   // タイルの目地
+  g.fillStyle = '#b8c6cc'; g.fillRect(3, floor, W - 6, 7);   // 床
+  const tankW = 26, n = 3, gap = (W - 20 - tankW - 6) / n;
+  { const lv = Math.min(1, (t.liq || 0) / 20); g.fillStyle = '#8a9096'; g.fillRect(W - 10 - tankW, floor - 40, tankW, 40); g.fillStyle = '#5a9fd0'; g.fillRect(W - 7 - tankW, floor - 3 - 34 * lv, tankW - 6, 34 * lv); }   // お湯のタンク
+  for (let i = 0; i < (t.buf.drumHot || 0) && i < 5; i++) { g.drawImage(itemSprite('drumHot'), W - 12 - tankW + (i % 3) * 9, floor - 52 - Math.floor(i / 3) * 10, 12, 12); }   // お湯の缶
+  const k = stationKey(t), ws = S.workers.filter(w => w.shower === k && w.state === 'shower').slice(0, 3);
+  facHeads = [];
+  for (let i = 0; i < n; i++) {
+    const x = Math.round(10 + gap * i), cx = x + gap / 2;
+    g.fillStyle = '#8a9096'; g.fillRect(cx - 1, 8, 2, 10); g.fillRect(cx - 5, 18, 10, 3);   // シャワー
+    g.fillStyle = '#c9d4d8'; if (i > 0) g.fillRect(x - 1, 14, 2, floor - 14);   // 仕切り
+    const w = ws[i];
+    if (w) {
+      g.fillStyle = 'rgba(111,179,220,.9)'; for (let q = 0; q < 6; q++) { const ph = anim ? (tm * 1.6 + q / 6) % 1 : q / 6; g.fillRect(Math.round(cx - 4 + (q % 3) * 4), Math.round(22 + ph * (floor - 40)), 1, 3); }   // 落ちるお湯
+      g.drawImage(WORKER_FR[1], Math.round(cx - 8), floor - 16, 16, 16); facHeads.push([cx, floor - 16]);
+    }
+  }
+  if (cutBub && cutBub.kind === 'fac') { if (performance.now() < (cutBub.showAt || 0)) $('cutBub').hidden = true; else if (performance.now() <= cutBub.until) placeCutBub(cv2, facHeads.length ? facHeads[cutBub.who % facHeads.length] : [W / 2, 20], cutBub.text); else { cutBub = null; $('cutBub').hidden = true; } }
 }
 function cutRooms(kind) {
   const T = tx(), rooms = [];
@@ -5988,7 +6061,7 @@ function saveShapeClean(x) {   // 形の点検：知らない資源・機械・�
   const items = a => (Array.isArray(a) ? a : []).filter(okIt);
   x.rows = x.rows.filter(e => Array.isArray(e) && int(e[0], 0, SAVE_LIM.rows) && Array.isArray(e[1]) && e[1].length === COLS).map(e => [e[0], e[1].map(b => obj(b) ? b : null)]);
   x.st = x.st.filter(e => Array.isArray(e) && int(+e[0], 0, SAVE_LIM.rows * COLS) && obj(e[1]) && typeof e[1].type === 'string' && (e[1].type !== 'machine' || !!MACHINES[e[1].m]));
-  for (const e of x.st) { const m = e[1]; if (m.type !== 'machine') continue; if (m.hold !== undefined) m.hold = items(m.hold).slice(0, 2000).map(it => { const o = { k: it.k }; if (Number.isFinite(it.v)) o.v = it.v; if (it.of) o.of = it.of; return o; }); if (m.hopT !== undefined && !HOP_T.includes(m.hopT)) m.hopT = 5; if (m.hopN !== undefined && !HOP_N.includes(m.hopN)) m.hopN = 0; if (m.lk !== undefined && m.lk !== 'hot' && m.lk !== 'oil') delete m.lk; if (m.liq !== undefined) m.liq = Math.max(0, Math.min(20, +m.liq || 0)); }   /* v2.67：ホッパーの中身と設定 */
+  for (const e of x.st) { const m = e[1]; if (m.type !== 'machine') continue; if (m.hold !== undefined) m.hold = items(m.hold).slice(0, 2000).map(it => { const o = { k: it.k }; if (Number.isFinite(it.v)) o.v = it.v; if (it.of) o.of = it.of; return o; }); if (m.hopT !== undefined && !HOP_T.includes(m.hopT)) m.hopT = 5; if (m.hopN !== undefined && !HOP_N.includes(m.hopN)) m.hopN = 0; if (m.lk !== undefined && m.lk !== 'hot' && m.lk !== 'oil') delete m.lk; if (m.liq !== undefined) m.liq = Math.max(0, Math.min(40, +m.liq || 0)); if (m.emptyN !== undefined) m.emptyN = Math.max(0, Math.min(10, Math.floor(+m.emptyN || 0))); }   /* v2.76：シャワー室は缶を開けると20を超える・空いた缶の数 */   /* v2.67：ホッパーの中身と設定 */
   x.workers = x.workers.filter(obj).slice(0, SAVE_LIM.workers);
   x.money = Math.max(-1e15, Math.min(1e15, x.money)); x.time = Math.max(0, Math.min(1e10, x.time));
   if (x.items !== undefined) x.items = items(x.items).filter(it => Number.isFinite(it.x) && Number.isFinite(it.y));
@@ -6792,7 +6865,7 @@ function draw() {
   for (const w of S.workers) {
     if (w.boss && w.callUntil && performance.now() < w.callUntil) { drawWorker(w.x * cell, w.y * cell, w); continue; }   /* v2.52：呼ばれた社長は事務所の前に立つ */
     if (w === followObj && w.bub && performance.now() < w.bub.until && w.state !== 'toWork' && w.state !== 'toRest' && w.state !== 'toIdle' && w.state !== 'toVend') { const v = w.state === 'drive' && w.target && w.target.x !== undefined ? w.target : null, k = w.state === 'work' && w.target && isStation(w.target) && stKey.has(w.target) ? stKey.get(w.target) : -1; if (k >= 0) { const c1 = cOf(k), r1 = rOf(k); if (isBelt(w.target)) { const b = beltWorkerBox(c1 * cell, r1 * cell, w.target); bubbles.push([b.px + b.w / 2, b.py - cp * 0.04, w.bub.text]); } else { const st2 = S.st.get(k), [ox, oy] = st2 && st2.type === 'drill' ? drillShift(k, st2) : [0, 0], h = workerHeadBox((c1 + ox) * cell, (r1 + oy) * cell, st2); bubbles.push([h.hx + h.s / 2, h.hy - cp * 0.04, w.bub.text]); } } else bubbles.push([(v ? v.x : w.x) * cell, ((v ? YARD_R + 0.3 : w.y - 0.3)) * cell, w.bub.text]); }   /* v2.58：機械についている時は、端に描いた頭の上から */   /* v2.54：観察中は、歩いていない時も独り言を出す */
-    if (w.state === 'idle' || w.state === 'rest' || w.state === 'off') continue;      // 事務所の中（作業しない社長は事務所の絵で描く）
+    if (w.state === 'idle' || w.state === 'rest' || w.state === 'off' || w.state === 'shower') continue;      // 事務所の中（v2.76：シャワー室の中も）（作業しない社長は事務所の絵で描く）
     if (w.target && w.target.type === 'lab' && w.state === 'work') continue;   // 研究所の中
     if (w.state === 'drive') continue;                            // 乗り物の絵の中に描く
     if (w.state === 'work' && w.target && w.target.type === 'fac') continue;   // 地上の施設の中
@@ -7501,7 +7574,7 @@ function drawMachine(x, y, m) {
     glyph(tx().glyph[m.m], x, y + cell * 0.02, THEME.machText, 0.38);
   }
   if (m.cur && m.type === 'machine' && !(fpsCtl.lite >= 2)) drawMachAnim(x, y, m);
-  if (MACHINES[m.m].valve && !m.cur && (m.liq || 0) > 0) { ctx.fillStyle = THEME.gaugeBg; ctx.fillRect(x + 4, y + cell - 7, cell - 8, 3); ctx.fillStyle = THEME.pipe[m.lk || 'hot']; ctx.fillRect(x + 4, y + cell - 7, (cell - 8) * Math.min(1, m.liq / MACHINES[m.m].valve), 3); }   /* v2.74：バルブの中の量 */
+  if ((MACHINES[m.m].valve || MACHINES[m.m].shower) && !m.cur && (m.liq || 0) > 0) { ctx.fillStyle = THEME.gaugeBg; ctx.fillRect(x + 4, y + cell - 7, cell - 8, 3); ctx.fillStyle = THEME.pipe[m.lk || 'hot']; ctx.fillRect(x + 4, y + cell - 7, (cell - 8) * Math.min(1, m.liq / MACHINES[m.m].valve), 3); }   /* v2.74：バルブの中の量 */
   if (m.hold && m.hold.length && MACHINES[m.m].hop) { ctx.fillStyle = THEME.gaugeBg; ctx.fillRect(x + 4, y + cell - 7, cell - 8, 3); ctx.fillStyle = THEME.machProg; ctx.fillRect(x + 4, y + cell - 7, Math.max(1, (cell - 8) * m.hold.length / MACHINES[m.m].hop), 3); }   /* v2.67：ホッパーのたまり具合 */   // 加工中のアニメーション（重い時は止める）
   ctx.drawImage(cachedCell('mo' + m.dir, () => {   // 出口の矢印
     const [dx, dy] = DIRS[m.dir];
@@ -9777,6 +9850,7 @@ function frame(now) {
   }
   if (popTarget && popTarget.type === 'fac' && !$('popView').hidden) drawFacView($('popView'), popTarget);
   else if (popTarget && popTarget.type === 'lamp' && popTarget.vend && !$('popView').hidden) drawVendView($('popView'), popTarget);
+  else if (isShower(popTarget) && !$('popView').hidden) drawShowerView($('popView'), popTarget);
   if (!$('skillPanel').hidden) drawCutaway($('labView'), 'lab');
   const tD = performance.now(); fpsMs('ui', tD - tU);
   try { draw(); } catch (e) { if (!frame.errSaid) { frame.errSaid = true; console.error(e); } }   // 描くのに失敗しても、ループは止めない

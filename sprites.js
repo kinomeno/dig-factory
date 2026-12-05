@@ -531,6 +531,24 @@ window.DF_SPRITES = {
    "eeeeeeeeeeeeeeee",
    "................"
   ],
+  "shower": [
+   "................",
+   ".kkkkkkkkkkkkkk.",
+   ".kwwwwwwwwwwBBk.",
+   ".kwddddddwwwbBk.",
+   ".kwwwwwwdwwwbBk.",
+   ".kwwwwwkkkwwbBk.",
+   ".kwwwwwwwwwwbBk.",
+   ".kwwwwbwbwbwbBk.",
+   ".kwwwwwbwbwwbBk.",
+   ".kwwwwbwbwbwbBk.",
+   ".kwwwwwbwbwwbBk.",
+   ".kwwwwwwwwwwbBk.",
+   ".kGGGGGGGGGGGGk.",
+   ".kgGgGgGgGgGgGk.",
+   ".kkkkkkkkkkkkkk.",
+   "................"
+  ],
   "valve": [
    "................",
    "......rrrr......",
