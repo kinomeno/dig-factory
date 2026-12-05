@@ -33,7 +33,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=2.79">
+<link rel="stylesheet" href="style.css?v=2.80">
 <!-- 広告（準備だけ。まだ動かしていない）：Google の H5 ゲーム広告を使う時に、下のコメントを外し、ca-pub-XXXX を自分の番号にする。main.js の AD_ON も true に
 <script async data-ad-client="ca-pub-8328461906614341" data-adbreak-test="on" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js" crossorigin="anonymous"></script>
 <script>window.adsbygoogle = window.adsbygoogle || []; var adBreak = adConfig = function (o) { adsbygoogle.push(o); }; adConfig({ preloadAdBreaks: 'on', sound: 'on' });</script>
@@ -68,6 +68,7 @@
   <button id="zoomIn" class="sq icon" aria-label="zoom in"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><path d="M10 10l4.5 4.5M4.4 6.5h4.2M6.5 4.4v4.2"/></svg></button>
   <button id="topBtn" data-t="top">地上</button>
   <button id="mapBtn" class="icon" aria-label="map"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 3.8l4-1.6 5 1.6 4-1.6v10l-4 1.6-5-1.6-4 1.6z"/><path d="M5.5 2.2v10M10.5 3.8v10"/></svg></button>
+  <button id="layerBtn" class="icon" aria-label="layer" hidden><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M8 2l6 3-6 3-6-3z"/><path d="M2 8.5l6 3 6-3"/><path d="M2 11.5l6 3 6-3"/></svg></button>
   <button id="homeBtn" class="icon" aria-label="surface" hidden><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8.2L8 3l6 5.2"/><path d="M4 7v6.5h8V7"/><path d="M8 13.5V9.5"/></svg></button>
   <span class="grow"></span>
   <button id="foldBtn" class="fold" aria-label="fold">▴&#xFE0E;</button>
@@ -94,10 +95,13 @@
   <button class="dir" data-dir="up">↑</button>
   <button class="dir" data-dir="down">↓</button>
   <button class="dir" data-dir="right">→</button>
+  <button class="pax" data-pax="h" data-t="pipeAxH" hidden>横</button>
+  <button class="pax" data-pax="v" data-t="pipeAxV" hidden>縦</button>
 </div>
 
 <!-- 下のメニュー：「メニュー」で開く → 項目をタップするとさらに上に展開 -->
 <div id="subMenu" class="float group" hidden></div>
+<div id="layerTag" hidden></div>
 <div id="catBar" class="float group" hidden>
   <button class="cat" data-cat="build" data-t="build">設置</button>
   <button class="cat" data-cat="facility" id="facBtn" data-t="facility">施設</button>
@@ -330,9 +334,9 @@
 
 <script>/* 共通のアクセス計測（開いた数・どこから来たか・案内を終えた数）。本番のアドレスで、管理モードでない時だけ */
 (function () { try { if (location.hostname !== 'horihori.kinomeno.com' || localStorage.getItem('dfAdminMode') === '1' || /[?&]dev/.test(location.search)) return; var e = document.createElement('script'); e.src = 'js/kn-track.js?v=1'; e.setAttribute('data-kn-app', 'horihori'); document.head.appendChild(e); } catch (e) { } })();</script>
-<script src="sprites.js?v=2.79"></script>
-<script src="profiles.js?v=2.79"></script>
-<script src="main.js?v=2.79"></script>
+<script src="sprites.js?v=2.80"></script>
+<script src="profiles.js?v=2.80"></script>
+<script src="main.js?v=2.80"></script>
 <noscript><p>ほりほり工場（Dig Factory Tycoon）は、ドリルで掘って、コンベアで運び、機械で加工して売る、無料のブラウザ採掘・工場経営ゲームです。遊ぶには JavaScript を有効にしてください。<a href="guide/">遊び方ガイド</a> / <a href="en/guide/">English guide</a></p></noscript>
 <script src="js/pv.js?v=1" defer></script>
 </body>

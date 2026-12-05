@@ -1,5 +1,11 @@
 [
   {
+    "v": "2.80",
+    "d": "2026-12-05",
+    "ja": "パイプを作り直した。管はマスの辺の上に置く（置く前に「横／縦」を選ぶ）。管の端（□）が同じ角で重なるとつながる。湧き口・地上の施設・シャワー室は、その周りの角に管の端が重なるとつながり、短い管の印が出る。パイプの交差は縦2本・横2本分の大きな立体交差になり、縦と横は混ざらない。「掘削・撤去」に「パイプ撤去」を足した（線を押すと1本、マスの真ん中で4辺、交差は丸ごと）。ふつうの撤去はパイプに触れない。ヘッダーにレイヤーの切り替え（両方→機械→パイプ）を足し、選んでいない方は薄く見える。パイプの道具を持つ間はパイプレイヤーになる。今までのパイプは読み込んだ時に新しい形へ置き換わり、どこにもつながっていなかった物は払い戻しになる。",
+    "en": "Pipes have been rebuilt. Pipes now go along cell edges (choose Horizontal or Vertical first). Pipes join where their ends (□) meet at the same corner. Sources, surface facilities and shower rooms connect when a pipe end meets one of their corners, shown by a short stub. The pipe crossing is now a large overpass, two lengths each way, and vertical and horizontal never mix. Added Remove pipes under Dig & remove (tap a line for one piece, a cell center for its four edges, a crossing to remove it whole). The normal Remove no longer touches pipes. Added a layer switch to the header (both, machines, pipes); the other layer is dimmed. Holding a pipe tool shows the pipe layer. Existing pipes are converted when the save loads; pieces that connected to nothing are refunded."
+  },
+  {
     "v": "2.79",
     "d": "2026-12-05",
     "ja": "監督のヘルメットを白から青に変えた（暗い所でも見える青）。設置の一覧が長い時、マウスのホイールで上の方までスクロールできるようにした（今までは上の方が隠れて届かなかった）。シャワー室と監督詰所を「機械」から「その他」へ移し、短い説明を付けた。",

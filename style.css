@@ -937,3 +937,10 @@ button.pside[data-ps="0"] { font-size: 11px; padding-left: 6px; padding-right: 6
 /* v2.79：下寄せ（flex-end）だと、あふれた分が上へ出てスクロールできない。下寄せは先頭の margin-top:auto で作る */
 #subMenu { justify-content: flex-start; }
 #subMenu > :first-child { margin-top: auto; }
+/* v2.80：パイプの横／縦・レイヤー */
+#dirBar .pax[hidden] { display: none; }
+#dirBar .pax { min-width: 36px; }
+#layerTag { position: fixed; right: 10px; top: calc(var(--hdr) + 8px); z-index: 6; padding: 3px 9px; font-size: 12px; letter-spacing: .06em; color: #2b2b2e; background: rgba(255,255,255,.88); border: 1px solid #b9b9be; border-radius: 4px; pointer-events: none; }
+#layerTag[hidden] { display: none; }
+body.hideUI #layerTag { display: none !important; }
+#layerBtn.active { background: #2b2b2e; color: #fff; }
