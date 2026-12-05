@@ -1,5 +1,11 @@
 [
   {
+    "v": "2.91",
+    "d": "2026-12-06",
+    "ja": "音の準備の続き（曲ごとの大きさをそろえた・音の窓・曲を増やす研究。まだふつうの画面では鳴らない）。",
+    "en": "More sound groundwork (even song volumes, a sound window, research that adds songs). Still not switched on in the normal game."
+  },
+  {
     "v": "2.90",
     "d": "2026-12-06",
     "ja": "音の準備を進めた（メインテーマの音質を上げ、効果音と環境音を増やした。まだふつうの画面では鳴らない）。",
