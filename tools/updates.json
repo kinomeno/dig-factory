@@ -1,5 +1,11 @@
 [
   {
+    "v": "2.73",
+    "d": "2026-12-05",
+    "ja": "家が、組立機から出てきた瞬間から大きく見えるようにした（前はコンベアに乗ってから大きくなっていた）。ヤード・トラック・フォークリフトでも少し大きい。",
+    "en": "Houses now look big from the moment they leave the assembler (they used to grow only once on a conveyor). They are a bit bigger in the yard, trucks and forklifts too."
+  },
+  {
     "v": "2.72",
     "d": "2026-12-05",
     "ja": "木箱の絵を、四角に#の板で、まん中に中身の印（袋と同じ）が付く形にした（すき間のように見えていた所は埋めた）。",

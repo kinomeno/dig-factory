@@ -1,11 +1,11 @@
-// ほりほり工場 / Dig Factory Tycoon v2.72（作業フォルダ名：採掘ゲーム）
+// ほりほり工場 / Dig Factory Tycoon v2.73（作業フォルダ名：採掘ゲーム）
 // 画面をマス目に割り、地形・設備を描く。資源だけは別レイヤーで、マスに縛られず自由に動く。
 // 横は固定の列数、縦（深さ）は無制限。拡大縮小・上下移動できる。
 // 地上の事務所から作業員がドリル・機械へ歩いて行って操作する。
 (() => {
 'use strict';
 
-const VERSION = '2.72';
+const VERSION = '2.73';
 const NOTE_URL = 'https://note.com/kinomeno/n/n8ecbf906a59a';   // 紹介記事
 const X_URL = 'https://x.com/kinome_no';   // キノメノのX（決まったら入れる。空の間はXのボタンを出さない）
 // テスト用の管理メニュー：実機テストのため、当面は公開版でも出す（キノメノ指示 2026-11-23）。
@@ -5382,7 +5382,7 @@ function drawFacView(cv2, f) {
         for (let lv = 0; lv < 3; lv++) { const y = floor - 2 - lv * 17; g.fillRect(x, y, w, 2); for (let q = 0; q < per; q++) slots.push([[1, 0, 2][lv], q, i, x + 7 + q * 11, y - 6]); }
       }
       slots.sort((p1, p2) => p1[0] - p2[0] || p1[1] - p2[1] || p1[2] - p2[2]);
-      slots.forEach((sl, q) => { if (q < list.length) drawItemShape(hcItem(list[q]), sl[3], sl[4], 0.95); });
+      slots.forEach((sl, q) => { if (q < list.length) drawItemShape({ ...hcItem(list[q]), noBig: 1 }, sl[3], sl[4], 0.95); });   // 棚の上は棚の大きさ
       g.fillStyle = '#c9b48a'; g.fillRect(W - 44, floor - 14, 26, 14); g.fillStyle = '#5e6168'; g.fillRect(W - 38, floor - 21, 11, 7); g.fillStyle = '#7ad07a'; g.fillRect(W - 36, floor - 19, 7, 2);   // レジ
     } else if (f.f === 'refinery') {   // タンク（中の石油の量）
       for (let i = 0; i < 3; i++) { const x = 18 + i * (W - 36) / 3, th = 40, lv = Math.min(1, (f.liq || 0) / (BAL.tankCap || 100)); g.fillStyle = '#8a8478'; g.fillRect(x, floor - th, 30, th); g.fillStyle = '#2a2420'; g.fillRect(x + 3, floor - 3 - (th - 6) * lv, 24, (th - 6) * lv); }
@@ -6708,7 +6708,7 @@ function draw() {
       else { const e = 1 - (1 - p) * (1 - p); drawItemShape(it, (it.pop.x + (it.x - it.pop.x) * e) * cell, (it.pop.y + (it.y - it.pop.y) * e) * cell, 1); continue; }
     }
     if (it.thru) ctx.globalAlpha = 0.45;   /* v2.54：受け入れの無い機械を通り抜け中（仕様と分かるように） */
-    drawItemShape(it, it.x * cell, it.y * cell, it.k === 'house' ? 2.4 : 1);   /* v2.54：家はでかい */
+    drawItemShape(it, it.x * cell, it.y * cell, 1);   /* v2.54：家はでかい（v2.73：drawItemShape の中で、どこでも） */
     if (it.thru) ctx.globalAlpha = 1;
   }
   if (hops.length) {   /* v2.52：機械から機械へ、境目をまたいで移る（0.35秒・ゲームの時間なので止めている間は止まる） */
@@ -7414,6 +7414,7 @@ function clumpSprite(k, n) {
   return c2;
 }
 function drawItemShape(it, x, y, scale) {
+  if (it.k === 'house' && !it.noBig) scale *= scale >= 1 ? 2.4 : 1.6;   /* v2.73（41の続き）家は出てきた瞬間から大きい（コンベア・機械から出る所・機械の間は2.4倍、ヤード・トラック・フォークリフトの小さい絵は1.6倍） */
   const sz = cp * 0.42 * scale;
   ctx.imageSmoothingEnabled = false;
   ctx.drawImage(itemSprite(it.k, it.of), Math.round(x - sz / 2), Math.round(y - sz / 2), sz, sz);
