@@ -1,11 +1,11 @@
-// ほりほり工場 / Dig Factory Tycoon v2.81（作業フォルダ名：採掘ゲーム）
+// ほりほり工場 / Dig Factory Tycoon v2.82（作業フォルダ名：採掘ゲーム）
 // 画面をマス目に割り、地形・設備を描く。資源だけは別レイヤーで、マスに縛られず自由に動く。
 // 横は固定の列数、縦（深さ）は無制限。拡大縮小・上下移動できる。
 // 地上の事務所から作業員がドリル・機械へ歩いて行って操作する。
 (() => {
 'use strict';
 
-const VERSION = '2.81';
+const VERSION = '2.82';
 const NOTE_URL = 'https://note.com/kinomeno/n/n8ecbf906a59a';   // 紹介記事
 const X_URL = 'https://x.com/kinome_no';   // キノメノのX（決まったら入れる。空の間はXのボタンを出さない）
 // テスト用の管理メニュー：実機テストのため、当面は公開版でも出す（キノメノ指示 2026-11-23）。
@@ -6901,7 +6901,7 @@ function draw() {
   }
 
   drawDecos(out);   // v1.79：飾りの層
-  if (effLayer() !== 2) drawPipes(out, effLayer() === 1 ? 0.22 : undefined, 'low');   // v1.72：パイプの層（v2.80：辺の上。機械レイヤーの時は薄く）
+  if (effLayer() !== 2) drawPipes(out, effLayer() === 1 ? 0.22 : undefined);   /* v2.82：施設へ入る＝も、ここ（橋・施設の奥）で描く。手前に出るのはパイプレイヤーの時だけ */   // v1.72：パイプの層（v2.80：辺の上。機械レイヤーの時は薄く）
   for (const k0 in S.lids) {   /* v2.57：ふたの上に物を置いた時も分かるように、右下に小さな鉄板の札（中が石油なら黒、お湯なら橙の点）。キノメノ77 */
     if (!S.st.has(+k0)) continue; const c = cOf(+k0), r = rOf(+k0); if (out(c, r)) continue;
     const L = S.lids[k0], z = Math.max(5, cell * 0.28), x = (c + 1) * cell - z - 1, y = (r + 1) * cell - z - 1;
@@ -6914,7 +6914,6 @@ function draw() {
   drawOffice();
   drawLab();
   drawFacs();
-  if (effLayer() !== 2) drawPipes(out, effLayer() === 1 ? 0.22 : undefined, 'top');   /* v2.80：施設へ入る短い＝は、施設の絵の上に */
   drawYard();
   drawTruck();
   drawDock();

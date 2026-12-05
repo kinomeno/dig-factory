@@ -1,5 +1,11 @@
 [
   {
+    "v": "2.82",
+    "d": "2026-12-05",
+    "ja": "地上の施設へ入る短い管の印を、橋や施設の絵の奥に描くようにした（重なって見えにくかったため）。パイプレイヤーでは、今までどおり手前に見える。",
+    "en": "The short pipe stubs into surface facilities are now drawn behind the bridge and the buildings, where they used to overlap awkwardly. In the pipe layer they still show in front."
+  },
+  {
     "v": "2.81",
     "d": "2026-12-05",
     "ja": "化学プラントも石油のパイプにつながるようにした（周りの角に管の端が重なれば、石油を直接受け取る。20杯で石油の缶1つ分）。中身がお湯か石油に決まった管は、その液体を使う建物にだけ短い管の印を出すようにした（となりの施設と角を分け合っている時に、使わない方へ流れ込んで見えないように）。",
