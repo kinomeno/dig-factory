@@ -2,8 +2,8 @@
   {
     "v": "2.61",
     "d": "2026-12-05",
-    "ja": "研究「セーブスロット増設」（会社レベル11）を足した。研究すると、そのブラウザでは、タイトル画面でセーブ1とセーブ2を切り替えられるようになる（ほかのセーブでも、もう研究に出ない）。",
-    "en": "New research: Extra save slot (company level 11). Once done, the title screen in that browser lets you switch between save 1 and save 2 (it no longer appears as research in other saves)."
+    "ja": "研究「セーブスロット増設」（会社レベル11）を足した。研究すると、そのブラウザでは、タイトル画面でセーブ1とセーブ2を切り替えられるようになる（ほかのセーブでも、もう研究に出ない）。重い時のいちばん軽い画質を足した（資源を色の点で動かし、左下に「画面軽量化中」。設定でオフにできる）。",
+    "en": "New research: Extra save slot (company level 11). Once done, the title screen in that browser lets you switch between save 1 and save 2 (it no longer appears as research in other saves). Added the lightest graphics mode for heavy moments (resources move as colored dots, with \"Lightened display\" at the bottom left; can be turned off in Settings)."
   },
   {
     "v": "2.60",

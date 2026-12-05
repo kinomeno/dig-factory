@@ -920,3 +920,7 @@ button.pside { min-width: 30px; padding: 4px 4px; display: inline-flex; align-it
 button.pside[data-ps="0"] { font-size: 11px; padding-left: 6px; padding-right: 6px; }
 #dirBar .pside[hidden] { display: none; }
 #dirBar.joined .pside { min-width: 26px; padding: 2px 4px; }
+
+/* v2.61（84）：画面軽量化中の札（目立たない・光らない） */
+#liteTag { position: fixed; left: 8px; bottom: calc(env(safe-area-inset-bottom, 0px) + 96px); z-index: 30; font-size: 11px; padding: 2px 8px; border-radius: 10px; background: rgba(0,0,0,.45); color: #f2f0ea; pointer-events: none; }
+#liteTag[hidden] { display: none; }
