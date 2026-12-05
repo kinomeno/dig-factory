@@ -1,11 +1,11 @@
-// ほりほり工場 / Dig Factory Tycoon v2.85（作業フォルダ名：採掘ゲーム）
+// ほりほり工場 / Dig Factory Tycoon v2.86（作業フォルダ名：採掘ゲーム）
 // 画面をマス目に割り、地形・設備を描く。資源だけは別レイヤーで、マスに縛られず自由に動く。
 // 横は固定の列数、縦（深さ）は無制限。拡大縮小・上下移動できる。
 // 地上の事務所から作業員がドリル・機械へ歩いて行って操作する。
 (() => {
 'use strict';
 
-const VERSION = '2.85';
+const VERSION = '2.86';
 const NOTE_URL = 'https://note.com/kinomeno/n/n8ecbf906a59a';   // 紹介記事
 const X_URL = 'https://x.com/kinome_no';   // キノメノのX（決まったら入れる。空の間はXのボタンを出さない）
 // テスト用の管理メニュー：実機テストのため、当面は公開版でも出す（キノメノ指示 2026-11-23）。
@@ -766,7 +766,7 @@ const TXT_ADD = {
       sort: '選んだ資源だけを横へ出します。', sort2: '選んだ物をA口（左）とB口（右）に振り分けます。他はまっすぐ。', tee: '真ん中で左右に振り分けます。', cross: '2つの流れを交差させます。', tri: 'まっすぐ・左・右に、順番に均等に分けます。', branch: 'まっすぐと横に、順番に均等に分けます（横は左か右を選べます）。', pipe: '湧き口と地上の施設をつなぎます（掘ってあるマスなら何の上にも）。', pipex: '縦と横の管を、つながずに交差させます。', elev: '作業員待望の移動設備。乗っている時は疲れません。（ほかの物の上にも置けます）' },
     rareFound: n => `珍しい物を掘り当てました：${n}！`, museumNew: n => `博物館に新しく展示：${n}`,
     lamp: '照明', lampDesc: 'ほかの物と別の層に置けます（機械やコンベアの上にも）。周り2マスの作業が少し速くなります。', museumCol: (n, m) => `展示 ${n}/${m}種類（2つ目からは売店で1.5倍で売ります）`, elev: 'エレベーター', elevDesc: 'ほかの物と別の層に置けます（コンベアや機械の上にも）。作業員が上り下りする時、とても速くなります。撤去で外せます。',
-    pickT: 'どちらを選ぶ？', slotN: n => `セーブ${n}`, granted: n => `新しく使えるようになりました：${n}`,
+    pickT: 'どちらを選ぶ？', slotN: n => `セーブ${n}`, slotSub: (y, m, lv) => `${y}年${m}月・Lv${lv}`, slotEmpty: '空き', granted: n => `新しく使えるようになりました：${n}`,
     bossName: lv => `社長（あなた）　Lv${lv}`, bossDesc: '給料0。雇える人数には数えません。会社が大きくなると…少しずつ貫禄が出ます。ボタンで、現場で作業するか事務所にいるかを切りかえます。',
     bossOn: '現場で作業', bossOff: '事務所にいる', bossLock: '会社レベル1で選べます',
     chipRooms: '研究室', chipRes: '研究中', chipStaff: '研究員',
@@ -902,7 +902,7 @@ const TXT_ADD = {
     hFacs: 'ちじょうの しせつ', hTools: 'おくもの', hMachs: 'きかい', hRes: 'しげん・せいひん（いま てに はいる もの）',
     please: 'ごいけん・ごかんそうを おまちして います（X や note へ どうぞ）。\nこの ゲームは むりょうで あそべます。きに いって もらえたら、おうえん して もらえると うれしいです。',
     lamp: 'しょうめい', lampDesc: 'ほかの ものと べつの そうに おけます。まわり 2マスの さぎょうが すこし はやく なります。',
-    elev: 'エレベーター', elevPut: 'エレベーターを おく', seeBelow: 'したの ものを みる', pickT: 'どっちを えらぶ？', slotN: n => `セーブ${n}`,
+    elev: 'エレベーター', elevPut: 'エレベーターを おく', seeBelow: 'したの ものを みる', pickT: 'どっちを えらぶ？', slotN: n => `セーブ${n}`, slotSub: (y, m, lv) => `${y}ねん${m}がつ・Lv${lv}`, slotEmpty: 'あき',
     elevDesc: 'ほかの ものと べつの そうに おけます。さぎょういんが のぼりおり する とき、とても はやく なります。',
     truckAddT: 'トラック ぞうしゃ', truckAddN: n => `いま ${n}だい（なんだいでも ふやせます）`, truckAddB: '1だい ふやす', truckAdded: n => `トラックを ぞうしゃ（${n}だい）`,
     granted: n => `あたらしく つかえる ように なりました：${n}`, brandUp: (n, p) => `かいしゃ レベル${n}！かいしゃの にんきが あがった（ねだん +${p}%）`,
@@ -957,7 +957,7 @@ const TXT_ADD = {
       sort: 'Sends only the chosen item to the side.', sort2: 'Sends picked items out of exit A (left) or B (right). Others go straight.', tee: 'Splits left and right.', cross: 'Lets two flows cross.', tri: 'Splits evenly straight, left and right in turn.', branch: 'Splits evenly straight and to one side in turn.', pipe: 'Connects sources to surface facilities (on any dug cell).', pipex: 'Lets vertical and horizontal pipes cross without joining.', elev: 'Workers climb much faster here (can sit over other things).' },
     rareFound: n => `Found something rare: ${n}!`, museumNew: n => `New exhibit at the museum: ${n}`,
     lamp: 'Lamp', lampDesc: 'Sits on its own layer (over machines and conveyors too). Work within 2 cells runs a little faster.', museumCol: (n, m) => `Exhibits ${n}/${m} kinds (duplicates sell at the shop ×1.5)`, elev: 'Elevator', elevDesc: 'Sits on its own layer (over conveyors and machines too). Workers climb much faster here. Remove to take it away.',
-    pickT: 'Which one?', slotN: n => `Save ${n}`, granted: n => `Now available: ${n}`,
+    pickT: 'Which one?', slotN: n => `Save ${n}`, slotSub: (y, m, lv) => `Y${y} M${m} · Lv${lv}`, slotEmpty: 'Empty', granted: n => `Now available: ${n}`,
     bossName: lv => `The boss (you)  Lv${lv}`, bossDesc: 'No wage. Not counted in the staff limit. As the company grows... so does the boss. The button switches between working on site and staying in the office.',
     bossOn: 'On site', bossOff: 'In office', bossLock: 'Available at company level 1',
     chipRooms: 'Labs', chipRes: 'Running', chipStaff: 'Researchers',
@@ -3815,9 +3815,13 @@ const SLOTS_KEY = 'digfactory.slots', SLOT_KEY = 'digfactory.slot';   /* v2.60�
 const slotsOn = () => { try { return localStorage.getItem(SLOTS_KEY) === '1'; } catch (e) { return false; } };
 const curSlot = () => { try { return slotsOn() && localStorage.getItem(SLOT_KEY) === '2' ? 2 : 1; } catch (e) { return 1; } };
 const autoKey = () => (curSlot() === 2 ? 'digfactory.auto2' : 'digfactory.auto');
+function slotInfo(n) {   // v2.86：スロットの中身の一言（年月・会社レベル）。読めなければ null
+  try { const raw = n === 2 ? localStorage.getItem('digfactory.auto2') : localStorage.getItem('digfactory.auto') || localStorage.getItem(SAVE_KEY(1)); if (!raw) return null;
+    const j = JSON.parse(raw), d = j && j.S ? (typeof j.S === 'string' ? JSON.parse(j.S) : j.S) : j, mo = Math.floor((d.time || 0) / TUNE.month); return { y: Math.floor(mo / 12) + 1, m: mo % 12 + 1, lv: (d.office && d.office.lv) || 0 }; } catch (e) { return null; }
+}
 function slotUI() {   // タイトルの「セーブ1／セーブ2」
   const el = $('tSlot'); if (!el) return; el.hidden = !slotsOn(); if (el.hidden) return;
-  const T = tx(); el.querySelectorAll('button').forEach(b => { b.textContent = T.slotN(+b.dataset.slot); b.classList.toggle('active', +b.dataset.slot === curSlot()); });
+  const T = tx(); el.querySelectorAll('button').forEach(b => { const n = +b.dataset.slot, inf = slotInfo(n); b.replaceChildren(); const a = document.createElement('span'); a.className = 'sn'; a.textContent = T.slotN(n); const c = document.createElement('span'); c.className = 'ss'; c.textContent = inf ? T.slotSub(inf.y, inf.m, inf.lv) : T.slotEmpty; b.append(a, c); b.classList.toggle('active', n === curSlot()); b.classList.toggle('empty', !inf); });   /* v2.86：名前の下に、そのセーブの年月と会社レベル（無ければ「空き」） */
   $('tCont').hidden = !savedJson();
 }
 let inTitle = true;
