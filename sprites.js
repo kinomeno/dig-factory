@@ -513,6 +513,24 @@ window.DF_SPRITES = {
    "......kkkk......",
    "................"
   ],
+  "park": [
+   "................",
+   "..eee...........",
+   ".eEEEe....c.....",
+   "eEEEEEe..c.c....",
+   "eEEEEEe.c..c.c..",
+   ".eEEEe..c.gc..c.",
+   "..eee.....g.....",
+   "...n......g.....",
+   "...n...GGGGGGG..",
+   "...n...GbbbbbG..",
+   "...n...GGGGGGGNN",
+   "...n..........kk",
+   "EEEEEEEEEEEEEEEE",
+   "eEeEeEeEeEeEeEeE",
+   "eeeeeeeeeeeeeeee",
+   "................"
+  ],
  "chem": [
    "..........kk....",
    "..........kdk...",
