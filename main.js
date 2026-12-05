@@ -1,11 +1,11 @@
-// ほりほり工場 / Dig Factory Tycoon v2.62（作業フォルダ名：採掘ゲーム）
+// ほりほり工場 / Dig Factory Tycoon v2.63（作業フォルダ名：採掘ゲーム）
 // 画面をマス目に割り、地形・設備を描く。資源だけは別レイヤーで、マスに縛られず自由に動く。
 // 横は固定の列数、縦（深さ）は無制限。拡大縮小・上下移動できる。
 // 地上の事務所から作業員がドリル・機械へ歩いて行って操作する。
 (() => {
 'use strict';
 
-const VERSION = '2.62';
+const VERSION = '2.63';
 const NOTE_URL = 'https://note.com/kinomeno/n/n8ecbf906a59a';   // 紹介記事
 const X_URL = 'https://x.com/kinome_no';   // キノメノのX（決まったら入れる。空の間はXのボタンを出さない）
 // テスト用の管理メニュー：実機テストのため、当面は公開版でも出す（キノメノ指示 2026-11-23）。
@@ -715,7 +715,7 @@ const TXT_ADD = {
       r3: ['研究が完了しました。', 'これで、人が乗っていなくても、', 'ドリルが自動で動くようになりました！', 'うれしい！', '便利な研究も施設もたくさんあります。お楽しみに！', '今度こそ説明は終わりです。', 'それでは！'] },
     licGo: '教習所に出発！', licAll: '全員がフォークリフト免許を取得しました', licBack: '教習所から戻りました',
     truckNo: n => `${n}号車`, driverOn: '運転手あり', tsLoad: '積み込み中', tsIdle: '待機中', tsGo: d => `輸送中（${d}へ）`, tsUnload: d => `荷下ろし中（${d}にて）`, tsBack: '帰社中', tsStandby: '車庫で待機', truckDest: ['みなと埠頭', '山田運輸', '中央センター', '北の港', 'ほりほり倉庫', '駅前市場'],
-    vendHit: '当たった！', followB: 'ついていく', followOn: 'ついていきます（画面をなぞると終わり）', followTag: '観察中', followIn: n => `観察中：${n}の中`, followUp: '観察中：地上に着きました', workerName: '作業員', workerInfo: n => `体力 ${n}%`, statueDesc: '社長像：会社の顔。金色に光っている。……うつくしい', bossPoke1: ['なんかふとったかも', 'うーん', 'ん？', 'おつかれ'], bossPoke2: '連打が好き？', bossPoke3: 'いたいいたい', facOpenOn: '営業中', facOpenWait: '準備中（満タンで開店）',
+    profQ: p => `「${p}」`, vendHit: '当たった！', followB: 'ついていく', followOn: 'ついていきます（画面をなぞると終わり）', followTag: '観察中', followIn: n => `観察中：${n}の中`, followUp: '観察中：地上に着きました', workerName: '作業員', workerInfo: n => `体力 ${n}%`, statueDesc: '社長像：会社の顔。金色に光っている。……うつくしい', bossPoke1: ['なんかふとったかも', 'うーん', 'ん？', 'おつかれ'], bossPoke2: '連打が好き？', bossPoke3: 'いたいいたい', facOpenOn: '営業中', facOpenWait: '準備中（満タンで開店）',
     wellMix: '別の液体のパイプとつながっているので、流れていません（この湧き口は、別のパイプで施設へ）',
     officeLv: '会社', coMaxTag: '最大', coMaxNote: '新しく解放される物は、もうありません（上げると定員などは増えます）', hOffice: n => `会社をレベル${n}に`, needLab: '研究所が必要です（会社レベル1で建てられます）',
     forkMax: (n, m) => `${n}/${m}台（会社のレベルで増える）`, forkFull: 'これ以上は置けません（会社のレベルで増える）',
@@ -813,7 +813,7 @@ const TXT_ADD = {
       r3: ['けんきゅうが おわりました。', 'これで、ひとが のっていなくても、', 'ドリルが じどうで うごくように なりました！', 'うれしい！', 'べんりな けんきゅうも しせつも たくさん あります。おたのしみに！', 'こんどこそ せつめいは おわりです。', 'それでは！'] },
     licGo: 'きょうしゅうじょに しゅっぱつ！', licAll: 'ぜんいんが フォークリフトの めんきょを とりました', licBack: 'きょうしゅうじょから もどりました',
     truckNo: n => `${n}ごうしゃ`, driverOn: 'うんてんしゅ あり', tsLoad: 'つみこみ ちゅう', tsIdle: 'まち ちゅう', tsGo: d => `はこんでいる（${d}へ）`, tsUnload: d => `おろしている（${d}で）`, tsBack: 'かいしゃへ かえる', tsStandby: 'しゃこで まち', truckDest: ['みなとの ふとう', 'やまだ うんゆ', 'ちゅうおう センター', 'きたの みなと', 'ほりほり そうこ', 'えきまえ いちば'],
-    vendHit: 'あたった！', followB: 'ついていく', followOn: 'ついていきます（がめんを なぞると おわり）', followTag: 'かんさつちゅう', followIn: n => `かんさつちゅう：${n}の なか`, followUp: 'かんさつちゅう：ちじょうに つきました', workerName: 'さぎょういん', workerInfo: n => `たいりょく ${n}%`, statueDesc: 'しゃちょうぞう：かいしゃの かお。きんいろに ひかっている。……うつくしい', bossPoke1: ['なんか ふとったかも', 'うーん', 'ん？', 'おつかれ'], bossPoke2: 'れんだが すき？', bossPoke3: 'いたい いたい', facOpenOn: 'えいぎょう ちゅう', facOpenWait: 'じゅんび ちゅう（まんたんで かいてん）',
+    profQ: p => `「${p}」`, vendHit: 'あたった！', followB: 'ついていく', followOn: 'ついていきます（がめんを なぞると おわり）', followTag: 'かんさつちゅう', followIn: n => `かんさつちゅう：${n}の なか`, followUp: 'かんさつちゅう：ちじょうに つきました', workerName: 'さぎょういん', workerInfo: n => `たいりょく ${n}%`, statueDesc: 'しゃちょうぞう：かいしゃの かお。きんいろに ひかっている。……うつくしい', bossPoke1: ['なんか ふとったかも', 'うーん', 'ん？', 'おつかれ'], bossPoke2: 'れんだが すき？', bossPoke3: 'いたい いたい', facOpenOn: 'えいぎょう ちゅう', facOpenWait: 'じゅんび ちゅう（まんたんで かいてん）',
     wellMix: 'べつの えきたいの パイプと つながっているので、ながれていません（この わきぐちは、べつの パイプで しせつへ）',
     toolDesc: { dc_flag: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_sign: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_plant: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_bench: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_photo: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_ore: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_cart: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_elight: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_ladder: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_fence: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_fan: 'まわり 2マスで はたらく さぎょういんの たいりょくが、ほんの すこし へりにくく なります（せつび）。', drill: 'じめんを ほる ドリル。かたい じめんだと おそく なる。', fdrill: 'ふつうの ドリルより はやい。', adrill: 'ぶつかると じぶんで むきを かえる ドリル。', conv: 'しげんを はこびます。なぞって つづけて おけます。',
       sort: 'えらんだ しげんだけを よこへ だします。', sort2: 'えらんだ ものを Aぐち（ひだり）と Bぐち（みぎ）に ふりわけます。ほかは まっすぐ。', tee: 'まんなかで ひだりと みぎに ふりわけます。', cross: '2つの ながれを こうさ させます。', tri: 'まっすぐ・ひだり・みぎに、じゅんばんに おなじだけ わけます。', branch: 'まっすぐと よこに、じゅんばんに おなじだけ わけます（よこは ひだりか みぎを えらべます）。', pipe: 'わきぐちと ちじょうの しせつを つなぎます（ほってある マスなら なんの うえにも）。', pipex: 'たてと よこの くだを、つながずに こうさ させます。', elev: 'さぎょういん まちにまった いどうの せつび。のっている ときは つかれません。（ほかの ものの うえにも おけます）' },
@@ -906,7 +906,7 @@ const TXT_ADD = {
       r3: ['Research complete.', 'Now, even with nobody on board,', 'drills run on their own!', 'Nice!', 'There are lots of handy research items and facilities. Look forward to them!', 'Now the guide really is over.', 'Good luck!'] },
     licGo: 'Off to driving school!', licAll: 'Everyone now has a forklift license', licBack: 'Back from driving school',
     truckNo: n => `Truck ${n}`, driverOn: 'Driver aboard', tsLoad: 'Loading', tsIdle: 'Waiting', tsGo: d => `On the road (to ${d})`, tsUnload: d => `Unloading (at ${d})`, tsBack: 'Coming back', tsStandby: 'In the garage', truckDest: ['Harbor Pier', 'Yamada Freight', 'Central Depot', 'North Port', 'Horihori Warehouse', 'Station Market'],
-    vendHit: 'A winner!', followB: 'Follow', followOn: 'Following (drag the screen to stop)', followTag: 'Watching', followIn: n => `Watching: inside the ${n}`, followUp: 'Watching: reached the surface', workerName: 'Worker', workerInfo: n => `Stamina ${n}%`, statueDesc: 'Boss statue: the face of the company. Shining gold. ...Beautiful.', bossPoke1: ['Did I gain weight?', 'Hmm', 'Hm?', 'Good work'], bossPoke2: 'You like tapping?', bossPoke3: 'Ow, ow', facOpenOn: 'Open', facOpenWait: 'Preparing (opens when full)',
+    profQ: p => `"${p}"`, vendHit: 'A winner!', followB: 'Follow', followOn: 'Following (drag the screen to stop)', followTag: 'Watching', followIn: n => `Watching: inside the ${n}`, followUp: 'Watching: reached the surface', workerName: 'Worker', workerInfo: n => `Stamina ${n}%`, statueDesc: 'Boss statue: the face of the company. Shining gold. ...Beautiful.', bossPoke1: ['Did I gain weight?', 'Hmm', 'Hm?', 'Good work'], bossPoke2: 'You like tapping?', bossPoke3: 'Ow, ow', facOpenOn: 'Open', facOpenWait: 'Preparing (opens when full)',
     wellMix: 'Joined to a pipe carrying the other liquid, so nothing flows from here (give this source its own pipe)',
     officeLv: 'Company', coMaxTag: 'MAX', coMaxNote: 'Nothing new left to unlock (raising it still adds staff slots etc.)', hOffice: n => `Company upgraded to level ${n}`, needLab: 'You need a Lab (available at company level 1)',
     forkMax: (n, m) => `${n}/${m} (more with company level)`, forkFull: 'No more forklifts (raise the company level)',
@@ -4620,6 +4620,12 @@ function pickFilter(t, k) {   // v2.23：もう一度押すと外れる（0個�
   t.filter = all[0] || ''; t.filters = all.slice(1);
 }
 const findKey = s => stationKey(s);
+/* v2.63（31）作業員のプロフィール：profiles.js の PROF から、作業員の番号で1つ（番号が違えば、全部使うまで重ならない） */
+function profOf(w) {
+  const P = window.PROF; if (!P || !P.length || !w || w.boss || !Number.isFinite(w.id)) return '';
+  const n = P.length, step = [37, 41, 43, 47, 53].find(p => n % p) || 1, i = (((Math.round(w.id) * step) % n) + n) % n;
+  return P[i][lang === 'en' ? 2 : lang === 'hira' ? 1 : 0] || P[i][0];
+}
 function popCell() {
   if (!popTarget) return null;
   if (popTarget === 'truck') return { c: BED, r: YARD_R };
@@ -4672,7 +4678,7 @@ function buildPop() {
     const w = t.w;
     $('popTitle').textContent = w.boss ? T.bossTitle : `${T.workerName}　${T.lv(w.lv)}`;
     for (const id of ['popDirs', 'popFilterRow', 'popSideRow', 'popLevel', 'popRemove', 'popPrioRow']) $(id).hidden = true;
-    $('popInfo').hidden = false; $('popInfo').innerText = (w.boss ? T.bossProfile + String.fromCharCode(10) : '') + workerDoing(w) + String.fromCharCode(10) + T.workerInfo(Math.round(100 * w.stamina / Math.max(1, maxStamina(w))));   /* v2.54：社長は「この会社の創業者」。いまの様子も */
+    $('popInfo').hidden = false; $('popInfo').innerText = (w.boss ? T.bossProfile + String.fromCharCode(10) : profOf(w) ? T.profQ(profOf(w)) + String.fromCharCode(10) : '') + workerDoing(w) + String.fromCharCode(10) + T.workerInfo(Math.round(100 * w.stamina / Math.max(1, maxStamina(w))));   /* v2.54：社長は「この会社の創業者」。いまの様子も */
     { const mb = $('popLvUp'), away = w.state === 'drive' && w.target && w.target.type === 'truck' && w.target.phase !== 'here'; mb.hidden = false; mb.textContent = T.moveJob; mb.disabled = !w.target || away || (w.boss && !S.bossWork); }   /* v2.54：別の仕事へ（持ち場を離れて、ほかを探す） */
     const a = $('popAction'); a.hidden = false; a.disabled = false; a.classList.remove('active'); a.textContent = T.followB;
     return;
