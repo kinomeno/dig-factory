@@ -927,3 +927,10 @@ button.pside[data-ps="0"] { font-size: 11px; padding-left: 6px; padding-right: 6
 /* v2.61（84）：画面軽量化中の札（目立たない・光らない） */
 #liteTag { position: fixed; left: 8px; bottom: calc(env(safe-area-inset-bottom, 0px) + 96px); z-index: 30; font-size: 11px; padding: 2px 8px; border-radius: 10px; background: rgba(0,0,0,.45); color: #f2f0ea; pointer-events: none; }
 #liteTag[hidden] { display: none; }
+
+/* v2.77 監督リスト */
+#supList { max-height: 50vh; overflow: auto; margin-bottom: 12px; }
+.supRow { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line2); }
+.supRow canvas { width: 32px; height: 32px; image-rendering: pixelated; flex: none; }
+.supRow .nm { flex: 1; font-size: 13px; white-space: pre-line; line-height: 1.4; }
+.supRow button { padding: 6px 10px; }

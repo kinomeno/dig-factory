@@ -1,5 +1,11 @@
 [
   {
+    "v": "2.77",
+    "d": "2026-12-05",
+    "ja": "監督を足した。作業員をタップすると「監督に抜擢」と「解雇」のボタンがある。監督は白いヘルメットで、掘った岩盤1つにつき2人まで。事務所の作業員の欄に「監督リスト」（見る・降格）。監督は、レベルごとの「1人やめてもらう」や、給料が払えない月にも先にはやめない。監督の働く詰所は次の更新で。",
+    "en": "Added supervisors. Tap a worker for new Promote to supervisor and Fire buttons. Supervisors wear white helmets, up to 2 per bedrock dug. The office's worker section has a Supervisors list (View, Demote). Supervisors are skipped by the per-level fire button and are not the first to quit when wages cannot be paid. Their post comes in the next update."
+  },
+  {
     "v": "2.76",
     "d": "2026-12-05",
     "ja": "シャワー室を足した（会社レベル12）。パイプのとなりに置くか、お湯の缶をコンベアで入れる（10個まで）。疲れた作業員は、事務所より近ければシャワー室で休む（3人まで・休む時間は事務所と同じ）。1人でお湯7杯、缶1つで約3人分。空いたドラム缶は前から出てくるので、バルブに戻せる。石油の混ざったパイプからはお湯を取らない。",
