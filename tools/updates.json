@@ -1,5 +1,11 @@
 [
   {
+    "v": "2.70",
+    "d": "2026-12-05",
+    "ja": "作業員のプロフィールを、雇うたびにランダムで決めるようにした（毎回同じ順番で出ていた。前からいる人はそのまま）。保管庫にしまうと、その物が「設置」へ小さくなりながら飛んでいって消える。木箱の絵を四角にした。",
+    "en": "Worker profiles are now picked at random when hired (they used to come in the same order; existing workers keep theirs). Items put into storage now fly into the Build button, shrinking as they go. The crate is now drawn square."
+  },
+  {
     "v": "2.69",
     "d": "2026-12-05",
     "ja": "セーブカードから読み込んだ作業員の体力が、とても大きな数（900000000%など）のままになっていたのを直した。",

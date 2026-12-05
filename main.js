@@ -1,11 +1,11 @@
-// ほりほり工場 / Dig Factory Tycoon v2.69（作業フォルダ名：採掘ゲーム）
+// ほりほり工場 / Dig Factory Tycoon v2.70（作業フォルダ名：採掘ゲーム）
 // 画面をマス目に割り、地形・設備を描く。資源だけは別レイヤーで、マスに縛られず自由に動く。
 // 横は固定の列数、縦（深さ）は無制限。拡大縮小・上下移動できる。
 // 地上の事務所から作業員がドリル・機械へ歩いて行って操作する。
 (() => {
 'use strict';
 
-const VERSION = '2.69';
+const VERSION = '2.70';
 const NOTE_URL = 'https://note.com/kinomeno/n/n8ecbf906a59a';   // 紹介記事
 const X_URL = 'https://x.com/kinome_no';   // キノメノのX（決まったら入れる。空の間はXのボタンを出さない）
 // テスト用の管理メニュー：実機テストのため、当面は公開版でも出す（キノメノ指示 2026-11-23）。
@@ -1287,7 +1287,7 @@ function addWorker(lv) {
     id: ++S.wid, lv, exp: lv ? LV_EXP[lv - 1] : 0, vs: rand(0.9, 1.1), vt: rand(0.92, 1.08),
     stamina: 0, state: 'idle', x: OFFICE_C + 1.5, y: YARD_R + 0.5, path: [], target: null,
   };
-  w.stamina = maxStamina(w);
+  w.stamina = maxStamina(w); w.pf = profPick();   /* v2.70：プロフィールはランダム */
   S.workers.push(w); life().hired++;   // v2.65：のべの従業員
   return w;
 }
@@ -4474,10 +4474,29 @@ function keepTake(k) {   // 置いたばかりの物を、保管庫の1つに置
   st.lv = L[i].lv; L.splice(i, 1);
   if (!L.some(e => e.id === id && e.lv === keepSel.lv)) { keepSel = null; tool = 'none'; }
 }
+/* v2.70：しまった物が、下の「設置」へ小さくなりながら飛んでいき、シュッと消える（見た目だけ） */
+function keepFly(id, c, r) {
+  if (fpsCtl.lite >= 2 || !document.body.animate) return;
+  const b = [...document.querySelectorAll('[data-open="build"], #catBar [data-cat="build"]')].find(e => e.getBoundingClientRect().width > 0); if (!b) return;   // 「設置」のボタン（スマホは下のメニュー・広い画面は横の列。見えている方）
+  let src; try { src = thumb(id); } catch (e) { return; } if (!src) return;
+  const cv = document.createElement('canvas'); cv.width = cv.height = 48; const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(src, 0, 0);
+  const sx = offX + (c - cam.x) * cp, sy = (r - cam.y) * cp, br = b.getBoundingClientRect();
+  cv.style.cssText = `position:fixed;left:${sx}px;top:${sy}px;width:${cp}px;height:${cp}px;z-index:60;pointer-events:none;image-rendering:pixelated`;
+  document.body.append(cv);
+  const dx = br.left + br.width / 2 - (sx + cp / 2), dy = br.top + br.height * 0.4 - (sy + cp / 2);
+  const done = () => cv.remove();
+  const a = cv.animate([
+    { transform: 'translate(0,0) scale(1)' },
+    { transform: `translate(${dx * 0.12}px,${dy * 0.12 - 18}px) scale(0.9)`, offset: 0.18 },
+    { transform: `translate(${dx}px,${dy}px) scale(0.32)`, offset: 0.82 },
+    { transform: `translate(${dx}px,${dy + 6}px) scale(0.02,0.5)`, opacity: 0 }], { duration: 720, easing: 'ease-in' });
+  a.onfinish = done; setTimeout(done, 1500);
+}
 function storeAt(k) {
   const s = S.st.get(k); if (!s || s.type === 'well') return false;
   S.stVer++;
   keepList().push({ id: idOfSt(s), lv: s.lv || 0 });
+  keepFly(idOfSt(s), cOf(k), rOf(k));
   pop(tx().keepPop, cOf(k) + 0.5, rOf(k) + 0.3, 'sale');
   S.st.delete(k);
   if (s.type === 'machine') spillMachine(s, cOf(k), rOf(k));   // 中の物は、その場に落ちる
@@ -4675,9 +4694,18 @@ function pickFilter(t, k) {   // v2.23：もう一度押すと外れる（0個�
 }
 const findKey = s => stationKey(s);
 /* v2.63（31）作業員のプロフィール：profiles.js の PROF から、作業員の番号で1つ（番号が違えば、全部使うまで重ならない） */
+/* v2.70：雇った時にランダムで決めて w.pf に覚える（今いる人と重ならない物から）。前からいる人（pf の無い人）は、今までの番号の決め方のまま */
+function profPick() {
+  const P = window.PROF; if (!P || !P.length) return undefined;
+  for (const o of S.workers) if (!o.boss) profOf(o);   // 前からいる人の番号を先に決めておく（重ならないように）
+  const used = new Set(S.workers.map(o => o.pf)), free = []; for (let i = 0; i < P.length; i++) if (!used.has(i)) free.push(i);
+  return free.length ? free[Math.floor(Math.random() * free.length)] : Math.floor(Math.random() * P.length);
+}
 function profOf(w) {
   const P = window.PROF; if (!P || !P.length || !w || w.boss || !Number.isFinite(w.id)) return '';
-  const n = P.length, step = [37, 41, 43, 47, 53].find(p => n % p) || 1, i = (((Math.round(w.id) * step) % n) + n) % n;
+  const n = P.length;
+  if (!(Number.isInteger(w.pf) && w.pf >= 0 && w.pf < n)) { const step = [37, 41, 43, 47, 53].find(p => n % p) || 1; w.pf = (((Math.round(w.id) * step) % n) + n) % n; }
+  const i = w.pf;
   return P[i][lang === 'en' ? 2 : lang === 'hira' ? 1 : 0] || P[i][0];
 }
 function popCell() {
@@ -6006,12 +6034,12 @@ async function zipBytes(bytes, inflate) {
   for (;;) { const { done, value } = await rd.read(); if (done) break; n += value.length; if (inflate && n > 30e6) { try { rd.cancel(); } catch (e) { } throw 1; } parts.push(value); }   /* v2.64：解くと巨大になる物は途中でやめる */
   const out = new Uint8Array(n); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; } return out;
 }
-const CARD_WK = ['id', 'lv', 'exp', 'vs', 'vt', 'boss', 'lic'];   // カードに残す作業員の値（ほかは、その場限りの値）
+const CARD_WK = ['id', 'lv', 'exp', 'vs', 'vt', 'boss', 'lic', 'pf'];   /* v2.70：プロフィールの番号も（前のカードは無いので、今までの決め方） */   // カードに残す作業員の値（ほかは、その場限りの値）
 function cardCompact(json, sell) {   // カード用に詰めたセーブ（文字）。sell：コンベアの上の資源を売った扱いにする
   const d = JSON.parse(json), X = d.S; let sold = 0, n = 0; delete d.sum;   // v2.64：中身を詰めるので、ファイルの印は外す（カードには自分の CRC がある）
   if (sell) { for (const it of X.items || []) { try { sold += itemVal(it); } catch (e) { } n++; } X.items = []; sold = Math.round(sold); X.money += sold; if (X.stats) X.stats.saleTotal = (X.stats.saleTotal || 0) + sold; }
   else X.items = (X.items || []).map(it => [it.k, Math.round(it.x * 10) / 10, Math.round(it.y * 10) / 10, it.of || 0, it.v === undefined ? 0 : Math.round(it.v * 100) / 100]);
-  X.workers = (X.workers || []).map(w => CARD_WK.map(k => k === 'exp' ? Math.round(w.exp || 0) : w[k] === undefined ? 0 : w[k]));   /* v2.56：持ち場・位置・道すじなどは残さない（読み込むと事務所の前から仕事を探す） */
+  X.workers = (X.workers || []).map(w => CARD_WK.map(k => k === 'exp' ? Math.round(w.exp || 0) : w[k] === undefined ? (k === 'pf' ? -1 : 0) : w[k]));   /* v2.56：持ち場・位置・道すじなどは残さない（読み込むと事務所の前から仕事を探す） */
   X.history = (X.history || []).slice(-80);
   X.pops = []; X.cars = []; if (X.stats) X.stats.hist = [];
   const rnd = o => typeof o === 'number' ? (Number.isInteger(o) ? o : Math.round(o * 1000) / 1000) : Array.isArray(o) ? o.map(rnd) : o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, rnd(v)])) : o;
@@ -6021,7 +6049,7 @@ function cardCompact(json, sell) {   // カード用に詰めたセーブ（文�
 function cardExpand(text) {   // カードから戻した文字を、ふつうのセーブの形に（資源・作業員を元の形に）
   const d = JSON.parse(text); if (!d || !d.S) return text;
   d.S.items = (d.S.items || []).map(a => Array.isArray(a) ? Object.assign({ k: a[0], x: a[1], y: a[2], vy: 0, lane: rand(-0.22, 0.22), spd: rand(0.8, 1.2), ox: rand(-0.28, 0.28), oy: rand(-0.28, 0.28), tk: -1 }, a[3] ? { of: a[3] } : {}, a[4] ? { v: a[4] } : {}) : a);
-  if (d.card >= 2) d.S.workers = (d.S.workers || []).map(a => { if (!Array.isArray(a)) return a; const w = { stamina: 1e9, state: 'idle', x: OFFICE_C + 1.5, y: YARD_R + 0.5, path: [], target: null }; CARD_WK.forEach((k, i) => { if (a[i] || k === 'lv' || k === 'exp' || k === 'id') w[k] = a[i]; }); if (!w.boss) delete w.boss; if (!w.lic) delete w.lic; return w; });
+  if (d.card >= 2) d.S.workers = (d.S.workers || []).map(a => { if (!Array.isArray(a)) return a; const w = { stamina: 1e9, state: 'idle', x: OFFICE_C + 1.5, y: YARD_R + 0.5, path: [], target: null }; CARD_WK.forEach((k, i) => { if (a[i] || k === 'lv' || k === 'exp' || k === 'id' || (k === 'pf' && a[i] === 0)) w[k] = a[i]; }); if (!w.boss) delete w.boss; if (!w.lic) delete w.lic; return w; });
   delete d.card; return JSON.stringify(d);
 }
 /* v2.56：リード・ソロモン符号（GF(256)・RS(255,223)：255バイトごとに16バイトまでの誤りを直せる） */
@@ -7325,7 +7353,7 @@ function shapeMask(sh) {
     else if (sh === 'lens') on = ((X - 8) ** 2) / 30 + ((Y - 8) ** 2) / 12 <= 1;   // レンズ（横から見た凸レンズ）
     else if (sh === 'board') on = x >= 2 && x <= 13 && y >= 3 && y <= 12 && !((x === 5 || x === 10) && y >= 5 && y <= 10 && y % 2 === 1);   // 板に部品（配電盤・パネル）
     else if (sh === 'scope') on = Math.abs((X - 8) - (Y - 8) * -1.1) <= 2.2 && X >= 2 && X <= 14 && Y >= 2 && Y <= 14 || (x >= 6 && x <= 9 && y >= 12 && y <= 14);   // 望遠鏡（ななめの筒）
-    else if (sh === 'crate') on = x >= 2 && x <= 13 && y >= 3 && y <= 13;   /* v2.66：木箱 */
+    else if (sh === 'crate') on = x >= 2 && x <= 13 && y >= 2 && y <= 13;   /* v2.66：木箱（v2.70：12×12の正方形） */
     else if (sh === 'bag') on = (((X - 8) ** 2) / 30 + ((Y - 10) ** 2) / 22 <= 1) || (x >= 6 && x <= 9 && y >= 2 && y <= 5);
     m.push(on);
   }
@@ -7363,7 +7391,7 @@ function itemSprite(k, of) {
   }
   if (k === 'bag' && of) { g.fillStyle = ITEMS[of].c[0]; g.fillRect(6, 9, 4, 3); g.fillStyle = ITEMS[of].c[1]; g.fillRect(6, 12, 4, 1); }   // 中身の色
   if (k === 'bag') { g.fillStyle = line; g.fillRect(5, 5, 6, 1); }   // 袋のひも
-  if (k === 'crate') { g.fillStyle = line; g.fillRect(2, 7, 12, 1); g.fillRect(2, 11, 12, 1); g.fillRect(4, 3, 1, 11); g.fillRect(11, 3, 1, 11); if (of) { g.fillStyle = ITEMS[of].c[0]; g.fillRect(6, 4, 4, 2); } }   // 板の継ぎ目・中身の色（すき間から見える）
+  if (k === 'crate') { g.fillStyle = line; g.fillRect(2, 2, 12, 1); g.fillRect(2, 13, 12, 1); g.fillRect(2, 2, 1, 12); g.fillRect(13, 2, 1, 12); g.fillRect(3, 6, 10, 1); g.fillRect(3, 9, 10, 1); if (of) { g.fillStyle = ITEMS[of].c[0]; g.fillRect(6, 4, 4, 2); } }   /* v2.70：四角い枠と板の継ぎ目 */   // 板の継ぎ目・中身の色（すき間から見える）
   SPR_CACHE.set(id, c2);
   return c2;
 }
@@ -9854,7 +9882,7 @@ window.__game = { specDump: () => {   // 開発用：今の仕様（解放の順
   cp: () => cp, offX: () => offX, groundY: () => groundY(), setGy: k => { gyK = k; },
   loadFrom: n => loadFrom(n),
   hopsN: () => hops.length, hop0: () => hops[0],
-  cardExport: () => cardExport(), cardImport: f => cardImport(f), checkSave: t => checkSave(t), cellMixOf: b => cellMixOf(b), itemSprite: (k, of) => itemSprite(k, of), openPop: t => openPop(t), isStation: s => isStation(s), accepts: (m, it) => accepts(m, it), spillMachine: (m, c, r) => spillMachine(m, c, r), setLite: n => { fpsCtl.lite = n; fpsCtl.highT = -1e9; }, revYear: () => revYear(), importSave: t => importSave(t), undoImport: () => undoImport(), kvGet: k => kvDB.get(k), preKey: () => preKey(), cardCompact: (j, sell) => cardCompact(j, sell), exportSave: () => exportSave(),
+  cardExport: () => cardExport(), cardImport: f => cardImport(f), checkSave: t => checkSave(t), cellMixOf: b => cellMixOf(b), itemSprite: (k, of) => itemSprite(k, of), openPop: t => openPop(t), storeAt: k => storeAt(k), addWorker: lv => addWorker(lv), profOf: w => profOf(w), isStation: s => isStation(s), accepts: (m, it) => accepts(m, it), spillMachine: (m, c, r) => spillMachine(m, c, r), setLite: n => { fpsCtl.lite = n; fpsCtl.highT = -1e9; }, revYear: () => revYear(), importSave: t => importSave(t), undoImport: () => undoImport(), kvGet: k => kvDB.get(k), preKey: () => preKey(), cardCompact: (j, sell) => cardCompact(j, sell), exportSave: () => exportSave(),
   jumpTo: (at, i) => jumpTo(at, i),
   roofBub: () => roofBub, bossFind: () => bossFind(), bossCall: () => bossCall(), soonList: g => soonList(g), t3PreUp: () => t3PreUp(), giftN: () => S.giftN,
   setTool: t => setTool(t), setDir: d => { dir = d; }, pause: () => { running = false; }, licBus: () => licBus, tutHold: () => tutHold(), tapPlace: p => tapPlace(p), t3Texts: () => tx().t3, t3Plan: () => S.t3 && S.t3.plan, coCost: lv => coCost(lv), coLv: () => coLv(), togglePanel: id => togglePanel(id), follow: o => { followObj = o; followWait = null; }, followState: () => ({ o: !!followObj, k: followObj && followObj.k, w: followWait && (followWait.m ? followWait.m.m : 'up') }),
