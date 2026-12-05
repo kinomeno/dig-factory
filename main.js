@@ -414,7 +414,7 @@ const TXT = {
       autoConv: ['コンベア自動設置', 'ドリルが掘り進むと、後ろに自動でコンベアを置きます（1マス5）。設定でオン・オフできます。'],
       speed: ['時間速度アップ', '時間の速さが1段ずつ速くなります（いちばん速くて約2.5倍）。上の ▶ を押すと切りかわります。'],
       dragPlus: ['ドラッグ設置の強化', 'コンベアをなぞると、なぞった向きにそろえて置けます（曲がり角もOK）。'],
-      hr: ['人事力', '新しく雇う人が Lv1 → Lv2 から始まります。'],
+      hr: ['人事力', '新しく雇う人に、Lv1やLv2の人が来やすくなります（Lv1：10%→25%→40%、Lv2：0%→5%→15%）。'],
       veteran: ['ベテラン教育', '作業員のレベルが2倍の速さで上がります。'],
       welfare: ['福利厚生', '作業員が疲れにくくなり、休憩も早く終わります。'],
       black: ['ブラック企業', '給料を2割安くします。'],
@@ -450,7 +450,7 @@ const TXT = {
     resMach: '機械', resBatch: 'まとめて強化', resSkill: 'スキル', machRes: 'この機械を置けるようになります。',
     batchName: 'まとめて強化', batchDesc: '同じ種類の設備を、まとめてレベルアップできるようになります。',
     wCount: (lv, n) => `Lv${lv} 作業員 ${n}人`, wBreak: (a, b, c) => `作業中${a}・移動中${b}・休憩中${c}`,
-    hireLv: lv => `Lv${lv} を増員`, fireOne: '1人解雇', 
+    hireLv: lv => `Lv${lv} を増員`, hireAdd: '増員', hireOdds: (a, b) => `Lv1が来る確率 ${a}%` + (b ? `・Lv2 ${b}%` : ''), wagePer: v => `給料 1人 ${v}/月`, fireOne: '1人解雇', 
     advNote: 'Lv2以上になると、地上・上級勤務（フォークリフト・トラック・研究所）にも就きます。',
     forkName: 'フォークリフト', buyFork: '購入', forkMax: (n, m) => `${n}/${m}台（事務所のレベルで増える）`, forkFull: 'これ以上は置けません（事務所のレベルで増える）',
     forksMax: n => `リフト${n}台`, driver: lv => `運転：Lv${lv}`, noDriver: '運転手なし（遅い）', truckNoDriver: '運転手なし（出かける時間2倍）',
@@ -554,7 +554,7 @@ const TXT = {
       autoConv: ['コンベア じどう おき', 'ドリルが ほりすすむと、うしろに じどうで コンベアを おきます（1マス5）。せっていで オン・オフ できます。'],
       speed: ['じかんの はやさ アップ', 'じかんの はやさが 1だんずつ はやく なります（いちばん はやくて やく 2.5ばい）。うえの ▶ を おすと かわります。'],
       dragPlus: ['なぞって おく', 'コンベアを なぞると、なぞった むきに そろえて おけます（まがりかども OK）。'],
-      hr: ['ひとを みる ちから', 'あたらしく やとう ひとが Lv1 → Lv2 から はじまります。'],
+      hr: ['ひとを みる ちから', 'あたらしく やとう ひとに、Lv1や Lv2の ひとが きやすく なるよ。'],
       veteran: ['ベテランきょういく', 'さぎょういんの レベルが 2ばいの はやさで あがります。'],
       welfare: ['はたらきやすい かいしゃ', 'さぎょういんが つかれにくく なり、やすみも はやく おわります。'],
       black: ['ブラックきぎょう', 'きゅうりょうを 2わり やすく します。'],
@@ -583,7 +583,7 @@ const TXT = {
     resMach: 'きかい', resBatch: 'まとめて つよく', resSkill: 'スキル', machRes: 'この きかいを おけるように なります。',
     batchName: 'まとめて つよく', batchDesc: 'おなじ しゅるいの せつびを、まとめて レベルアップ できるように なります。',
     wCount: (lv, n) => `Lv${lv} さぎょういん ${n}にん`, wBreak: (a, b, c) => `しごと${a}・いどう${b}・やすみ${c}`,
-    hireLv: lv => `Lv${lv} を ふやす`, fireOne: '1にん やめてもらう', 
+    hireLv: lv => `Lv${lv} を ふやす`, hireAdd: 'ひとを ふやす', hireOdds: (a, b) => `Lv1が くる かくりつ ${a}%` + (b ? `・Lv2 ${b}%` : ''), wagePer: v => `きゅうりょう 1にん ${v}/つき`, fireOne: '1にん やめてもらう', 
     advNote: 'Lv2いじょうに なると、ちじょうの しごと（フォークリフト・トラック・けんきゅうじょ）も します。',
     forkName: 'フォークリフト', buyFork: 'かう', forkMax: (n, m) => `${n}/${m}だい（じむしょの レベルで ふえる）`, forkFull: 'これいじょう おけません',
     forksMax: n => `リフト${n}だい`, driver: lv => `うんてん：Lv${lv}`, noDriver: 'うんてんしゅ なし（おそい）', truckNoDriver: 'うんてんしゅ なし（でかける じかん 2ばい）',
@@ -687,7 +687,7 @@ const TXT = {
       autoConv: ['Auto conveyor', 'Drills lay conveyors behind them as they dig (5 per cell). Toggle in Settings.'],
       speed: ['Faster time', 'Each level adds a faster time speed (up to about 2.5x). Tap the ▶ button at the top to switch.'],
       dragPlus: ['Smart drag', 'Dragged conveyors follow the direction you draw, corners included.'],
-      hr: ['HR power', 'New hires start at Lv1, then Lv2.'],
+      hr: ['HR power', 'New hires are more likely to be Lv1 or Lv2 (Lv1: 10%→25%→40%, Lv2: 0%→5%→15%).'],
       veteran: ['Veteran training', 'Workers level up twice as fast.'],
       welfare: ['Welfare', 'Workers tire more slowly and rest faster.'],
       black: ['Black company', 'Wages are 20% cheaper.'],
@@ -716,7 +716,7 @@ const TXT = {
     resMach: 'Machines', resBatch: 'Batch upgrade', resSkill: 'Skills', machRes: 'Lets you build this machine.',
     batchName: 'Batch upgrade', batchDesc: 'Lets you level up all equipment of one kind at once.',
     wCount: (lv, n) => `Lv${lv} workers ×${n}`, wBreak: (a, b, c) => `working ${a} / moving ${b} / resting ${c}`,
-    hireLv: lv => `Add a Lv${lv} worker`, fireOne: 'Dismiss 1', 
+    hireLv: lv => `Add a Lv${lv} worker`, hireAdd: 'Hire', hireOdds: (a, b) => `Chance of Lv1: ${a}%` + (b ? `, Lv2: ${b}%` : ''), wagePer: v => `Wage ${v}/mo each`, fireOne: 'Dismiss 1', 
     advNote: 'From Lv2, workers also take surface jobs (forklifts, trucks, the Lab).',
     forkName: 'Forklift', buyFork: 'Buy', forkMax: (n, m) => `${n}/${m} (more with office level)`, forkFull: 'No more forklifts (raise the office level)',
     forksMax: n => `${n} forklifts`, driver: lv => `Driver: Lv${lv}`, noDriver: 'No driver (slow)', truckNoDriver: 'No driver (trips take 2x)',
@@ -1323,7 +1323,10 @@ function updateBoss(dt) {
 // 作業員のレベルの上限：8（人間国宝見学で+2ずつ）。8の先に要る経験は1.3倍ずつ
 const maxWorkerLv = () => 10;   /* v2.88：最大Lv10（前は上限なし） */
 const expNeed = lv => (lv < LV_EXP.length ? LV_EXP[lv] : Math.round(LV_EXP[LV_EXP.length - 1] * Math.pow(1.3, lv - LV_EXP.length + 1)));
-const hireLv = () => Math.min(2, sk('hr'));   // 雇う人のレベル（人事力で上がる）
+const hireLv = () => Math.min(2, sk('hr'));   // 契約金の段（人事力で上がる）
+const HIRE_ODDS = [[0.1, 0], [0.25, 0.05], [0.4, 0.15]];   /* v2.88：人事力の段ごとの、Lv1・Lv2の人が来る確率（前は人事力でLv1→Lv2に決まっていた） */
+const hireOdds = () => HIRE_ODDS[Math.min(2, sk('hr'))];
+const hireRoll = () => { const [p1, p2] = hireOdds(), r = Math.random(); return r < p2 ? 2 : r < p2 + p1 ? 1 : 0; };
 function gainExp(w, dt) {
   if (!w.ex) w.ex = 0.7 + Math.random() * 0.6;   // 覚えの速さ（人ごと。レベルがばらける）
   w.exp += w.ex * dt * (sk('veteran') ? 2 : 1) * (1 + 0.25 * sk('treasure'));   // 人間国宝見学：経験がたまる速さ+25%ずつ
@@ -4319,7 +4322,7 @@ function hire() {
   const lv = hireLv(), fee = HIRE_FEE(lv);
   if (S.money < fee) { say(tx().noMoney); return; }
   spend(fee, OFFICE_C + 1, YARD_R);
-  addWorker(lv);
+  addWorker(hireRoll());
 }
 // その レベルの人を1人やめさせる（休んでいる人から）
 /* v2.77（34・36・50）監督：作業員から抜擢（掘った岩盤1つにつき2人まで）。青いヘルメット（v2.79）。事務所の監督リストで見る・降格 */
@@ -5917,10 +5920,10 @@ function renderPanel(id) {
     const pay = Math.round(S.workers.reduce((a, w) => a + wageOf(w), 0) * (sk('black') ? 0.8 : 1) * TUNE.wage);
     const ol = S.office.lv, cap = offCap(ol);
     const sum = document.createElement('div'); sum.className = 'sub';
-    sum.textContent = `${T.workers} ${staffN()}/${cap}${T.unitP}　${T.payroll} ${pay}`;
+    sum.textContent = `${T.workers} ${staffN()}/${cap}${T.unitP}　${T.payroll} ${fmt(pay)}`;
     box.append(sum);
     const hl = hireLv();   // 雇う：いつもいちばん上（押しているうちに、解雇のボタンと入れかわらないように）
-    box.append(rowEl(T.hireLv(hl), `${T.wage}${Math.round(wageOf({ lv: hl }) * (sk('black') ? 0.8 : 1) * TUNE.wage)}${T.perMonth}`,
+    box.append(rowEl(T.hireAdd, T.hireOdds(Math.round(hireOdds()[0] * 100), Math.round(hireOdds()[1] * 100)),
       (b0 => { b0.dataset.tut = 'hire'; return b0; })(costBtn(T.hire, HIRE_FEE(hl), () => { hire(); renderPanel('office'); updateUI(); }))));
     if (S.trip) {   // 社員旅行：集めた材料／出発
       const tBox = foldSec(box, 'trip', T.secTrip, 'office');
@@ -5974,7 +5977,7 @@ function renderPanel(id) {
     for (const lv of lvs) {
       const ws = S.workers.filter(w => w.lv === lv && !w.boss);
       const cnt = st => ws.filter(w => st.includes(w.state)).length;
-      const el = rowEl(T.wCount(lv, ws.length), T.wBreak(cnt(['work', 'drive']), cnt(['toWork', 'toRest', 'toIdle', 'idle']), cnt(['rest'])),
+      const el = rowEl(T.wCount(lv, ws.length), T.wBreak(cnt(['work', 'drive']), cnt(['toWork', 'toRest', 'toIdle', 'idle']), cnt(['rest'])) + '　' + T.wagePer(fmt(Math.round(wageOf({ lv }) * (sk('black') ? 0.8 : 1) * TUNE.wage))),   /* v2.88：1人分の給料 */
         costBtn(T.fireOne, undefined, () => { fireLevel(lv); renderPanel('office'); }));
       const bar = document.createElement('div'); bar.className = 'bar';
       const avg = ws.reduce((a, w) => a + w.stamina / maxStamina(w), 0) / ws.length;
