@@ -1198,7 +1198,7 @@ function oreFrom(b) {
 // 例：土50%・鉄30%・石10%・銅5%・石炭2%・金やダイヤは少し。出始める岩盤より上の物は0（珍品は割合に入れず、掘りきった時にまれに出るまま）
 const mixCache = new WeakMap();
 function cellMixOf(b) {
-  let m = mixCache.get(b); if (m) return m;
+  const mk = sk('diaUp') + ',' + sk('goldUp') + ',' + TUNE.ore; let m = mixCache.get(b); if (m && m.mk === mk) return m;   /* v2.64：研究（金・ダイヤが出やすい）を取ったら計算し直す（前は一度計算したマスが研究前のままだった） */
   const d = b.d, O = TUNE.ore, sd = b.sd === undefined ? (b.sd = Math.random()) : b.sd;
   const rnd = i => { const v = Math.sin((sd * 997 + i * 31.7) * 12.9898) * 43758.5453; return v - Math.floor(v); };   // マスごとに決まった乱数
   const share = { iron: 0.6, gold: 0.5, dia: 0.4, clay: 0.6, copper: 0.55, coal: 0.6, quartz: 0.4, silver: 0.45 };
@@ -1219,7 +1219,7 @@ function cellMixOf(b) {
   const stoneW = rest * (b.mat === 'stone' ? Math.max(0.5, sp) : sp * 0.5);
   if (stoneW > 0) ws.push(['stone', stoneW]);
   ws.push(['soil', rest - stoneW]);
-  m = { ws, sum: ws.reduce((a, [, w]) => a + w, 0) };
+  m = { ws, sum: ws.reduce((a, [, w]) => a + w, 0), mk };
   mixCache.set(b, m); return m;
 }
 // 鉱脈：これから作る地面の少し先まで、鉱脈の中心を決めておく（10段に1つくらい）
@@ -2144,10 +2144,10 @@ function updateFacs(dt) {
       const kinds = Object.keys(col).filter(k => col[k] > 0).length;
       if (f.t >= 10) {
         if (kinds && visitors(f) < 3) {
-          f.t -= 10; let fee = BAL.museumFee * kinds * TUNE.price / 2.5;
+          f.t -= 10; let fee = BAL.museumFee * kinds * TUNE.price / 2.5; const mus = Math.round(fee);   /* v2.64：入館料は売れ筋の「博物館」に（売店の珍品は品物の方へ） */
           const dup = Object.keys(col).filter(k => col[k] > 1);   // 売店：2個以上ある珍品を1個買っていく（展示の1個は必ず残す）
           if (dup.length && Math.random() < 0.5) { const k = dup[Math.floor(Math.random() * dup.length)]; col[k]--; const v1 = itemVal({ k }) * 1.5; fee += v1; addRev(k, v1); }
-          S.cars.push({ f: f.c, x: -1.2, st: 'in', t: 0, fee: Math.round(fee), col: CAR_COLS[Math.floor(Math.random() * CAR_COLS.length)] });
+          S.cars.push({ f: f.c, x: -1.2, st: 'in', t: 0, fee: Math.round(fee), mus, col: CAR_COLS[Math.floor(Math.random() * CAR_COLS.length)] });
         }
         else f.t = 10;
       }
@@ -2170,7 +2170,7 @@ function updateFacs(dt) {
     if (car.st === 'in') { car.x = Math.min(to, car.x + 2.5 * dt); if (car.x >= to) { car.st = 'walkIn'; car.t = 0; } }
     else if (car.st === 'walkIn') { car.t += dt; if (car.t >= 0.8) { car.st = 'inside'; car.t = 0; } }
     else if (car.st === 'inside') { car.t += dt; if (car.t >= (car.spa ? 10 : car.shop ? 10 : 8)) { car.st = 'walkOut'; car.t = 0; if (car.want) { car.fee = 0; const hf = facAt(car.f), st = hf && hf.stock; for (const k of car.want) if (st && st[k] > 0) { st[k]--; const v1 = itemVal(hcItem(k)) * 1.5; car.fee += v1; addRev(k, v1); } car.fee = Math.round(car.fee); if (!car.fee) continue; }   /* v2.58：ホームセンターは、出る時に棚にある物だけ買う */
-      const fee0 = car.fee || Math.round(40 * TUNE.price / 2.5); earn(fee0, car.f + 0.5, YARD_R - 0.2); if (car.spa) addRev('f:spa', fee0); } }
+      const fee0 = car.fee || Math.round(40 * TUNE.price / 2.5); earn(fee0, car.f + 0.5, YARD_R - 0.2); if (car.spa) addRev('f:spa', fee0); if (car.mus) addRev('f:museum', car.mus); } }
     else if (car.st === 'walkOut') { car.t += dt; if (car.t >= 0.8) { car.st = 'out'; car.t = 0; } }
     else { car.x -= 2.5 * dt; if (car.x < -2) S.cars.splice(i, 1); }
     if (!facAt(car.f) && car.st !== 'out') car.st = 'out';   // 温泉が無くなった
@@ -9752,7 +9752,7 @@ window.__game = { specDump: () => {   // 開発用：今の仕様（解放の順
   cp: () => cp, offX: () => offX, groundY: () => groundY(), setGy: k => { gyK = k; },
   loadFrom: n => loadFrom(n),
   hopsN: () => hops.length, hop0: () => hops[0],
-  cardExport: () => cardExport(), cardImport: f => cardImport(f), checkSave: t => checkSave(t), importSave: t => importSave(t), undoImport: () => undoImport(), kvGet: k => kvDB.get(k), preKey: () => preKey(), cardCompact: (j, sell) => cardCompact(j, sell), exportSave: () => exportSave(),
+  cardExport: () => cardExport(), cardImport: f => cardImport(f), checkSave: t => checkSave(t), cellMixOf: b => cellMixOf(b), revYear: () => revYear(), importSave: t => importSave(t), undoImport: () => undoImport(), kvGet: k => kvDB.get(k), preKey: () => preKey(), cardCompact: (j, sell) => cardCompact(j, sell), exportSave: () => exportSave(),
   jumpTo: (at, i) => jumpTo(at, i),
   roofBub: () => roofBub, bossFind: () => bossFind(), bossCall: () => bossCall(), soonList: g => soonList(g), t3PreUp: () => t3PreUp(), giftN: () => S.giftN,
   setTool: t => setTool(t), setDir: d => { dir = d; }, pause: () => { running = false; }, licBus: () => licBus, tutHold: () => tutHold(), tapPlace: p => tapPlace(p), t3Texts: () => tx().t3, t3Plan: () => S.t3 && S.t3.plan, coCost: lv => coCost(lv), coLv: () => coLv(), togglePanel: id => togglePanel(id), follow: o => { followObj = o; followWait = null; }, followState: () => ({ o: !!followObj, k: followObj && followObj.k, w: followWait && (followWait.m ? followWait.m.m : 'up') }),

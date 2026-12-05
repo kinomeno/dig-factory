@@ -2,8 +2,8 @@
   {
     "v": "2.64",
     "d": "2026-12-05",
-    "ja": "細かい所を直した。",
-    "en": "Small fixes."
+    "ja": "研究で金・ダイヤが出やすくなった時、もう掘り始めていたマスにもすぐ効くようにした（マスを押した時の割合も変わる）。博物館の入館料を、売れ筋に「博物館」として出すようにした。ほか細かい所を直した。",
+    "en": "Gold and diamond research now applies right away to cells you have already started digging (the odds shown when you tap a cell update too). Museum entrance fees now show in the best sellers as Museum. Other small fixes."
   },
   {
     "v": "2.63",
