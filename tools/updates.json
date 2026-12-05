@@ -1,5 +1,11 @@
 [
   {
+    "v": "2.79",
+    "d": "2026-12-05",
+    "ja": "監督のヘルメットを白から青に変えた（暗い所でも見える青）。設置の一覧が長い時、マウスのホイールで上の方までスクロールできるようにした（今までは上の方が隠れて届かなかった）。シャワー室と監督詰所を「機械」から「その他」へ移し、短い説明を付けた。",
+    "en": "Supervisor helmets are now blue instead of white (bright enough to see in dark places). When the build list is long, you can now scroll all the way up with the mouse wheel (the top part used to be hidden). The shower room and supervisor post moved from Machines to Other, with short descriptions."
+  },
+  {
     "v": "2.78",
     "d": "2026-12-05",
     "ja": "監督詰所を足した（会社レベル11）。横2マスで、岩盤と岩盤の間（地上から最初の岩盤までも）に1つだけ置ける。監督だけが2人まで働き、監督は詰所を先に選ぶ。働いている監督のレベルに応じて、その階の機械とコンベアを速く（最大1.2倍）するか、機械から出る物の売値を高く（最大1.05倍）する。窓で「速さ／売値」を切り替え、今の補正と、その階で機械についている人数が見られる。中に自販機があり、近くの作業員も寄る。断面図を押すと監督がしゃべる。",
@@ -8,8 +14,8 @@
   {
     "v": "2.77",
     "d": "2026-12-05",
-    "ja": "監督を足した。作業員をタップすると「監督に抜擢」と「解雇」のボタンがある。監督は白いヘルメットで、掘った岩盤1つにつき2人まで。事務所の作業員の欄に「監督リスト」（見る・降格）。監督は、レベルごとの「1人やめてもらう」や、給料が払えない月にも先にはやめない。監督の働く詰所は次の更新で。",
-    "en": "Added supervisors. Tap a worker for new Promote to supervisor and Fire buttons. Supervisors wear white helmets, up to 2 per bedrock dug. The office's worker section has a Supervisors list (View, Demote). Supervisors are skipped by the per-level fire button and are not the first to quit when wages cannot be paid. Their post comes in the next update."
+    "ja": "監督を足した。作業員をタップすると「監督に抜擢」と「解雇」のボタンがある。監督は青いヘルメットで、掘った岩盤1つにつき2人まで。事務所の作業員の欄に「監督リスト」（見る・降格）。監督は、レベルごとの「1人やめてもらう」や、給料が払えない月にも先にはやめない。監督の働く詰所は次の更新で。",
+    "en": "Added supervisors. Tap a worker for new Promote to supervisor and Fire buttons. Supervisors wear blue helmets, up to 2 per bedrock dug. The office's worker section has a Supervisors list (View, Demote). Supervisors are skipped by the per-level fire button and are not the first to quit when wages cannot be paid. Their post comes in the next update."
   },
   {
     "v": "2.76",

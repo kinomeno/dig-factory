@@ -934,3 +934,6 @@ button.pside[data-ps="0"] { font-size: 11px; padding-left: 6px; padding-right: 6
 .supRow canvas { width: 32px; height: 32px; image-rendering: pixelated; flex: none; }
 .supRow .nm { flex: 1; font-size: 13px; white-space: pre-line; line-height: 1.4; }
 .supRow button { padding: 6px 10px; }
+/* v2.79：下寄せ（flex-end）だと、あふれた分が上へ出てスクロールできない。下寄せは先頭の margin-top:auto で作る */
+#subMenu { justify-content: flex-start; }
+#subMenu > :first-child { margin-top: auto; }
