@@ -531,6 +531,24 @@ window.DF_SPRITES = {
    "eeeeeeeeeeeeeeee",
    "................"
   ],
+  "valve": [
+   "................",
+   "......rrrr......",
+   "....rr.kk.rr....",
+   "....r..kk..r....",
+   "....rr.kk.rr....",
+   "......rrrr......",
+   ".......kk.......",
+   "kkkkkkkddkkkkkkk",
+   "GGGGGGgddgGGGGGG",
+   "gggggggddggggggg",
+   "kkkkkkkddkkkkkkk",
+   "......kddk......",
+   ".....kGGGGk.....",
+   ".....kgggGk.....",
+   ".....kkkkkk.....",
+   "................"
+  ],
  "chem": [
    "..........kk....",
    "..........kdk...",

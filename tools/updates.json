@@ -1,5 +1,11 @@
 [
   {
+    "v": "2.74",
+    "d": "2026-12-05",
+    "ja": "バルブを足した（会社レベル12）。パイプのとなりに置くと、空のドラム缶にお湯か石油を詰めて出す（20杯で1缶・作業員は要らない・窓で稼働／停止）。お湯や石油は、同じパイプの施設と平等に分ける。ドラム缶は金属加工機で鉄板から作れて、空でも売れる。お湯の缶・石油の缶も売れる。化学プラントで、石油の缶からプラスチック6個、石油の缶＋金箔か金粉から金の塗料が作れる。",
+    "en": "Added the Valve (company level 12). Place it next to a pipe and it fills empty drums with hot water or oil (20 units per drum, no worker needed, on/off in its window). Liquid is shared equally with the facilities on the same pipe. Drums are made from iron plates at the metalworks and sell even when empty; hot water and oil drums sell too. The chemical plant turns an oil drum into 6 plastic, or an oil drum plus gold leaf or gold dust into gold paint."
+  },
+  {
     "v": "2.73",
     "d": "2026-12-05",
     "ja": "家が、組立機から出てきた瞬間から大きく見えるようにした（前はコンベアに乗ってから大きくなっていた）。ヤード・トラック・フォークリフトでも少し大きい。",
