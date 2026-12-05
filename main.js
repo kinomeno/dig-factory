@@ -1,11 +1,11 @@
-// ほりほり工場 / Dig Factory Tycoon v2.70（作業フォルダ名：採掘ゲーム）
+// ほりほり工場 / Dig Factory Tycoon v2.71（作業フォルダ名：採掘ゲーム）
 // 画面をマス目に割り、地形・設備を描く。資源だけは別レイヤーで、マスに縛られず自由に動く。
 // 横は固定の列数、縦（深さ）は無制限。拡大縮小・上下移動できる。
 // 地上の事務所から作業員がドリル・機械へ歩いて行って操作する。
 (() => {
 'use strict';
 
-const VERSION = '2.70';
+const VERSION = '2.71';
 const NOTE_URL = 'https://note.com/kinomeno/n/n8ecbf906a59a';   // 紹介記事
 const X_URL = 'https://x.com/kinome_no';   // キノメノのX（決まったら入れる。空の間はXのボタンを出さない）
 // テスト用の管理メニュー：実機テストのため、当面は公開版でも出す（キノメノ指示 2026-11-23）。
@@ -4485,11 +4485,12 @@ function keepFly(id, c, r) {
   document.body.append(cv);
   const dx = br.left + br.width / 2 - (sx + cp / 2), dy = br.top + br.height * 0.4 - (sy + cp / 2);
   const done = () => cv.remove();
+  const rot = (Math.random() < 0.5 ? -1 : 1) * (90 + Math.random() * 270);   /* v2.71：飛びながら、ランダムな向き・角度に回る（キノメノ） */
   const a = cv.animate([
-    { transform: 'translate(0,0) scale(1)' },
-    { transform: `translate(${dx * 0.12}px,${dy * 0.12 - 18}px) scale(0.9)`, offset: 0.18 },
-    { transform: `translate(${dx}px,${dy}px) scale(0.32)`, offset: 0.82 },
-    { transform: `translate(${dx}px,${dy + 6}px) scale(0.02,0.5)`, opacity: 0 }], { duration: 720, easing: 'ease-in' });
+    { transform: 'translate(0,0) rotate(0deg) scale(1)' },
+    { transform: `translate(${dx * 0.12}px,${dy * 0.12 - 18}px) rotate(${rot * 0.15}deg) scale(0.9)`, offset: 0.18 },
+    { transform: `translate(${dx}px,${dy}px) rotate(${rot}deg) scale(0.32)`, offset: 0.82 },
+    { transform: `translate(${dx}px,${dy + 6}px) rotate(${rot}deg) scale(0.02,0.5)`, opacity: 0 }], { duration: 720, easing: 'ease-in' });
   a.onfinish = done; setTimeout(done, 1500);
 }
 function storeAt(k) {
