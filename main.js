@@ -1,11 +1,11 @@
-// ほりほり工場 / Dig Factory Tycoon v2.74（作業フォルダ名：採掘ゲーム）
+// ほりほり工場 / Dig Factory Tycoon v2.75（作業フォルダ名：採掘ゲーム）
 // 画面をマス目に割り、地形・設備を描く。資源だけは別レイヤーで、マスに縛られず自由に動く。
 // 横は固定の列数、縦（深さ）は無制限。拡大縮小・上下移動できる。
 // 地上の事務所から作業員がドリル・機械へ歩いて行って操作する。
 (() => {
 'use strict';
 
-const VERSION = '2.74';
+const VERSION = '2.75';
 const NOTE_URL = 'https://note.com/kinomeno/n/n8ecbf906a59a';   // 紹介記事
 const X_URL = 'https://x.com/kinome_no';   // キノメノのX（決まったら入れる。空の間はXのボタンを出さない）
 // テスト用の管理メニュー：実機テストのため、当面は公開版でも出す（キノメノ指示 2026-11-23）。
@@ -173,7 +173,11 @@ const ITEMS = {
   drum:       { v: 320, c: ['#8a97a2', '#3e4a52'], s: 'drum' },      /* v2.74 ドラム缶（空）：金属加工機で鉄板から。空でも売れる */
   drumHot:    { v: 650, c: ['#5a9fd0', '#24506e'], s: 'drum' },      /* v2.74 お湯の缶：バルブでお湯を詰めた缶 */
   drumOil:    { v: 760, c: ['#4a4a50', '#1e1e22'], s: 'drum' },      /* v2.74 石油の缶：バルブで石油を詰めた缶 */
-  paint:      { v: 1300, c: ['#e8c34a', '#8a6a10'], s: 'bucket' },   /* v2.74 金の塗料：化学プラントで 石油の缶＋金箔 か 金粉 */
+  paint:      { v: 1300, c: ['#e8c34a', '#8a6a10'], s: 'bucket' },
+  yunohana:   { v: 900, c: ['#f2e6a0', '#a8964a'], s: 'small' },     /* v2.75 湯の花：焼成機で お湯の缶 を煮つめる */
+  bathSalt:   { v: 1400, c: ['#f4f2ea', '#4fa8a0'], s: 'bottle' },   /* v2.75 入浴剤：化学プラントで 湯の花 から */
+  goldRc:     { v: 5200, c: ['#e8c34a', '#2b2b2e'], s: 'rc' },       /* v2.75 金のラジコン：組立機で ラジコン＋金の塗料 */
+  mansion:    { v: 18000, c: ['#f4ecd8', '#b08a20'], s: 'house' },   /* v2.75 豪邸：組立機で 家＋金の塗料 */   /* v2.74 金の塗料：化学プラントで 石油の缶＋金箔 か 金粉 */
   squeeze:    { v: 1600, c: ['#e8483c', '#7a2a24'], s: 'toys' },     // スクイーズ（鋳造機：シリコーンを型に流す。小さなおもちゃがいっぱい）
   bucket:     { v: 450, c: ['#3f7cc4', '#1f4470'], s: 'bucket' },     // バケツ（商品製造機）
   rcCar:      { v: 2500, c: ['#d8402c', '#2b2b2e'], s: 'rc' },        // ラジコン（組立機：プラスチック＋電線）
@@ -193,7 +197,7 @@ const isRare = k => RARE.some(([r]) => r === k);
 
 // 加工機械（1マス。前以外から入れて、前に出す）
 const MACHINES = {
-  kiln:     { cost: 120, time: 3, recipes: [{ in: 'soil', n: 2, out: 'brick' }, { in: 'clay', n: 1, out: 'kawara' }, { ins: { brick: 1, tile: 1 }, out: 'pottery' }] },   // 粘土→瓦・レンガ＋タイル→陶器も
+  kiln:     { cost: 120, time: 3, recipes: [{ in: 'soil', n: 2, out: 'brick' }, { in: 'clay', n: 1, out: 'kawara' }, { ins: { brick: 1, tile: 1 }, out: 'pottery' }, { in: 'drumHot', n: 1, out: 'yunohana' }] },   /* v2.75：お湯の缶 → 湯の花 */   // 粘土→瓦・レンガ＋タイル→陶器も
   crusher:  { cost: 100, time: 2, recipes: [{ in: 'stone', n: 1, out: 'gravel' }, { in: 'gold', n: 1, out: 'goldDust', outN: 2 }] },
   smelter:  { cost: 200, time: 4, recipes: [{ in: 'iron', n: 2, out: 'ironbar' }, { in: 'gold', n: 2, out: 'goldbar' }, { in: 'copper', n: 2, out: 'copperBar' }, { in: 'silver', n: 2, out: 'silverBar' }, { ins: { ironbar: 1, coal: 1 }, out: 'steel' }, { ins: { quartz: 1, coal: 1 }, out: 'silicon' }] },
   factory:  { cost: 400, time: 5, recipes: [{ in: 'ironbar', n: 2, out: 'tool' }, { in: 'goldbar', n: 2, out: 'jewel' }, { ins: { gravel: 1, stone: 1 }, out: 'concrete' }, { ins: { rebar: 1, concrete: 1 }, out: 'rcBlock' }, { ins: { glass: 1, ironPlate: 1 }, out: 'window' }, { in: 'copperWire', n: 2, out: 'cable' }, { in: 'plastic', n: 2, out: 'bucket' }] },
@@ -208,8 +212,8 @@ const MACHINES = {
   roller:   { cost: 800, time: 4, recipes: [{ in: 'ironbar', n: 1, out: 'ironPlate' }, { in: 'copperBar', n: 1, out: 'copperPlate' }, { in: 'steel', n: 1, out: 'rebar' }] },   // 圧延機：延べ棒→板
   caster:   { cost: 900, time: 5, recipes: [{ in: 'ironbar', n: 1, out: 'ironPot' }, { in: 'copperBar', n: 1, out: 'copperPot' }, { in: 'silicone', n: 1, out: 'squeeze' }] },     // 鋳造機：延べ棒→鍋
   glassF:   { cost: 700, time: 4, recipes: [{ in: 'gravel', n: 2, out: 'glass' }, { in: 'quartz', n: 1, out: 'luxGlass' }] },         // ガラス炉：純粋な石英は高級ガラス
-  assembler: { cost: 3000, time: 6, recipes: [{ ins: { steelPart: 1, ironPlate: 1 }, out: 'engine' }, { ins: { cable: 1, copperPlate: 1 }, out: 'switchboard' }, { ins: { goldTile: 1, glossTile: 1 }, out: 'decoPanel' }, { ins: { lens: 1, copperPlate: 1 }, out: 'telescope' }, { ins: { plastic: 1, cable: 1 }, out: 'rcCar' }, { ins: { rcBlock: 1, kawara: 1, window: 1 }, out: 'house' }] },
-  chem:     { cost: 2500, time: 5, recipes: [{ in: 'coal', n: 2, out: 'plastic' }, { ins: { silicon: 1, coal: 1 }, out: 'silicone' }, { in: 'drumOil', n: 1, out: 'plastic', outN: 6 }, { ins: { drumOil: 1, goldleaf: 1 }, out: 'paint' }, { ins: { drumOil: 1, goldDust: 1 }, out: 'paint' }] },   /* v2.74：石油の缶 → プラスチック6・金の塗料 */   // v1.49 化学プラント（石炭からプラスチック。石油は地上のタンクにしか来ないので）   // v1.06 組立機（最後の段）
+  assembler: { cost: 3000, time: 6, recipes: [{ ins: { steelPart: 1, ironPlate: 1 }, out: 'engine' }, { ins: { cable: 1, copperPlate: 1 }, out: 'switchboard' }, { ins: { goldTile: 1, glossTile: 1 }, out: 'decoPanel' }, { ins: { lens: 1, copperPlate: 1 }, out: 'telescope' }, { ins: { plastic: 1, cable: 1 }, out: 'rcCar' }, { ins: { rcBlock: 1, kawara: 1, window: 1 }, out: 'house' }, { ins: { rcCar: 1, paint: 1 }, out: 'goldRc' }, { ins: { house: 1, paint: 1 }, out: 'mansion' }] },   /* v2.75：金の塗料で もう1段 */
+  chem:     { cost: 2500, time: 5, recipes: [{ in: 'coal', n: 2, out: 'plastic' }, { ins: { silicon: 1, coal: 1 }, out: 'silicone' }, { in: 'drumOil', n: 1, out: 'plastic', outN: 6 }, { ins: { drumOil: 1, goldleaf: 1 }, out: 'paint' }, { ins: { drumOil: 1, goldDust: 1 }, out: 'paint' }, { in: 'yunohana', n: 1, out: 'bathSalt' }] },   /* v2.75：湯の花 → 入浴剤 */   /* v2.74：石油の缶 → プラスチック6・金の塗料 */   // v1.49 化学プラント（石炭からプラスチック。石油は地上のタンクにしか来ないので）   // v1.06 組立機（最後の段）
   metalwork: { cost: 1500, time: 5, recipes: [{ in: 'wire', n: 2, out: 'wireMesh' }, { in: 'silverBar', n: 2, out: 'silverware' }, { in: 'steel', n: 1, out: 'steelPart' }, { in: 'ironPlate', n: 1, out: 'drum' }] },   /* v2.74：鉄板 → ドラム缶 */   // 金属加工機   // 横穴掘削口：その深さの資源が、前から出続ける（岩盤と岩盤の間に1つずつ）
   boxer:    { cost: 1200, time: 3, bag: 5, box: true },   /* v2.66（27）箱詰め機：中身が同じ袋5つを1箱に（売値1.15倍・何種類でも同時に） */
   hopper:   { cost: 800, time: 1, recipes: [], hop: 2000, noOp: true },
@@ -392,8 +396,8 @@ const TXT = {
       wage0: ['給料カット（1年）', '1年の間、給料が0になります。', '給料0'], speed10: ['速さ10倍（10分）', '10分の間、時間が10倍の速さで進みます。', '速さ×10'] },
     adWait: n => `CMを再生中…あと${n}秒`, adDummy: 'CM（準備中）', dealGot: n => `取引：${n}`, leftT: t => `あと${t}`, leftM: n => `あと${n}か月`,
     fac: { park: '噴水のある公園', spa: '温泉', power: '発電所', refinery: '製油所', vend: '自販機コーナー', hc: 'ホームセンター', shop: 'お店' }, facRes: 'この施設を地上に建てられるようになります。', resFac: '地上の施設',
-    facDesc: { park: 'お湯をほんの少し使う、噴水のある公園。お湯が来ている間は噴水が上がり、近所の人が遊びに来ます（お金は入りません。作業員は要りません）', shop: '土・石・砂利を、庭やお花の好きな人に売る小さなお店。フォークリフトが運んで並べます（種類ごとに10個まで）。お客さんは1人ずつ、ゆっくり選んで、出荷より少し高く（1.05倍）買っていきます。', hc: '園芸・DIY用品から日用品まで、掘りたてほやほやの商品です。出荷するより高く売れます。', vend: '作業員の休憩が少し速くなります（1台ごとに+10%・3台まで）。休み明けの人が1本買います（100）。', spa: '湧いた温泉を利用した施設。観光客に人気です。', power: 'お湯（地熱）か石油で発電して、その場で売電。', refinery: '石油2つから燃料1つ。燃料はヤードからトラックで売ります。' },
-    facNoOp: '作業員なし（とても遅い）', facBuilt: n => `${n}を建設`, guests: n => `お客さん ${n}組`, tankOil: '石油', tankHot: 'お湯',
+    facDesc: { park: 'お湯をほんの少し使う、噴水のある公園。お湯が来ている間は噴水が上がり、近所の人が遊びに来ます（お金は入りません。作業員は要りません）', shop: '土・石・砂利を、庭やお花の好きな人に売る小さなお店。フォークリフトが運んで並べます（種類ごとに10個まで）。お客さんは1人ずつ、ゆっくり選んで、出荷より少し高く（1.05倍）買っていきます。', hc: '園芸・DIY用品から日用品まで、掘りたてほやほやの商品です。出荷するより高く売れます。', vend: '作業員の休憩が少し速くなります（1台ごとに+10%・3台まで）。休み明けの人が1本買います（100）。', spa: '湧いた温泉を利用した施設。観光客に人気です。売店に お湯の缶・湯の花・入浴剤を並べると（フォークリフトが運びます・種類ごとに10個まで）、3人に1人が帰りに1個買っていきます。', power: 'お湯（地熱）か石油で発電して、その場で売電。', refinery: '石油2つから燃料1つ。燃料はヤードからトラックで売ります。' },
+    facNoOp: '作業員なし（とても遅い）', facBuilt: n => `${n}を建設`, guests: n => `お客さん ${n}組`, spaShop: '売店', tankOil: '石油', tankHot: 'お湯',
     pipe: 'パイプライン', pipeDesc: '湧き口から地上の施設まで、管でつなぎます。掘ってあるマスなら、コンベアや機械の上にも重ねて置けます。施設の真下（地下1段目）まで届くとつながります。1本の管には、お湯か石油の片方だけ流せます。', pipex: 'パイプの交差', pipexDesc: '縦の管と横の管を、つながずに交差させます（お湯と石油の管を横切らせる時に）。', pipeMix: 'お湯と石油が混ざるので、つなげません', pipeDug: 'パイプは掘ってあるマスにだけ置けます', pipeFlow: '流れています', pipeIdle: '流れていません', pipeRm: 'パイプを撤去', facLiqNone: 'パイプがつながっていません（湧き口から施設の真下までつなぐ）',
     wellName: { oil: '油井', hot: '温泉の湧き口' }, wellDesc: { oil: '石油が湧き続けます（1秒に0.5）。', hot: 'お湯が湧き続けます（1秒に1）。' },
     wellOn: '施設につながっています', wellOff: 'まだ施設につながっていません（パイプで施設の真下までつなぐ）', spaOily: '石油が混ざったパイプなので、お湯を入れません（お湯だけの管でつなぎ直す）',
@@ -531,8 +535,8 @@ const TXT = {
       wage0: ['きゅうりょう カット（1ねん）', '1ねんの あいだ、きゅうりょうが 0に なります。', 'きゅうりょう0'], speed10: ['はやさ 10ばい（10ぷん）', '10ぷんの あいだ、じかんが 10ばいの はやさで すすみます。', 'はやさ×10'] },
     adWait: n => `CMを さいせいちゅう…あと${n}びょう`, adDummy: 'CM（じゅんびちゅう）', dealGot: n => `とりひき：${n}`, leftT: t => `あと${t}`, leftM: n => `あと${n}かげつ`,
     fac: { park: 'ふんすいの ある こうえん', spa: 'おんせん', power: 'はつでんしょ', refinery: 'せいゆじょ', vend: 'じはんき', hc: 'ホームセンター', shop: 'おみせ' }, facRes: 'この しせつを ちじょうに たてられるように なります。', resFac: 'ちじょうの しせつ',
-    facDesc: { park: 'おゆを ほんの すこし つかう、ふんすいの ある こうえん。おゆが きている あいだは ふんすいが あがり、きんじょの ひとが あそびに きます（おかねは はいりません。さぎょういんは いりません）', shop: 'つち・いし・じゃりを うる ちいさな おみせ。フォークリフトが はこんで ならべます（しゅるいごとに 10こまで）。おきゃくさんは ひとりずつ、ゆっくり えらんで、しゅっかより すこし たかく かって いきます。', hc: 'フォークリフトが せいひんを みせの まえまで はこび、たなに ならべます（しゅるいごとに 10こまで）。おきゃくさんが 1.5ばいで かって いきます。', vend: 'さぎょういんの きゅうけいが すこし はやく なります。やすみあけの ひとが 1ぽん かいます（100）。', spa: 'おゆを つかって、おきゃくさんが くるまで きます。かえる ときに りょうきん。', power: 'おゆ か せきゆで はつでんして、うります。', refinery: 'せきゆ 2つから ねんりょう 1つ。トラックで うります。' },
-    facNoOp: 'さぎょういん なし（とても おそい）', facBuilt: n => `${n}を たてた`, guests: n => `おきゃくさん ${n}くみ`, tankOil: 'せきゆ', tankHot: 'おゆ',
+    facDesc: { park: 'おゆを ほんの すこし つかう、ふんすいの ある こうえん。おゆが きている あいだは ふんすいが あがり、きんじょの ひとが あそびに きます（おかねは はいりません。さぎょういんは いりません）', shop: 'つち・いし・じゃりを うる ちいさな おみせ。フォークリフトが はこんで ならべます（しゅるいごとに 10こまで）。おきゃくさんは ひとりずつ、ゆっくり えらんで、しゅっかより すこし たかく かって いきます。', hc: 'フォークリフトが せいひんを みせの まえまで はこび、たなに ならべます（しゅるいごとに 10こまで）。おきゃくさんが 1.5ばいで かって いきます。', vend: 'さぎょういんの きゅうけいが すこし はやく なります。やすみあけの ひとが 1ぽん かいます（100）。', spa: 'おゆを つかって、おきゃくさんが くるまで きます。かえる ときに りょうきん。ばいてんに おゆの かん・ゆのはな・にゅうよくざいを ならべると、3にんに 1にんが かって かえります。', power: 'おゆ か せきゆで はつでんして、うります。', refinery: 'せきゆ 2つから ねんりょう 1つ。トラックで うります。' },
+    facNoOp: 'さぎょういん なし（とても おそい）', facBuilt: n => `${n}を たてた`, guests: n => `おきゃくさん ${n}くみ`, spaShop: 'ばいてん', tankOil: 'せきゆ', tankHot: 'おゆ',
     pipe: 'パイプ', pipeDesc: 'わきぐちから ちじょうの しせつまで、くだで つなぎます。ほってある ますなら、コンベアや きかいの うえにも おけます。しせつの まっした（ちか1だんめ）まで とどくと つながります。1ぽんの くだには、おゆか せきゆの どちらかだけ。', pipex: 'パイプの こうさ', pipexDesc: 'たての くだと よこの くだを、つながずに こうさ させます。', pipeMix: 'おゆと せきゆが まざるので、つなげません', pipeDug: 'パイプは ほってある ますにだけ おけます', pipeFlow: 'ながれています', pipeIdle: 'ながれていません', pipeRm: 'パイプを とりのぞく', facLiqNone: 'パイプが つながっていません（わきぐちから しせつの まっしたまで）',
     wellName: { oil: 'ゆせい', hot: 'おんせんの わきぐち' }, wellDesc: { oil: 'せきゆが わきつづけます。', hot: 'おゆが わきつづけます。' },
     wellOn: 'しせつに つながっています', wellOff: 'まだ しせつに つながっていません（パイプで しせつの まっしたまで）', spaOily: 'せきゆが まざった パイプなので、おゆを いれません',
@@ -663,8 +667,8 @@ const TXT = {
       wage0: ['Wage cut (1 year)', 'Wages are zero for a year.', 'Wages 0'], speed10: ['Speed ×10 (10 min)', 'Time runs ten times faster for 10 minutes.', 'Speed×10'] },
     adWait: n => `Playing ad… ${n}s left`, adDummy: 'Ad (coming soon)', dealGot: n => `Deal: ${n}`, leftT: t => `${t} left`, leftM: n => `${n} mo left`,
     fac: { park: 'Fountain park', spa: 'Hot spring', power: 'Power plant', refinery: 'Refinery', vend: 'Vending corner', hc: 'Home center', shop: 'Shop' }, facRes: 'Lets you build this facility on the surface.', resFac: 'Surface facilities',
-    facDesc: { park: 'A park with a fountain that uses a tiny bit of hot water. While water flows the fountain runs and neighbours come to play (no income, no workers needed).', shop: 'A little shop that sells soil, stone and gravel to gardeners. Forklifts bring them in and shelve them (up to 10 of each). One customer at a time takes their time and pays a bit more than shipping (1.05x).', hc: 'Forklifts bring products (fresh from the mine and from the yard) to the store and shelve them (bags stay bags; up to 10 of each; extras go to the yard). Customers drive in and pay 1.5x the shipping price.', vend: 'Workers rest a little faster (+10% each, up to 3). A worker buys a drink after each break (100).', spa: 'Uses hot water. Guests come by car and pay when they leave.', power: 'Burns hot water (geothermal) or oil and sells the power on the spot.', refinery: '2 oil make 1 fuel. Fuel goes to the yard and sells by truck.' },
-    facNoOp: 'No worker (very slow)', facBuilt: n => `Built ${n}`, guests: n => `${n} guests`, tankOil: 'Oil', tankHot: 'Hot water',
+    facDesc: { park: 'A park with a fountain that uses a tiny bit of hot water. While water flows the fountain runs and neighbours come to play (no income, no workers needed).', shop: 'A little shop that sells soil, stone and gravel to gardeners. Forklifts bring them in and shelve them (up to 10 of each). One customer at a time takes their time and pays a bit more than shipping (1.05x).', hc: 'Forklifts bring products (fresh from the mine and from the yard) to the store and shelve them (bags stay bags; up to 10 of each; extras go to the yard). Customers drive in and pay 1.5x the shipping price.', vend: 'Workers rest a little faster (+10% each, up to 3). A worker buys a drink after each break (100).', spa: 'Uses hot water. Guests come by car and pay when they leave. Stock the shop with hot water drums, hot spring flakes or bath salts (the forklift brings them, up to 10 each) and 1 in 3 guests buys one on the way out.', power: 'Burns hot water (geothermal) or oil and sells the power on the spot.', refinery: '2 oil make 1 fuel. Fuel goes to the yard and sells by truck.' },
+    facNoOp: 'No worker (very slow)', facBuilt: n => `Built ${n}`, guests: n => `${n} guests`, spaShop: 'Shop', tankOil: 'Oil', tankHot: 'Hot water',
     pipe: 'Pipeline', pipeDesc: 'Connects a source to a surface facility. Can be laid on any dug cell, even over conveyors and machines. It connects once it reaches the cell right below the facility (first underground row). One pipe network carries only hot water or only oil.', pipex: 'Pipe crossing', pipexDesc: 'Lets a vertical and a horizontal pipe cross without joining.', pipeMix: 'Hot water and oil would mix, so they cannot be joined', pipeDug: 'Pipes can only go on dug cells', pipeFlow: 'Flowing', pipeIdle: 'Not flowing', pipeRm: 'Remove pipe', facLiqNone: 'No pipe connected (pipe from a source to the cell below this facility)',
     wellName: { oil: 'Oil well', hot: 'Hot spring source' }, wellDesc: { oil: 'Oil keeps flowing (0.5/s).', hot: 'Hot water keeps flowing (1/s).' },
     wellOn: 'Connected to a facility', wellOff: 'Not connected yet (pipe it to the cell below a facility)', spaOily: 'Oil is mixed into this pipe, so no hot water goes in (reconnect with a hot-water-only pipe)',
@@ -774,7 +778,7 @@ const TXT_ADD = {
     aditRule: '材料なし → その深さの資源（出続ける。岩盤の段にだけ・1段に1つ・レベルアップは3回まで）', 
     
     items: { clay: '粘土', copper: '銅', coal: '石炭', quartz: '水晶', silver: '銀', kawara: '瓦', pottery: '陶器', copperBar: '銅の延べ棒', silverBar: '銀の延べ棒', steel: '鋼', ironPlate: '鉄板', copperPlate: '銅板',
-      glass: 'ガラス', luxGlass: '高級ガラス', crate: '木箱', silicon: 'シリコン', silicone: 'シリコーン', squeeze: 'スクイーズ', drum: 'ドラム缶', drumHot: 'お湯の缶', drumOil: '石油の缶', paint: '金の塗料', ironPot: '鉄鍋', copperPot: '銅鍋', wireMesh: '金網', silverware: '銀食器', steelPart: '鋼の部品', concrete: 'コンクリートブロック', copperWire: '銅線', cable: '電線', goldTile: '金縁タイル', lens: 'レンズ', engine: '機械', switchboard: '配電盤', decoPanel: '装飾パネル', telescope: '望遠鏡', plastic: 'プラスチック', hose: 'ホース', bucket: 'バケツ', rcCar: 'ラジコン', decoGravel: '化粧砂利', rebar: '鉄筋', rcBlock: '鉄筋コンクリート', window: '窓ガラス', house: '家', kintsugi: '金継ぎの器', glasses: 'めがね',
+      glass: 'ガラス', luxGlass: '高級ガラス', crate: '木箱', silicon: 'シリコン', silicone: 'シリコーン', squeeze: 'スクイーズ', drum: 'ドラム缶', drumHot: 'お湯の缶', drumOil: '石油の缶', paint: '金の塗料', yunohana: '湯の花', bathSalt: '入浴剤', goldRc: '金のラジコン', mansion: '豪邸', ironPot: '鉄鍋', copperPot: '銅鍋', wireMesh: '金網', silverware: '銀食器', steelPart: '鋼の部品', concrete: 'コンクリートブロック', copperWire: '銅線', cable: '電線', goldTile: '金縁タイル', lens: 'レンズ', engine: '機械', switchboard: '配電盤', decoPanel: '装飾パネル', telescope: '望遠鏡', plastic: 'プラスチック', hose: 'ホース', bucket: 'バケツ', rcCar: 'ラジコン', decoGravel: '化粧砂利', rebar: '鉄筋', rcBlock: '鉄筋コンクリート', window: '窓ガラス', house: '家', kintsugi: '金継ぎの器', glasses: 'めがね',
       goldDust: '金粉', tile: 'タイル', glossTile: 'つやタイル', wire: 'ワイヤー', goldleaf: '金箔', decoIron: '高級装飾品（鉄）', decoGold: '高級装飾品（金）',
       ammonite: 'アンモナイト', fossil: '化石', haniwa: '埴輪', rareMin: '稀少鉱物', relic: '古代文明の宝', mummy: 'ミイラ' },
     fac: { museum: '博物館' }, facDesc: { museum: 'フォークリフトが珍しい物を運び込み、展示します（種類ごとに10個まで）。お客さんが来て入場料（展示の種類が多いほど高い）。2つ目からは売店で1.5倍で売れていきます。' },
@@ -844,7 +848,7 @@ const TXT_ADD = {
     priceNote: 'うった ことの ある ものだけ でます。つくった ものも、おなじように ねだんが あがります。', yardHas: 'おきばの なかみ',
     close: 'とじる',
     items: { clay: 'ねんど', copper: 'どう', coal: 'せきたん', quartz: 'すいしょう', silver: 'ぎん', kawara: 'かわら', pottery: 'とうき', copperBar: 'どうの のべぼう', silverBar: 'ぎんの のべぼう', steel: 'はがね', ironPlate: 'てっぱん', copperPlate: 'どうばん',
-      glass: 'ガラス', luxGlass: 'こうきゅう ガラス', crate: 'きばこ', silicon: 'シリコン', silicone: 'シリコーン', squeeze: 'スクイーズ', drum: 'ドラムかん', drumHot: 'おゆの かん', drumOil: 'せきゆの かん', paint: 'きんの とりょう', ironPot: 'てつの なべ', copperPot: 'どうの なべ', wireMesh: 'かなあみ', silverware: 'ぎんの しょっき', steelPart: 'はがねの ぶひん', concrete: 'コンクリート', copperWire: 'どうせん', cable: 'でんせん', goldTile: 'きんぶち タイル', lens: 'レンズ', engine: 'きかい', switchboard: 'はいでんばん', decoPanel: 'かざり パネル', telescope: 'ぼうえんきょう', plastic: 'プラスチック', hose: 'ホース', bucket: 'バケツ', rcCar: 'ラジコン', decoGravel: 'きれいな じゃり', rebar: 'てっきん', rcBlock: 'てっきん コンクリート', window: 'まどガラス', house: 'いえ', kintsugi: 'きんつぎの うつわ', glasses: 'めがね',
+      glass: 'ガラス', luxGlass: 'こうきゅう ガラス', crate: 'きばこ', silicon: 'シリコン', silicone: 'シリコーン', squeeze: 'スクイーズ', drum: 'ドラムかん', drumHot: 'おゆの かん', drumOil: 'せきゆの かん', paint: 'きんの とりょう', yunohana: 'ゆのはな', bathSalt: 'にゅうよくざい', goldRc: 'きんの ラジコン', mansion: 'ごうてい', ironPot: 'てつの なべ', copperPot: 'どうの なべ', wireMesh: 'かなあみ', silverware: 'ぎんの しょっき', steelPart: 'はがねの ぶひん', concrete: 'コンクリート', copperWire: 'どうせん', cable: 'でんせん', goldTile: 'きんぶち タイル', lens: 'レンズ', engine: 'きかい', switchboard: 'はいでんばん', decoPanel: 'かざり パネル', telescope: 'ぼうえんきょう', plastic: 'プラスチック', hose: 'ホース', bucket: 'バケツ', rcCar: 'ラジコン', decoGravel: 'きれいな じゃり', rebar: 'てっきん', rcBlock: 'てっきん コンクリート', window: 'まどガラス', house: 'いえ', kintsugi: 'きんつぎの うつわ', glasses: 'めがね',
       goldDust: 'きんぷん', tile: 'タイル', glossTile: 'つやつや タイル', wire: 'ワイヤー', goldleaf: 'きんぱく', decoIron: 'こうきゅう かざり（てつ）', decoGold: 'こうきゅう かざり（きん）',
       ammonite: 'アンモナイト', fossil: 'かせき', haniwa: 'はにわ', rareMin: 'めずらしい こうせき', relic: 'こだいの たから', mummy: 'ミイラ' },
     fac: { museum: 'はくぶつかん' }, facDesc: { museum: 'めずらしい ものを かざります。おきゃくさんが きて にゅうじょうりょう。' },
@@ -965,7 +969,7 @@ const TXT_ADD = {
     aditRule: 'No input → resources of its depth (keeps coming; only on a bedrock row, one per row)', 
     
     items: { clay: 'Clay', copper: 'Copper', coal: 'Coal', quartz: 'Crystal', silver: 'Silver', kawara: 'Roof tile', pottery: 'Pottery', copperBar: 'Copper bar', silverBar: 'Silver bar', steel: 'Steel', ironPlate: 'Iron plate', copperPlate: 'Copper plate',
-      glass: 'Glass', luxGlass: 'Fine glass', crate: 'Crate', silicon: 'Silicon', silicone: 'Silicone', squeeze: 'Squishy toys', drum: 'Drum', drumHot: 'Hot water drum', drumOil: 'Oil drum', paint: 'Gold paint', ironPot: 'Iron pot', copperPot: 'Copper pot', wireMesh: 'Wire mesh', silverware: 'Silverware', steelPart: 'Steel parts', concrete: 'Concrete block', copperWire: 'Copper wire', cable: 'Cable', goldTile: 'Gold-rim tile', lens: 'Lens', engine: 'Engine', switchboard: 'Switchboard', decoPanel: 'Deco panel', telescope: 'Telescope', plastic: 'Plastic', hose: 'Hose', bucket: 'Bucket', rcCar: 'RC car', decoGravel: 'Decorative gravel', rebar: 'Rebar', rcBlock: 'Reinforced concrete', window: 'Window', house: 'House', kintsugi: 'Kintsugi bowl', glasses: 'Glasses',
+      glass: 'Glass', luxGlass: 'Fine glass', crate: 'Crate', silicon: 'Silicon', silicone: 'Silicone', squeeze: 'Squishy toys', drum: 'Drum', drumHot: 'Hot water drum', drumOil: 'Oil drum', paint: 'Gold paint', yunohana: 'Hot spring flakes', bathSalt: 'Bath salts', goldRc: 'Gold RC car', mansion: 'Mansion', ironPot: 'Iron pot', copperPot: 'Copper pot', wireMesh: 'Wire mesh', silverware: 'Silverware', steelPart: 'Steel parts', concrete: 'Concrete block', copperWire: 'Copper wire', cable: 'Cable', goldTile: 'Gold-rim tile', lens: 'Lens', engine: 'Engine', switchboard: 'Switchboard', decoPanel: 'Deco panel', telescope: 'Telescope', plastic: 'Plastic', hose: 'Hose', bucket: 'Bucket', rcCar: 'RC car', decoGravel: 'Decorative gravel', rebar: 'Rebar', rcBlock: 'Reinforced concrete', window: 'Window', house: 'House', kintsugi: 'Kintsugi bowl', glasses: 'Glasses',
       goldDust: 'Gold dust', tile: 'Tile', glossTile: 'Glossy tile', wire: 'Wire', goldleaf: 'Gold leaf', decoIron: 'Luxury ornament (iron)', decoGold: 'Luxury ornament (gold)',
       ammonite: 'Ammonite', fossil: 'Fossil', haniwa: 'Haniwa', rareMin: 'Rare mineral', relic: 'Ancient treasure', mummy: 'Mummy' },
     fac: { museum: 'Museum' }, facDesc: { museum: 'Shows the rare things you dig up. Visitors pay admission (more kinds, higher fee). Duplicates sell at the shop ×1.5.' },
@@ -1100,7 +1104,7 @@ const surfaceFree = c => inB(c, YARD_R) && owned(c) && !isYard(c, YARD_R) && !is
 const OFFICE_K = key(OFFICE_C + 1, YARD_R);   // 事務所の出入り口
 // 元の資源（売値アップの倍率をどれに掛けるか）
 const ROOT = { clay: 'soil', kawara: 'soil', pottery: 'soil', concrete: 'stone', glass: 'stone', copper: 'iron', copperBar: 'iron', copperPlate: 'iron', copperPot: 'iron', copperWire: 'iron', cable: 'iron',
-  engine: 'iron', switchboard: 'iron', decoPanel: 'gold', lens: 'dia', telescope: 'dia', plastic: 'fuel', hose: 'fuel', silicon: 'dia', silicone: 'fuel', squeeze: 'fuel', drum: 'iron', drumHot: 'fuel', drumOil: 'fuel', paint: 'gold', bucket: 'fuel', rcCar: 'fuel', decoGravel: 'stone', rebar: 'iron', rcBlock: 'iron', window: 'iron', house: 'iron', kintsugi: 'gold', glasses: 'dia',
+  engine: 'iron', switchboard: 'iron', decoPanel: 'gold', lens: 'dia', telescope: 'dia', plastic: 'fuel', hose: 'fuel', silicon: 'dia', silicone: 'fuel', squeeze: 'fuel', drum: 'iron', drumHot: 'fuel', drumOil: 'fuel', paint: 'gold', yunohana: 'fuel', bathSalt: 'fuel', goldRc: 'gold', mansion: 'gold', bucket: 'fuel', rcCar: 'fuel', decoGravel: 'stone', rebar: 'iron', rcBlock: 'iron', window: 'iron', house: 'iron', kintsugi: 'gold', glasses: 'dia',
   ironPlate: 'iron', ironPot: 'iron', wireMesh: 'iron', steel: 'iron', steelPart: 'iron', coal: 'fuel', quartz: 'dia', luxGlass: 'dia', silver: 'gold', silverBar: 'gold', silverware: 'gold', goldTile: 'gold',
   goldDust: 'gold', soil: 'soil', brick: 'soil', stone: 'stone', gravel: 'stone', tile: 'stone', glossTile: 'stone', iron: 'iron', ironbar: 'iron', tool: 'iron', wire: 'iron',
   gold: 'gold', goldbar: 'gold', jewel: 'gold', goldleaf: 'gold', dia: 'dia', diaClean: 'dia', diaCut: 'dia', gem: 'dia', decoIron: 'dia', decoGold: 'dia', fuel: 'fuel',
@@ -1901,20 +1905,21 @@ function pickDock(f) {
 // v2.19 ホームセンター：フォークリフトが製品を店の前まで運ぶ（地上に出てきた物も、ヤードの物も）。いっぱいの物はヤードへ
 // v2.20：袋は「袋（中身）」という別の商品として並べて売る（中身が製品の袋だけ）。棚の名前は 'bag:中身'
 const hcKey = it => it.k === 'bag' ? (it.of ? 'bag:' + it.of : '') : it.k === 'crate' ? (it.of ? 'crate:' + it.of : '') : it.k;
-const hcProd = k => !!k && !k.startsWith('crate:') && k !== 'crate' && (k.startsWith('bag:') ? !!ITEMS[k.slice(4)] && hcProd(k.slice(4)) : (!RAW_KINDS.has(k) && k !== 'bag' && !isRare(k) && k !== 'fuel'));
+const hcProd = k => !!k && !k.startsWith('crate:') && k !== 'crate' && (k.startsWith('bag:') ? !!ITEMS[k.slice(4)] && hcProd(k.slice(4)) : (!RAW_KINDS.has(k) && k !== 'bag' && !isRare(k) && k !== 'fuel' && !SPA_KINDS.has(k)));
 const hcItem = k => k.startsWith('bag:') ? { k: 'bag', of: k.slice(4), v: ITEMS[k.slice(4)].v * 5 * 1.2 } : k.startsWith('crate:') ? { k: 'crate', of: k.slice(6), v: ITEMS[k.slice(6)].v * 25 * 1.2 * 1.15 } : { k };
 const hcName = k => { const T = tx(); return k.startsWith('bag:') ? `${T.items.bag}（${T.items[k.slice(4)]}）` : k.startsWith('crate:') ? `${T.items.crate}（${T.items[k.slice(6)]}）` : T.items[k]; };
 // v2.23：博物館も同じ仕組み（珍品だけ）。中身はホームセンター＝f.stock・博物館＝S.museum
 const SHOP_KINDS = new Set(['soil', 'stone', 'gravel']);
+const SPA_KINDS = new Set(['drumHot', 'yunohana', 'bathSalt']);   /* v2.75：温泉の売店に並べる物（お湯関連だけ。ホームセンターには並べない） */
 const facSlotsOf = f => f && f.f === 'shop' ? 1 : BAL.facSlots;   // v2.40：お店は店番1人   // v2.40：お店に置ける物（土・石・砂利）
-const storeFits = (h, k) => (h.f === 'hc' && hcProd(k)) || (h.f === 'shop' && SHOP_KINDS.has(k)) || (h.f === 'museum' && !!k && isRare(k));
+const storeFits = (h, k) => (h.f === 'hc' && hcProd(k)) || (h.f === 'shop' && SHOP_KINDS.has(k)) || (h.f === 'spa' && SPA_KINDS.has(k)) || (h.f === 'museum' && !!k && isRare(k));
 const storeOf = h => (h.f === 'museum' ? (S.museum || (S.museum = {})) : (h.stock || (h.stock = {})));
 function hcFor(k, load) {   // その物をまだ置けるホームセンター・博物館（load：もう積んでいる物も数える）
-  if (!k || (!hcProd(k) && !isRare(k) && !SHOP_KINDS.has(k))) return null;
+  if (!k || (!hcProd(k) && !isRare(k) && !SHOP_KINDS.has(k) && !SPA_KINDS.has(k))) return null;
   const extra = (load || []).filter(it => hcKey(it) === k).length;
   return S.fac.find(h => storeFits(h, k) && (storeOf(h)[k] || 0) + extra < 10) || null;
 }
-const hcYardJob = () => YARD_C >= 0 && S.fac.some(h => h.f === 'hc' || h.f === 'museum' || h.f === 'shop') && S.yard.some(it => hcFor(hcKey(it)));
+const hcYardJob = () => YARD_C >= 0 && S.fac.some(h => h.f === 'hc' || h.f === 'museum' || h.f === 'shop' || h.f === 'spa') && S.yard.some(it => hcFor(hcKey(it)));
 function hcAfterLoad(f) {   // 積み終わったら：店に置ける物があれば店へ、無ければヤードへ
   const it = f.load.find(x => hcFor(hcKey(x))), h = it && hcFor(hcKey(it));
   if (h) { f.hcC = h.c; f.state = 'toHc'; } else f.state = 'toYard';
@@ -1958,13 +1963,13 @@ function updateForks(dt) {
       if (!f.load.length) f.state = 'idle';
     }
     if (f.state === 'toHc') {   // 店の前へ
-      const h = S.fac.find(x => (x.f === 'hc' || x.f === 'museum' || x.f === 'shop') && x.c === f.hcC);
+      const h = S.fac.find(x => (x.f === 'hc' || x.f === 'museum' || x.f === 'shop' || x.f === 'spa') && x.c === f.hcC);
       if (!h) { f.state = 'toYard'; continue; }
       if (move(h.c + 0.5)) { f.state = 'hcUnload'; f.acc = 0; }
       continue;
     }
     if (f.state === 'hcUnload') {   // 店の前でおろす。置けない物は積んだままヤードへ
-      const h = S.fac.find(x => (x.f === 'hc' || x.f === 'museum' || x.f === 'shop') && x.c === f.hcC), st = h ? storeOf(h) : null;
+      const h = S.fac.find(x => (x.f === 'hc' || x.f === 'museum' || x.f === 'shop' || x.f === 'spa') && x.c === f.hcC), st = h ? storeOf(h) : null;
       f.acc += dt * FORK.rate * 1.5;
       while (st && f.acc >= 1) {
         const i = f.load.findIndex(it => storeFits(h, hcKey(it)) && (st[hcKey(it)] || 0) < 10); if (i < 0) break;
@@ -2235,7 +2240,9 @@ function updateFacs(dt) {
     if (car.st === 'in') { car.x = Math.min(to, car.x + 2.5 * dt); if (car.x >= to) { car.st = 'walkIn'; car.t = 0; } }
     else if (car.st === 'walkIn') { car.t += dt; if (car.t >= 0.8) { car.st = 'inside'; car.t = 0; } }
     else if (car.st === 'inside') { car.t += dt; if (car.t >= (car.spa ? 10 : car.shop ? 10 : 8)) { car.st = 'walkOut'; car.t = 0; { const hf0 = facAt(car.f); if (hf0) lifeFac(hf0.f); } if (car.want) { car.fee = 0; const hf = facAt(car.f), st = hf && hf.stock; for (const k of car.want) if (st && st[k] > 0) { st[k]--; const v1 = itemVal(hcItem(k)) * 1.5; car.fee += v1; addRev(k, v1); } car.fee = Math.round(car.fee); if (!car.fee) continue; }   /* v2.58：ホームセンターは、出る時に棚にある物だけ買う */
-      const fee0 = car.fee || Math.round(40 * TUNE.price / 2.5); earn(fee0, car.f + 0.5, YARD_R - 0.2); if (car.spa) addRev('f:spa', fee0); if (car.mus) addRev('f:museum', car.mus); } }
+      const fee0 = car.fee || Math.round(40 * TUNE.price / 2.5); let buy = 0;
+      if (car.spa && Math.random() < 1 / 3) { const hf = facAt(car.f), st = hf && hf.stock, ks = st ? Object.keys(st).filter(k => st[k] > 0 && SPA_KINDS.has(k)) : []; if (ks.length) { const k = ks[Math.floor(Math.random() * ks.length)]; st[k]--; buy = Math.round(itemVal({ k }) * 1.3); addRev(k, buy); } }   /* v2.75：温泉の売店（3人に1人が1個・出荷の1.3倍） */
+      earn(fee0 + buy, car.f + 0.5, YARD_R - 0.2); if (car.spa) addRev('f:spa', fee0); if (car.mus) addRev('f:museum', car.mus); } }
     else if (car.st === 'walkOut') { car.t += dt; if (car.t >= 0.8) { car.st = 'out'; car.t = 0; } }
     else { car.x -= 2.5 * dt; if (car.x < -2) S.cars.splice(i, 1); }
     if (!facAt(car.f) && car.st !== 'out') car.st = 'out';   // 温泉が無くなった
@@ -4970,7 +4977,7 @@ function updatePop() {
     const tanks = t.type === 'fac' && LIQ_FAC[t.f] ? (t.liq > 0 || pipeNets().nets.some(n => n.facs.includes(t)) ? `${t.lk === 'oil' ? T.tankOil : T.tankHot} ${Math.floor(t.liq || 0)}/${BAL.tankCap}` + (`　${t.open ? T.facOpenOn : T.facOpenWait}`) + (t.f === 'spa' && pipeNets().nets.some(n => n.mixed && n.facs.includes(t)) ? '\n' + T.spaOily : '') : T.facLiqNone) : '';   /* v2.58：製油所も営業中／準備中。石油の混ざった管の温泉は、その理由 */   // v2.37：営業中／準備中
     if (t.type === 'fac') {
       const ws = facWorkers(t), col = S.museum || {};
-      const extra = t.f === 'museum' ? `${T.museumCol(Object.keys(col).length, RARE.length)}\n${Object.entries(col).map(([k2, n]) => `${T.items[k2]}×${n}`).join('　') || '-'}\n${T.guests(visitors(t))}` : `${tanks}` + (t.f === 'spa' ? `\n${T.guests(visitors(t))}` : '');
+      const extra = t.f === 'museum' ? `${T.museumCol(Object.keys(col).length, RARE.length)}\n${Object.entries(col).map(([k2, n]) => `${T.items[k2]}×${n}`).join('　') || '-'}\n${T.guests(visitors(t))}` : `${tanks}` + (t.f === 'spa' ? `\n${T.guests(visitors(t))}\n${T.spaShop}：${Object.entries(t.stock || {}).filter(([, n]) => n > 0).map(([k2, n]) => `${T.items[k2]} ${n}/10`).join('　') || T.hcEmpty}` : '');
       $('popInfo').innerText = t.f === 'park' ? `${T.facDesc.park}\n${tanks}` : t.f === 'hc' || t.f === 'shop' ? `${T.facDesc[t.f]}\n${Object.entries(t.stock || {}).filter(([, n]) => n > 0).map(([k2, n]) => `${hcName(k2)} ${n}/10`).join('　') || T.hcEmpty}\n${T.guests(visitors(t))}\n${ws.length ? T.facStaff(ws.length, facSlotsOf(t)) : T.facNoOp}` : t.f === 'vend' ? `${T.facDesc.vend}\n${T.vendN(Math.min(3, S.fac.filter(f2 => f2.f === 'vend').length))}` : `${T.facDesc[t.f]}\n${extra}\n${ws.length ? T.facStaff(ws.length, facSlotsOf(t)) : T.facNoOp}`;   // 自販機は人がいらない
     }
     else if (t.type === 'well') { const n = wellNet(findKey(t)); $('popInfo').innerText = `${T.wellDesc[t.kind]}\n${n && n.facs.length ? (n.kind !== t.kind ? T.wellMix : T.wellOn) : T.wellOff}`; }   // v2.30：混ざった網で流れていない方の湧き口
@@ -5386,6 +5393,7 @@ function drawFacView(cv2, f) {
       }
       g.fillStyle = '#8fc6e0'; g.fillRect(bx, floor - 14, W - bx - 38, 14); g.fillStyle = '#6aa8c8'; g.fillRect(bx, floor - 14, W - bx - 38, 2);   // v2.23：右に従業員の立つ床を空ける
       g.fillStyle = '#9a8a76'; g.fillRect(bx - 4, floor - 16, 4, 16); g.fillRect(W - 38, floor - 16, 4, 16);
+      { const list = []; for (const k of SPA_KINDS) for (let q = 0; q < Math.min(3, (f.stock || {})[k] || 0); q++) list.push(k); if (list.length) { g.fillStyle = '#9a7a52'; g.fillRect(W - 36, floor - 34, 33, 2); list.slice(0, 5).forEach((k, i) => drawItemShape({ k }, W - 31 + i * 6.5, floor - 39, 0.7)); } }   /* v2.75：売店の棚（並んでいる物） */
     } else if (f.f === 'power') {   // 発電機（ランプはついたまま。点滅しない）
       for (let i = 0; i < 3; i++) { const x = 20 + i * (W - 40) / 3; g.fillStyle = '#6a6f78'; g.fillRect(x, floor - 30, 34, 30); g.fillStyle = '#3a3d44'; g.fillRect(x + 4, floor - 26, 26, 8); g.fillStyle = (f.liq || 0) >= 1 ? '#7ad07a' : '#5a5d64'; g.fillRect(x + 26, floor - 14, 5, 5); }
     } else if (f.f === 'shop') {   // v2.40 お店：木の台に、土・石・砂利の山（ある数だけ）・右にレジ
@@ -7378,6 +7386,7 @@ function shapeMask(sh) {
     else if (sh === 'lens') on = ((X - 8) ** 2) / 30 + ((Y - 8) ** 2) / 12 <= 1;   // レンズ（横から見た凸レンズ）
     else if (sh === 'board') on = x >= 2 && x <= 13 && y >= 3 && y <= 12 && !((x === 5 || x === 10) && y >= 5 && y <= 10 && y % 2 === 1);   // 板に部品（配電盤・パネル）
     else if (sh === 'scope') on = Math.abs((X - 8) - (Y - 8) * -1.1) <= 2.2 && X >= 2 && X <= 14 && Y >= 2 && Y <= 14 || (x >= 6 && x <= 9 && y >= 12 && y <= 14);   // 望遠鏡（ななめの筒）
+    else if (sh === 'bottle') on = (x >= 4 && x <= 11 && y >= 5 && y <= 14 && !((x === 4 || x === 11) && (y === 5 || y === 14))) || (x >= 6 && x <= 9 && y >= 2 && y <= 4);   /* v2.75：入浴剤のびん */
     else if (sh === 'drum') on = x >= 4 && x <= 11 && y >= 2 && y <= 14 && !((x === 4 || x === 11) && (y === 2 || y === 14));   /* v2.74：ドラム缶 */
     else if (sh === 'crate') on = x >= 2 && x <= 13 && y >= 2 && y <= 13;   /* v2.66：木箱（v2.70：12×12の正方形） */
     else if (sh === 'bag') on = (((X - 8) ** 2) / 30 + ((Y - 10) ** 2) / 22 <= 1) || (x >= 6 && x <= 9 && y >= 2 && y <= 5);
@@ -7406,7 +7415,7 @@ function itemSprite(k, of) {
     if (sh === 'plate' && y === 10) col = shade(base, -0.3);                                               // 板の厚み
     if (sh === 'mummy' && (y % 3 === 0)) col = shade(base, -0.25);
     if (sh === 'window' && !(x === 2 || x === 13 || y === 2 || y === 13 || x === 7 || y === 7)) col = shade(base, 0.25); else if (sh === 'window') col = '#6a7480';   // 枠と十字の桟
-    if (sh === 'house' && y <= 6) col = '#8a4a2a';   // 屋根（瓦）
+    if (sh === 'house' && y <= 6) col = k === 'mansion' ? (y <= 3 ? '#f0d060' : '#c89a20') : '#8a4a2a';   /* v2.75：豪邸は金の屋根 */   // 屋根（瓦）
     if (sh === 'house' && y >= 9 && y <= 10 && (x === 4 || x === 5 || x === 10 || x === 11)) col = '#9fd0f0';   // 窓
     if (sh === 'bowl' && (x === y || x === y + 3) && !edge) col = '#ffd34d';   // 金継ぎの線                                         // 包帯の線
     if (sh === 'haniwa' && (((x === 6 || x === 9) && y === 4) || (x >= 7 && x <= 8 && y === 6))) col = '#2a1a10';   // 21：目と口は暗い穴（中が暗く見える）
@@ -7417,6 +7426,8 @@ function itemSprite(k, of) {
   }
   if (k === 'bag' && of) { g.fillStyle = ITEMS[of].c[0]; g.fillRect(6, 9, 4, 3); g.fillStyle = ITEMS[of].c[1]; g.fillRect(6, 12, 4, 1); }   // 中身の色
   if (k === 'bag') { g.fillStyle = line; g.fillRect(5, 5, 6, 1); }   // 袋のひも
+  if (sh === 'bottle') { g.fillStyle = line; g.fillRect(5, 8, 6, 3); g.fillRect(6, 2, 4, 1); }   /* v2.75：びんのラベルとふた */
+  if (k === 'mansion') { g.fillStyle = '#d4a82a'; g.fillRect(3, 7, 10, 1); g.fillRect(7, 1, 2, 1); }   /* 豪邸の金の縁 */
   if (sh === 'drum') { g.fillStyle = line; g.fillRect(4, 5, 8, 1); g.fillRect(4, 11, 8, 1); g.fillRect(6, 2, 2, 1); }   /* v2.74：缶の帯と口 */
   if (k === 'crate') { g.fillStyle = line; g.fillRect(2, 2, 12, 1); g.fillRect(2, 13, 12, 1); g.fillRect(2, 2, 1, 12); g.fillRect(13, 2, 1, 12); g.fillRect(3, 5, 10, 1); g.fillRect(3, 10, 10, 1); g.fillRect(5, 3, 1, 10); g.fillRect(10, 3, 1, 10); if (of) { g.fillStyle = ITEMS[of].c[0]; g.fillRect(6, 6, 4, 3); g.fillStyle = ITEMS[of].c[1]; g.fillRect(6, 9, 4, 1); } }   /* v2.72：□に#の板（すき間は無し）・まん中に中身の印（袋と同じ形） */   // 板の継ぎ目・中身の色（すき間から見える）
   SPR_CACHE.set(id, c2);
@@ -7440,7 +7451,7 @@ function clumpSprite(k, n) {
   return c2;
 }
 function drawItemShape(it, x, y, scale) {
-  if (it.k === 'house' && !it.noBig) scale *= scale >= 1 ? 2.4 : 1.6;   /* v2.73（41の続き）家は出てきた瞬間から大きい（コンベア・機械から出る所・機械の間は2.4倍、ヤード・トラック・フォークリフトの小さい絵は1.6倍） */
+  if ((it.k === 'house' || it.k === 'mansion') && !it.noBig) scale *= scale >= 1 ? 2.4 : 1.6;   /* v2.73（41の続き）家は出てきた瞬間から大きい（コンベア・機械から出る所・機械の間は2.4倍、ヤード・トラック・フォークリフトの小さい絵は1.6倍） */
   const sz = cp * 0.42 * scale;
   ctx.imageSmoothingEnabled = false;
   ctx.drawImage(itemSprite(it.k, it.of), Math.round(x - sz / 2), Math.round(y - sz / 2), sz, sz);

@@ -1,5 +1,11 @@
 [
   {
+    "v": "2.75",
+    "d": "2026-12-05",
+    "ja": "お湯の缶の先を足した。焼成機で お湯の缶 → 湯の花、化学プラントで 湯の花 → 入浴剤。温泉に売店ができ、お湯の缶・湯の花・入浴剤をフォークリフトが並べると（種類ごとに10個まで）、お客さんの3人に1人が帰りに1個買っていく（出荷の1.3倍）。お湯の缶・湯の花・入浴剤はホームセンターには並べない。金の塗料の使い道：組立機で ラジコン＋金の塗料 → 金のラジコン、家＋金の塗料 → 豪邸。",
+    "en": "Hot water drums go further: the kiln turns them into hot spring flakes, and the chemical plant turns flakes into bath salts. Hot springs now have a shop: the forklift stocks drums, flakes and bath salts (up to 10 each) and 1 in 3 guests buys one on the way out (1.3x the shipping price). These are no longer shelved at the home center. Gold paint is now used by the assembler: RC car + gold paint makes a gold RC car, and house + gold paint makes a mansion."
+  },
+  {
     "v": "2.74",
     "d": "2026-12-05",
     "ja": "バルブを足した（会社レベル12）。パイプのとなりに置くと、空のドラム缶にお湯か石油を詰めて出す（20杯で1缶・作業員は要らない・窓で稼働／停止）。お湯や石油は、同じパイプの施設と平等に分ける。ドラム缶は金属加工機で鉄板から作れて、空でも売れる。お湯の缶・石油の缶も売れる。化学プラントで、石油の缶からプラスチック6個、石油の缶＋金箔か金粉から金の塗料が作れる。",
