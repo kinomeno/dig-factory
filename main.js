@@ -1,11 +1,11 @@
-// ほりほり工場 / Dig Factory Tycoon v2.86（作業フォルダ名：採掘ゲーム）
+// ほりほり工場 / Dig Factory Tycoon v2.87（作業フォルダ名：採掘ゲーム）
 // 画面をマス目に割り、地形・設備を描く。資源だけは別レイヤーで、マスに縛られず自由に動く。
 // 横は固定の列数、縦（深さ）は無制限。拡大縮小・上下移動できる。
 // 地上の事務所から作業員がドリル・機械へ歩いて行って操作する。
 (() => {
 'use strict';
 
-const VERSION = '2.86';
+const VERSION = '2.87';
 const NOTE_URL = 'https://note.com/kinomeno/n/n8ecbf906a59a';   // 紹介記事
 const X_URL = 'https://x.com/kinome_no';   // キノメノのX（決まったら入れる。空の間はXのボタンを出さない）
 // テスト用の管理メニュー：実機テストのため、当面は公開版でも出す（キノメノ指示 2026-11-23）。
@@ -83,9 +83,9 @@ const START_ZOOM = 1.8;        // 最初は拡大した状態から
 // レベル（マスごと。レベル1が最弱）
 // val/cost の表を使い切ったら、vg（力）・cg（値段）の倍率で伸び続ける。cap＝上限
 const LV = {
-  drill:   { v0: 0.5, vg: 1.5, c0: 30, cg: 1.1, cap: Infinity },   // v2.41：1.095→1.1（1回に複数出る・突破のどどどで稼ぎが増えた分、強化を高く）   // v1.08：値段の伸びは×1.095（岩盤10＝ドリル約210レベル＝数Bに合わせる）   // v0.95：強さは×1.5ずつ・値段は×1.3ずつ（次の岩盤まで約21レベル）   // v0.79：1レベルごとに力が2倍（上限なし。岩盤はドリルの強化で破る）                                   // 1回で削る力
-  belt:    { val: [0.8, 0.95, 1.1, 1.25, 1.4],   // v0.95：上がり方を半分以下・最大も半分以下に（前は 0.8〜3）
-              cost: [30, 600, 20000, 1e9] },   // v1.12：最高レベル（Lv5）は約1B。レベルだけで渋滞が解決しないように   // コンベアの速さ（マス/秒）。Lv1〜5。最後（Lv5＝乗る数が無制限）はとても高い
+  drill:   { v0: 0.5, vg: 1.5, c0: 30, cg: 1.12, cg2: 1.1, cgAt: 150, cap: Infinity },   /* v2.87：値段の伸び×1.12（Lv150からは×1.10） */   // v2.41：1.095→1.1（1回に複数出る・突破のどどどで稼ぎが増えた分、強化を高く）   // v1.08：値段の伸びは×1.095（岩盤10＝ドリル約210レベル＝数Bに合わせる）   // v0.95：強さは×1.5ずつ・値段は×1.3ずつ（次の岩盤まで約21レベル）   // v0.79：1レベルごとに力が2倍（上限なし。岩盤はドリルの強化で破る）                                   // 1回で削る力
+  belt:    { val: [0.6, 0.68, 0.76, 0.83, 0.91, 0.99, 1.07, 1.14, 1.22, 1.3],   /* v2.87：10段・最高1.30・最低0.60 */   // v0.95：上がり方を半分以下・最大も半分以下に（前は 0.8〜3）
+              cost: [30, 300, 3000, 30000, 1e6, 3e7, 1e9, 1e10, 1e11] },   /* v2.87：段を細かく・1B以上も3段 */   // v1.12：最高レベル（Lv5）は約1B。レベルだけで渋滞が解決しないように   // コンベアの速さ（マス/秒）。Lv1〜5。最後（Lv5＝乗る数が無制限）はとても高い
   machine: { v0: 1, vg: 1.3, c0: 100, cg: 2.5, cap: 5 },   // レベルアップは5回まで（強化だけで解決しないように。効率化・施設を生かす余地を残す）   // 強化の値段は1レベルごとに2.5倍（作った物の売値は1.5倍ずつ上がるので、伸びすぎないように）                                    // 加工の速さ（倍）
   truck:   { val: [5, 8, 12, 18, 26, 38, 55, 80],   // v1.05：最初から5個（序盤にヤードが山にならない）
              vg: 1.5, cost: [60, 160, 400, 900, 2000, 4000, 8000], cg: 2.1, cap: 80 },   /* v2.57：強化の値段を2倍（キノメノ72） */   // 積める数（最初は2個だけ）
@@ -99,6 +99,7 @@ function lvVal(g, lv) {
 function lvCost(g, lv) {
   const d = LV[g];
   if (d.cost) return lv < d.cost.length ? d.cost[lv] : Math.round(d.cost[d.cost.length - 1] * Math.pow(d.cg, lv - d.cost.length + 1));
+  if (d.cgAt && lv > d.cgAt) return Math.round(d.c0 * Math.pow(d.cg, d.cgAt) * Math.pow(d.cg2, lv - d.cgAt));   // v2.87
   return Math.round(d.c0 * Math.pow(d.cg, lv));
 }
 
@@ -1131,7 +1132,7 @@ const lvOf = s => (s === 'truck' ? (S.fleet.length ? Math.min(...S.fleet.map(x =
 const valOf = s => lvVal(grpOf(s), lvOf(s));
 const sk = id => (S.skills[id] || 0);
 const lvCap = g => (g === 'belt' ? BELT_CAP.length - 1 : LV[g].cap);   // レベルの上限
-const BELT_CAP = [1, 2, 5, 10, 60];   // v2.34：最大レベルは60（100だと詰まりの悩みが無くなる）   // v0.98：最大レベルも100まで（無制限はやめる）   // コンベア1マスに同時に乗る数（レベルごと。最大レベルは無制限）
+const BELT_CAP = [5, 8, 10, 14, 20, 25, 30, 40, 50, 60];   /* v2.87：10段 */   // v2.34：最大レベルは60（100だと詰まりの悩みが無くなる）   // v0.98：最大レベルも100まで（無制限はやめる）   // コンベア1マスに同時に乗る数（レベルごと。最大レベルは無制限）
 const beltCap = s => BELT_CAP[Math.min(s.lv || 0, BELT_CAP.length - 1)];
 const beltHard = s => 600;   /* v2.54：1マスにこれ以上は入れない数（レベルに関係なく600。渋滞の見た目は残し、ループで何千個もたまって重くなるのだけ止める。キノメノ） */
 const beltFull = (c, r) => { const t = S.st.get(key(c, r)); return !!t && isBelt(t) && (beltN.get(key(c, r)) || 0) >= beltHard(t); };
@@ -1373,7 +1374,7 @@ function newGame() {
     yard: [],           // ヤードに溜まった資源：{k, v?, of?, rx, ry}
     money: TUNE.startMoney,
     truck: { lv: 0 }, fleet: [Object.assign(newTruck('here'), { lv: 0 })],   // v2.45：はじめからはLv0（前は、まだ残っている前のゲームの車のレベルを受け継いでいた）   // トラック（レベルは共通）
-    skills: {}, away2: 1, resN2: 1, researches: [], opts: { autoConv: true }, office: { lv: 0 }, adminFast: false,
+    skills: {}, away2: 1, resN2: 1, researches: [], opts: { autoConv: true }, office: { lv: 0 }, adminFast: false, belt87: 1, co84: 1,
     workers: [], wid: 0, month: 0, elev: {}, lamps: {}, decos: {}, vends: {}, lids: {}, veins: [], veinTo: 0, museum: {}, seen: {}, seenRes: {}, seenIt: { soil: 1 },
     lab: { type: 'lab', built: false, op: null },   // 研究所
     unlock: { kiln: true },                         // 研究で使えるようになった物（クラッシャーは岩盤0を抜けると）
@@ -3192,8 +3193,9 @@ function drillHit(k, s) {
   const he = Math.min(g.mat === 'rock' ? itemHpAt(tr - SKY - 1) : g.h, emitHp(tr - SKY));   // 浅い所は今までどおり（マスの硬さの方が小さい）。岩盤は、すぐ上の地面と同じ
   const nMax = BAL.multi100 && pw >= he * BAL.multi100 ? 3 : BAL.multi10 && pw >= he * BAL.multi10 ? 2 : 1;   // v2.41 案B：力に余りがあるほど1回に多く（10倍で2個・100倍で3個まで）
   s.racc = Math.min((s.racc || 0) + pw, he * 3);
-  let n3 = 0; while (s.racc >= he && n3 < nMax) { s.racc -= he; n3++; emitOre(c, r, s, oreFrom(g)); }
-  if (n3) oreCnt[opOf(s) ? 'man' : 'auto'] += n3;   // 開発用：人あり／人なしのドリルが出した数（測定用・セーブしない）
+  const man = !!opOf(s);
+  let n3 = 0, nOut = 0; while (s.racc >= he && n3 < nMax) { s.racc -= he; n3++; if (!man && (s.hv = s.hv ? 0 : 1)) continue; nOut++; emitOre(c, r, s, oreFrom(g)); }   /* v2.87：人が乗っていないドリルは出る量が半分（2個に1個） */
+  if (nOut) oreCnt[man ? 'man' : 'auto'] += nOut;   // 開発用：人あり／人なしのドリルが出した数（測定用・セーブしない）
   if (n3) s.lastOre = S.time; else if (s.lastOre === undefined || s.lastOre > S.time) s.lastOre = S.time; else if (!(pw > 0) || s.off) s.lastOre = S.time; else if (S.time - s.lastOre >= 10) { s.lastOre = S.time; emitOre(c, r, s, oreFrom(g)); }   /* v2.59：止まっている（動かす人がいない・停止中の）ドリルは最低保証なし（キノメノ） */   /* v2.54：最低保証。10秒出なければ1個（マスの中の残りは減らさない） */
   if (!S.rockSeen && g.mat === 'rock' && !autoBusy && !catchBusy && !tut1On()) { S.rockSeen = 1; if (!S.tutDone && S.tut2) S.tutRockPend = 1; else say(tx().tut2.bedrock, 8000, 'info', { c, r }); }   // v1.90：初めて岩盤に当たった時だけ説明（毎回の「とても硬い」はやめた）   // 岩盤が硬い：ドリルを強化しよう
   if (g.left <= 0 && g.mat !== 'rock') {   // まれに珍しい物を掘り当てる（深いほど種類が増える）
@@ -3755,7 +3757,9 @@ function deserialize(json) {
   }   // v0.59：付与
   d.researches = d.researches || (d.research ? [d.research] : []); delete d.research;   // v0.52：研究は並べて進む
   if (d.office && d.office.lv >= 1) { d.skills = d.skills || {}; d.skills.digLv = Math.max(d.skills.digLv || 0, 1); }
-  for (const s2 of d.st.values()) {   // v0.49：レベルの上限が変わった（機械5・横穴3・コンベア4＝Lv5）
+  const belt87 = d.belt87; d.belt87 = 1;   /* v2.87：コンベアは5段→10段。乗る数が同じ段に読み替え */
+  for (const s2 of d.st.values()) {
+    if (isBelt(s2) && !belt87) s2.lv = [0, 2, 4, 7, 9][Math.min(s2.lv || 0, 4)];   // v0.49：レベルの上限が変わった（機械5・横穴3・コンベア4＝Lv5）
     if (s2.type === 'machine') s2.lv = Math.min(s2.lv || 0, MACHINES[s2.m] && MACHINES[s2.m].src ? BAL.aditMax : LV.machine.cap);
     if (isBelt(s2)) s2.lv = Math.min(s2.lv || 0, BELT_CAP.length - 1);
   }   // v0.44：会社レベル1なら岩盤0は破れる
@@ -3866,7 +3870,7 @@ async function catchUp(sec) {
   { const bb = $('awayBar'); bb.parentNode.classList.remove('done'); bb.style.transition = 'none'; bb.style.width = '0%'; void bb.offsetWidth; bb.style.transition = ''; }   /* v2.58：バーは0からなめらかに伸びる（キノメノ53） */
   $('awayMsg').textContent = T.awayCalc(fmtDur(sec)); $('awayEta').textContent = '';
   const m0 = S.money, s0 = S.stats.saleTotal, c0 = S.stats.costTotal, r0 = performance.now(), dpt = () => S.stats.deptCost || 0;
-  const AB_MIN = 1400, abSet = p => { $('awayBar').style.width = Math.min(p, 100 * (performance.now() - r0) / AB_MIN) + '%'; };   /* v2.59：一瞬で終わっても、バーは約1.4秒かけて伸びるのを見せる（キノメノ） */
+  const AB_MIN = 450, abSet = p => { $('awayBar').style.width = Math.min(p, 100 * (performance.now() - r0) / AB_MIN) + '%'; };   /* v2.59：一瞬で終わっても、バーは約1.4秒かけて伸びるのを見せる（キノメノ） */   /* v2.87：一瞬で終わる時は約0.45秒で描き切る（前は1.4秒・キノメノ「もっと早く」） */
   const hm = (S.stats.months || []).slice(-3); let cushion = false;   /* v2.52：中断前に実際に遊んだ直近3か月（見積もりの基準） */
   // 本当に計算する時間（ゲームの秒）：2分以下の放置は全部。それより長い時は放置の2%（最小2分・最大5分）
   let exact = window.__awayExactForce || (sec <= BAL.awayExact ? sec : clamp(sec * BAL.awayRatio, BAL.awayExact, BAL.awayMax));
@@ -3912,9 +3916,9 @@ async function catchUp(sec) {
     updateResearch(rest);   // 研究は時間どおり進む（研究員の速さで）
     drillsAway(rest);       // ドリルも、その力で掘り進む（残り時間の表示どおり）
     if (S.boost.priceT > 0) S.boost.priceT = Math.max(0, S.boost.priceT - rest);
-    { const w0 = parseFloat($('awayBar').style.width) || 0, tf = performance.now(), dur = Math.max(240, AB_MIN - (tf - r0)); for (;;) { const q = Math.min(1, (performance.now() - tf) / dur); $('awayBar').style.width = (w0 + (100 - w0) * q) + '%'; if (q >= 1) break; await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))); } }   /* v2.52：最後も一瞬で埋めず、少しかけて伸ばす。v2.59：始めから1.4秒より早くは埋まらない */
+    { const w0 = parseFloat($('awayBar').style.width) || 0, tf = performance.now(), dur = Math.max(120, AB_MIN - (tf - r0)); for (;;) { const q = Math.min(1, (performance.now() - tf) / dur); $('awayBar').style.width = (w0 + (100 - w0) * q) + '%'; if (q >= 1) break; await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))); } }   /* v2.52：最後も一瞬で埋めず、少しかけて伸ばす。v2.59：始めから1.4秒より早くは埋まらない */
   }
-  if ((parseFloat($('awayBar').style.width) || 0) < 100) { const w0 = parseFloat($('awayBar').style.width) || 0, tf = performance.now(), dur = Math.max(240, AB_MIN - (tf - r0)); for (;;) { const q = Math.min(1, (performance.now() - tf) / dur); $('awayBar').style.width = (w0 + (100 - w0) * q) + '%'; if (q >= 1) break; await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))); } }   /* v2.59：短い留守（全部きちんと計算）でも、伸びるのを見せる */
+  if ((parseFloat($('awayBar').style.width) || 0) < 100) { const w0 = parseFloat($('awayBar').style.width) || 0, tf = performance.now(), dur = Math.max(120, AB_MIN - (tf - r0)); for (;;) { const q = Math.min(1, (performance.now() - tf) / dur); $('awayBar').style.width = (w0 + (100 - w0) * q) + '%'; if (q >= 1) break; await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))); } }   /* v2.59：短い留守（全部きちんと計算）でも、伸びるのを見せる */
   $('awayBar').parentNode.classList.add('done');   /* v2.58：できたら、バーの色が液体のように青へ変わる（消さない） */
   simStep = SUB_SEC; S.pops = []; catchBusy = false; box.classList.remove('calc'); $('awayEta').textContent = ''; last = performance.now();
   $('awayMsg').textContent = T.awayDone(fmtDur(sec), S.stats.saleTotal - s0, S.money - m0) + (cushion ? String.fromCharCode(10) + T.awayCushion(fmt(BAL.awayCushion)) : '');
@@ -4975,7 +4979,7 @@ function buildPop() {
   if (t.type === 'fac' || t.type === 'well' || t.type === 'pipe') {   // 施設・湧き口・パイプ：説明と状態
     $('popTitle').textContent = t.type === 'fac' ? T.fac[t.f] : t.type === 'well' ? T.wellName[t.kind] : t.x !== undefined ? T.pipex : T.pipe;
     for (const id of ['popDirs', 'popFilterRow', 'popSideRow', 'popLevel', 'popLvUp', 'popAction']) $(id).hidden = true;
-    $('popRemove').hidden = t.type === 'well'; $('popPrioRow').hidden = t.type !== 'fac' || t.f === 'vend';
+    $('popRemove').hidden = t.type === 'well'; $('popPrioRow').hidden = t.type !== 'fac' || t.f === 'vend' || t.f === 'park';   /* v2.87：公園は人が働かないので優先度なし */
     $('popView').hidden = !((t.type === 'fac' && t.f !== 'vend') || (t.type === 'lamp' && t.vend) || isShower(t));   /* v2.76：シャワー室の中 */   // 施設の中の様子（v2.09：自販機コーナーも）
     if (t.type === 'well') { $('popAction').hidden = false; $('popAction').disabled = false; $('popAction').textContent = T.lidOn; $('popAction').classList.remove('active'); }   // 湧き口：ふたをする
     $('popInfo').hidden = false;
@@ -10069,7 +10073,7 @@ function balSet(path, v) {
   o[last] = v;
 }
 // キノメノが「釣り合い調整」で決めた数字（2026-11-24）。標準として先に入れる
-const BAL_PRESET = {"ITEMS.iron.v": 15, "ITEMS.gold.v": 50, "ITEMS.dia.v": 100, "ITEMS.gravel.v": 5, "ITEMS.brick.v": 7, "ITEMS.ironbar.v": 200, "ITEMS.goldbar.v": 800, "ITEMS.tool.v": 700, "ITEMS.jewel.v": 2200, "ITEMS.diaClean.v": 800, "ITEMS.diaCut.v": 1200, "ITEMS.gem.v": 1800, "ITEMS.tile.v": 8, "ITEMS.glossTile.v": 16, "ITEMS.wire.v": 300, "ITEMS.goldleaf.v": 950, "ITEMS.decoIron.v": 3200, "ITEMS.decoGold.v": 7000, "COST.fdrill": 1200, "COST.adrill": 1500, "OFFICE_LV.cap.0": 8, "OFFICE_LV.cap.1": 14, "OFFICE_LV.cap.2": 22, "OFFICE_LV.cap.3": 32, "OFFICE_LV.cap.4": 44, "RESEARCH_TOOL.pipe.0": 200, "RESEARCH_TOOL.pipe.1": 1, "RESEARCH_BATCH.0": 10000, "RESEARCH_BATCH.1": 6, "SKILLS.speed.cost.2": 10000, "SKILLS.dragPlus.months.0": 1, "SKILLS.welfare.cost.0": 4000, "SKILLS.welfare.cost.1": 8000, "SKILLS.black.cost.0": 5000, "SKILLS.labRoom.cost.0": 1000, "SKILLS.labRoom.cost.1": 4000, "SKILLS.labRoom.cost.2": 8000, "RES_STAGE.m:bagger": 2, "RES_STAGE.sk:yardPlus": 3, "RES_STAGE.t:cross": 4, "RES_STAGE.t:pipe": 4, "RES_STAGE.sk:truck2": 4, "SK_STAGE.speed.0": 2, "SK_STAGE.labRoom.0": 2, "BELT_CAP.0": 5, "BELT_CAP.1": 10, "BELT_CAP.2": 20, "BELT_CAP.3": 40, "LV.truck.cap": 10, "OFFICE_LV.cost.0": 600, "OFFICE_LV.cost.1": 2000, "OFFICE_LV.cost.2": 14000, "OFFICE_LV.cost.3": 80000, "OFFICE_LV.cost.4": 492000, "RES_STAGE.sk:land": 4, "RES_STAGE.batch": 3, "RES_STAGE.sk:veteran": 3, "RES_STAGE.f:refinery": 5, "SK_STAGE.labRoom.1": 3, "SK_STAGE.labRoom.2": 4, "BAL.priceUpMul": 1.2, "BAL.priceCostG": 2, "BAL.hotP": 0.033, "BAL.beltSlowMin": 0.03};
+const BAL_PRESET = {"ITEMS.iron.v": 15, "ITEMS.gold.v": 50, "ITEMS.dia.v": 100, "ITEMS.gravel.v": 5, "ITEMS.brick.v": 7, "ITEMS.ironbar.v": 200, "ITEMS.goldbar.v": 800, "ITEMS.tool.v": 700, "ITEMS.jewel.v": 2200, "ITEMS.diaClean.v": 800, "ITEMS.diaCut.v": 1200, "ITEMS.gem.v": 1800, "ITEMS.tile.v": 8, "ITEMS.glossTile.v": 16, "ITEMS.wire.v": 300, "ITEMS.goldleaf.v": 950, "ITEMS.decoIron.v": 3200, "ITEMS.decoGold.v": 7000, "COST.fdrill": 1200, "COST.adrill": 1500, "OFFICE_LV.cap.0": 8, "OFFICE_LV.cap.1": 14, "OFFICE_LV.cap.2": 22, "OFFICE_LV.cap.3": 32, "OFFICE_LV.cap.4": 44, "RESEARCH_TOOL.pipe.0": 200, "RESEARCH_TOOL.pipe.1": 1, "RESEARCH_BATCH.0": 10000, "RESEARCH_BATCH.1": 6, "SKILLS.speed.cost.2": 10000, "SKILLS.dragPlus.months.0": 1, "SKILLS.welfare.cost.0": 4000, "SKILLS.welfare.cost.1": 8000, "SKILLS.black.cost.0": 5000, "SKILLS.labRoom.cost.0": 1000, "SKILLS.labRoom.cost.1": 4000, "SKILLS.labRoom.cost.2": 8000, "RES_STAGE.m:bagger": 2, "RES_STAGE.sk:yardPlus": 3, "RES_STAGE.t:cross": 4, "RES_STAGE.t:pipe": 4, "RES_STAGE.sk:truck2": 4, "SK_STAGE.speed.0": 2, "SK_STAGE.labRoom.0": 2, "LV.truck.cap": 10, "OFFICE_LV.cost.0": 600, "OFFICE_LV.cost.1": 2000, "OFFICE_LV.cost.2": 14000, "OFFICE_LV.cost.3": 80000, "OFFICE_LV.cost.4": 492000, "RES_STAGE.sk:land": 4, "RES_STAGE.batch": 3, "RES_STAGE.sk:veteran": 3, "RES_STAGE.f:refinery": 5, "SK_STAGE.labRoom.1": 3, "SK_STAGE.labRoom.2": 4, "BAL.priceUpMul": 1.2, "BAL.priceCostG": 2, "BAL.hotP": 0.033, "BAL.beltSlowMin": 0.03};
 for (const [p2, v] of Object.entries(BAL_PRESET)) balSet(p2, v);
 const BAL_DEF = new Map(balLeaves().map(p2 => [p2, balGet(p2)]));   // 標準の数字（変えた所を見分ける）
 for (const d of TUNE_DEF) if (BAL_DEF.has('TUNE.' + d.k)) BAL_DEF.set('TUNE.' + d.k, d.def);   // 「調整」は保存済みの値が先に入っているので、標準は表の値

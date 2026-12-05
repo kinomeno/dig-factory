@@ -1,5 +1,11 @@
 [
   {
+    "v": "2.87",
+    "d": "2026-12-05",
+    "ja": "コンベアを10段にした（速さ0.60〜1.30・乗る数5〜60。10億以上の段も3つ）。今までのコンベアは、乗る数が同じ段に読み替える。人が乗っていないドリルは、出る資源が半分になった（人が乗る意味）。ドリルの強化の値段が中盤から少しずつ高くなる。公園の窓から優先度を外した。放置からの復帰がすぐ終わる時は、バーが早く伸び切る。",
+    "en": "Conveyors now have 10 levels (speed 0.60 to 1.30, 5 to 60 items per tile, with three tiers above 1B). Existing conveyors keep the same capacity. Drills with no worker now yield half as much ore. Drill upgrades get gradually pricier from the mid game. The park window no longer shows a priority setting. The return-from-away bar finishes quickly when there is little to calculate."
+  },
+  {
     "v": "2.86",
     "d": "2026-12-05",
     "ja": "タイトルのセーブ1／セーブ2の選択を、メニューと同じ幅の切り替えにした。名前の下に、そのセーブの年月と会社レベル（無ければ「空き」）を出す。",
