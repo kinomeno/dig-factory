@@ -1,5 +1,11 @@
 [
   {
+    "v": "2.85",
+    "d": "2026-12-05",
+    "ja": "会社レベルが上がると紙吹雪が舞うようにした。監督詰所の効果を受けている機械に緑の●を出す。監督詰所の担当を「上の岩盤の下から次の岩盤まで」とはっきり出し、部署の人員はその区画にいる人を数える。フォークリフトは、ひとつの店でおろした残りを、並べられるほかの店（温泉・お店・博物館・ホームセンター）へ続けて運ぶ（トラックの積み方は元に戻した）。このブラウザでセーブスロットを解放済みの時も、ロケットの研究が出るようにした。",
+    "en": "Confetti falls when the company levels up. Machines boosted by a supervisor post show a green dot. The supervisor post now shows its section (from below one bedrock to the next) and counts everyone in that section as its staff. A forklift that unloads at one shop now carries the rest on to any other shop that can display them (hot spring, shop, museum, home center); truck loading is back to how it was. The rocket research now appears even when save slots were already unlocked in this browser."
+  },
+  {
     "v": "2.84",
     "d": "2026-12-05",
     "ja": "パイプを置いている間は左下に「パイプ撤去へ」、撤去中は「パイプ設置へ」のボタンを出し、すぐ切り替えられるようにした。化学プラントや施設は、油田・湧き口と角が触れていればパイプなしでもつながる。化学プラントの作り方と材料に、管の石油（20杯で石油の缶1つ分）を出す。ホームセンター・お店・温泉・博物館に並べられる品物は、トラックが積まずに店へ運ぶ。博物館の入館料は1組 1,000×展示の種類に。シャワー室の「使っている人」は中にいる人だけを数え、向かっている人は別に出す。作業員の窓は、プロフィール・状況・体力の表と、まん中にそろえたボタンに。「別の仕事へ」で離れた持ち場には、ほかの仕事に決まるまで戻らない。公園の噴水を地面に下ろし、水が噴水の先から出るように、断面図の木の葉が浮かないようにした。新しく足した物（バルブ・シャワー室・公園・ホッパー・監督詰所）の解放を会社レベル13・14に入れ、その先は2つ後ろにした（最大は会社レベル25）。",

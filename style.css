@@ -964,3 +964,7 @@ body.dash #pipeAllBtn { bottom: calc(var(--dash) + var(--edge) + 4px); }
 #pipeModeBtn[hidden] { display: none; }
 body.hideUI #pipeModeBtn, body.title #pipeModeBtn { display: none !important; }
 body.dash #pipeModeBtn { bottom: calc(var(--dash) + var(--edge) + 48px); }
+
+/* v2.85：会社レベルアップの紙吹雪 */
+#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 60; }
+#confetti[hidden] { display: none; }
