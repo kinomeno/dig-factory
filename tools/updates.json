@@ -1,5 +1,11 @@
 [
   {
+    "v": "2.72",
+    "d": "2026-12-05",
+    "ja": "木箱の絵を、四角に#の板で、まん中に中身の印（袋と同じ）が付く形にした（すき間のように見えていた所は埋めた）。",
+    "en": "The crate is now a square with # planks and a contents mark in the middle, like bags (no more gap-like hole)."
+  },
+  {
     "v": "2.71",
     "d": "2026-12-05",
     "ja": "保管庫にしまった物が「設置」へ飛んでいく時、くるくると回るようにした（向きと角度は毎回ちがう）。",

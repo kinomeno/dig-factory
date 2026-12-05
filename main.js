@@ -1,11 +1,11 @@
-// ほりほり工場 / Dig Factory Tycoon v2.71（作業フォルダ名：採掘ゲーム）
+// ほりほり工場 / Dig Factory Tycoon v2.72（作業フォルダ名：採掘ゲーム）
 // 画面をマス目に割り、地形・設備を描く。資源だけは別レイヤーで、マスに縛られず自由に動く。
 // 横は固定の列数、縦（深さ）は無制限。拡大縮小・上下移動できる。
 // 地上の事務所から作業員がドリル・機械へ歩いて行って操作する。
 (() => {
 'use strict';
 
-const VERSION = '2.71';
+const VERSION = '2.72';
 const NOTE_URL = 'https://note.com/kinomeno/n/n8ecbf906a59a';   // 紹介記事
 const X_URL = 'https://x.com/kinome_no';   // キノメノのX（決まったら入れる。空の間はXのボタンを出さない）
 // テスト用の管理メニュー：実機テストのため、当面は公開版でも出す（キノメノ指示 2026-11-23）。
@@ -7392,7 +7392,7 @@ function itemSprite(k, of) {
   }
   if (k === 'bag' && of) { g.fillStyle = ITEMS[of].c[0]; g.fillRect(6, 9, 4, 3); g.fillStyle = ITEMS[of].c[1]; g.fillRect(6, 12, 4, 1); }   // 中身の色
   if (k === 'bag') { g.fillStyle = line; g.fillRect(5, 5, 6, 1); }   // 袋のひも
-  if (k === 'crate') { g.fillStyle = line; g.fillRect(2, 2, 12, 1); g.fillRect(2, 13, 12, 1); g.fillRect(2, 2, 1, 12); g.fillRect(13, 2, 1, 12); g.fillRect(3, 6, 10, 1); g.fillRect(3, 9, 10, 1); if (of) { g.fillStyle = ITEMS[of].c[0]; g.fillRect(6, 4, 4, 2); } }   /* v2.70：四角い枠と板の継ぎ目 */   // 板の継ぎ目・中身の色（すき間から見える）
+  if (k === 'crate') { g.fillStyle = line; g.fillRect(2, 2, 12, 1); g.fillRect(2, 13, 12, 1); g.fillRect(2, 2, 1, 12); g.fillRect(13, 2, 1, 12); g.fillRect(3, 5, 10, 1); g.fillRect(3, 10, 10, 1); g.fillRect(5, 3, 1, 10); g.fillRect(10, 3, 1, 10); if (of) { g.fillStyle = ITEMS[of].c[0]; g.fillRect(6, 6, 4, 3); g.fillStyle = ITEMS[of].c[1]; g.fillRect(6, 9, 4, 1); } }   /* v2.72：□に#の板（すき間は無し）・まん中に中身の印（袋と同じ形） */   // 板の継ぎ目・中身の色（すき間から見える）
   SPR_CACHE.set(id, c2);
   return c2;
 }
