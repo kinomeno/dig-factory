@@ -1,11 +1,11 @@
-// ほりほり工場 / Dig Factory Tycoon v2.83（作業フォルダ名：採掘ゲーム）
+// ほりほり工場 / Dig Factory Tycoon v2.84（作業フォルダ名：採掘ゲーム）
 // 画面をマス目に割り、地形・設備を描く。資源だけは別レイヤーで、マスに縛られず自由に動く。
 // 横は固定の列数、縦（深さ）は無制限。拡大縮小・上下移動できる。
 // 地上の事務所から作業員がドリル・機械へ歩いて行って操作する。
 (() => {
 'use strict';
 
-const VERSION = '2.83';
+const VERSION = '2.84';
 const NOTE_URL = 'https://note.com/kinomeno/n/n8ecbf906a59a';   // 紹介記事
 const X_URL = 'https://x.com/kinome_no';   // キノメノのX（決まったら入れる。空の間はXのボタンを出さない）
 // テスト用の管理メニュー：実機テストのため、当面は公開版でも出す（キノメノ指示 2026-11-23）。
@@ -34,7 +34,7 @@ const BAL = {
   awayCost0: 300, awayCostG: 1.25,
   priceUpMul: 1.15, priceCostG: 1.6,
   ironP5: 0.17, ironP10: 0.33, goldP10: 0.035, goldP30: 0.08, diaP30: 0.045, diaP50: 0.11, oilP: 0.012, hotP: 0.03,   // v0.72：鉄・金・ダイヤを出やすく（×1.4）
-  offCostG: 3, offCapG: 1.18, capMax: 200, brandMul: 1.1, labAlone: 0.25, beltManned: 1.5, elevSpeed: 6, rareP: 0.006, museumFee: 60, truckAdd0: 8000, truckAddG: 2.5, truck2nd: 3000,
+  offCostG: 3, offCapG: 1.18, capMax: 200, brandMul: 1.1, labAlone: 0.25, beltManned: 1.5, elevSpeed: 6, rareP: 0.006, museumFee: 1000, truckAdd0: 8000, truckAddG: 2.5, truck2nd: 3000,
   resGrow: 1.04, conneP: 0.1, lampMul: 1.15, awayExact: 120, awayStep: 0.05, awayRatio: 0.02, awayMax: 300, itemHp: 2, emitExp: 0.81, multi10: 10, multi100: 100, breakBurst: 10, resMonthMul: 1.5, wageLateG: 1.25, wageLateFrom: 6, itemMax: 110, zoneHard: 0.35, restMin: 8, clayP: 0.14, copperP: 0.1, coalP: 0.09, quartzP: 0.05, silverP: 0.06,
   bossFatPer: 0.13, bossFatRate: 0.0001, beltSlowPow: 3, beltSlowMin: 0.02, truckWait: 180, gift: 1000, co0Cost: 300, awayCushion: 5000,
 };
@@ -341,7 +341,7 @@ const TXT = {
       washer: 'クリーニング機', cutter: 'カット機', polisher: '研磨機' },
     glyph: { kiln: '窯', crusher: '砕', smelter: '炉', factory: '製', bagger: '袋', washer: '洗', cutter: '切', polisher: '磨' },
     postShort: '監督が働く部屋。その階の機械を速く／売値を高く', showerShort: '疲れた作業員がその場で休む（お湯を使う）',
-    bagRule: '同じ物5個 → 1袋（売値1.2倍・何種類でも同時に）', boxRule: '中身が同じ袋5つ → 木箱1つ（売値1.15倍・何種類でも同時に）', hopRule: '何でも2000個までためる。決めた間隔で、決めた数ずつ前に出す（作業員は要らない）', hopT: '出す間隔', hopN: '出す数', hopIn: '中身', hopEject: '中身を全部出す', valveRule: 'パイプのとなりに置くと、空のドラム缶にお湯か石油を詰める（20杯で1缶・作業員は要らない）。お湯や石油は、同じパイプの施設と平等に分ける', valveRun: '稼働', valveOn: '稼働', valveOff: '停止', valveTank: (n, m, k) => `${k === 'oil' ? '石油' : 'お湯'} ${n}/${m}`, valveNoPipe: 'となりにパイプがありません', valveStop: '停止中', supL: '人事', postRule: '監督だけが働く詰所（横2マス・岩盤と岩盤の間に1つ）。監督のレベルに応じて、その階の機械とコンベアを速く（最大1.2倍）か、機械から出る物の売値を高く（最大1.05倍）する。中の自販機に、近くの作業員も寄る', postSpd: '速さ', postPrice: '売値', postModeL: '重視', postState: (md, x, n) => n ? `${md === 'price' ? '売値' : '速さ'} ×${x}（監督 ${n}人）` : '監督がいません（効果なし）', postStaffL: '部署人員', postStaff: n => `機械についている人 ${n}人`,  supUp: '監督に抜擢', supDown: '監督をやめる', supFireB: '解雇', supFireQ: 'この作業員を解雇しますか？（戻せません）', supName: '監督', supFull: n => `監督は今 ${n}人までです（掘った岩盤1つにつき2人）`, supNone: '岩盤を掘ると、監督を置けるようになります', supDone: '監督に抜擢しました', supOff: '監督をやめて、作業員に戻しました', supFired: '解雇しました', supOpen: '監督リスト', supListT: (n, m) => `監督 ${n}/${m}人`, supEmpty: 'まだ監督はいません。作業員をタップして「監督に抜擢」で選べます。監督は、給料が払えない月にも先にはやめません', supSee: '見る', supDemote: '降格', supClose: '閉じる', showerRule: 'パイプのとなりに置くか、お湯の缶をコンベアで入れる（10個まで）。疲れた作業員が事務所まで戻らず、ここで休む（3人まで・1人お湯7杯・缶1つで約3人分）。空いた缶は前から出す', showerTank: (n, d, w) => `お湯 ${n}/20　お湯の缶 ${d}　使っている人 ${w}/3`, showerNone: 'お湯がありません（となりのパイプか、お湯の缶）', showerLine: ['さっぱり', 'ふう、生き返った', 'いいお湯でした'], hopSec: n => `${n}秒`, hopPcs: n => `${n}個`, hopHold: (n, m) => `${n}/${m}個`,
+    bagRule: '同じ物5個 → 1袋（売値1.2倍・何種類でも同時に）', boxRule: '中身が同じ袋5つ → 木箱1つ（売値1.15倍・何種類でも同時に）', hopRule: '何でも2000個までためる。決めた間隔で、決めた数ずつ前に出す（作業員は要らない）', hopT: '出す間隔', hopN: '出す数', hopIn: '中身', hopEject: '中身を全部出す', valveRule: '周りの角にパイプの端をつなぐと、空のドラム缶にお湯か石油を詰める（20杯で1缶・作業員は要らない）。お湯や石油は、同じパイプの施設と平等に分ける', valveRun: '稼働', valveOn: '稼働', valveOff: '停止', valveTank: (n, m, k) => `${k === 'oil' ? '石油' : 'お湯'} ${n}/${m}`, valveNoPipe: 'となりにパイプがありません', valveStop: '停止中', supL: '人事', postRule: '監督だけが働く詰所（横2マス・岩盤と岩盤の間に1つ）。監督のレベルに応じて、その階の機械とコンベアを速く（最大1.2倍）か、機械から出る物の売値を高く（最大1.05倍）する。中の自販機に、近くの作業員も寄る', postSpd: '速さ', postPrice: '売値', postModeL: '重視', postState: (md, x, n) => n ? `${md === 'price' ? '売値' : '速さ'} ×${x}（監督 ${n}人）` : '監督がいません（効果なし）', postStaffL: '部署人員', postStaff: n => `機械についている人 ${n}人`,  supUp: '監督に抜擢', supDown: '監督をやめる', supFireB: '解雇', supFireQ: 'この作業員を解雇しますか？（戻せません）', supName: '監督', supFull: n => `監督は今 ${n}人までです（掘った岩盤1つにつき2人）`, supNone: '岩盤を掘ると、監督を置けるようになります', supDone: '監督に抜擢しました', supOff: '監督をやめて、作業員に戻しました', supFired: '解雇しました', supOpen: '監督リスト', supListT: (n, m) => `監督 ${n}/${m}人`, supEmpty: 'まだ監督はいません。作業員をタップして「監督に抜擢」で選べます。監督は、給料が払えない月にも先にはやめません', supSee: '見る', supDemote: '降格', supClose: '閉じる', showerRule: '周りの角にお湯のパイプの端をつなぐか、お湯の缶をコンベアで入れる（10個まで）。疲れた作業員が事務所まで戻らず、ここで休む（3人まで・1人お湯7杯・缶1つで約3人分）。空いた缶は前から出す', showerTank: (n, d, w, g) => `お湯 ${n}/20　お湯の缶 ${d}　使っている人 ${w}/3${g ? `（向かっている人 ${g}）` : ''}`, showerNone: 'お湯がありません（周りの角にお湯のパイプか、お湯の缶）', showerLine: ['さっぱり', 'ふう、生き返った', 'いいお湯でした'], hopSec: n => `${n}秒`, hopPcs: n => `${n}個`, hopHold: (n, m) => `${n}/${m}個`,
     office: '事務所', workers: '作業員', hire: '雇う', stamina: '体力', tech: '技術',
     wage: '給料', perMonth: '/月', fee: '契約金', payroll: '人件費（毎月）', 
     nobody: 'まだいません',
@@ -401,7 +401,7 @@ const TXT = {
     fac: { park: '噴水のある公園', spa: '温泉', power: '発電所', refinery: '製油所', vend: '自販機コーナー', hc: 'ホームセンター', shop: 'お店' }, facRes: 'この施設を地上に建てられるようになります。', resFac: '地上の施設',
     facDesc: { park: 'お湯をほんの少し使う、噴水のある公園。お湯が来ている間は噴水が上がり、近所の人が遊びに来ます（お金は入りません。作業員は要りません）', shop: '土・石・砂利を、庭やお花の好きな人に売る小さなお店。フォークリフトが運んで並べます（種類ごとに10個まで）。お客さんは1人ずつ、ゆっくり選んで、出荷より少し高く（1.05倍）買っていきます。', hc: '園芸・DIY用品から日用品まで、掘りたてほやほやの商品です。出荷するより高く売れます。', vend: '作業員の休憩が少し速くなります（1台ごとに+10%・3台まで）。休み明けの人が1本買います（100）。', spa: '湧いた温泉を利用した施設。観光客に人気です。売店に お湯の缶・湯の花・入浴剤を並べると（フォークリフトが運びます・種類ごとに10個まで）、3人に1人が帰りに1個買っていきます。', power: 'お湯（地熱）か石油で発電して、その場で売電。', refinery: '石油2つから燃料1つ。燃料はヤードからトラックで売ります。' },
     facNoOp: '作業員なし（とても遅い）', facBuilt: n => `${n}を建設`, guests: n => `お客さん ${n}組`, spaShop: '売店', tankOil: '石油', tankHot: 'お湯',
-    pipe: 'パイプライン', pipeDesc: '湧き口から地上の施設まで、マスの辺の上に管を引きます（置く前に「横／縦」を選ぶ）。掘ってあるマスの辺なら、コンベアや機械と重ねて置けます。管の端（□）が同じ角で重なるとつながります。湧き口・施設・シャワー室・化学プラント（石油）は、その周りの角に管の端が重なるとつながります。1本の管には、お湯か石油の片方だけ流せます。', pipex: 'パイプの交差', pipexDesc: '縦2本・横2本分の大きな立体交差（マスの角に置く）。縦の管どうし、横の管どうしだけがつながり、縦と横は混ざりません（お湯と石油の管を横切らせる時に）。', pipeMix: 'お湯と石油が混ざるので、つなげません', pipeDug: 'パイプは、掘ってあるマスの辺にだけ置けます', pipeFlow: '流れています', pipeIdle: '流れていません', pipeRm: 'パイプ撤去', pipeAll: 'パイプを全部撤去', pipeAllAsk: (n, b) => `パイプを全部撤去しますか？（${n}本・払い戻し ${fmt(b)}）`, pipeAllDone: (n, b) => `パイプを全部撤去しました（${n}本・+${fmt(b)}）`, pipeRmRule: 'パイプだけを外す（線を押すと1本・マスの真ん中で4辺）', pipeAxH: '横', pipeAxV: '縦', layerPipe: 'パイプレイヤー', layerMach: '機械レイヤー', pipeMig: (n, b) => `パイプを新しい形（マスの辺の上）に置き換えました${n ? `。どこにもつながっていなかった${n}本は払い戻し（${fmt(b)}）` : ''}`, facLiqNone: 'パイプがつながっていません（湧き口から施設の真下までつなぐ）',
+    pipe: 'パイプライン', pipeDesc: '湧き口から地上の施設まで、マスの辺の上に管を引きます（置く前に「横／縦」を選ぶ）。掘ってあるマスの辺なら、コンベアや機械と重ねて置けます。管の端（□）が同じ角で重なるとつながります。湧き口・施設・シャワー室・化学プラント（石油）は、その周りの角に管の端が重なるとつながります。1本の管には、お湯か石油の片方だけ流せます。', pipex: 'パイプの交差', pipexDesc: '縦2本・横2本分の大きな立体交差（マスの角に置く）。縦の管どうし、横の管どうしだけがつながり、縦と横は混ざりません（お湯と石油の管を横切らせる時に）。', pipeMix: 'お湯と石油が混ざるので、つなげません', pipeDug: 'パイプは、掘ってあるマスの辺にだけ置けます', pipeFlow: '流れています', pipeIdle: '流れていません', pipeRm: 'パイプ撤去', pipeAll: 'パイプを全部撤去', pipeToRm: 'パイプ撤去へ', pipeToPut: 'パイプ設置へ', oilInRule: '周りの角に石油のパイプ（または油田）をつなぐと、石油20杯で「石油の缶」1つ分として中で使う', oilPipeHave: n => `管の石油 ${n}/20`, pipeAllAsk: (n, b) => `パイプを全部撤去しますか？（${n}本・払い戻し ${fmt(b)}）`, pipeAllDone: (n, b) => `パイプを全部撤去しました（${n}本・+${fmt(b)}）`, pipeRmRule: 'パイプだけを外す（線を押すと1本・マスの真ん中で4辺）', pipeAxH: '横', pipeAxV: '縦', layerPipe: 'パイプレイヤー', layerMach: '機械レイヤー', pipeMig: (n, b) => `パイプを新しい形（マスの辺の上）に置き換えました${n ? `。どこにもつながっていなかった${n}本は払い戻し（${fmt(b)}）` : ''}`, facLiqNone: 'パイプがつながっていません（湧き口から施設の真下までつなぐ）',
     wellName: { oil: '油井', hot: '温泉の湧き口' }, wellDesc: { oil: '石油が湧き続けます（1秒に0.5）。', hot: 'お湯が湧き続けます（1秒に1）。' },
     wellOn: '施設につながっています', wellOff: 'まだ施設につながっていません（湧き口の角から、施設の下の角まで管を引く）', spaOily: '石油が混ざったパイプなので、お湯を入れません（お湯だけの管でつなぎ直す）',
     found: { oil: '石油が出た！パイプラインで地上につなごう', hot: '温泉が湧いた！パイプラインで地上につなごう' }, 
@@ -483,7 +483,7 @@ const TXT = {
       washer: 'あらいき', cutter: 'カットき', polisher: 'みがきき' },
     glyph: { kiln: 'か', crusher: 'く', smelter: 'ろ', factory: 'せ', bagger: 'ふ', washer: 'あ', cutter: 'き', polisher: 'み' },
     postShort: 'かんとくが はたらく へや。その かいの きかいを はやく／うりねを たかく', showerShort: 'つかれた さぎょういんが その ばで やすむ（おゆを つかう）',
-    bagRule: 'おなじ もの 5こ → 1ふくろ（うりね 1.2ばい・なんしゅるいでも いっしょに）', boxRule: 'なかみが おなじ ふくろ 5つ → きばこ 1つ（うりね 1.15ばい・なんしゅるいでも いっしょに）', hopRule: 'なんでも 2000こまで ためる。きめた あいだで、きめた かずずつ まえに だす（さぎょういんは いらない）', hopT: 'だす あいだ', hopN: 'だす かず', hopIn: 'なかみ', hopEject: 'なかみを ぜんぶ だす', valveRule: 'パイプの となりに おくと、からの ドラムかんに おゆか せきゆを つめる（20ぱいで 1かん・さぎょういんは いらない）。おゆや せきゆは、おなじ パイプの しせつと はんぶんこ', valveRun: 'うごかす', valveOn: 'うごかす', valveOff: 'とめる', valveTank: (n, m, k) => `${k === 'oil' ? 'せきゆ' : 'おゆ'} ${n}/${m}`, valveNoPipe: 'となりに パイプが ありません', valveStop: 'とまっている', supL: 'じんじ', postRule: 'かんとくだけが はたらく つめしょ（よこ 2マス・がんばんと がんばんの あいだに 1つ）。かんとくの レベルで、その かいの きかいと コンベアを はやく（さいだい 1.2ばい）するか、きかいから でる ものの うりねを たかく（さいだい 1.05ばい）する。なかの じはんきに、ちかくの さぎょういんも よる', postSpd: 'はやさ', postPrice: 'うりね', postModeL: 'じゅうし', postState: (md, x, n) => n ? `${md === 'price' ? 'うりね' : 'はやさ'} ×${x}（かんとく ${n}にん）` : 'かんとくが いません（こうか なし）', postStaffL: 'ぶしょの ひと', postStaff: n => `きかいに ついている ひと ${n}にん`,  supUp: 'かんとくに ばってき', supDown: 'かんとくを やめる', supFireB: 'かいこ', supFireQ: 'この さぎょういんを かいこ しますか？（もどせません）', supName: 'かんとく', supFull: n => `かんとくは いま ${n}にんまで です（ほった がんばん 1つに 2にん）`, supNone: 'がんばんを ほると、かんとくを おけるように なります', supDone: 'かんとくに ばってき しました', supOff: 'かんとくを やめて、さぎょういんに もどしました', supFired: 'かいこ しました', supOpen: 'かんとく リスト', supListT: (n, m) => `かんとく ${n}/${m}にん`, supEmpty: 'まだ かんとくは いません。さぎょういんを タップして「かんとくに ばってき」で えらべます', supSee: 'みる', supDemote: 'こうかく', supClose: 'とじる', showerRule: 'パイプの となりに おくか、おゆの かんを コンベアで いれる（10こまで）。つかれた さぎょういんが じむしょまで もどらず、ここで やすむ（3にんまで・1にん おゆ 7はい・かん 1つで やく 3にんぶん）。からの かんは まえから でる', showerTank: (n, d, w) => `おゆ ${n}/20　おゆの かん ${d}　つかっている ひと ${w}/3`, showerNone: 'おゆが ありません（となりの パイプか、おゆの かん）', showerLine: ['さっぱり', 'ふう', 'いい おゆ でした'], hopSec: n => `${n}びょう`, hopPcs: n => `${n}こ`, hopHold: (n, m) => `${n}/${m}こ`,
+    bagRule: 'おなじ もの 5こ → 1ふくろ（うりね 1.2ばい・なんしゅるいでも いっしょに）', boxRule: 'なかみが おなじ ふくろ 5つ → きばこ 1つ（うりね 1.15ばい・なんしゅるいでも いっしょに）', hopRule: 'なんでも 2000こまで ためる。きめた あいだで、きめた かずずつ まえに だす（さぎょういんは いらない）', hopT: 'だす あいだ', hopN: 'だす かず', hopIn: 'なかみ', hopEject: 'なかみを ぜんぶ だす', valveRule: 'まわりの かどに パイプの はしを つなぐと、からの ドラムかんに おゆか せきゆを つめる（20ぱいで 1かん・さぎょういんは いらない）。おゆや せきゆは、おなじ パイプの しせつと はんぶんこ', valveRun: 'うごかす', valveOn: 'うごかす', valveOff: 'とめる', valveTank: (n, m, k) => `${k === 'oil' ? 'せきゆ' : 'おゆ'} ${n}/${m}`, valveNoPipe: 'となりに パイプが ありません', valveStop: 'とまっている', supL: 'じんじ', postRule: 'かんとくだけが はたらく つめしょ（よこ 2マス・がんばんと がんばんの あいだに 1つ）。かんとくの レベルで、その かいの きかいと コンベアを はやく（さいだい 1.2ばい）するか、きかいから でる ものの うりねを たかく（さいだい 1.05ばい）する。なかの じはんきに、ちかくの さぎょういんも よる', postSpd: 'はやさ', postPrice: 'うりね', postModeL: 'じゅうし', postState: (md, x, n) => n ? `${md === 'price' ? 'うりね' : 'はやさ'} ×${x}（かんとく ${n}にん）` : 'かんとくが いません（こうか なし）', postStaffL: 'ぶしょの ひと', postStaff: n => `きかいに ついている ひと ${n}にん`,  supUp: 'かんとくに ばってき', supDown: 'かんとくを やめる', supFireB: 'かいこ', supFireQ: 'この さぎょういんを かいこ しますか？（もどせません）', supName: 'かんとく', supFull: n => `かんとくは いま ${n}にんまで です（ほった がんばん 1つに 2にん）`, supNone: 'がんばんを ほると、かんとくを おけるように なります', supDone: 'かんとくに ばってき しました', supOff: 'かんとくを やめて、さぎょういんに もどしました', supFired: 'かいこ しました', supOpen: 'かんとく リスト', supListT: (n, m) => `かんとく ${n}/${m}にん`, supEmpty: 'まだ かんとくは いません。さぎょういんを タップして「かんとくに ばってき」で えらべます', supSee: 'みる', supDemote: 'こうかく', supClose: 'とじる', showerRule: 'まわりの かどに おゆの パイプの はしを つなぐか、おゆの かんを コンベアで いれる（10こまで）。つかれた さぎょういんが じむしょまで もどらず、ここで やすむ（3にんまで・1にん おゆ 7はい・かん 1つで やく 3にんぶん）。からの かんは まえから でる', showerTank: (n, d, w, g) => `おゆ ${n}/20　おゆの かん ${d}　つかっている ひと ${w}/3${g ? `（むかっている ひと ${g}）` : ''}`, showerNone: 'おゆが ありません（まわりの かどに おゆの パイプか、おゆの かん）', showerLine: ['さっぱり', 'ふう', 'いい おゆ でした'], hopSec: n => `${n}びょう`, hopPcs: n => `${n}こ`, hopHold: (n, m) => `${n}/${m}こ`,
     office: 'じむしょ', workers: 'さぎょういん', hire: 'やとう', stamina: 'たいりょく', tech: 'うでまえ',
     wage: 'きゅうりょう', perMonth: '/つき', fee: 'やとう おかね', payroll: 'きゅうりょう（まいつき）', 
     nobody: 'まだ いません',
@@ -541,7 +541,7 @@ const TXT = {
     fac: { park: 'ふんすいの ある こうえん', spa: 'おんせん', power: 'はつでんしょ', refinery: 'せいゆじょ', vend: 'じはんき', hc: 'ホームセンター', shop: 'おみせ' }, facRes: 'この しせつを ちじょうに たてられるように なります。', resFac: 'ちじょうの しせつ',
     facDesc: { park: 'おゆを ほんの すこし つかう、ふんすいの ある こうえん。おゆが きている あいだは ふんすいが あがり、きんじょの ひとが あそびに きます（おかねは はいりません。さぎょういんは いりません）', shop: 'つち・いし・じゃりを うる ちいさな おみせ。フォークリフトが はこんで ならべます（しゅるいごとに 10こまで）。おきゃくさんは ひとりずつ、ゆっくり えらんで、しゅっかより すこし たかく かって いきます。', hc: 'フォークリフトが せいひんを みせの まえまで はこび、たなに ならべます（しゅるいごとに 10こまで）。おきゃくさんが 1.5ばいで かって いきます。', vend: 'さぎょういんの きゅうけいが すこし はやく なります。やすみあけの ひとが 1ぽん かいます（100）。', spa: 'おゆを つかって、おきゃくさんが くるまで きます。かえる ときに りょうきん。ばいてんに おゆの かん・ゆのはな・にゅうよくざいを ならべると、3にんに 1にんが かって かえります。', power: 'おゆ か せきゆで はつでんして、うります。', refinery: 'せきゆ 2つから ねんりょう 1つ。トラックで うります。' },
     facNoOp: 'さぎょういん なし（とても おそい）', facBuilt: n => `${n}を たてた`, guests: n => `おきゃくさん ${n}くみ`, spaShop: 'ばいてん', tankOil: 'せきゆ', tankHot: 'おゆ',
-    pipe: 'パイプ', pipeDesc: 'わきぐちから ちじょうの しせつまで、ますの へりに くだを ひきます（おく まえに「よこ／たて」を えらぶ）。ほってある ますの へりなら、コンベアや きかいと かさねて おけます。くだの はし（□）が おなじ かどで かさなると つながります。わきぐちや しせつ・シャワーしつ・かがく プラント（せきゆ）は、まわりの かどに くだの はしが かさなると つながります。1ぽんの くだには、おゆか せきゆの どちらかだけ。', pipex: 'パイプの こうさ', pipexDesc: 'たて 2ほん・よこ 2ほんぶんの おおきな りったい こうさ（ますの かどに おく）。たては たてと、よこは よことだけ つながり、まざりません。', pipeMix: 'おゆと せきゆが まざるので、つなげません', pipeDug: 'パイプは ほってある ますの へりにだけ おけます', pipeFlow: 'ながれています', pipeIdle: 'ながれていません', pipeRm: 'パイプ とりのぞき', pipeAll: 'パイプを ぜんぶ とる', pipeAllAsk: (n, b) => `パイプを ぜんぶ とりのぞきますか？（${n}ほん・はらいもどし ${fmt(b)}）`, pipeAllDone: (n, b) => `パイプを ぜんぶ とりのぞきました（${n}ほん・+${fmt(b)}）`, pipeRmRule: 'パイプだけを はずす（せんを おすと 1ぽん・ますの まんなかで 4へん）', pipeAxH: 'よこ', pipeAxV: 'たて', layerPipe: 'パイプ レイヤー', layerMach: 'きかい レイヤー', pipeMig: (n, b) => `パイプを あたらしい かたち（ますの へり）に おきかえました${n ? `。どこにも つながっていなかった ${n}ほんは はらいもどし（${fmt(b)}）` : ''}`, facLiqNone: 'パイプが つながっていません（わきぐちから しせつの まっしたまで）',
+    pipe: 'パイプ', pipeDesc: 'わきぐちから ちじょうの しせつまで、ますの へりに くだを ひきます（おく まえに「よこ／たて」を えらぶ）。ほってある ますの へりなら、コンベアや きかいと かさねて おけます。くだの はし（□）が おなじ かどで かさなると つながります。わきぐちや しせつ・シャワーしつ・かがく プラント（せきゆ）は、まわりの かどに くだの はしが かさなると つながります。1ぽんの くだには、おゆか せきゆの どちらかだけ。', pipex: 'パイプの こうさ', pipexDesc: 'たて 2ほん・よこ 2ほんぶんの おおきな りったい こうさ（ますの かどに おく）。たては たてと、よこは よことだけ つながり、まざりません。', pipeMix: 'おゆと せきゆが まざるので、つなげません', pipeDug: 'パイプは ほってある ますの へりにだけ おけます', pipeFlow: 'ながれています', pipeIdle: 'ながれていません', pipeRm: 'パイプ とりのぞき', pipeAll: 'パイプを ぜんぶ とる', pipeToRm: 'とりのぞきへ', pipeToPut: 'おくほうへ', oilInRule: 'まわりの かどに せきゆの パイプ（または ゆでん）を つなぐと、せきゆ 20ぱいで「せきゆの かん」1つぶんとして なかで つかう', oilPipeHave: n => `くだの せきゆ ${n}/20`, pipeAllAsk: (n, b) => `パイプを ぜんぶ とりのぞきますか？（${n}ほん・はらいもどし ${fmt(b)}）`, pipeAllDone: (n, b) => `パイプを ぜんぶ とりのぞきました（${n}ほん・+${fmt(b)}）`, pipeRmRule: 'パイプだけを はずす（せんを おすと 1ぽん・ますの まんなかで 4へん）', pipeAxH: 'よこ', pipeAxV: 'たて', layerPipe: 'パイプ レイヤー', layerMach: 'きかい レイヤー', pipeMig: (n, b) => `パイプを あたらしい かたち（ますの へり）に おきかえました${n ? `。どこにも つながっていなかった ${n}ほんは はらいもどし（${fmt(b)}）` : ''}`, facLiqNone: 'パイプが つながっていません（わきぐちから しせつの まっしたまで）',
     wellName: { oil: 'ゆせい', hot: 'おんせんの わきぐち' }, wellDesc: { oil: 'せきゆが わきつづけます。', hot: 'おゆが わきつづけます。' },
     wellOn: 'しせつに つながっています', wellOff: 'まだ しせつに つながっていません（わきぐちの かどから、しせつの したの かどまで）', spaOily: 'せきゆが まざった パイプなので、おゆを いれません',
     found: { oil: 'せきゆが でた！パイプで ちじょうに つなごう', hot: 'おんせんが わいた！パイプで ちじょうに つなごう' }, 
@@ -616,7 +616,7 @@ const TXT = {
       washer: 'Washer', cutter: 'Cutter', polisher: 'Polisher' },
     glyph: { kiln: 'K', crusher: 'C', smelter: 'S', factory: 'W', bagger: 'B', washer: 'Wa', cutter: 'Cu', polisher: 'P' },
     postShort: 'Supervisors work here. Speeds up machines on that floor, or raises prices', showerShort: 'Tired workers rest right here (uses hot water)',
-    bagRule: '5 of the same → 1 bag (value ×1.2, any number of kinds)', boxRule: '5 bags with the same contents → 1 crate (value ×1.15, any number of kinds)', hopRule: 'Stores up to 2000 of anything. Releases the chosen number at the chosen interval (no worker needed)', hopT: 'Interval', hopN: 'Release', hopIn: 'Inside', hopEject: 'Release all', valveRule: 'Place next to a pipe to fill empty drums with hot water or oil (20 units per drum, no worker needed). Liquid is shared equally with the facilities on the same pipe', valveRun: 'Running', valveOn: 'On', valveOff: 'Off', valveTank: (n, m, k) => `${k === 'oil' ? 'Oil' : 'Hot water'} ${n}/${m}`, valveNoPipe: 'No pipe next to it', valveStop: 'Stopped', supL: 'Staff', postRule: 'A post only supervisors work at (2 cells wide, one between each pair of bedrock layers). Depending on their level, it speeds up machines and conveyors on that floor (up to 1.2x) or raises the price of what the machines there make (up to 1.05x). Nearby workers also use its vending machine', postSpd: 'Speed', postPrice: 'Price', postModeL: 'Focus', postState: (md, x, n) => n ? `${md === 'price' ? 'Price' : 'Speed'} x${x} (${n} supervisor${n > 1 ? 's' : ''})` : 'No supervisor (no effect)', postStaffL: 'Floor staff', postStaff: n => `${n} on machines`,  supUp: 'Promote to supervisor', supDown: 'Step down', supFireB: 'Fire', supFireQ: 'Fire this worker? (This cannot be undone)', supName: 'Supervisor', supFull: n => `You can have up to ${n} supervisors now (2 per bedrock dug)`, supNone: 'Dig through bedrock to appoint supervisors', supDone: 'Promoted to supervisor', supOff: 'Back to a regular worker', supFired: 'Fired', supOpen: 'Supervisors', supListT: (n, m) => `Supervisors ${n}/${m}`, supEmpty: 'No supervisors yet. Tap a worker and choose "Promote to supervisor". Supervisors are not the first to quit when wages cannot be paid', supSee: 'View', supDemote: 'Demote', supClose: 'Close', showerRule: 'Place next to a pipe, or feed hot water drums in by conveyor (up to 10). Tired workers rest here instead of walking back to the office (3 at a time, 7 units of hot water each, about 3 people per drum). Empty drums come out the front', showerTank: (n, d, w) => `Hot water ${n}/20  Drums ${d}  In use ${w}/3`, showerNone: 'No hot water (a pipe next to it, or hot water drums)', showerLine: ['Refreshing!', 'Ahh, much better', 'Nice and hot'], hopSec: n => `${n}s`, hopPcs: n => `×${n}`, hopHold: (n, m) => `${n}/${m}`,
+    bagRule: '5 of the same → 1 bag (value ×1.2, any number of kinds)', boxRule: '5 bags with the same contents → 1 crate (value ×1.15, any number of kinds)', hopRule: 'Stores up to 2000 of anything. Releases the chosen number at the chosen interval (no worker needed)', hopT: 'Interval', hopN: 'Release', hopIn: 'Inside', hopEject: 'Release all', valveRule: 'Connect a pipe end to one of its corners to fill empty drums with hot water or oil (20 units per drum, no worker needed). Liquid is shared equally with the facilities on the same pipe', valveRun: 'Running', valveOn: 'On', valveOff: 'Off', valveTank: (n, m, k) => `${k === 'oil' ? 'Oil' : 'Hot water'} ${n}/${m}`, valveNoPipe: 'No pipe next to it', valveStop: 'Stopped', supL: 'Staff', postRule: 'A post only supervisors work at (2 cells wide, one between each pair of bedrock layers). Depending on their level, it speeds up machines and conveyors on that floor (up to 1.2x) or raises the price of what the machines there make (up to 1.05x). Nearby workers also use its vending machine', postSpd: 'Speed', postPrice: 'Price', postModeL: 'Focus', postState: (md, x, n) => n ? `${md === 'price' ? 'Price' : 'Speed'} x${x} (${n} supervisor${n > 1 ? 's' : ''})` : 'No supervisor (no effect)', postStaffL: 'Floor staff', postStaff: n => `${n} on machines`,  supUp: 'Promote to supervisor', supDown: 'Step down', supFireB: 'Fire', supFireQ: 'Fire this worker? (This cannot be undone)', supName: 'Supervisor', supFull: n => `You can have up to ${n} supervisors now (2 per bedrock dug)`, supNone: 'Dig through bedrock to appoint supervisors', supDone: 'Promoted to supervisor', supOff: 'Back to a regular worker', supFired: 'Fired', supOpen: 'Supervisors', supListT: (n, m) => `Supervisors ${n}/${m}`, supEmpty: 'No supervisors yet. Tap a worker and choose "Promote to supervisor". Supervisors are not the first to quit when wages cannot be paid', supSee: 'View', supDemote: 'Demote', supClose: 'Close', showerRule: 'Connect a hot water pipe end to one of its corners, or feed hot water drums in by conveyor (up to 10). Tired workers rest here instead of walking back to the office (3 at a time, 7 units of hot water each, about 3 people per drum). Empty drums come out the front', showerTank: (n, d, w, g) => `Hot water ${n}/20  Drums ${d}  In use ${w}/3${g ? ` (${g} on the way)` : ''}`, showerNone: 'No hot water (a hot water pipe at a corner, or hot water drums)', showerLine: ['Refreshing!', 'Ahh, much better', 'Nice and hot'], hopSec: n => `${n}s`, hopPcs: n => `×${n}`, hopHold: (n, m) => `${n}/${m}`,
     office: 'Office', workers: 'Workers', hire: 'Hire', stamina: 'Stamina', tech: 'Skill',
     wage: 'Wage', perMonth: '/mo', fee: 'Signing fee', payroll: 'Payroll (monthly)', 
     nobody: 'Nobody yet',
@@ -674,7 +674,7 @@ const TXT = {
     fac: { park: 'Fountain park', spa: 'Hot spring', power: 'Power plant', refinery: 'Refinery', vend: 'Vending corner', hc: 'Home center', shop: 'Shop' }, facRes: 'Lets you build this facility on the surface.', resFac: 'Surface facilities',
     facDesc: { park: 'A park with a fountain that uses a tiny bit of hot water. While water flows the fountain runs and neighbours come to play (no income, no workers needed).', shop: 'A little shop that sells soil, stone and gravel to gardeners. Forklifts bring them in and shelve them (up to 10 of each). One customer at a time takes their time and pays a bit more than shipping (1.05x).', hc: 'Forklifts bring products (fresh from the mine and from the yard) to the store and shelve them (bags stay bags; up to 10 of each; extras go to the yard). Customers drive in and pay 1.5x the shipping price.', vend: 'Workers rest a little faster (+10% each, up to 3). A worker buys a drink after each break (100).', spa: 'Uses hot water. Guests come by car and pay when they leave. Stock the shop with hot water drums, hot spring flakes or bath salts (the forklift brings them, up to 10 each) and 1 in 3 guests buys one on the way out.', power: 'Burns hot water (geothermal) or oil and sells the power on the spot.', refinery: '2 oil make 1 fuel. Fuel goes to the yard and sells by truck.' },
     facNoOp: 'No worker (very slow)', facBuilt: n => `Built ${n}`, guests: n => `${n} guests`, spaShop: 'Shop', tankOil: 'Oil', tankHot: 'Hot water',
-    pipe: 'Pipeline', pipeDesc: 'Lays pipe along cell edges from a source to a surface facility (choose Horizontal or Vertical first). Any edge of a dug cell works, even next to conveyors and machines. Pipes join where their ends (□) meet at the same corner. Sources, facilities, shower rooms and chemical plants (oil) connect when a pipe end meets one of their corners. One network carries only hot water or only oil.', pipex: 'Pipe crossing', pipexDesc: 'A large overpass, two lengths each way (placed on a cell corner). Vertical joins only vertical and horizontal only horizontal, so they never mix.', pipeMix: 'Hot water and oil would mix, so they cannot be joined', pipeDug: 'Pipes can only go on edges of dug cells', pipeFlow: 'Flowing', pipeIdle: 'Not flowing', pipeRm: 'Remove pipes', pipeAll: 'Remove all pipes', pipeAllAsk: (n, b) => `Remove all pipes? (${n} pieces, refund ${fmt(b)})`, pipeAllDone: (n, b) => `All pipes removed (${n} pieces, +${fmt(b)})`, pipeRmRule: 'Removes pipes only (tap a line for one piece, a cell center for its four edges)', pipeAxH: 'Horiz', pipeAxV: 'Vert', layerPipe: 'Pipe layer', layerMach: 'Machine layer', pipeMig: (n, b) => `Pipes were converted to the new style (along cell edges)${n ? `. ${n} pieces that connected to nothing were refunded (${fmt(b)})` : ''}`, facLiqNone: 'No pipe connected (pipe from a source to the cell below this facility)',
+    pipe: 'Pipeline', pipeDesc: 'Lays pipe along cell edges from a source to a surface facility (choose Horizontal or Vertical first). Any edge of a dug cell works, even next to conveyors and machines. Pipes join where their ends (□) meet at the same corner. Sources, facilities, shower rooms and chemical plants (oil) connect when a pipe end meets one of their corners. One network carries only hot water or only oil.', pipex: 'Pipe crossing', pipexDesc: 'A large overpass, two lengths each way (placed on a cell corner). Vertical joins only vertical and horizontal only horizontal, so they never mix.', pipeMix: 'Hot water and oil would mix, so they cannot be joined', pipeDug: 'Pipes can only go on edges of dug cells', pipeFlow: 'Flowing', pipeIdle: 'Not flowing', pipeRm: 'Remove pipes', pipeAll: 'Remove all pipes', pipeToRm: 'Remove mode', pipeToPut: 'Place mode', oilInRule: 'Connect an oil pipe (or an oil well) to one of its corners: every 20 units of oil count as one oil drum, used inside', oilPipeHave: n => `Piped oil ${n}/20`, pipeAllAsk: (n, b) => `Remove all pipes? (${n} pieces, refund ${fmt(b)})`, pipeAllDone: (n, b) => `All pipes removed (${n} pieces, +${fmt(b)})`, pipeRmRule: 'Removes pipes only (tap a line for one piece, a cell center for its four edges)', pipeAxH: 'Horiz', pipeAxV: 'Vert', layerPipe: 'Pipe layer', layerMach: 'Machine layer', pipeMig: (n, b) => `Pipes were converted to the new style (along cell edges)${n ? `. ${n} pieces that connected to nothing were refunded (${fmt(b)})` : ''}`, facLiqNone: 'No pipe connected (pipe from a source to the cell below this facility)',
     wellName: { oil: 'Oil well', hot: 'Hot spring source' }, wellDesc: { oil: 'Oil keeps flowing (0.5/s).', hot: 'Hot water keeps flowing (1/s).' },
     wellOn: 'Connected to a facility', wellOff: 'Not connected yet (run pipe from a corner of the source to a bottom corner of a facility)', spaOily: 'Oil is mixed into this pipe, so no hot water goes in (reconnect with a hot-water-only pipe)',
     found: { oil: 'Struck oil! Connect it to the surface with pipes', hot: 'Hot spring found! Connect it to the surface with pipes' }, 
@@ -735,7 +735,7 @@ const TXT_ADD = {
       r3: ['研究が完了しました。', 'これで、人が乗っていなくても、', 'ドリルが自動で動くようになりました！', 'うれしい！', '便利な研究も施設もたくさんあります。お楽しみに！', '今度こそ説明は終わりです。', 'それでは！'] },
     licGo: '教習所に出発！', licAll: '全員がフォークリフト免許を取得しました', licBack: '教習所から戻りました',
     truckNo: n => `${n}号車`, driverOn: '運転手あり', tsLoad: '積み込み中', tsIdle: '待機中', tsGo: d => `輸送中（${d}へ）`, tsUnload: d => `荷下ろし中（${d}にて）`, tsBack: '帰社中', tsStandby: '車庫で待機', truckDest: ['みなと埠頭', '山田運輸', '中央センター', '北の港', 'ほりほり倉庫', '駅前市場'],
-    profQ: p => `「${p}」`, vendHit: '当たった！', followB: 'ついていく', followOn: 'ついていきます（画面をなぞると終わり）', followTag: '観察中', followIn: n => `観察中：${n}の中`, followUp: '観察中：地上に着きました', workerName: '作業員', workerInfo: n => `体力 ${n}%`, statueDesc: '社長像：会社の顔。金色に光っている。……うつくしい', bossPoke1: ['なんかふとったかも', 'うーん', 'ん？', 'おつかれ'], bossPoke2: '連打が好き？', bossPoke3: 'いたいいたい', facOpenOn: '営業中', facOpenWait: '準備中（満タンで開店）',
+    profQ: p => `「${p}」`, vendHit: '当たった！', followB: 'ついていく', wkKv: { prof: 'プロフィール', st: '状況', hp: '体力' }, followOn: 'ついていきます（画面をなぞると終わり）', followTag: '観察中', followIn: n => `観察中：${n}の中`, followUp: '観察中：地上に着きました', workerName: '作業員', workerInfo: n => `体力 ${n}%`, statueDesc: '社長像：会社の顔。金色に光っている。……うつくしい', bossPoke1: ['なんかふとったかも', 'うーん', 'ん？', 'おつかれ'], bossPoke2: '連打が好き？', bossPoke3: 'いたいいたい', facOpenOn: '営業中', facOpenWait: '準備中（満タンで開店）',
     wellMix: '別の液体のパイプとつながっているので、流れていません（この湧き口は、別のパイプで施設へ）',
     officeLv: '会社', coMaxTag: '最大', coMaxNote: '新しく解放される物は、もうありません（上げると定員などは増えます）', hOffice: n => `会社をレベル${n}に`, needLab: '研究所が必要です（会社レベル1で建てられます）',
     forkMax: (n, m) => `${n}/${m}台（会社のレベルで増える）`, forkFull: 'これ以上は置けません（会社のレベルで増える）',
@@ -786,7 +786,7 @@ const TXT_ADD = {
       glass: 'ガラス', luxGlass: '高級ガラス', crate: '木箱', silicon: 'シリコン', silicone: 'シリコーン', squeeze: 'スクイーズ', drum: 'ドラム缶', drumHot: 'お湯の缶', drumOil: '石油の缶', paint: '金の塗料', yunohana: '湯の花', bathSalt: '入浴剤', goldRc: '金のラジコン', mansion: '豪邸', ironPot: '鉄鍋', copperPot: '銅鍋', wireMesh: '金網', silverware: '銀食器', steelPart: '鋼の部品', concrete: 'コンクリートブロック', copperWire: '銅線', cable: '電線', goldTile: '金縁タイル', lens: 'レンズ', engine: '機械', switchboard: '配電盤', decoPanel: '装飾パネル', telescope: '望遠鏡', plastic: 'プラスチック', hose: 'ホース', bucket: 'バケツ', rcCar: 'ラジコン', decoGravel: '化粧砂利', rebar: '鉄筋', rcBlock: '鉄筋コンクリート', window: '窓ガラス', house: '家', kintsugi: '金継ぎの器', glasses: 'めがね',
       goldDust: '金粉', tile: 'タイル', glossTile: 'つやタイル', wire: 'ワイヤー', goldleaf: '金箔', decoIron: '高級装飾品（鉄）', decoGold: '高級装飾品（金）',
       ammonite: 'アンモナイト', fossil: '化石', haniwa: '埴輪', rareMin: '稀少鉱物', relic: '古代文明の宝', mummy: 'ミイラ' },
-    fac: { museum: '博物館' }, facDesc: { museum: 'フォークリフトが珍しい物を運び込み、展示します（種類ごとに10個まで）。お客さんが来て入場料（展示の種類が多いほど高い）。2つ目からは売店で1.5倍で売れていきます。' },
+    fac: { museum: '博物館' }, facDesc: { museum: 'フォークリフトが珍しい物を運び込み、展示します（種類ごとに10個まで）。お客さんが来て入場料（1組 1,000×展示の種類）。2つ目からは売店で1.5倍で売れていきます。' },
     mach: { drawer: '伸線機', atelier: '装飾工房', adit: '横穴掘削口', sieve: 'ふるい', roller: '圧延機', caster: '鋳造機', glassF: 'ガラス炉', metalwork: '金属加工機', assembler: '組立機', chem: '化学プラント', boxer: '箱詰め機', hopper: 'ホッパー', valve: 'バルブ', shower: 'シャワー室', post: '監督詰所' }, glyph: { boxer: '箱', hopper: 'ホ', valve: 'バ', shower: 'シ', post: '監', chem: '化', assembler: '組', drawer: '伸', atelier: '飾', adit: '横', sieve: '篩', roller: '圧', caster: '鋳', glassF: '硝', metalwork: '金' },
     adm: { diary: '制作日誌', failLog: 'AIの失敗記録', failNone: 'AIの失敗記録はまだありません（自動プレイで銀行の融資を受けると、ここに原因が残ります）',
       failHead: (r, t) => `自動プレイが銀行の融資を受けた記録（新しい順）\n学んだこと：お金を残す倍率 ×${r}・トラック強化の早さ ×${t}`,
@@ -833,7 +833,7 @@ const TXT_ADD = {
       r3: ['けんきゅうが おわりました。', 'これで、ひとが のっていなくても、', 'ドリルが じどうで うごくように なりました！', 'うれしい！', 'べんりな けんきゅうも しせつも たくさん あります。おたのしみに！', 'こんどこそ せつめいは おわりです。', 'それでは！'] },
     licGo: 'きょうしゅうじょに しゅっぱつ！', licAll: 'ぜんいんが フォークリフトの めんきょを とりました', licBack: 'きょうしゅうじょから もどりました',
     truckNo: n => `${n}ごうしゃ`, driverOn: 'うんてんしゅ あり', tsLoad: 'つみこみ ちゅう', tsIdle: 'まち ちゅう', tsGo: d => `はこんでいる（${d}へ）`, tsUnload: d => `おろしている（${d}で）`, tsBack: 'かいしゃへ かえる', tsStandby: 'しゃこで まち', truckDest: ['みなとの ふとう', 'やまだ うんゆ', 'ちゅうおう センター', 'きたの みなと', 'ほりほり そうこ', 'えきまえ いちば'],
-    profQ: p => `「${p}」`, vendHit: 'あたった！', followB: 'ついていく', followOn: 'ついていきます（がめんを なぞると おわり）', followTag: 'かんさつちゅう', followIn: n => `かんさつちゅう：${n}の なか`, followUp: 'かんさつちゅう：ちじょうに つきました', workerName: 'さぎょういん', workerInfo: n => `たいりょく ${n}%`, statueDesc: 'しゃちょうぞう：かいしゃの かお。きんいろに ひかっている。……うつくしい', bossPoke1: ['なんか ふとったかも', 'うーん', 'ん？', 'おつかれ'], bossPoke2: 'れんだが すき？', bossPoke3: 'いたい いたい', facOpenOn: 'えいぎょう ちゅう', facOpenWait: 'じゅんび ちゅう（まんたんで かいてん）',
+    profQ: p => `「${p}」`, vendHit: 'あたった！', followB: 'ついていく', wkKv: { prof: 'プロフィール', st: 'ようす', hp: 'たいりょく' }, followOn: 'ついていきます（がめんを なぞると おわり）', followTag: 'かんさつちゅう', followIn: n => `かんさつちゅう：${n}の なか`, followUp: 'かんさつちゅう：ちじょうに つきました', workerName: 'さぎょういん', workerInfo: n => `たいりょく ${n}%`, statueDesc: 'しゃちょうぞう：かいしゃの かお。きんいろに ひかっている。……うつくしい', bossPoke1: ['なんか ふとったかも', 'うーん', 'ん？', 'おつかれ'], bossPoke2: 'れんだが すき？', bossPoke3: 'いたい いたい', facOpenOn: 'えいぎょう ちゅう', facOpenWait: 'じゅんび ちゅう（まんたんで かいてん）',
     wellMix: 'べつの えきたいの パイプと つながっているので、ながれていません（この わきぐちは、べつの パイプで しせつへ）',
     toolDesc: { dc_flag: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_sign: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_plant: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_bench: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_photo: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_ore: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_cart: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_elight: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_ladder: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_fence: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_fan: 'まわり 2マスで はたらく さぎょういんの たいりょくが、ほんの すこし へりにくく なります（せつび）。', drill: 'じめんを ほる ドリル。かたい じめんだと おそく なる。', fdrill: 'ふつうの ドリルより はやい。', adrill: 'ぶつかると じぶんで むきを かえる ドリル。', conv: 'しげんを はこびます。なぞって つづけて おけます。',
       sort: 'えらんだ しげんだけを よこへ だします。', sort2: 'えらんだ ものを Aぐち（ひだり）と Bぐち（みぎ）に ふりわけます。ほかは まっすぐ。', tee: 'まんなかで ひだりと みぎに ふりわけます。', cross: '2つの ながれを こうさ させます。', tri: 'まっすぐ・ひだり・みぎに、じゅんばんに おなじだけ わけます。', branch: 'まっすぐと よこに、じゅんばんに おなじだけ わけます（よこは ひだりか みぎを えらべます）。', pipe: 'わきぐちと ちじょうの しせつを つなぎます（ほってある マスなら なんの うえにも）。', pipex: 'たてと よこの くだを、つながずに こうさ させます。', elev: 'さぎょういん まちにまった いどうの せつび。のっている ときは つかれません。（ほかの ものの うえにも おけます）' },
@@ -856,7 +856,7 @@ const TXT_ADD = {
       glass: 'ガラス', luxGlass: 'こうきゅう ガラス', crate: 'きばこ', silicon: 'シリコン', silicone: 'シリコーン', squeeze: 'スクイーズ', drum: 'ドラムかん', drumHot: 'おゆの かん', drumOil: 'せきゆの かん', paint: 'きんの とりょう', yunohana: 'ゆのはな', bathSalt: 'にゅうよくざい', goldRc: 'きんの ラジコン', mansion: 'ごうてい', ironPot: 'てつの なべ', copperPot: 'どうの なべ', wireMesh: 'かなあみ', silverware: 'ぎんの しょっき', steelPart: 'はがねの ぶひん', concrete: 'コンクリート', copperWire: 'どうせん', cable: 'でんせん', goldTile: 'きんぶち タイル', lens: 'レンズ', engine: 'きかい', switchboard: 'はいでんばん', decoPanel: 'かざり パネル', telescope: 'ぼうえんきょう', plastic: 'プラスチック', hose: 'ホース', bucket: 'バケツ', rcCar: 'ラジコン', decoGravel: 'きれいな じゃり', rebar: 'てっきん', rcBlock: 'てっきん コンクリート', window: 'まどガラス', house: 'いえ', kintsugi: 'きんつぎの うつわ', glasses: 'めがね',
       goldDust: 'きんぷん', tile: 'タイル', glossTile: 'つやつや タイル', wire: 'ワイヤー', goldleaf: 'きんぱく', decoIron: 'こうきゅう かざり（てつ）', decoGold: 'こうきゅう かざり（きん）',
       ammonite: 'アンモナイト', fossil: 'かせき', haniwa: 'はにわ', rareMin: 'めずらしい こうせき', relic: 'こだいの たから', mummy: 'ミイラ' },
-    fac: { museum: 'はくぶつかん' }, facDesc: { museum: 'めずらしい ものを かざります。おきゃくさんが きて にゅうじょうりょう。' },
+    fac: { museum: 'はくぶつかん' }, facDesc: { museum: 'めずらしい ものを かざります。おきゃくさんが きて にゅうじょうりょう（1くみ 1,000×かざった しゅるい）。' },
     mach: { drawer: 'ひきのばし き', atelier: 'かざり こうぼう', adit: 'よこあな', sieve: 'ふるい', roller: 'のばし き', caster: 'いもの き', glassF: 'ガラス ろ', metalwork: 'きんぞく かこう き', assembler: 'くみたて き', chem: 'かがく こうじょう', boxer: 'はこづめき', hopper: 'ホッパー', valve: 'バルブ', shower: 'シャワーしつ', post: 'かんとく つめしょ' }, glyph: { boxer: 'は', hopper: 'ほ', valve: 'ば', shower: 'し', post: 'か', chem: 'か', assembler: 'く', drawer: '伸', atelier: '飾', adit: '横', sieve: 'ふ', roller: 'の', caster: 'い', glassF: 'が', metalwork: 'き' }, facStaff: (n, m) => `さぎょういん ${n}/${m}にん（おおいほど はやい）`,
     adm: { diary: 'せいさく にっし', liveOn: 'じどう プレイ（みる）', liveOff: 'じどう プレイ（みる）おわり', liveOnMsg: 'じどう プレイちゅう', liveTag: 'じどう プレイちゅう' },
     giftMsg: v => `しゃちょう、おかねが なくなりそうです。\nかいちょうから プレゼントが とどきました！\nおかね +${v}（かえさなくて いい おかねです）`, obs: { goTo: n => `${n}に むかっています`, work: n => `${n}で さぎょう ちゅう`, rest: 'きゅうけい しています', toRest: 'きゅうけいしょへ むかっています', vend: 'じはんきで ひとやすみ', shower: 'シャワーしつで ひとやすみ', idle: 'たいき ちゅう', office: 'じむしょに います', bus: 'バスで きょうしゅうじょへ', truck: 'トラックで しゅっか ちゅう', truckWait: 'トラックで しゅっぱつ まち', fork: 'フォークリフトを うんてん ちゅう', hp: p => `たいりょく ${p}%`,
@@ -926,7 +926,7 @@ const TXT_ADD = {
       r3: ['Research complete.', 'Now, even with nobody on board,', 'drills run on their own!', 'Nice!', 'There are lots of handy research items and facilities. Look forward to them!', 'Now the guide really is over.', 'Good luck!'] },
     licGo: 'Off to driving school!', licAll: 'Everyone now has a forklift license', licBack: 'Back from driving school',
     truckNo: n => `Truck ${n}`, driverOn: 'Driver aboard', tsLoad: 'Loading', tsIdle: 'Waiting', tsGo: d => `On the road (to ${d})`, tsUnload: d => `Unloading (at ${d})`, tsBack: 'Coming back', tsStandby: 'In the garage', truckDest: ['Harbor Pier', 'Yamada Freight', 'Central Depot', 'North Port', 'Horihori Warehouse', 'Station Market'],
-    profQ: p => `"${p}"`, vendHit: 'A winner!', followB: 'Follow', followOn: 'Following (drag the screen to stop)', followTag: 'Watching', followIn: n => `Watching: inside the ${n}`, followUp: 'Watching: reached the surface', workerName: 'Worker', workerInfo: n => `Stamina ${n}%`, statueDesc: 'Boss statue: the face of the company. Shining gold. ...Beautiful.', bossPoke1: ['Did I gain weight?', 'Hmm', 'Hm?', 'Good work'], bossPoke2: 'You like tapping?', bossPoke3: 'Ow, ow', facOpenOn: 'Open', facOpenWait: 'Preparing (opens when full)',
+    profQ: p => `"${p}"`, vendHit: 'A winner!', followB: 'Follow', wkKv: { prof: 'Profile', st: 'Status', hp: 'Stamina' }, followOn: 'Following (drag the screen to stop)', followTag: 'Watching', followIn: n => `Watching: inside the ${n}`, followUp: 'Watching: reached the surface', workerName: 'Worker', workerInfo: n => `Stamina ${n}%`, statueDesc: 'Boss statue: the face of the company. Shining gold. ...Beautiful.', bossPoke1: ['Did I gain weight?', 'Hmm', 'Hm?', 'Good work'], bossPoke2: 'You like tapping?', bossPoke3: 'Ow, ow', facOpenOn: 'Open', facOpenWait: 'Preparing (opens when full)',
     wellMix: 'Joined to a pipe carrying the other liquid, so nothing flows from here (give this source its own pipe)',
     officeLv: 'Company', coMaxTag: 'MAX', coMaxNote: 'Nothing new left to unlock (raising it still adds staff slots etc.)', hOffice: n => `Company upgraded to level ${n}`, needLab: 'You need a Lab (available at company level 1)',
     forkMax: (n, m) => `${n}/${m} (more with company level)`, forkFull: 'No more forklifts (raise the company level)',
@@ -977,7 +977,7 @@ const TXT_ADD = {
       glass: 'Glass', luxGlass: 'Fine glass', crate: 'Crate', silicon: 'Silicon', silicone: 'Silicone', squeeze: 'Squishy toys', drum: 'Drum', drumHot: 'Hot water drum', drumOil: 'Oil drum', paint: 'Gold paint', yunohana: 'Hot spring flakes', bathSalt: 'Bath salts', goldRc: 'Gold RC car', mansion: 'Mansion', ironPot: 'Iron pot', copperPot: 'Copper pot', wireMesh: 'Wire mesh', silverware: 'Silverware', steelPart: 'Steel parts', concrete: 'Concrete block', copperWire: 'Copper wire', cable: 'Cable', goldTile: 'Gold-rim tile', lens: 'Lens', engine: 'Engine', switchboard: 'Switchboard', decoPanel: 'Deco panel', telescope: 'Telescope', plastic: 'Plastic', hose: 'Hose', bucket: 'Bucket', rcCar: 'RC car', decoGravel: 'Decorative gravel', rebar: 'Rebar', rcBlock: 'Reinforced concrete', window: 'Window', house: 'House', kintsugi: 'Kintsugi bowl', glasses: 'Glasses',
       goldDust: 'Gold dust', tile: 'Tile', glossTile: 'Glossy tile', wire: 'Wire', goldleaf: 'Gold leaf', decoIron: 'Luxury ornament (iron)', decoGold: 'Luxury ornament (gold)',
       ammonite: 'Ammonite', fossil: 'Fossil', haniwa: 'Haniwa', rareMin: 'Rare mineral', relic: 'Ancient treasure', mummy: 'Mummy' },
-    fac: { museum: 'Museum' }, facDesc: { museum: 'Shows the rare things you dig up. Visitors pay admission (more kinds, higher fee). Duplicates sell at the shop ×1.5.' },
+    fac: { museum: 'Museum' }, facDesc: { museum: 'Shows the rare things you dig up. Visitors pay admission (1,000 per group × kinds on show). Duplicates sell at the shop ×1.5.' },
     mach: { drawer: 'Wire drawer', atelier: 'Ornament workshop', adit: 'Adit', sieve: 'Sieve', roller: 'Rolling mill', caster: 'Caster', glassF: 'Glass furnace', metalwork: 'Metalworks', assembler: 'Assembler', chem: 'Chemical plant', boxer: 'Crate packer', hopper: 'Hopper', valve: 'Valve', shower: 'Shower room', post: 'Supervisor post' }, glyph: { boxer: 'Bx', hopper: 'Hp', valve: 'V', shower: 'Sh', post: 'Su', drawer: 'W', atelier: 'O', adit: 'A', sieve: 'Sv', roller: 'R', caster: 'Ca', glassF: 'G', metalwork: 'M', assembler: 'A', chem: 'Ch' }, facStaff: (n, m) => `Workers ${n}/${m} (more = faster)`,
     adm: { failLog: 'AI failure log', failNone: 'No AI failures yet (they are recorded when auto play takes a bank loan)',
       failHead: (r, t) => `Times auto play took a bank loan (newest first)\nLearned: money reserve ×${r}, truck priority ×${t}`,
@@ -1473,6 +1473,7 @@ const SK_NEW_STAGE = { secAdv: 3, autoHire: 2, autoUpg: 3, autoPrice: 3, goldUp:
 const SK_STAGE = { speed: [3, 7, 9], welfare: [3, 7], hr: [4, 7], beltMax: [8, 9], labRoom: [3, 5, 7, 8, 9] };   // 段ごとに出てくる段階
 // v1.04：会社レベル（画面の数字）で出る物。機械・道具は研究なしで使えるようになり、ほかは研究に出る
 // 重要度の順に並べ、Lv2〜15に2つずつ（岩盤kの下の資源が出る会社レベルに、その資源の機械を合わせる）
+/* v2.84：新しく足した物（バルブ・シャワー室・公園＝13、ホッパー・監督詰所＝14）を間に入れ、前の13以上は2つ後ろへ（1段の数を増やさない。キノメノ） */
 const CO_UNLOCK = { 'sk:drillAuto': 0,   // v2.37：1レベルで「すぐ置ける物」2つ・研究2つまで（段ごとの研究も1つと数える）。会社Lv6までは加工機械は1つずつ。全部そろうのは会社Lv23
   'm:crusher': 2, 'sk:autoHire': 2,
   'm:sieve': 3, 'm:smelter': 3, 'sk:away': 3, 'sk:hr': 3,   // v2.39：破砕機→ふるい→溶鉱炉のラインを序盤で（キノメノ）
@@ -1483,22 +1484,23 @@ const CO_UNLOCK = { 'sk:drillAuto': 0,   // v2.37：1レベルで「すぐ置け
   'm:drawer': 8, 't:lamp': 8, 'sk:vein': 8,
   't:sort2': 9, 't:tri': 9, 't:pipe': 9, 'f:spa': 9,   /* v2.58：パイプは、温泉・発電所・製油所のどれかの研究が終わった時（キノメノ21） */
   'sk:statue': 9,
-  'm:factory': 10, 'm:glassF': 10, 'f:power': 10, 'm:hopper': 10,   /* v2.67：ホッパー */
-  't:cross': 11, 'm:caster': 11, 'm:post': 11, 'sk:conne': 11, 'sk:slot2': 11,
-  't:fdrill': 12, 'm:metalwork': 12, 'f:hc': 12, 'f:park': 12, 'm:valve': 12, 'm:shower': 12,   /* v2.68（30）噴水のある公園 */
-  'm:chem': 13, 'm:washer': 13, 'sk:consult': 13, 'sk:goldUp': 13,
-  'm:cutter': 14, 't:adrill': 14, 'sk:sortPlus': 14, 'sk:techPlus': 14,
-  'm:assembler': 15, 'f:refinery': 15,
-  'sk:newTech': 13, 'sk:yardPlus': 16, 'm:boxer': 16,   /* v2.66：箱詰め機 */
-  'sk:sortPlus2': 17,
-  'sk:treasure': 18, 'f:museum': 18,
-  'm:polisher': 19, 'sk:veteran': 19,
-  'sk:black': 20,
-  'sk:diaUp': 21, 'sk:garden': 21,
-  'sk:speeding': 22, 'm:atelier': 22,
-  'sk:oilScan': 23,
+  'm:factory': 10, 'm:glassF': 10, 'f:power': 10, 'm:hopper': 14,   /* v2.67：ホッパー */
+  't:cross': 11, 'm:caster': 11, 'm:post': 14, 'sk:conne': 11, 'sk:slot2': 11,
+  't:fdrill': 12, 'm:metalwork': 12, 'f:hc': 12, 'f:park': 13, 'm:valve': 13, 'm:shower': 13,   /* v2.68（30）噴水のある公園 */
+  'm:chem': 15, 'm:washer': 15, 'sk:consult': 15, 'sk:goldUp': 15,
+  'm:cutter': 16, 't:adrill': 16, 'sk:sortPlus': 16, 'sk:techPlus': 16,
+  'm:assembler': 17, 'f:refinery': 17,
+  'sk:newTech': 15, 'sk:yardPlus': 18, 'm:boxer': 18,   /* v2.66：箱詰め機 */
+  'sk:sortPlus2': 19,
+  'sk:treasure': 20, 'f:museum': 20,
+  'm:polisher': 21, 'sk:veteran': 21,
+  'sk:black': 22,
+  'sk:diaUp': 23, 'sk:garden': 23,
+  'sk:speeding': 24, 'm:atelier': 24,
+  'sk:oilScan': 25,
 };
-const CO_SK = { auto: [4, 11, 20], speed: [2, 8, 17], hr: [3, 10], welfare: [6, 15], labRoom: [2, 7, 12] };   // v2.37：解放をばらした表に合わせる   // 何段もある研究：段ごとの会社レベル
+const CO_OLD84 = { 'm:hopper': 10, 'm:post': 11, 'm:valve': 12, 'm:shower': 12, 'm:chem': 13, 'm:washer': 13, 'm:cutter': 14, 't:adrill': 14, 'm:assembler': 15, 'm:boxer': 16, 'm:polisher': 19, 'm:atelier': 22 };   // v2.84 の前の解放レベル（読み込みの引っ込めに使う）
+const CO_SK = { auto: [4, 11, 22], speed: [2, 8, 19], hr: [3, 10], welfare: [6, 17], labRoom: [2, 7, 12] };   /* v2.84：13以上は2つ後ろ */   // v2.37：解放をばらした表に合わせる   // 何段もある研究：段ごとの会社レベル
 const coMaxLv = () => Math.max(...Object.values(CO_UNLOCK), ...Object.values(CO_SK).flat(), ...Object.values(DECO_LV), FAN_LV, BOARD_LV);   // v2.58：新しい解放がある最後の会社レベル
 const coLv = () => S.office.lv + (S.co0 ? 0 : 1);   // v2.46：新しい案内で始めたゲーム（S.co0）は、解放が1段うしろ（レベル0は掘るだけ・1で焼成機と仕分け・2で研究所など）
 const tut1On = () => !!(S && (S.tut || (S.t3 && S.t3.p === 1)));   // v2.46：案内1の間（会長のお金・融資・余計な知らせは出さない）
@@ -1735,7 +1737,7 @@ function showerFor(w, offLen) {   // 事務所より近くて、お湯と空き�
   }
   return best;
 }
-const showerState = t => { const T = tx(), k = stationKey(t); return showerWater(t) < SHOWER_USE - 1e-6 ? T.showerNone : T.showerTank(Math.floor(t.liq || 0), t.buf.drumHot || 0, k < 0 ? 0 : showerUsers(k)); };
+const showerState = t => { const T = tx(), k = stationKey(t); return showerWater(t) < SHOWER_USE - 1e-6 ? T.showerNone : T.showerTank(Math.floor(t.liq || 0), t.buf.drumHot || 0, k < 0 ? 0 : S.workers.filter(w => w.shower === k && w.state === 'shower').length, k < 0 ? 0 : S.workers.filter(w => w.shower === k && w.state === 'toShower').length); };   /* v2.84：使っている人＝断面図に居る人。歩いている人は別に */
 const valveState = t => { const T = tx(), n = valveNet(t); return t.off ? T.valveStop : !n ? T.valveNoPipe : T.valveTank(Math.floor(t.liq || 0), MACHINES.valve.valve, t.lk || n.kind || 'hot'); };
 const hopHave = t => { const c = {}; for (const it of t.hold || []) { const nm = hcName(hcKey(it)) || tx().items[it.k]; c[nm] = (c[nm] || 0) + 1; } return Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([a, n]) => `${a}×${n}`).join(' ') || '-'; };
 function updateMachines(dt) {
@@ -1985,6 +1987,7 @@ function hcFor(k, load) {   // その物をまだ置けるホームセンター�
   const extra = (load || []).filter(it => hcKey(it) === k).length;
   return S.fac.find(h => storeFits(h, k) && (storeOf(h)[k] || 0) + extra < 10) || null;
 }
+const truckPick = () => { const any = S.forks.length > 0 && S.fac.some(h => h.f === 'hc' || h.f === 'museum' || h.f === 'shop' || h.f === 'spa'); for (let i = S.yard.length - 1; i >= 0; i--) if (!any || !hcFor(hcKey(S.yard[i]))) return i; return -1; };   /* v2.84：トラックが積む物（店に空きのある物は残す） */
 const hcYardJob = () => YARD_C >= 0 && S.fac.some(h => h.f === 'hc' || h.f === 'museum' || h.f === 'shop' || h.f === 'spa') && S.yard.some(it => hcFor(hcKey(it)));
 function hcAfterLoad(f) {   // 積み終わったら：店に置ける物があれば店へ、無ければヤードへ
   const it = f.load.find(x => hcFor(hcKey(x))), h = it && hcFor(hcKey(it));
@@ -2098,6 +2101,12 @@ function pipeNets() {
   const link = (a, b) => { add(a); add(b); adj.get(a).push(b); adj.get(b).push(a); const ra = fd(a), rb = fd(b); if (ra !== rb) par.set(ra, rb); };
   for (const ks of Object.keys(S.pe || {})) { const e = +ks; link(eA(e), eB(e)); }
   for (const ks of Object.keys(S.px || {})) { const [a, b, c2, d] = pxEnds(+ks); link(a, b); link(c2, d); }
+  { /* v2.84 直づけ：湧き口と、液体を使う建物（施設・バルブ・シャワー室・化学プラント）が角を共有していれば、管が無くてもその角でつながる */
+    const wv = new Set(); for (const [k, s] of S.st) if (s.type === 'well') for (const v of cellCorners(cOf(k), rOf(k))) wv.add(v);
+    const us = []; for (const [k, s] of S.st) if (s.type === 'machine' && MACHINES[s.m] && (MACHINES[s.m].valve || MACHINES[s.m].shower || MACHINES[s.m].oilIn)) us.push(cellCorners(cOf(k), rOf(k)));
+    for (const f of S.fac) if (LIQ_FAC[f.f]) us.push(cellCorners(f.c, YARD_R));
+    if (wv.size) for (const cs of us) { const sh = cs.filter(v => wv.has(v)); sh.forEach((v, i) => { add(v); if (i) link(sh[0], v); }); }
+  }
   const nets = [], at = new Map(), byRoot = new Map(), wells = new Map(), valves = new Map(), touch = [];
   for (const v of par.keys()) { const rt = fd(v); let net = byRoot.get(rt); if (!net) { net = { id: nets.length, verts: [], wells: [], facs: [], kinds: new Set(), flow: false, dist: new Map() }; nets.push(net); byRoot.set(rt, net); } net.verts.push(v); at.set(v, net); }
   const contact = (c, r, cb, cons, use) => { for (const v of cellCorners(c, r)) { const n = at.get(v); if (n) { cb(n); touch.push({ v, bx: c + 0.5, by: r + 0.5, net: n, cons, use }); } } };   // use：その建物が使う液体（null＝どちらでも）
@@ -3299,10 +3308,11 @@ function updateTruck(dt) {
   for (const t of S.fleet) {
     const cap = truckCapOf(t);   // v2.40：車ごと
     if (t.phase === 'here') {
-      if (t.load < cap && S.yard.length) {
+      let pi = t.load < cap ? truckPick() : -1;   /* v2.84：店（ホームセンター・お店・温泉・博物館）に並べられる物は、トラックが取らない（フォークリフトが店へ） */
+      if (pi >= 0) {
         const drv0 = opOf(t); t.acc += dt * BAL.loadRate * (sk('yardPlus') ? 2 : 1) * (drv0 ? 1 + techFactor(drv0) : 1);   // v2.23：乗っている人の力の分だけ速く積む
-        while (t.acc >= 1 && t.load < cap && S.yard.length) {
-          const it = S.yard.pop();   // v1.08：トラックも山の新しい物（外側）から積む
+        while (t.acc >= 1 && t.load < cap && pi >= 0) {
+          const it = S.yard.splice(pi, 1)[0]; pi = truckPick();   // v1.08：トラックも山の新しい物（外側）から積む
           const v1 = itemVal(it) * (S.boost.priceT > 0 ? 2 : 1); t.value += v1; t.load++; t.acc--; addRev(hcKey(it), v1); (t.cargo || (t.cargo = [])).push(it);   // v2.39：積んだ物も覚える（売った時にヤードへ戻す）
           const sd = S.sold || (S.sold = {}); sd[it.k] = (sd[it.k] || 0) + 1; sd['@' + rootOf(it)] = 1;   // 売った物（売値アップ・カタログ用）
         }
@@ -3720,8 +3730,9 @@ function deserialize(json) {
     const researched = new Set((d.researchedIds || []));
     for (const id of [...Object.keys(RESEARCH_MACH).map(m => 'm:' + m), ...Object.keys(RESEARCH_TOOL).map(t => 't:' + t)]) {
       if (!isGrant(id) || !d.unlock || !d.unlock[id.slice(2)] || placed.has(id) || researched.has(id)) continue;
-      if (co0 < (CO_UNLOCK[id] || 2)) delete d.unlock[id.slice(2)];
+      if (co0 < Math.min(CO_UNLOCK[id] || 2, d.co84 ? 99 : (CO_OLD84[id] || 99))) delete d.unlock[id.slice(2)];   /* v2.84：表を組み直す前のセーブは、前の表で出ていた物を残す */
     }
+    d.co84 = 1;
   }   // v0.59：付与
   d.researches = d.researches || (d.research ? [d.research] : []); delete d.research;   // v0.52：研究は並べて進む
   if (d.office && d.office.lv >= 1) { d.skills = d.skills || {}; d.skills.digLv = Math.max(d.skills.digLv || 0, 1); }
@@ -4069,17 +4080,17 @@ function updateWorkers(dt) {
         const { dist } = officeMap();
         let best = null, bd = Infinity; const waitT = [];   /* v2.58：優先の順＝出発できるトラック＞フォークリフト＞材料のそろった機械＞積み込み待ちのトラック（キノメノ58） */
         // Lv2以上は、地上・上級勤務（研究所・フォークリフト・トラック）を先に
-        if (w.sup && !w.boss) { const pp = postFor(w); if (pp) best = pp; }   /* v2.78：監督は詰所を先に */
+        if (w.sup && !w.boss) { const pp = postFor(w); if (pp && pp !== w.leftFrom) best = pp; }   /* v2.78：監督は詰所を先に */
         if (!best && w.lv >= BAL.advLv) {
           const adv = [];
           if (S.lab.built && labN < labSeats()) adv.push(S.lab);   // 研究所：研究の数だけ席
           for (const f of S.forks) adv.push(f);
           for (const t of S.fleet) if (truckCall(t)) (truckReady(t) ? adv.push(t) : waitT.push(t));   // v2.23：半分から呼ぶ   // v1.88：出発できるトラックにだけ乗りに行く（荷待ちは暇）
-          for (const p of adv) { if (p !== S.lab && taken.has(p) || p.type === 'fork' && p.state === 'idle' && !p.load.length && dockTotal() < 5) continue; const d0 = dist.get(postKey(p)), d = d0 === undefined ? undefined : d0 - (p.type === 'truck' ? 200 : 0); if (d !== undefined && d < bd) { bd = d; best = p; } }
+          for (const p of adv) { if (p === w.leftFrom || p !== S.lab && taken.has(p) || p.type === 'fork' && p.state === 'idle' && !p.load.length && dockTotal() < 5) continue; const d0 = dist.get(postKey(p)), d = d0 === undefined ? undefined : d0 - (p.type === 'truck' ? 200 : 0); if (d !== undefined && d < bd) { bd = d; best = p; } }
         }
         if (!best && w.lv < BAL.advLv) {   // v1.05：フォークリフトは運転手がいないと止まるので、Lv1の人も、運ぶ物がある時は乗る
-          for (const f of S.forks) { if (taken.has(f) || opOf(f) || !(f.load.length || dockTotal() >= 5 || hcYardJob())) continue; const d = dist.get(postKey(f)); if (d !== undefined && d - 60 < bd) { bd = d - 60; best = f; } }
-          for (const t of S.fleet) { if (!truckCall(t) || taken.has(t) || opOf(t)) continue; if (!truckReady(t)) { waitT.push(t); continue; } const d = dist.get(postKey(t)), bon = 200; if (d !== undefined && d - bon < bd) { bd = d - bon; best = t; } }   // v2.23：満タンに近いほど先   // v1.39：トラックも運転手が要る
+          for (const f of S.forks) { if (f === w.leftFrom || taken.has(f) || opOf(f) || !(f.load.length || dockTotal() >= 5 || hcYardJob())) continue; const d = dist.get(postKey(f)); if (d !== undefined && d - 60 < bd) { bd = d - 60; best = f; } }
+          for (const t of S.fleet) { if (t === w.leftFrom || !truckCall(t) || taken.has(t) || opOf(t)) continue; if (!truckReady(t)) { waitT.push(t); continue; } const d = dist.get(postKey(t)), bon = 200; if (d !== undefined && d - bon < bd) { bd = d - bon; best = t; } }   // v2.23：満タンに近いほど先   // v1.39：トラックも運転手が要る
         }
         const advBest = best;
         if (!best) for (const [k, st] of S.st) {
@@ -4098,7 +4109,7 @@ function updateWorkers(dt) {
           const sc = d - workNeed(f) * 3 - (f.prio === undefined ? 1 : f.prio) * 40;
           if (sc < bd) { bd = sc; best = f; }
         }
-        if (!best) for (const t of waitT) { if (taken.has(t) || opOf(t)) continue; const d0 = dist.get(postKey(t)); if (d0 === undefined) continue; const d = d0 - 70 * truckWant(t); if (d < bd) { bd = d; best = t; } }   /* v2.58：積み込み待ちのトラックは、ほかに仕事が無い時だけ */
+        if (!best) for (const t of waitT) { if (t === w.leftFrom || taken.has(t) || opOf(t)) continue; const d0 = dist.get(postKey(t)); if (d0 === undefined) continue; const d = d0 - 70 * truckWant(t); if (d < bd) { bd = d; best = t; } }   /* v2.58：積み込み待ちのトラックは、ほかに仕事が無い時だけ */
         // v1.78：仕事の無い持ち場（材料の無い機械・空のコンベア・止まったドリルなど）には行かない。行く所が無ければ事務所に戻って待つ（うろうろしない）
         if (best && best !== S.lab && best.type !== 'fork' && best.type !== 'truck' && workNeed(best) <= 0) best = null;
         if (!best && wKey(w) !== OFFICE_K && !w.boss) { w.path = pathBetween(wKey(w), OFFICE_K) || []; if (w.path.length) w.state = 'toIdle'; }
@@ -4106,8 +4117,8 @@ function updateWorkers(dt) {
           w.target = best; if (best !== S.lab) taken.add(best); else labN++; if (best.type === 'fac') facN.set(best, (facN.get(best) || 0) + 1);
           w.path = (wKey(w) === OFFICE_K ? pathFromOffice(postKey(best)) : pathBetween(wKey(w), postKey(best))) || [];   // 今いる所から
           w.state = 'toWork';
+          w.leftFrom = null;   /* v2.84：「別の仕事へ」で離れた所は、ほかの仕事に決まるまで選ばない（前は1回探すと忘れて、同じ所へ戻ることがあった） */
         }
-        w.leftFrom = null;
         break;
       }
       case 'toVend':   // v2.07：自販機へ歩く
@@ -4623,6 +4634,7 @@ function pipeRmAt(wx, wy, dragging) {   // パイプ撤去：線の近く→そ�
   if (back) pop('+' + back, c + 0.5, r + 0.3, 'sale');
 }
 /* v2.83：パイプ撤去中の「全部撤去」（確認つき）。払い戻しは1本ずつ撤去した時と同じ半額 */
+let pipeLastTool = 'pipe';   /* v2.84：パイプの設置⇔撤去の切り替えボタン（撤去から戻る先） */
 const pipeAllCount = () => { const ne = Object.keys(S.pe || {}).length, nx = Object.keys(S.px || {}).length; return { n: ne + nx, back: ne * Math.floor(COST.pipe / 2) + nx * Math.floor(COST.pipex / 2) }; };
 function removeAllPipes() { const { n, back } = pipeAllCount(); if (!n) return; S.pe = {}; S.px = {}; pipeVer++; S.money += back; say(tx().pipeAllDone(n, back), 3000); }
 function removeElev(k) { if (!S.elev[k]) return; delete S.elev[k]; elevVer++; const back = Math.floor(COST.elev / 2); S.money += back; pop('+' + back, cOf(k) + 0.5, rOf(k) + 0.3, 'sale'); }
@@ -4925,7 +4937,13 @@ function buildPop() {
     const w = t.w;
     $('popTitle').textContent = w.boss ? T.bossTitle : `${w.sup ? T.supName : T.workerName}　${T.lv(w.lv)}`;
     for (const id of ['popDirs', 'popFilterRow', 'popSideRow', 'popLevel', 'popRemove', 'popPrioRow']) $(id).hidden = true;
-    $('popInfo').hidden = false; $('popInfo').innerText = (w.boss ? T.bossProfile + String.fromCharCode(10) : profOf(w) ? T.profQ(profOf(w)) + String.fromCharCode(10) : '') + workerDoing(w) + String.fromCharCode(10) + T.workerInfo(Math.round(100 * w.stamina / Math.max(1, maxStamina(w))));   /* v2.54：社長は「この会社の創業者」。いまの様子も */
+    { const box = $('popInfo'), rows = [], K = T.wkKv; box.hidden = false;   /* v2.84：見出しの列をそろえる（プロフィール・状況・体力） */
+      const pf = w.boss ? T.bossProfile : profOf(w) ? T.profQ(profOf(w)) : ''; if (pf) rows.push([K.prof, pf]);
+      rows.push([K.st, workerDoing(w)], [K.hp, Math.round(100 * w.stamina / Math.max(1, maxStamina(w))) + '%']);
+      const sig = 'wk' + JSON.stringify(rows);
+      if (box.dataset.sig !== sig) { box.dataset.sig = sig; box.innerHTML = ''; const gr = document.createElement('div'); gr.className = 'kv';
+        for (const [k2, v] of rows) { const a = document.createElement('span'); a.className = 'k'; a.textContent = k2; const cn = document.createElement('span'); cn.className = 'c'; cn.textContent = '：'; const b = document.createElement('span'); b.className = 'v'; b.textContent = v; gr.append(a, cn, b); }
+        box.append(gr); } }   /* v2.54：社長は「この会社の創業者」。いまの様子も */
     { const mb = $('popLvUp'), away = w.state === 'drive' && w.target && w.target.type === 'truck' && w.target.phase !== 'here'; mb.hidden = false; mb.textContent = T.moveJob; mb.disabled = !w.target || away || (w.boss && !S.bossWork); }   /* v2.54：別の仕事へ（持ち場を離れて、ほかを探す） */
     const a = $('popAction'); a.hidden = false; a.disabled = false; a.classList.remove('active'); a.textContent = T.followB;
     $('popSupRow').hidden = !!w.boss; if (!w.boss) { $('popSup').textContent = w.sup ? T.supDown : T.supUp; $('popFire').textContent = T.supFireB; $('popFire').disabled = !!(w.lic || w.onBus); }   /* v2.77：抜擢・解雇 */
@@ -5074,9 +5092,9 @@ function popInfoText() {
     const rule = def.post ? T.postRule : def.shower ? T.showerRule : def.valve ? T.valveRule : def.hop ? T.hopRule : def.box ? T.boxRule : def.bag ? T.bagRule : def.src ? T.aditRule
       : def.recipes.map(x => `${recIn(x)} → ${T.items[x.out]}`).join(' / ');
     const have = def.hop ? hopHave(t) : def.bag ? (Object.entries(t.bags || {}).map(([k2, n]) => `${T.items[k2]}×${n}`).join(' ') || '-')
-      : Object.entries(t.buf).filter(([, n]) => n > 0).map(([k2, n]) => `${T.items[k2]}×${n}`).join(' ') || '-';
+      : [def.oilIn && (t.liq || 0) > 0 ? T.oilPipeHave(Math.floor(t.liq)) : '', ...Object.entries(t.buf).filter(([, n]) => n > 0).map(([k2, n]) => `${T.items[k2]}×${n}`)].filter(Boolean).join(' ') || '-';   /* v2.84：化学プラントは管の石油も */
     const K = T.kv, rows = [];
-    if (def.bag || def.src || def.hop || def.valve || def.shower || def.post) rows.push([K.rec, rule]); else rows.push([K.rec, def.recipes.map(x => `${recIn(x)} → ${T.items[x.out]}`).join('\n')]);   // 作り方は1行に1つ
+    if (def.bag || def.src || def.hop || def.valve || def.shower || def.post) rows.push([K.rec, rule]); else rows.push([K.rec, def.recipes.map(x => `${recIn(x)} → ${T.items[x.out]}`).join('\n') + (def.oilIn ? '\n' + T.oilInRule : '')]);   // 作り方は1行に1つ
     if (!def.post) rows.push([K.out, `${ARROW[t.dir]}`], [def.hop ? T.hopIn : K.inp, have]);   /* v2.78：詰所は出す向き・材料なし */
     rows.push([K.st, def.post ? postState(t) : def.shower ? showerState(t) : def.valve ? valveState(t) : def.hop ? T.hopHold((t.hold || []).length, def.hop) : t.cur ? T.making : T.waiting]);
     if (isStation(t)) rows.push([K.op, opW ? `Lv${opW.lv}` : K.none]);
@@ -5500,7 +5518,7 @@ function drawParkView(g, f, W, floor, t, anim) {
   const on = !!f.open;
   g.fillStyle = '#8fc86a'; g.fillRect(3, floor - 2, W - 6, 9);   // 芝生
   g.fillStyle = '#9a7a52'; for (let x = 6; x < W - 6; x += 9) g.fillRect(x, floor - 12, 2, 10); g.fillRect(4, floor - 10, W - 8, 1); g.fillRect(4, floor - 6, W - 8, 1);   // 柵
-  for (const tx0 of [16, W - 20]) { g.fillStyle = '#7a5a3a'; g.fillRect(tx0 - 2, floor - 30, 4, 28); g.fillStyle = '#4f8a5b'; g.fillRect(tx0 - 11, floor - 50, 22, 14); g.fillRect(tx0 - 8, floor - 56, 16, 8); g.fillStyle = '#62a06a'; g.fillRect(tx0 - 6, floor - 48, 8, 5); }   // 木
+  for (const tx0 of [16, W - 20]) { g.fillStyle = '#7a5a3a'; g.fillRect(tx0 - 2, floor - 38, 4, 36);   /* v2.84：幹を葉までのばす（葉が浮いていた） */ g.fillStyle = '#4f8a5b'; g.fillRect(tx0 - 11, floor - 50, 22, 14); g.fillRect(tx0 - 8, floor - 56, 16, 8); g.fillStyle = '#62a06a'; g.fillRect(tx0 - 6, floor - 48, 8, 5); }   // 木
   const bx = Math.round(W * 0.72); g.fillStyle = '#a3703c'; g.fillRect(bx, floor - 9, 22, 3); g.fillRect(bx, floor - 15, 22, 2); g.fillStyle = '#5e6168'; g.fillRect(bx + 2, floor - 6, 2, 6); g.fillRect(bx + 18, floor - 6, 2, 6);   // ベンチ
   const sx = Math.round(W * 0.2); g.fillStyle = '#d8543c'; g.fillRect(sx + 18, floor - 28, 3, 28); g.fillStyle = '#e8c34a'; for (let i = 0; i < 9; i++) g.fillRect(sx + 18 - i * 2 - 2, floor - 28 + i * 3, 3, 3); g.fillStyle = '#5e6168'; g.fillRect(sx + 22, floor - 26, 2, 26);   // すべり台
   const fx = Math.round(W * 0.5); g.fillStyle = '#b9bcc2'; g.fillRect(fx - 16, floor - 8, 32, 8); g.fillStyle = '#8d9096'; g.fillRect(fx - 3, floor - 18, 6, 10); g.fillStyle = on ? '#8fc6e0' : '#c9c2b4'; g.fillRect(fx - 14, floor - 7, 28, 4);   // 噴水
@@ -6704,6 +6722,7 @@ let confirmNoF = null;
 function askConfirm(msg, onYes, onNo) { $('confirmMsg').textContent = msg; confirmYes = onYes; confirmNoF = onNo || null; $('confirm').hidden = false; }
 $('confirmNo').addEventListener('click', () => { $('confirm').hidden = true; confirmYes = null; const g = confirmNoF; confirmNoF = null; if (g) g(); });
 $('confirmYes').addEventListener('click', () => { $('confirm').hidden = true; const f = confirmYes; confirmYes = null; confirmNoF = null; if (f) f(); });
+$('pipeModeBtn').addEventListener('click', () => { closePop(); setTool(tool === 'pipeRm' ? pipeLastTool : 'pipeRm'); updateUI(); });   /* v2.84 */
 $('pipeAllBtn').addEventListener('click', () => { const { n, back } = pipeAllCount(); if (n) askConfirm(tx().pipeAllAsk(n, back), removeAllPipes); });   /* v2.83 */
 
 // ---- 描画 ----
@@ -8229,7 +8248,7 @@ function drawBridges() {
 let gyK = 0;   /* 下端を草の上端から少し上げる量（マスに対する割合） */
 const groundY = () => (YARD_R + 1) * cp - cp * gyK;   /* v2.52：地上の物の下端＝草の上端（測って確かめた）。事務所・研究所・トラック・リフト・バス・車をここにそろえる */
 function drawFountain(x, y, cell) {
-  const cx = x + cell * 0.5, by = y + cell * 0.6, t = S.time;
+  const cx = x + cell * (10.5 / 16), by = y + cell * (5.5 / 16), t = S.time;   /* v2.84：絵の噴水の先（16ドットの10列目・5段目）から出す */
   ctx.fillStyle = 'rgba(200,232,250,.95)';
   for (let i = 0; i < 9; i++) {
     const p = (t * 0.9 + i / 9) % 1, side = (i % 3) - 1, vx = side * cell * 0.16, h = cell * (side ? 0.22 : 0.34);
@@ -8856,7 +8875,7 @@ function updateUI() {
   document.querySelectorAll('#dirBar .dir').forEach(b => { if (b.dataset.dir !== 'auto') b.hidden = pipeTool; });   /* v2.58：パイプは、引く向きのボタン（点線の四角の1辺が太い）に替える */
   document.querySelectorAll('.pside').forEach(b => { b.hidden = true; });
   document.querySelectorAll('.pax').forEach(b => { b.hidden = !pipeTool; b.classList.toggle('active', b.dataset.pax === pipeAxis()); });   /* v2.80：パイプは横／縦 */
-  { const L = effLayer(); $('layerBtn').hidden = !(S.unlock && S.unlock.pipe); $('layerBtn').classList.toggle('active', !!(S.opts && S.opts.layer)); $('layerTag').hidden = !L || document.body.classList.contains('title'); $('layerTag').textContent = L === 2 ? T.layerPipe : L === 1 ? T.layerMach : ''; $('pipeAllBtn').hidden = tool !== 'pipeRm' || !pipeAllCount().n || document.body.classList.contains('title'); $('pipeAllBtn').textContent = T.pipeAll; }   /* v2.80：レイヤー */
+  { const L = effLayer(); $('layerBtn').hidden = !(S.unlock && S.unlock.pipe); $('layerBtn').classList.toggle('active', !!(S.opts && S.opts.layer)); $('layerTag').hidden = !L || document.body.classList.contains('title'); $('layerTag').textContent = L === 2 ? T.layerPipe : L === 1 ? T.layerMach : ''; $('pipeAllBtn').hidden = tool !== 'pipeRm' || !pipeAllCount().n || document.body.classList.contains('title'); $('pipeAllBtn').textContent = T.pipeAll; const pm = $('pipeModeBtn'), pt = tool === 'pipe' || tool === 'pipex' || tool === 'pipeRm'; pm.hidden = !pt || document.body.classList.contains('title'); if (pt && tool !== 'pipeRm') pipeLastTool = tool; pm.textContent = tool === 'pipeRm' ? T.pipeToPut : T.pipeToRm; pm.classList.toggle('rm', tool !== 'pipeRm'); }   /* v2.80：レイヤー */
   if (pipeMigNote && !document.body.classList.contains('title') && !S.tut) { const q = pipeMigNote; pipeMigNote = null; say(T.pipeMig(q.n, q.back), 7000); }
   cv.classList.toggle('grab', tool === 'pan' && !(gesture && gesture.type === 'pan'));
   cv.classList.toggle('grabbing', !!(gesture && gesture.type === 'pan'));

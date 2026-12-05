@@ -905,6 +905,14 @@ body.tutFrame #unlockCard { top: calc(var(--tfh) + 10px) !important; transform: 
 #pop.workerPop #popAction { order: 50; }
 #pop.workerPop #popLvUp { order: 60; background: transparent; color: var(--sub, #6b6a70); border: 1px solid var(--line, rgba(0,0,0,.18)); font-size: 12px; padding: 5px 8px; margin-top: 6px; }
 #pop.workerPop #popAction { font-weight: 700; border: 2px solid #d0661f; color: #b4531a; }
+/* v2.84：作業員の窓：表（プロフィール・状況・体力）→ ついていく・別の仕事へ・監督に抜擢・解雇（ボタンはまん中にそろえる） */
+#pop.workerPop #popInfo { order: 10; }
+#pop.workerPop #popAction, #pop.workerPop #popLvUp { align-self: center; width: 70%; min-width: 160px; margin-top: 6px; }
+#pop.workerPop #popSupRow { order: 70; display: flex; flex-direction: column; align-items: center; }
+#pop.workerPop #popSupRow[hidden] { display: none; }
+#pop.workerPop #popSupRow .lab { display: none; }
+#pop.workerPop #popSupRow .opts { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; margin-top: 6px; }
+#pop.workerPop #popSupRow .opts button { width: 70%; min-width: 160px; margin: 0; }
 /* v2.56：セーブの「書き出す」「読み込む」のコーナー */
 .saveCorner { border: 1px solid var(--line, rgba(0,0,0,.12)); border-radius: 8px; padding: 8px 10px; margin: 8px 0; }
 .saveCorner .cornerT { font-weight: 700; font-size: 13px; margin-bottom: 4px; }
@@ -950,3 +958,9 @@ body.hideUI #layerTag { display: none !important; }
 #pipeAllBtn[hidden] { display: none; }
 body.hideUI #pipeAllBtn, body.title #pipeAllBtn { display: none !important; }
 body.dash #pipeAllBtn { bottom: calc(var(--dash) + var(--edge) + 4px); }
+/* v2.84：パイプの設置⇔撤去の切り替え（左下・道具の表示の上。右下は秘書と全部撤去） */
+#pipeModeBtn { position: fixed; left: calc(var(--edge) + 4px); bottom: calc(var(--edge) + 48px); z-index: 6; padding: 6px 12px; font-size: 13px; color: var(--text); background: #fff; border: 1px solid var(--line2); border-radius: 4px; cursor: pointer; }
+#pipeModeBtn.rm { color: #8d3426; border-color: #c99a90; }
+#pipeModeBtn[hidden] { display: none; }
+body.hideUI #pipeModeBtn, body.title #pipeModeBtn { display: none !important; }
+body.dash #pipeModeBtn { bottom: calc(var(--dash) + var(--edge) + 48px); }

@@ -1,5 +1,11 @@
 [
   {
+    "v": "2.84",
+    "d": "2026-12-05",
+    "ja": "パイプを置いている間は左下に「パイプ撤去へ」、撤去中は「パイプ設置へ」のボタンを出し、すぐ切り替えられるようにした。化学プラントや施設は、油田・湧き口と角が触れていればパイプなしでもつながる。化学プラントの作り方と材料に、管の石油（20杯で石油の缶1つ分）を出す。ホームセンター・お店・温泉・博物館に並べられる品物は、トラックが積まずに店へ運ぶ。博物館の入館料は1組 1,000×展示の種類に。シャワー室の「使っている人」は中にいる人だけを数え、向かっている人は別に出す。作業員の窓は、プロフィール・状況・体力の表と、まん中にそろえたボタンに。「別の仕事へ」で離れた持ち場には、ほかの仕事に決まるまで戻らない。公園の噴水を地面に下ろし、水が噴水の先から出るように、断面図の木の葉が浮かないようにした。新しく足した物（バルブ・シャワー室・公園・ホッパー・監督詰所）の解放を会社レベル13・14に入れ、その先は2つ後ろにした（最大は会社レベル25）。",
+    "en": "While placing pipes a Remove mode button appears at the bottom left (and Place mode while removing). Chemical plants and facilities now connect to a well that touches one of their corners, even without pipe; the chemical plant lists piped oil (20 units = one oil drum) in its recipes and input. Goods that a home center, shop, hot spring or museum can display are no longer taken by trucks. Museum admission is now 1,000 per group times the kinds on show. The shower room counts only people inside as In use. The worker window shows Profile, Status and Stamina in a table with centred buttons, and Move to another job no longer returns to the same post. The park fountain now sits on the ground, its water comes from the spout, and the trees in its cutaway no longer float. New items (valve, shower room, park, hopper, supervisor post) unlock at company level 13 and 14, and later unlocks move back two levels (now up to level 25)."
+  },
+  {
     "v": "2.83",
     "d": "2026-12-05",
     "ja": "パイプ撤去を選んでいる間、画面の右下に「パイプを全部撤去」ボタンを出すようにした。押すと本数と払い戻しを確かめてから、パイプと交差をまとめて外す。",
