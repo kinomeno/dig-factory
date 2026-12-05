@@ -1,5 +1,11 @@
 [
   {
+    "v": "2.90",
+    "d": "2026-12-06",
+    "ja": "音の準備を進めた（メインテーマの音質を上げ、効果音と環境音を増やした。まだふつうの画面では鳴らない）。",
+    "en": "More sound groundwork: better quality for the main theme, plus many more effects and background sounds. Still not switched on in the normal game."
+  },
+  {
     "v": "2.89",
     "d": "2026-12-06",
     "ja": "音の仕組みを入れた（曲と効果音の準備。まだふつうの画面では鳴らない）。",

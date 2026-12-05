@@ -1,11 +1,11 @@
-// ほりほり工場 / Dig Factory Tycoon v2.89（作業フォルダ名：採掘ゲーム）
+// ほりほり工場 / Dig Factory Tycoon v2.90（作業フォルダ名：採掘ゲーム）
 // 画面をマス目に割り、地形・設備を描く。資源だけは別レイヤーで、マスに縛られず自由に動く。
 // 横は固定の列数、縦（深さ）は無制限。拡大縮小・上下移動できる。
 // 地上の事務所から作業員がドリル・機械へ歩いて行って操作する。
 (() => {
 'use strict';
 
-const VERSION = '2.89';
+const VERSION = '2.90';
 const NOTE_URL = 'https://note.com/kinomeno/n/n8ecbf906a59a';   // 紹介記事
 const X_URL = 'https://x.com/kinome_no';   // キノメノのX（決まったら入れる。空の間はXのボタンを出さない）
 // テスト用の管理メニュー：実機テストのため、当面は公開版でも出す（キノメノ指示 2026-11-23）。
@@ -796,7 +796,7 @@ const TXT_ADD = {
       failRow: (t, st, d, c) => `・プレイ時間${t}（×1で遊んだ時間）・段階${st}・${d}m：${c}` }, facStaff: (n, m) => `作業員 ${n}/${m}人（多いほど速い）`,
     giftMsg: v => `社長、資金が底をつきそうです。\n会長からプレゼントが届きました！\n資金 +${v}（返さなくてよいお金です）`, obs: { goTo: n => `${n}に向かっています`, work: n => `${n}で作業中`, rest: '休憩しています', toRest: '休憩所へ向かっています', vend: '自販機で一休み', shower: 'シャワー室で一休み', idle: '待機中', office: '事務所にいます', bus: 'バスで教習所へ', truck: 'トラックで出荷中', truckWait: 'トラックで出発待ち', fork: 'フォークリフトを運転中', hp: p => `体力 ${p}%`,
       say: { tired: ['疲れてきた', 'ちょっと休みたい', 'ふう…'], far: ['遠い…', 'まだ着かない', 'けっこう歩くな'], lift: ['快適', 'らくちん', 'エレベーター最高'], thirsty: ['のどかわいたな', '何か飲みたい'], work: ['どんどんやろう', 'いい調子', 'もうひとがんばり', '集中、集中'], boss: ['今月の売上はどうかな', 'よし、もうひと掘り', '会長に報告しなきゃ', 'みんな、よくやってる', '社長も現場が好き', 'ビル、もっと高くしたい', '次はどれを研究しよう', '腰が…'], any: ['今日もいい天気（地下だけど）', 'お昼なににしよう', 'がんばるぞ', 'ふんふーん', '社長、見てるかな', 'この仕事、けっこう好き', '腰が…', 'よし'] } },
-    sndOpt: '音', bgmVol: '曲の音量', seVol: '効果音の音量', songOpt: '曲', songBy: '曲：志村ユリカ', sndT: on => '音：' + (on ? 'オン' : 'オフ'),   /* v2.89：音（いまは管理モードだけ） */
+    sndOpt: '音', bgmVol: '曲の音量', seVol: '効果音の音量', songOpt: '曲', songBy: '曲：志村ユリカ', sndT: on => '音：' + (on ? 'オン' : 'オフ'), sndL: '音', sndOnOff: on => on ? 'オン' : 'オフ', sndAsk: '音を出して遊びますか？\n（あとから右上のスイッチや設定で変えられます）', sndYes: '音あり', sndNo: '音なし', sndLoad: '曲を読みこんでいます…', sndSkip: '待たずに始める',   /* v2.89：音（いまは管理モードだけ） */
     jamSold: (n, v) => `コンベアにたまりすぎていた資源 ${n}個を、まとめて売りました（+${v}）`, dayNow: (y, m, d) => `${y}年${m}月${d}日（給料日は月末）`, bossTitle: '社長', bossProfile: 'この会社の創業者', moveJob: '別の仕事へ', moveJobMsg: '別の持ち場を探しに行きます', bossErrand: ['ちょっとでかけてくる', '私用で出かける', '歯医者に行く', 'ちょっとそこまで', '会合に行く', '会計士に相談', '銀行に行く', 'あとはまかせた', '行ってきます', '早退します', '営業に行くよ', '会議に行く', '商工会に顔出す', '飲み会', '接待に行く', 'ああ忙しい'], card: { ex: 'セーブカード（画像）を書き出す', exT: '書き出す', exNote: 'セーブカードは画像のまま、Xなどで共有できます（セーブカードは、作業員の位置など一部の情報を省いています。そのままの状態を残すなら「セーブファイルを保存」）。', imT: '読み込む', imNote: 'セーブカード（画像）でも、セーブファイルでも読み込めます（今のゲームは上書きされます）。', load: '読み込む', game: 'ほりほり工場', sub: 'セーブカード', lv: '会社レベル', date: '年月', money: '資金', deep: 'いちばん深い所', deepV: n => `地下 ${n}マス`, staff: '作業員', staffV: n => `${n}人`, mach: '機械', machV: n => `${n}台`, howto: ['この画像を「設定 → 読み込む」で選ぶと、', '続きから遊べます。'], cut: 'ここから下はセーブデータ（切り取らないでね）', done: 'セーブカードを書き出しました', sellAsk: (n, v) => `このセーブデータは大きいので、カードに入れるには、コンベアの上の資源 ${n}個を売った扱い（+${v}）にします（いまの工場はそのまま）。資源の位置なども残すなら、「セーブファイルを保存」の方が正確です。カードを書き出しますか？`, tooBig: 'この工場はカードに入りきりません。「セーブファイルを保存」を使ってください。', noSupport: 'このブラウザでは、セーブカードを作れません', notCard: 'セーブカードの画像として読めませんでした（切り取られていないか確かめてください）', broken: 'セーブカードの中身がこわれていました（画像が縮められた可能性があります）' }, tapRingOpt: '録画用：タップした所に輪', titleHi: 'ハロー', giftHist: '会長からプレゼント 1000', bossOut: ['出荷してくる', 'ひとっ走り行ってくる', '安全運転で', 'お得意さんに届けてくる', '行ってきます', 'あとはまかせた', '道、混んでないかな', '帰りにお茶でも買うか', '今日も満載だ', '腕が鳴る', '社長自ら配達だ', 'ちょっとそこまで'], coUpBub: 'レベルアップ可能', soonName: '？？？', soonLv: n => `レベル${n}で解放`, bossFindT: '社長の居場所', bossFindB: 'さがす', bossInOff: '社長は事務所にいます', bossInTruck: '社長はトラックで出荷中です', bossInFork: '社長はフォークリフトに乗っています', bossCalled: '社長を事務所の前に呼びました', bossCallT: '事務所の前に呼ぶ（現場に出ます）', bossCallB: '呼ぶ', bossWhat: 'なに？',
     stageUp: (n, names) => `岩盤${n}を突破しました！` + (names.length ? `\n新しく：${names.join('・')}` : ''), stagePop: n => `岩盤${n}突破`, hStage: n => `岩盤${n}を突破`,
     greetT: 'ごあいさつ',
@@ -866,7 +866,7 @@ const TXT_ADD = {
     adm: { diary: 'せいさく にっし', liveOn: 'じどう プレイ（みる）', liveOff: 'じどう プレイ（みる）おわり', liveOnMsg: 'じどう プレイちゅう', liveTag: 'じどう プレイちゅう' },
     giftMsg: v => `しゃちょう、おかねが なくなりそうです。\nかいちょうから プレゼントが とどきました！\nおかね +${v}（かえさなくて いい おかねです）`, obs: { goTo: n => `${n}に むかっています`, work: n => `${n}で さぎょう ちゅう`, rest: 'きゅうけい しています', toRest: 'きゅうけいしょへ むかっています', vend: 'じはんきで ひとやすみ', shower: 'シャワーしつで ひとやすみ', idle: 'たいき ちゅう', office: 'じむしょに います', bus: 'バスで きょうしゅうじょへ', truck: 'トラックで しゅっか ちゅう', truckWait: 'トラックで しゅっぱつ まち', fork: 'フォークリフトを うんてん ちゅう', hp: p => `たいりょく ${p}%`,
       say: { tired: ['つかれてきた', 'ちょっと やすみたい', 'ふう…'], far: ['とおい…', 'まだ つかない', 'けっこう あるくな'], lift: ['かいてき', 'らくちん', 'エレベーター さいこう'], thirsty: ['のど かわいたな', 'なにか のみたい'], work: ['どんどん やろう', 'いい ちょうし', 'もう ひとがんばり', 'しゅうちゅう、しゅうちゅう'], boss: ['こんげつの うりあげは どうかな', 'よし、もうひとほり', 'かいちょうに ほうこく しなきゃ', 'みんな、よく やってる', 'しゃちょうも げんばが すき', 'ビル、もっと たかく したい', 'つぎは どれを けんきゅう しよう', 'こしが…'], any: ['きょうも いい てんき（ちかだけど）', 'おひる なに にしよう', 'がんばるぞ', 'ふんふーん', 'しゃちょう、みてるかな', 'この しごと、けっこう すき', 'こしが…', 'よし'] } },
-    sndOpt: 'おと', bgmVol: 'きょくの おおきさ', seVol: 'こうかおんの おおきさ', songOpt: 'きょく', songBy: 'きょく：しむら ゆりか', sndT: on => 'おと：' + (on ? 'オン' : 'オフ'),
+    sndOpt: 'おと', bgmVol: 'きょくの おおきさ', seVol: 'こうかおんの おおきさ', songOpt: 'きょく', songBy: 'きょく：しむら ゆりか', sndT: on => 'おと：' + (on ? 'オン' : 'オフ'), sndL: 'おと', sndOnOff: on => on ? 'オン' : 'オフ', sndAsk: 'おとを だして あそびますか？\n（あとから みぎうえの スイッチや せっていで かえられます）', sndYes: 'おと あり', sndNo: 'おと なし', sndLoad: 'きょくを よみこんでいます…', sndSkip: 'またずに はじめる',
     jamSold: (n, v) => `コンベアに たまりすぎていた しげん ${n}こを、まとめて うりました（+${v}）`, dayNow: (y, m, d) => `${y}ねん ${m}がつ ${d}にち（きゅうりょうびは つきの おわり）`, bossTitle: 'しゃちょう', bossProfile: 'この かいしゃを つくった ひと', moveJob: 'べつの しごとへ', moveJobMsg: 'べつの もちばを さがしに いきます', bossErrand: ['ちょっと でかけてくる', 'しようで でかける', 'はいしゃに いく', 'ちょっと そこまで', 'かいごうに いく', 'かいけいしに そうだん', 'ぎんこうに いく', 'あとは まかせた', 'いってきます', 'そうたい します', 'えいぎょうに いくよ', 'かいぎに いく', 'しょうこうかいに かおだす', 'のみかい', 'せったいに いく', 'ああ いそがしい'], card: { ex: 'セーブカード（がぞう）を かきだす', exT: 'かきだす', exNote: 'セーブカードは がぞうの まま、Xなどで みせあえます（セーブカードは、さぎょういんの いちなど いちぶを はぶいています。そのままを のこすなら「セーブファイルを ほぞん」）。', imT: 'よみこむ', imNote: 'セーブカード（がぞう）でも、セーブファイルでも よみこめます（いまの ゲームは うわがき されます）。', load: 'よみこむ', game: 'ほりほり工場', sub: 'セーブカード', lv: 'かいしゃ レベル', date: 'ねん・つき', money: 'おかね', deep: 'いちばん ふかい ところ', deepV: n => `ちか ${n}マス`, staff: 'さぎょういん', staffV: n => `${n}にん`, mach: 'きかい', machV: n => `${n}だい`, howto: ['この がぞうを「せってい → よみこむ」で えらぶと、', 'つづきから あそべます。'], cut: 'ここから したは セーブデータ（きりとらないでね）', done: 'セーブカードを かきだしました', sellAsk: (n, v) => `こうじょうが おおきいので、カードに いれるには、コンベアの うえの しげん ${n}こを うった ことに（+${v}）します（いまの こうじょうは そのまま）。しげんの いちまで のこしたい ときは「セーブファイルを ほぞん」の ほうが せいかくです。カードを かきだしますか？`, tooBig: 'この こうじょうは カードに はいりきりません。「セーブファイルを ほぞん」を つかってね。', noSupport: 'この ブラウザでは、セーブカードを つくれません', notCard: 'セーブカードの がぞうとして よめませんでした（きりとられて いないか たしかめてね）', broken: 'セーブカードの なかみが こわれていました（がぞうが ちぢめられたかも）' }, tapRingOpt: 'ろくがよう：タップした ところに わ', titleHi: 'ハロー', giftHist: 'かいちょうから プレゼント 1000', bossOut: ['しゅっか してくる', 'ひとっぱしり いってくる', 'あんぜん うんてんで', 'おとくいさんに とどけてくる', 'いってきます', 'あとは まかせた', 'みち、こんでないかな', 'かえりに おちゃでも かうか', 'きょうも まんさいだ', 'うでが なる', 'しゃちょう みずから はいたつだ', 'ちょっと そこまで'], coUpBub: 'レベルアップ できるよ', soonName: '？？？', soonLv: n => `レベル${n}で つかえる`, bossFindT: 'しゃちょうの いばしょ', bossFindB: 'さがす', bossInOff: 'しゃちょうは じむしょに います', bossInTruck: 'しゃちょうは トラックで しゅっか ちゅうです', bossInFork: 'しゃちょうは フォークリフトに のっています', bossCalled: 'しゃちょうを じむしょの まえに よびました', bossCallT: 'じむしょの まえに よぶ（げんばに でます）', bossCallB: 'よぶ', bossWhat: 'なに？',
     stageUp: (n, names) => `がんばん${n}を とっぱ しました！` + (names.length ? `\nあたらしく：${names.join('・')}` : ''), stagePop: n => `がんばん${n} とっぱ`, hStage: n => `がんばん${n}を とっぱ`,
     greetT: 'ごあいさつ',
@@ -991,7 +991,7 @@ const TXT_ADD = {
       failRow: (t, st, d, c) => `- at ${t}, stage ${st}, ${d}m: ${c}`, diary: 'Dev diary', liveOn: 'Auto play (watch)', liveOff: 'Stop auto play (watch)', liveOnMsg: 'Auto play: the AI decides every 3 seconds', liveTag: 'Auto play' },
     giftMsg: v => `Boss, we are almost out of money.\nA present from the chairman has arrived!\nMoney +${v} (no need to pay it back)`, obs: { goTo: n => `Heading to the ${n}`, work: n => `Working at the ${n}`, rest: 'Resting', toRest: 'Going to rest', vend: 'Break at the vending machine', shower: 'Shower break', idle: 'Waiting', office: 'In the office', bus: 'On the bus to driving school', truck: 'Out delivering in a truck', truckWait: 'Waiting in the truck', fork: 'Driving a forklift', hp: p => `Stamina ${p}%`,
       say: { tired: ['Getting tired', 'Could use a break', 'Phew...'], far: ['So far...', 'Not there yet', 'Long walk'], lift: ['Comfy', 'Easy ride', 'Love this elevator'], thirsty: ['Thirsty', 'I want a drink'], work: ["Let's keep going", 'Going well', 'One more push', 'Focus, focus'], boss: ['How are sales this month?', 'One more dig', 'Must report to the chairman', 'Everyone is doing great', 'The boss loves the site too', 'I want a taller building', 'What to research next?', 'My back...'], any: ['Nice weather today (underground)', "What's for lunch", "Let's do this", 'Hmm hmm hmm', 'Is the boss watching?', 'I kind of like this job', 'My back...', 'Right'] } },
-    sndOpt: 'Sound', bgmVol: 'Music volume', seVol: 'Effects volume', songOpt: 'Music', songBy: 'Music: Yurika Shimura', sndT: on => 'Sound: ' + (on ? 'On' : 'Off'),
+    sndOpt: 'Sound', bgmVol: 'Music volume', seVol: 'Effects volume', songOpt: 'Music', songBy: 'Music: Yurika Shimura', sndT: on => 'Sound: ' + (on ? 'On' : 'Off'), sndL: 'Sound', sndOnOff: on => on ? 'On' : 'Off', sndAsk: 'Play with sound?\n(You can change it later with the switch at the top right, or in Settings)', sndYes: 'Sound on', sndNo: 'No sound', sndLoad: 'Loading the music...', sndSkip: 'Start without waiting',
     jamSold: (n, v) => `Sold ${n} items that had piled up on conveyors (+${v})`, dayNow: (y, m, d) => `Year ${y}, month ${m}, day ${d} (payday at month end)`, bossTitle: 'Boss', bossProfile: 'Founder of this company', moveJob: 'Another job', moveJobMsg: 'Off to find another post', bossErrand: ['Heading out for a bit', 'Personal errand', 'Off to the dentist', 'Just down the road', 'Off to a meeting', 'Seeing the accountant', 'Off to the bank', 'I leave it to you', 'See you later', 'Leaving early today', 'Off to sell', 'Meeting time', 'Dropping by the chamber of commerce', 'Drinks tonight', 'Client dinner', 'So busy, so busy'], card: { ex: 'Export save card (image)', exT: 'Export', exNote: 'Share a save card image as is, on X and elsewhere (a save card leaves out some details, such as where workers are; to keep everything exactly, use Save a save file).', imT: 'Load', imNote: 'Load a save card image or a save file (your current game will be replaced).', load: 'Load', game: 'Dig Factory Tycoon', sub: 'SAVE CARD', lv: 'Company level', date: 'Date', money: 'Money', deep: 'Deepest', deepV: n => `${n} below ground`, staff: 'Workers', staffV: n => `${n}`, mach: 'Machines', machV: n => `${n}`, howto: ['Choose this image in Settings → Load', 'to keep playing from here.'], cut: 'Save data below (do not crop)', done: 'Save card exported', sellAsk: (n, v) => `Your factory is large, so to fit on the card the ${n} items on conveyors are counted as sold (+${v}). Your current game is not changed. This save is large: Save a save file keeps item positions and is more exact. Export the card?`, tooBig: 'This factory does not fit on a card. Please use Save a save file.', noSupport: 'This browser cannot make save cards', notCard: 'Could not read this as a save card image (check it is not cropped)', broken: 'The save card data was damaged (the image may have been compressed)' }, tapRingOpt: 'For recording: show a ring where you tap', titleHi: 'Hello', giftHist: 'Present from the chairman: 1000', bossOut: ['Off to deliver', 'Quick run, back soon', 'Drive safe', 'Taking this to a client', 'See you later', 'I leave it to you', 'Hope the road is clear', 'Maybe a drink on the way back', 'Full load again', 'Time to drive', 'The boss delivers in person', 'Just down the road'], coUpBub: 'Level up ready', soonName: '???', soonLv: n => `Unlocks at Lv ${n}`, bossFindT: 'Where is the boss', bossFindB: 'Find', bossInOff: 'The boss is in the office', bossInTruck: 'The boss is out delivering in the truck', bossInFork: 'The boss is driving a forklift', bossCalled: 'Called the boss back to the office', bossCallT: 'Call to the office (goes to work)', bossCallB: 'Call', bossWhat: 'Yes?',
     stageUp: (n, names) => `Broke through bedrock ${n}!` + (names.length ? `\nNew: ${names.join(', ')}` : ''), stagePop: n => `Bedrock ${n} cleared`, hStage: n => `Broke through bedrock ${n}`,
     greetT: 'Welcome',
@@ -1582,6 +1582,49 @@ function sfx(n, c, r) {
   if (c !== undefined) { const sx = offX + (c - cam.x) * cp, sy = (r - cam.y) * cp; if (sx < -cp || sx > cw + cp || sy < -cp || sy > ch + cp) return; }
   A.se(n);
 }
+const MACH_SND = { kiln: 'boh', smelter: 'boh', glassF: 'boh', caster: 'boh', chem: 'boh', crusher: 'gari', roller: 'gari', sieve: 'gari', adit: 'gari', cutter: 'gari', polisher: 'gari' };   /* v2.90：機械ごとの作る音（ほかは こんこん） */
+const sfxAway = () => sfx('done');   // 留守の計算が終わった
+const sndKnock = new WeakMap();   // 機械ごとの、前に鳴らした段（保存しない）
+function sfxMach(m, k, done) { if (done) { sfx('out', cOf(k) + 0.5, rOf(k) + 0.5); return; } const def = MACHINES[m.m], ph = Math.floor(m.prog / def.time * 2); if (sndKnock.get(m) !== ph) { sndKnock.set(m, ph); if (ph > 0) sfx(MACH_SND[m.m] || 'knock', cOf(k) + 0.5, rOf(k) + 0.5); } }
+/* v2.90：画面の様子から、メニューの開け閉めの音・環境音・地下の曲の大きさを決める（毎こま） */
+let sndSig = null, sndClickT = 0, sndAmbT = 0;
+function sndUiSig() { return [openCat || '', ...PANELS.filter(x => !$(x).hidden), $('info').hidden ? '' : 'info', $('mapPanel').hidden ? '' : 'map'].join(','); }
+function sndTick() {
+  const A = window.SND; if (!A) return;
+  const sig = sndUiSig();
+  if (sndSig !== null && sig !== sndSig) { const n0 = sndSig ? sndSig.split(',').filter(Boolean).length : 0, n1 = sig.split(',').filter(Boolean).length; if (!inTitle) A.on() && A.se(n1 >= n0 ? 'open' : 'close'); sndClickT = 0; }
+  sndSig = sig;
+  if (sndClickT && performance.now() - sndClickT > 30) { sndClickT = 0; if (A.on()) A.se('click'); }   // メニューが開け閉めしなかった時だけ「とん」
+  const now = performance.now(); if (now - sndAmbT < 300) return; sndAmbT = now;
+  if (!A.on() || !S || inTitle || catchBusy || autoBusy || autoLive || noDraw || document.hidden) { A.amb(null); A.depth(1); return; }
+  const lv = {};
+  const mid = cam.y + ch / cp / 2 - (YARD_R + 1);   // 画面のまん中が地面から何マス下か
+  A.depth(mid <= 3 ? 1 : Math.max(0.3, 1 - 0.7 * Math.min(1, Math.log10(mid / 3) / 2.2)));   // 地下に行くほど曲を小さく
+  const gy = (YARD_R + 1 - cam.y) * cp;   // 地面の線の画面の高さ
+  if (gy > -cp && gy < ch + cp * 3) lv.town = Math.min(1, 0.3 + Math.max(0, gy) / ch) * 0.55;   // 地上が見えている：町の音
+  const onScr = (c, r) => { const sx = offX + (c - cam.x) * cp, sy = (r - cam.y) * cp; return sx > -cp && sx < cw + cp && sy > -cp && sy < ch + cp; };
+  if (S.fac.some(f => f.f === 'park' && f.open && onScr(f.c + 0.5, YARD_R))) lv.fountain = 0.6;
+  { let n = 0; const x0 = cam.x - 1, x1 = cam.x + cw / cp + 1, y0 = cam.y - 1, y1 = cam.y + ch / cp + 1; for (const it of S.items) if (it.x > x0 && it.x < x1 && it.y > y0 && it.y < y1 && ++n > 40) break; if (n) lv.belt = Math.min(1, n / 40) * 0.5; }
+  // 断面図（中の様子）が開いている：人が多ければ雑踏、いなければ機械のうなりか小鳥
+  let cut = null, ppl = 0;
+  if (!$('office').hidden) { cut = 'office'; ppl = cutRooms('office').reduce((a, r) => a + (r.n || 0), 0); }
+  else if (!$('skillPanel').hidden) { cut = 'lab'; ppl = cutRooms('lab').reduce((a, r) => a + (r.n || 0), 0); }
+  else if (popTarget && !$('popView').hidden) {
+    const f = popTarget;
+    if (f.type === 'fac') { cut = f.f; ppl = S.cars.filter(c2 => c2.f === f.c && c2.st === 'inside').length + (opOf(f) ? 1 : 0); }
+    else if (f.type === 'lamp' && f.vend) { cut = 'vend'; ppl = S.workers.filter(w => w.state === 'vend').length; }
+    else { cut = 'room'; ppl = S.workers.filter(w => w.target === f).length; }
+  }
+  if (cut) {
+    lv.town = (lv.town || 0) * 0.3; lv.belt = 0;
+    if (ppl >= 3) lv.crowd = Math.min(1, 0.3 + ppl / 12);
+    else if (cut === 'park' || cut === 'shop' || cut === 'hc' || cut === 'museum') lv.chirp = 1;
+    else lv.hum = 0.7;
+    if (cut === 'park' && popTarget.open) lv.fountain = 1;
+    if (cut === 'spa') { lv.bath = 1; if (ppl < 3) lv.chirp = 0.6; }
+  }
+  A.amb(lv);
+}
 function earn(v, wx, wy) {
   if (v > 0) sfx('sell', wx, wy);
   S.money += v;
@@ -1802,7 +1845,8 @@ function updateMachines(dt) {
     }
     if (m.cur) {
       m.prog = Math.min(def.time, m.prog + dt * valOf(m) * workFactor(m) * (def.src ? 1 : 1 + 0.05 * sk('newTech')) * (def.src ? Math.pow(BAL.aditMaxSpeed, (m.lv || 0) / BAL.aditMax) : 1));   // 横穴：最大レベルの速さは、今までの半分（途中のレベルはなめらかに）
-      if (m.prog >= def.time && emitFront(k, m)) { if ((m.cur.n || 1) > 1) m.cur.n--; else m.cur = null; }   // 2つ出る物は、続けてもう1つ
+      sfxMach(m, k);
+      if (m.prog >= def.time && emitFront(k, m)) { sfxMach(m, k, true); sndKnock.delete(m); if ((m.cur.n || 1) > 1) m.cur.n--; else m.cur = null; }   // 2つ出る物は、続けてもう1つ
     }
   }
 }
@@ -2018,7 +2062,7 @@ function updateForks(dt) {
   for (const f of S.forks) {
     const move = tx => {
       const d = tx - f.x;
-      if (Math.abs(d) > 0.01) f.face = Math.sign(d);
+      if (Math.abs(d) > 0.01) { const nf = Math.sign(d); if (f.face && nf !== f.face) sfx('beep', f.x, YARD_R); f.face = nf; }   // v2.90：向きを変える時の「ぴっぴっ」
       const drv = opOf(f);   // 運転手がいないと遅い（自分で運転）
       f.x += Math.sign(d) * Math.min(Math.abs(d), forkSpeed(f.lv) * TUNE.fork * (drv ? techFactor(drv) : unmannedOf(f)) * dt);   // v1.05：運転手がいないと止まる（自動化でわずかに動く）
       f.moving = Math.abs(tx - f.x) > 0.01;
@@ -2223,7 +2267,7 @@ function updateLicBus(dt) {
   else if (b.ph === 'wait') {
     let nb = 0; for (const w of S.workers) if (b.riders.length < 20 && !w.boss && !w.lic && !w.onBus && (w.state === 'rest' || w.state === 'idle')) { w.onBus = 1; if (w.state === 'idle') { w.state = 'rest'; w.path = []; w.target = null; } b.riders.push(w); busWalkAdd(w, true, nb++); }   /* v2.59：待機の人も乗る。待っている間、仕事を探す前にバスへ（機械より先） */
     const walking = busWalk.some(q => S.time < q.t0 + q.d);
-    if (!walking && (b.riders.length >= 20 || (b.t > 45 && b.riders.length))) { b.ph = 'go'; b.t = 0; b.sayT = S.time; }   /* v2.59：待ち時間を長く（15→45秒）。乗り込む人が歩いている間は出ない */
+    if (!walking && (b.riders.length >= 20 || (b.t > 45 && b.riders.length))) { b.ph = 'go'; b.t = 0; b.sayT = S.time; sfx('horn', b.x, YARD_R); }   /* v2.59：待ち時間を長く（15→45秒）。乗り込む人が歩いている間は出ない */
   } else if (b.ph === 'go') { b.x -= spd * dt; if (b.x < -3) { b.ph = 'away'; b.t = 0; } }
   else if (b.ph === 'away') { if (b.t > 20) { b.ph = 'back'; b.t = 0; } }   // v2.49：短く（人が抜ける時間を減らす）
   else if (b.ph === 'back') {
@@ -2330,7 +2374,7 @@ function updateFacs(dt) {
   for (let i = S.cars.length - 1; i >= 0; i--) {
     const car = S.cars[i], slot = S.cars.filter(o => o.f === car.f && o.st !== 'out').indexOf(car), to = car.f + 0.1 - (Math.max(0, slot) % 3) * 0.06;   // v2.39：駐車場は1台分の幅（重なって止まる。少しずつずらす。地上がごちゃつくので）
     if (car.st === 'in') { car.x = Math.min(to, car.x + 2.5 * dt); if (car.x >= to) { car.st = 'walkIn'; car.t = 0; } }
-    else if (car.st === 'walkIn') { car.t += dt; if (car.t >= 0.8) { car.st = 'inside'; car.t = 0; } }
+    else if (car.st === 'walkIn') { car.t += dt; if (car.t >= 0.8) { car.st = 'inside'; car.t = 0; if (car.spa) sfx('kapon', car.f + 0.5, YARD_R); } }
     else if (car.st === 'inside') { car.t += dt; if (car.t >= (car.spa ? 10 : car.shop ? 10 : 8)) { car.st = 'walkOut'; car.t = 0; { const hf0 = facAt(car.f); if (hf0) lifeFac(hf0.f); } if (car.want) { car.fee = 0; const hf = facAt(car.f), st = hf && hf.stock; for (const k of car.want) if (st && st[k] > 0) { st[k]--; const v1 = itemVal(hcItem(k)) * 1.5; car.fee += v1; addRev(k, v1); } car.fee = Math.round(car.fee); if (!car.fee) continue; }   /* v2.58：ホームセンターは、出る時に棚にある物だけ買う */
       const fee0 = car.fee || Math.round(40 * TUNE.price / 2.5); let buy = 0;
       if (car.spa && Math.random() < 1 / 3) { const hf = facAt(car.f), st = hf && hf.stock, ks = st ? Object.keys(st).filter(k => st[k] > 0 && SPA_KINDS.has(k)) : []; if (ks.length) { const k = ks[Math.floor(Math.random() * ks.length)]; st[k]--; buy = Math.round(itemVal({ k }) * 1.3); addRev(k, buy); } }   /* v2.75：温泉の売店（3人に1人が1個・出荷の1.3倍） */
@@ -2603,6 +2647,7 @@ function setTutText(t) {   /* v2.55：同じ文は打ち直さない。続きの
 }
 function tutTypeSkip() { if (!tutTyping) return false; clearInterval(tutTyping.id); $('tutText').textContent = tutTyping.full; tutTyping = null; return true; }   /* 出ている途中で押したら、まず全文を出す */
 function tutNext() {   // タップ待ちの段で押した
+  sfx('tick');
   if (tutTypeSkip()) return;
   const st = S.tut.step;
   if (st === 'hello') tutSet('pick');
@@ -2917,7 +2962,7 @@ function drawTutPick() {
 const giftOk = () => !tut1On() && !S.rich2k && (S.giftN || 0) < 10;   /* v2.51：資金が2000に届くまでは、10回まで */
 function giftFirst() {
   S.loan1 = true; S.giftN = (S.giftN || 0) + 1; S.money += BAL.gift;
-  addHist(tx().giftHist); S.notice = tx().giftMsg(fmt(BAL.gift));
+  addHist(tx().giftHist); S.notice = tx().giftMsg(fmt(BAL.gift)); sfx('gift');
 }
 // ---- 時間を進める ----
 let simStep = SUB_SEC;   // 計算の刻み（放置の計算中だけ粗く）
@@ -2965,7 +3010,7 @@ function payBonus(m) {
   if (S.money - total < 0) { S.bonusFx = { lv: sk('black') ? 0 : -1, until: m + 6 }; if (!catchBusy) say(T.bonusShort, 3500); addHist(T.bonusShort); return; }   // v1.79：業績不振で出ない時は、元気が少し落ちる（ブラック企業なら落ちない）
   spend(total, OFFICE_C + 1, YARD_R, T.bonusPop, true); life().wage += total;   // v2.65：ボーナスも給料に
   S.bonusFx = { lv: opt, until: m + 6 };
-  if (!catchBusy) { say(T.bonusPaid(fmt(total)), 3500, 'good'); const until = performance.now() + 2600; for (const w of staff.slice().sort(() => Math.random() - 0.5).slice(0, 6)) w.bub = { text: T.bonusBub, until }; }
+  if (!catchBusy) { say(T.bonusPaid(fmt(total)), 3500, 'good'); sfx('bonus'); const until = performance.now() + 2600; for (const w of staff.slice().sort(() => Math.random() - 0.5).slice(0, 6)) w.bub = { text: T.bonusBub, until }; }
   addHist(T.bonusPaid(fmt(total)));
 }
 // 月が変わったら：給料を払う・その月の収支を記録・雇える人を入れかえ
@@ -2978,7 +3023,7 @@ function updateMonth() {
   const total = cut || free ? 0 : Math.round(S.workers.reduce((a, w) => a + wageOf(w), 0) * (sk('black') ? 0.8 : 1) * TUNE.wage);
   if (total > 0 && giftOk() && S.money < total + 30) giftFirst();   // 最初は、給料が払えない時も融資
   if (total > 0) {
-    if (S.money >= total) { spend(total, OFFICE_C + 1, YARD_R, tx().payPop, true); life().wage += total; if (!catchBusy) say(tx().payMsg(fmt(total)), 2600); }   // 給料は秘書のメッセージで
+    if (S.money >= total) { spend(total, OFFICE_C + 1, YARD_R, tx().payPop, true); life().wage += total; if (!catchBusy) { say(tx().payMsg(fmt(total)), 2600); sfx('pay'); } }   // 給料は秘書のメッセージで
     else {
       // 払えない月：給料は払わず、いちばん給料の高い作業員が1人やめる（借金が雪だるまにならないように）
       const staff0 = S.workers.filter(x => !x.boss), staff = staff0.some(x => !x.sup) ? staff0.filter(x => !x.sup) : staff0;   // 社長は辞めない（v2.77：監督は後回し）
@@ -3219,7 +3264,7 @@ function drillHit(k, s) {
   if (!S.rockSeen && g.mat === 'rock' && !autoBusy && !catchBusy && !tut1On()) { S.rockSeen = 1; if (!S.tutDone && S.tut2) S.tutRockPend = 1; else say(tx().tut2.bedrock, 8000, 'info', { c, r }); }   // v1.90：初めて岩盤に当たった時だけ説明（毎回の「とても硬い」はやめた）   // 岩盤が硬い：ドリルを強化しよう
   if (g.left <= 0 && g.mat !== 'rock') {   // まれに珍しい物を掘り当てる（深いほど種類が増える）
     const d = tr - SKY, can = RARE.filter(([, md]) => d >= md);   // v2.28：深いほど出やすい（出始めから12段ごとに+1倍・最大5倍。博物館が空のままだった）
-    if (can.length && Math.random() < BAL.rareP * (1 + 0.25 * sk('vein')) * Math.min(5, 1 + Math.max(0, d - RARE[0][1]) / 12)) { const k2 = can[Math.floor(Math.random() * can.length)][0]; emitOre(c, r, s, k2); say(tx().rareFound(tx().items[k2]), 5000, 'good', { c: tc, r: tr }); }
+    if (can.length && Math.random() < BAL.rareP * (1 + 0.25 * sk('vein')) * Math.min(5, 1 + Math.max(0, d - RARE[0][1]) / 12)) { const k2 = can[Math.floor(Math.random() * can.length)][0]; emitOre(c, r, s, k2); say(tx().rareFound(tx().items[k2]), 5000, 'good', { c: tc, r: tr }); sfx('rare'); }
   }
   if (g.left <= 0) { row(tr)[tc] = null; S.digVer++; veinDug(tc, tr); if (g.mat === 'rock') bedBonus(tc, g, s); else breakBurst(tc, g, s); if (g.pocket) { makeWell(tc, tr, g.pocket); s.stuck = true; } else moveDrill(k, s, key(tc, tr)); }
 }
@@ -3233,6 +3278,7 @@ function bonusPile(c, kinds) {   // ご褒美を地上に積む（放置の計�
   const c2 = owned(c) && c !== YARD_C ? c : dockCol(c);   // v2.04：自分の土地の中へ（v2.05：事務所・研究所の前でもよい）
   const pile = S.dock[c2] || (S.dock[c2] = []);
   for (const k of kinds) { pile.push({ k, rx: Math.random(), ry: Math.random() }); if (S.seenIt) S.seenIt[k] = 1; }
+  sfx('bonus', c2, YARD_R);
   return c2;
 }
 function bedBonus(c, g, s) {
@@ -3265,6 +3311,7 @@ function feverTick(dt) {
   }
 }
 function emitOre(c, r, s, kind) {
+  sfx('pop', c, r);
   const [bx, by] = DIRS[drillBack(s, r)], belt = drillBeltOn(s, r);
   const bc = c + bx, br = r + by;
   const m = machineAt(bc, br);
@@ -3344,7 +3391,7 @@ function updateTruck(dt) {
       // 満杯で出発。積みかけでも、積む物が15秒来なければ、積んだ分で出発（売上が止まったままにならない）
       const drvComing = !opOf(t) && S.workers.some(o => o.target === t && o.state === 'toWork');   // v2.23：運転手が向かっている途中なら、自動でも5秒まで待つ
       t.drvWait = truckReady(t) && drvComing ? (t.drvWait || 0) + dt : 0;
-      if (truckReady(t) && (opOf(t) || S.tut)) {   /* v2.49：トラックは運転手が乗るまで出発しない（前は研究「自動化」で無人でも出発し、人の50分の1の速さで、往復に数か月かかって詰んでいた） */ t.phase = 'leaving'; t.t = 0; t.wait = 0; t.drvWait = 0; S.destN = ((S.destN || 0) + 1) % 1000; t.dest = S.destN; }   // v2.40：行き先（順番に）   /* v2.54：社長が運転する時は一言 */   // v1.88：基本は満タンで出発   // v1.39：運転手がいないと出発しない
+      if (truckReady(t) && (opOf(t) || S.tut)) {   /* v2.49：トラックは運転手が乗るまで出発しない（前は研究「自動化」で無人でも出発し、人の50分の1の速さで、往復に数か月かかって詰んでいた） */ t.phase = 'leaving'; t.t = 0; t.wait = 0; t.drvWait = 0; sfx('truck', BED + 0.5, YARD_R); S.destN = ((S.destN || 0) + 1) % 1000; t.dest = S.destN; }   // v2.40：行き先（順番に）   /* v2.54：社長が運転する時は一言 */   // v1.88：基本は満タンで出発   // v1.39：運転手がいないと出発しない
       continue;
     }
     if (t.phase === 'standby') { if (!bayFull()) { t.phase = 'returning'; t.t = 0; } continue; }   // 空きがあれば入る
@@ -3352,7 +3399,7 @@ function updateTruck(dt) {
     if (t.phase === 'leaving' && t.t >= animSec()) { t.phase = 'away'; t.t = 0; }
     else if (t.phase === 'away' && t.t >= awayDur(t)) {   // v2.23：運転手の力の分だけ早く帰る   // 運転手がいない時（自動化）：とてもゆっくり
       t.t = 0;
-      if (bayFull()) { payTruck(t); t.phase = 'standby'; } else t.phase = 'returning';
+      if (bayFull()) { payTruck(t); t.phase = 'standby'; } else { t.phase = 'returning'; sfx('truckBack', BED + 0.5, YARD_R); }
     } else if (t.phase === 'returning' && t.t >= animSec()) {
       if (t.load) payTruck(t);
       t.phase = 'here'; t.t = 0;
@@ -3373,7 +3420,7 @@ function truckReady(t) {
   if (!t || t.phase !== 'here' || !t.load) return false;
   return t.load >= truckCapOf(t) || (t.wait || 0) >= (S.tut ? 15 : BAL.truckWait);
 }
-function departNow() { let n = 0; for (const t of S.fleet) if (t.phase === 'here' && t.load > 0) { t.phase = 'leaving'; t.t = 0; t.wait = 0; t.drvWait = 0; S.destN = ((S.destN || 0) + 1) % 1000; t.dest = S.destN; n++; } return n; }   // v2.43：ヤードにいて積んでいる車が、一斉に出発
+function departNow() { let n = 0; for (const t of S.fleet) if (t.phase === 'here' && t.load > 0) { t.phase = 'leaving'; t.t = 0; t.wait = 0; t.drvWait = 0; sfx('truck', BED + 0.5, YARD_R); S.destN = ((S.destN || 0) + 1) % 1000; t.dest = S.destN; n++; } return n; }   // v2.43：ヤードにいて積んでいる車が、一斉に出発
 
 // ---- 研究（研究所で：機械・まとめて強化・スキル） ----
 // 研究の中身：id は 'm:機械' / 'batch' / 'sk:スキル'
@@ -3423,7 +3470,7 @@ function startResearch(id) {
   if (id === 'sk:digLv' && !permitOk()) { say(tx().permitMsg(permitNeed())); return; }   // 行政の許可がまだ
   if (S.money < d.cost) { say(tx().noMoney); return; }
   spend(d.cost, labC() + 0.5, YARD_R);
-  S.researches.push({ id, t: 0, total: d.months * TUNE.month });
+  S.researches.push({ id, t: 0, total: d.months * TUNE.month }); sfx('research');
 }
 function gainSkill(id) {
   S.skills[id] = sk(id) + 1;
@@ -3846,9 +3893,20 @@ function slotInfo(n) {   // v2.86：スロットの中身の一言（年月・�
   try { const raw = n === 2 ? localStorage.getItem('digfactory.auto2') : localStorage.getItem('digfactory.auto') || localStorage.getItem(SAVE_KEY(1)); if (!raw) return null;
     const j = JSON.parse(raw), d = j && j.S ? (typeof j.S === 'string' ? JSON.parse(j.S) : j.S) : j, mo = Math.floor((d.time || 0) / TUNE.month); return { y: Math.floor(mo / 12) + 1, m: mo % 12 + 1, lv: (d.office && d.office.lv) || 0 }; } catch (e) { return null; }
 }
-function sndUI() {   /* v2.89：タイトルの音のオン・オフ（いまは管理モードだけ） */
-  const el = $('tSnd'); if (!el) return; el.hidden = !(window.SND && adminMode()); if (el.hidden) return;
-  const b = $('tSndBtn'); b.textContent = tx().sndT(SND.pref.on); b.classList.toggle('active', !!SND.pref.on);
+function sndUI() {   /* v2.89：タイトルの音のオン・オフ（いまは管理モードだけ）。v2.90：右上のスイッチ・はじめての時は先に聞く */
+  const el = $('tSnd'); if (!el) return; el.hidden = !(window.SND && adminMode()); if (el.hidden) { $('sndAsk').hidden = true; return; }
+  const T = tx(), on = !!SND.pref.on, b = $('tSndBtn'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); $('tSndL').textContent = T.sndL; $('tSndS').textContent = T.sndOnOff(on);
+  if (!SND.pref.asked && inTitle) { $('sndAskT').textContent = T.sndAsk; $('sndAskYes').textContent = T.sndYes; $('sndAskNo').textContent = T.sndNo; $('sndAsk').hidden = false; }
+  else if (on) SND.preload();   // タイトルを出したら、曲を先に読みはじめる
+}
+function sndPick(on) { SND.pref.asked = 1; SND.set('on', on); if (on) SND.unlock(); $('sndAsk').hidden = true; sndUI(); }
+// 曲がまだ読めていなければ、読みこみ画面を出して待つ（待たずに始めることもできる。曲はあとから鳴る）
+function sndWait(go) {
+  const A = window.SND; if (!A || !A.on() || A.ready()) { go(); return; }
+  const T = tx(), box = $('sndLoad'); $('sndLoadT').textContent = T.sndLoad; $('sndLoadSkip').textContent = T.sndSkip; $('sndLoadBar').style.width = '0%'; box.hidden = false; A.preload();
+  let done = false; const fin = () => { if (done) return; done = true; clearInterval(id); box.hidden = true; go(); };
+  const id = setInterval(() => { $('sndLoadBar').style.width = Math.round(A.progress() * 100) + '%'; if (A.ready()) fin(); }, 100);
+  $('sndLoadSkip').onclick = fin;
 }
 function slotUI() {   // タイトルの「セーブ1／セーブ2」
   sndUI();
@@ -3947,7 +4005,7 @@ async function catchUp(sec) {
   if ((parseFloat($('awayBar').style.width) || 0) < 100) { const w0 = parseFloat($('awayBar').style.width) || 0, tf = performance.now(), dur = Math.max(120, AB_MIN - (tf - r0)); for (;;) { const q = Math.min(1, (performance.now() - tf) / dur); $('awayBar').style.width = (w0 + (100 - w0) * q) + '%'; if (q >= 1) break; await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))); } }   /* v2.59：短い留守（全部きちんと計算）でも、伸びるのを見せる */
   $('awayBar').parentNode.classList.add('done');   /* v2.58：できたら、バーの色が液体のように青へ変わる（消さない） */
   simStep = SUB_SEC; S.pops = []; catchBusy = false; box.classList.remove('calc'); $('awayEta').textContent = ''; last = performance.now();
-  $('awayMsg').textContent = T.awayDone(fmtDur(sec), S.stats.saleTotal - s0, S.money - m0) + (cushion ? String.fromCharCode(10) + T.awayCushion(fmt(BAL.awayCushion)) : '');
+  sfxAway(); $('awayMsg').textContent = T.awayDone(fmtDur(sec), S.stats.saleTotal - s0, S.money - m0) + (cushion ? String.fromCharCode(10) + T.awayCushion(fmt(BAL.awayCushion)) : '');
   $('awayOk').hidden = false;
   addHist(T.hAway(fmtDur(sec)));
   autoSave();
@@ -4039,7 +4097,7 @@ function walk(w, dt) {
     const ddx = tx_ - w.x, ddy = ty - w.y;
     if (Math.abs(ddx) < 1e-3 && Math.abs(ddy) < 1e-3) { w.path.shift(); continue; }
     const vert = Math.abs(ddy) > Math.abs(ddx), inElev = vert && (S.elev[k] || S.elev[wKey(w)]);
-    if (inElev) w.elevT = S.time;   // エレベーターで縦に動いた時刻（箱を出し続けるため）
+    if (inElev) { if (S.time - (w.elevT || -9) > 1) sfx('elev', w.x, w.y); w.elevT = S.time; }   // エレベーターで縦に動いた時刻（箱を出し続けるため）
     if (vert && !inElev) w.vT = S.time; else if (!vert && Math.abs(ddx) > 0.02) w.vT = -9;   // 縦に歩いた時刻（絵を境目の線へ寄せる）
     else if (!vert && Math.abs(ddx) > 0.02) w.elevT = -9;   // 横に歩き出したら、箱はもう出さない
     const sp = (vert ? BAL.walkV * (inElev ? BAL.elevSpeed : 1) : BAL.walkH) * TUNE.walk * (w.boss ? 1 : BONUS_WALK[bonusLv()]);   // エレベーターのあるマスは、縦がとても速い（ボーナスで少し速い）
@@ -4184,7 +4242,7 @@ function updateWorkers(dt) {
         w.vend.t += dt;
         if (w.vend.t >= 1) {
           w.stamina = Math.min(maxS, w.stamina + maxS * 0.25); earn(100, cOf(vk) + 0.5, rOf(vk) + 0.3); addRev('f:vend', 100); lifeFac('vend');
-          if (!catchBusy && !autoBusy) bubble(w, Math.random() < 0.03 ? tx().vendHit : tx().vendLine);   // v2.38：まれに当たり（効果は同じ）
+          if (!catchBusy && !autoBusy) { const hit = Math.random() < 0.03; bubble(w, hit ? tx().vendHit : tx().vendLine); sfx(hit ? 'win' : 'puha', cOf(vk) + 0.5, rOf(vk) + 0.5); }   // v2.38：まれに当たり（効果は同じ）
           w.vend = null; w.state = 'idle'; w.lastLook = -9;
         }
         break;
@@ -4339,7 +4397,7 @@ function hire() {
   const lv = hireLv(), fee = HIRE_FEE(lv);
   if (S.money < fee) { say(tx().noMoney); return; }
   spend(fee, OFFICE_C + 1, YARD_R);
-  addWorker(hireRoll());
+  addWorker(hireRoll()); sfx('hire');
 }
 // その レベルの人を1人やめさせる（休んでいる人から）
 /* v2.77（34・36・50）監督：作業員から抜擢（掘った岩盤1つにつき2人まで）。青いヘルメット（v2.79）。事務所の監督リストで見る・降格 */
@@ -4371,6 +4429,7 @@ function fireWorker(id) {
   const w = S.workers.find(x => x.id === id);
   if (!w || w.boss) return;   // 社長はやめない
   life().quit++;   // v2.65：のべ（やめた人）
+  sfx('quit');
   if (w.target && w.target.op === w.id) w.target.op = null;
   S.workers = S.workers.filter(x => x !== w);
 }
@@ -4588,6 +4647,7 @@ function placePend2(pd) {
 function placeAt(c, r, cost, pdir = dir) {
   const k = key(c, r);
   spend(cost, c + 0.5, r + 0.3);
+  if (tool === 'lab' || isFacTool(tool)) { sfx('build', c, r); if (window.SND) setTimeout(() => sfx('shopOpen', c, r), 1100); } else sfx('place', c, r);   /* v2.90：施設は工事の音 → 開店のベル。ほかは「どしゃ」 */
   if (tool === 'lab') { S.lab.built = true; S.lab.c = c; tool = 'none'; say(tx().labBuilt); addHist(tx().labBuilt); return; }
   if (isFacTool(tool)) { S.fac.push({ type: 'fac', f: tool, c, op: null, t: 0, lv: 0 }); addHist(tx().facBuilt(tx().fac[tool])); tool = 'none'; return; }
   S.stVer++;
@@ -4738,6 +4798,7 @@ function keepGroups() {   // 同じ物・同じレベルをまとめる
 }
 function removeAt(k) {
   const s = S.st.get(k); if (!s || s.type === 'well') return;   // 湧き口は撤去できない
+  sfx('remove', cOf(k), rOf(k));
   S.stVer++;
   const back = Math.floor(costOf(s) / 2);
   S.money += back; pop('+' + back, cOf(k) + 0.5, rOf(k) + 0.3, 'sale');
@@ -4777,6 +4838,7 @@ function levelUp(t) {
   if (S.money < cost) { say(tx().noMoney); return false; }
   spend(cost, ...posOf(t));
   if (t === 'truck') { const lo = lowTruck(); if (lo) lo.lv = (lo.lv || 0) + 1; syncTruckLv(); } else if (t.type === 'truck') { t.lv = (t.lv || 0) + 1; syncTruckLv(); } else t.lv++;
+  sfx('lvup');
   return true;
 }
 function groupTargets(g) {
@@ -4949,7 +5011,7 @@ function popCell() {
 }
 let popAnchor = null;   // メニューを開いた時の位置（中身の行数が変わっても、ボタンが動かないように）
 function tutDirHide() { const t = popTarget; if (t && tutDirLock() && (t.type === 'drill' || (t.type === 'pend' && isDrillTool(t.tid || '')))) $('popDirs').hidden = true; }   // v1.90
-function openPop(t) { $('popSupRow').hidden = true; closePanels(); $('popInfo').dataset.sig = ''; if (cutBub && cutBub.kind === 'fac') { cutBub = null; $('cutBub').hidden = true; } popTarget = t; popAnchor = null; $('popView').hidden = !(isShower(t) || isPost(t)); buildPop(); $('pop').hidden = false; placePop(); }
+function openPop(t) { if (t && !inTitle) { sfx(t.type === 'worker' ? 'mumble' : 'detail'); sndClickT = 0; } $('popSupRow').hidden = true; closePanels(); $('popInfo').dataset.sig = ''; if (cutBub && cutBub.kind === 'fac') { cutBub = null; $('cutBub').hidden = true; } popTarget = t; popAnchor = null; $('popView').hidden = !(isShower(t) || isPost(t)); buildPop(); $('pop').hidden = false; placePop(); }
 function buildPop() {
   $('popInfo').dataset.sig = ''; $('popKeep').hidden = true;
   if ($('popTrucks')) { $('popTrucks').hidden = true; $('popTrucks').dataset.sig = ''; }   // v2.43：「どちらを選ぶ？」などに前のトラック一覧を残さない
@@ -5794,6 +5856,7 @@ function cutTap(cv2, kind, e) {
   if (!rm.sleep && rm.key === 'boss' && rm.n) {   // v2.47：社長室を続けて押すと「連打が好き？」→「いたいいたい」（前は地図の社長）
     const now = performance.now(); bossPokeN = now - bossPokeT < 1500 ? bossPokeN + 1 : 1; bossPokeT = now;
     if (bossPokeN >= 3) text = T0.bossPoke3; else if (bossPokeN === 2) text = T0.bossPoke2; else if (Math.random() < 0.3) text = pick(T0.bossPoke1);
+    sfx(bossPokeN >= 3 ? 'ouch' : 'bossPop');
   }
   const cons = rm.key === 'boss' && consultHere() && Math.random() < 0.5;   // v2.23：コンサルがいる時は半分の確率でコンサルがしゃべる
   if (cons && S.consultAt === undefined) S.consultAt = S.month;   // v2.24：はじめて会った月。半年たつと言うことが増える（きつくなる）
@@ -6532,8 +6595,9 @@ function saveIOSection(box) {
   box.append(sec);
 }
 document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => { $(b.dataset.close).hidden = true; }));
-document.addEventListener('click', e => { if (e.target && e.target.closest && e.target.closest('button')) sfx('click'); }, true);   /* v2.89 */
-if ($('tSndBtn')) $('tSndBtn').addEventListener('click', () => { if (!window.SND) return; SND.set('on', !SND.pref.on); SND.unlock(); sndUI(); });
+document.addEventListener('click', e => { const b = e.target && e.target.closest && e.target.closest('button'); if (!b || !window.SND || !SND.on()) return; if (b.dataset.itab) { SND.se('tab'); return; } sndClickT = performance.now(); }, true);   /* v2.89・v2.90：メニューが開け閉めした時は「しゃっ／しゅん」だけ */
+if ($('tSndBtn')) $('tSndBtn').addEventListener('click', () => { if (!window.SND) return; SND.pref.asked = 1; SND.set('on', !SND.pref.on); SND.unlock(); sndUI(); });
+$('sndAskYes').addEventListener('click', () => sndPick(true)); $('sndAskNo').addEventListener('click', () => sndPick(false));
 document.querySelectorAll('#tSlot [data-slot]').forEach(b => b.addEventListener('click', () => { try { localStorage.setItem(SLOT_KEY, b.dataset.slot); } catch (e) { } slotUI(); }));   /* v2.60：セーブ1／2を切り替える（つづきから・はじめからは、選んだ方に） */
 document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => {
   lang = b.dataset.lang;
@@ -8041,10 +8105,11 @@ function skyTap(wx, wy) {   // 空の物をタップ
     if (p.kind !== 'plane') return false;
     const e = S.time - skyFx.t0, cx = skyFx.x + skyFx.dir * e * 0.9, cy = skyFx.y - e * 0.7;
     if (Math.abs(wx - cx) > 1.4 || Math.abs(wy - cy) > 1) return false;
-    skyFx.text = pick(); skyFx.textT = S.time; return true;
+    skyFx.text = pick(); skyFx.textT = S.time; sfx('whoosh'); return true;
   }
   if (Math.abs(wx - p.x) > 1.4 || Math.abs(wy - p.y) > 1) return false;
   skyFx = { n: p.n, kind: p.kind, t0: S.time, textT: S.time, x: p.x, y: p.y, dir: p.dir, text: pick() };
+  sfx(p.kind === 'plane' ? 'whoosh' : 'crow');   // v2.90：鳥は「かーかー」、飛行機は「しゅわー」
   return true;
 }
 function pix(rows, x, y, u, flip) { for (let r = 0; r < rows.length; r++) for (let c = 0; c < rows[r].length; c++) if (rows[r][c] === 'x') ctx.fillRect(Math.round(x + (flip ? rows[r].length - 1 - c : c) * u), Math.round(y + r * u), Math.ceil(u), Math.ceil(u)); }
@@ -8165,7 +8230,7 @@ function drawOffice0() {
     if (cx3 !== null) { drawBossCar(cx3, base, car.kind); if (car.say && S.time - car.t0 < 2.6) bubbles.push([cx3 + cell * 0.4, base - cell * 0.62, car.say, true]); }   /* v2.55：出かける時の一言（車について画面の外へ） */
   }
   if (boss && boss.state === 'off' && !S.bossCar && Math.floor(S.time / 30) !== S.carRoll) {   // 30秒に1回、ときどき出かける
-    S.carRoll = Math.floor(S.time / 30); if (Math.random() < 0.25 && !catchBusy && !autoBusy) { const L = tx().bossErrand; S.bossCar = { t0: S.time, kind: Math.random() < 0.5 ? 'sedan' : 'kei', say: L[Math.floor(Math.random() * L.length)] }; }
+    S.carRoll = Math.floor(S.time / 30); if (Math.random() < 0.25 && !catchBusy && !autoBusy) { const L = tx().bossErrand; S.bossCar = { t0: S.time, kind: Math.random() < 0.5 ? 'sedan' : 'kei', say: L[Math.floor(Math.random() * L.length)] }; sfx('horn', OFFICE_C + 1, YARD_R); }
   }
   if (boss && boss.state === 'off' && !(S.bossCar && S.time - S.bossCar.t0 > 0.3) && !(sk('statue') && (S.time % 90) < 12)) {   // v2.38：像を拭いている間は、ここには描かない
     const ph = Math.floor(S.time / 25) % 3;   // 25秒ごとに：屋上（2回）か、窓
@@ -9021,7 +9086,7 @@ function say(t, ms, mood, at, who) {
   msgAt = at || null; el.classList.toggle('jump', !!msgAt);
   if (!t) { el.innerHTML = ''; xAvoidMsg(); return; }
   mood = mood || moodOf(t);
-  if (mood === 'good' || mood === 'bad') sfx(mood);   // v2.89
+  if (t === tx().noMoney || t === tx().full || t === tx().busy) sfx('deny'); else if (mood === 'good' || mood === 'bad') sfx(mood);   // v2.89・v2.90：押せない時は「ぶっ」
   el.innerHTML = ''; el.className = 'msg ' + mood + (msgAt ? ' jump' : '');
   const tx_ = document.createElement('span'); tx_.className = 'mtext'; tx_.textContent = t;
   if (who || secOn()) el.append(secIcon(mood, null, who || 'sec'), tx_); else el.append(tx_);
@@ -9850,10 +9915,11 @@ function leaveTitle() {
   fitHeader(); resize(); resetCam(); updateUI();
 }
 $('tNew').addEventListener('click', () => {
-  const go = () => { newGame(); leaveTitle(); startTutorial(); autoSave(); ura.start('new'); };
+  const go = () => sndWait(() => { newGame(); leaveTitle(); startTutorial(); autoSave(); ura.start('new'); });   // v2.90：曲が間に合わなければ読みこみ画面
   if (savedJson()) askConfirm(tx().confirmNew, go); else go();
 });
-$('tCont').addEventListener('click', () => {
+$('tCont').addEventListener('click', () => { sndWait(contGame); });
+function contGame() {
   const j = savedJson(); if (!j) return;
   let at = 0;
   try { S = deserialize(j); at = JSON.parse(j).at || 0; } catch (e) { say(tx().saveNG); return; }
@@ -9862,7 +9928,7 @@ $('tCont').addEventListener('click', () => {
   leaveTitle(); ura.start('cont');
   const gone = at ? Math.min((Date.now() - at) / 1000, awayLimit()) : 0;
   if (gone >= 10) catchUp(gone);
-});
+}
 $('tHelp').addEventListener('click', () => togglePanel('help'));
 $('title').addEventListener('pointerdown', e => {   /* v2.54：タイトルで事務所の絵を押すと「ハロー」 */
   if (e.target !== $('title') && !e.target.classList.contains('tbox')) return;
@@ -10072,7 +10138,7 @@ function frame(now) {
   }
   if (!$('mapPanel').hidden && panelTick % 5 === 0) renderMap();
   metrics();
-  placePop();
+  placePop(); sndTick();
   if (!$('office').hidden) drawCutaway($('officeView'), 'office');   // 断面図（開いている時だけ）
   if (cutBub) {   // 吹き出しの持ち主（断面図・施設の絵）が閉じたら、吹き出しも消す
     const own = cutBub.kind === 'office' ? $('office') : cutBub.kind === 'lab' ? $('skillPanel') : $('pop');
