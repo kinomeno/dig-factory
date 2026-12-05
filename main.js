@@ -3162,6 +3162,7 @@ function drillEta(tc, tr) {
   const left = (g.left - 1) * g.h + (g.h - g.p);
   return Math.max(left / rate, g.left * drillIv({}));   // 1回に1個までなので、最低でも残りの数×1回
 }
+const oreCnt = { man: 0, auto: 0 };
 function drillHit(k, s) {
   const c = cOf(k), r = rOf(k);
   if (s.tid === 'adrill' && blockedFor(c, r, s.dir)) {   // 自動ドリル：ふさがったら掘れる向きへ
@@ -3192,6 +3193,7 @@ function drillHit(k, s) {
   const nMax = BAL.multi100 && pw >= he * BAL.multi100 ? 3 : BAL.multi10 && pw >= he * BAL.multi10 ? 2 : 1;   // v2.41 案B：力に余りがあるほど1回に多く（10倍で2個・100倍で3個まで）
   s.racc = Math.min((s.racc || 0) + pw, he * 3);
   let n3 = 0; while (s.racc >= he && n3 < nMax) { s.racc -= he; n3++; emitOre(c, r, s, oreFrom(g)); }
+  if (n3) oreCnt[opOf(s) ? 'man' : 'auto'] += n3;   // 開発用：人あり／人なしのドリルが出した数（測定用・セーブしない）
   if (n3) s.lastOre = S.time; else if (s.lastOre === undefined || s.lastOre > S.time) s.lastOre = S.time; else if (!(pw > 0) || s.off) s.lastOre = S.time; else if (S.time - s.lastOre >= 10) { s.lastOre = S.time; emitOre(c, r, s, oreFrom(g)); }   /* v2.59：止まっている（動かす人がいない・停止中の）ドリルは最低保証なし（キノメノ） */   /* v2.54：最低保証。10秒出なければ1個（マスの中の残りは減らさない） */
   if (!S.rockSeen && g.mat === 'rock' && !autoBusy && !catchBusy && !tut1On()) { S.rockSeen = 1; if (!S.tutDone && S.tut2) S.tutRockPend = 1; else say(tx().tut2.bedrock, 8000, 'info', { c, r }); }   // v1.90：初めて岩盤に当たった時だけ説明（毎回の「とても硬い」はやめた）   // 岩盤が硬い：ドリルを強化しよう
   if (g.left <= 0 && g.mat !== 'rock') {   // まれに珍しい物を掘り当てる（深いほど種類が増える）
@@ -10168,7 +10170,8 @@ setupText();
 resize();
 resetCam();
 showTitle();
-window.__game = { specDump: () => {   // 開発用：今の仕様（解放の順番・物・機械・研究・説明文）を書き出す
+window.__game = { oreCnt, drillDbg: () => typeList('drill').map(s => { const k = stationKey(s), c = cOf(k), r = rOf(k), [dx, dy] = DIRS[s.dir], tc = c + dx, tr = r + dy, g = inB(tc, tr) ? blk(tc, tr) : null; const he = g ? Math.min(g.mat === 'rock' ? itemHpAt(tr - SKY - 1) : g.h, emitHp(tr - SKY)) : 0; return { man: !!opOf(s), lv: lvOf(s), pw: drillPw(s), he, rock: !!(g && g.mat === 'rock'), rockSec: g && g.mat === 'rock' ? g.h * g.left / Math.max(1e-9, drillPw(s)) * drillIv(s) : 0, stuck: !!s.stuck, out: drillOutFull(k, s), d: r - SKY, tid: s.tid || 'drill' }; }),   /* 開発用：ドリルの測定 */
+   specDump: () => {   // 開発用：今の仕様（解放の順番・物・機械・研究・説明文）を書き出す
     const T = tx(), toolIds = Object.keys(TXT.kanji.toolDesc || {});
     return { co: CO_UNLOCK, cosk: CO_SK, stage: RES_STAGE, rare: RARE, br: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(BR), cost: COST, offCost: OFFICE_LV.cost,
       items: Object.entries(ITEMS).map(([k, v]) => ({ k, name: T.items[k], v: v.v, raw: RAW_NOTE[k] || '' })),
