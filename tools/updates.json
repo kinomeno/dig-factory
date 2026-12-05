@@ -1,5 +1,11 @@
 [
   {
+    "v": "2.64",
+    "d": "2026-12-05",
+    "ja": "細かい所を直した。",
+    "en": "Small fixes."
+  },
+  {
     "v": "2.63",
     "d": "2026-12-05",
     "ja": "作業員にプロフィールを足した（250種類）。作業員を押すと、いちばん上に「割る２の計算が異様に速い」のような一言が出る。人ごとに決まっていて、ほかの人とは重ならない。",
@@ -8,7 +14,7 @@
   {
     "v": "2.62",
     "d": "2026-12-05",
-    "ja": "倉庫を足した。置いた物（地下の物）を、工事の「倉庫にしまう」か、物を押した窓の「しまう」で、お金を戻さずにしまえる（レベルはそのまま・中の物はその場に落ちる）。しまった物は「設置」の「倉庫」に、同じ物・同じレベルごとにまとまって並び、無料で置き直せる。ホームセンター・お店をこわした時、並べていた品はその場の荷おろし場に落ちるようにした。",
+    "ja": "保管庫を足した。置いた物（地下の物）を、工事の「保管庫にしまう」か、物を押した窓の「しまう」で、お金を戻さずにしまえる（レベルはそのまま・中の物はその場に落ちる）。しまった物は「設置」の「保管庫」に、同じ物・同じレベルごとにまとまって並び、無料で置き直せる。ホームセンター・お店をこわした時、並べていた品はその場の荷おろし場に落ちるようにした。",
     "en": "Added Storage. Put placed items (underground) away with Works > Put in storage or the Store button in their menu: no refund, level kept, and anything inside drops on the spot. Stored items are grouped by kind and level under Build > Storage and can be placed again for free. Removing a home center or shop now drops its goods onto the unloading spot."
   },
   {

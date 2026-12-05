@@ -1,11 +1,11 @@
-// ほりほり工場 / Dig Factory Tycoon v2.63（作業フォルダ名：採掘ゲーム）
+// ほりほり工場 / Dig Factory Tycoon v2.64（作業フォルダ名：採掘ゲーム）
 // 画面をマス目に割り、地形・設備を描く。資源だけは別レイヤーで、マスに縛られず自由に動く。
 // 横は固定の列数、縦（深さ）は無制限。拡大縮小・上下移動できる。
 // 地上の事務所から作業員がドリル・機械へ歩いて行って操作する。
 (() => {
 'use strict';
 
-const VERSION = '2.63';
+const VERSION = '2.64';
 const NOTE_URL = 'https://note.com/kinomeno/n/n8ecbf906a59a';   // 紹介記事
 const X_URL = 'https://x.com/kinome_no';   // キノメノのX（決まったら入れる。空の間はXのボタンを出さない）
 // テスト用の管理メニュー：実機テストのため、当面は公開版でも出す（キノメノ指示 2026-11-23）。
@@ -305,7 +305,7 @@ const TXT = {
     noMoney: '資金が足りません', cantPlace: 'ここには置けません', underOnly: 'ドリル・コンベア・機械は地下に置きます',
     cantDig: 'ここは掘れません（地上からつながる穴の隣だけ）', maxed: '最大',
     drillDir: 'ドリル', convDir: 'コンベア', sortTitle: '仕分けコンベア',
-    keepin: '倉庫にしまう', keepB: 'しまう', keepPop: '倉庫へ', keepFree: '無料', keepRule: '置いた物を倉庫にしまう（お金は戻らない・レベルはそのまま）。「設置」の「倉庫」から、無料で置ける',
+    keepin: '保管庫にしまう', keepB: 'しまう', keepPop: '保管庫へ', keepFree: '無料', keepRule: '置いた物を保管庫にしまう（お金は戻らない・レベルはそのまま）。「設置」の「保管庫」から、無料で置ける',
     removeQ: '撤去しますか？（半額戻ります）', lidName: '湧き口のふた', lidOn: 'ふたをする', lidOff: 'ふたを外す', autoDirB: 'オート',
     lidDesc: 'ふたの上には物を置けます。上の物を撤去しても、ふたは残ります。ふたをしている間は湧きません。',
     filter: '選ぶ資源', side: '出す側', left: '左', right: '右', both: '両側', sortNone: '何も選んでいません（振り分けません）',
@@ -369,7 +369,7 @@ const TXT = {
     dur: (h, m) => (h ? `${h}時間` : '') + `${m}分`, awayCalc: t => `おかえりなさい。留守の間（${t}）の工場を計算しています…`, awayEta: n => `完了まで あと約${n}秒`,
     awayCushion: v => `資金が尽きそうだったので、会長が ${v} を入れてくれました`,
     awayDone: (t, sale, net) => `留守の間（${t}）に、売上 ${fmt(sale)}・資金 ${net >= 0 ? '+' : ''}${fmt(net)}`,
-    hAway: t => `留守の間 ${t} 工場が動いた`, autoSaveNote: 'ゲームは自動でセーブされます（30秒ごと・閉じる時・タイトルに戻る時）。', saveIO: 'セーブの書き出し・読み込み', saveIONote: '機種変更などの時に。今のゲームを書き出して、別の端末で読み込めます（読み込むと、今のゲームは上書きされます）。', exFile: 'セーブファイルを保存', imFile: 'ファイルから読み込む', exText: '文字でコピー', imText: '文字を貼り付けて読み込む', imTextPh: 'コピーした文字をここに貼り付け', imGo: '読み込む', copied: 'コピーしました', copyNG: 'コピーできませんでした。下の文字を全部選んでコピーしてください', badSave: 'ほりほり工場のセーブではないか、こわれています',
+    hAway: t => `留守の間 ${t} 工場が動いた`, autoSaveNote: 'ゲームは自動でセーブされます（30秒ごと・閉じる時・タイトルに戻る時）。', saveIO: 'セーブの書き出し・読み込み', saveIONote: '機種変更などの時に。今のゲームを書き出して、別の端末で読み込めます（読み込むと、今のゲームは上書きされます）。', exFile: 'セーブファイルを保存', imFile: 'ファイルから読み込む', exText: '文字でコピー', imText: '文字を貼り付けて読み込む', imTextPh: 'コピーした文字をここに貼り付け', imGo: '読み込む', copied: 'コピーしました', copyNG: 'コピーできませんでした。下の文字を全部選んでコピーしてください', badSave: 'ほりほり工場のセーブではないか、こわれています', sumNG: 'このファイルは、書き出した後に書きかえられたか、こわれているので読み込めません', trialNG: 'このセーブは読み込むと正しく動かないので、読み込みをやめました（今のゲームはそのままです）', undoB: '読み込む前に戻す', undoAsk: '最後に読み込む前のゲームに戻しますか？（今の状態は消えます）', undone: '読み込む前のゲームに戻しました',
     finance: '財務', history: '履歴', histEmpty: 'まだありません',
     prio: '優先度', pLow: '低', pMid: '普通', pHigh: '高',
     iRaw: '原料', iProd: '製品', iFrom: '作り方', iInto: '加工すると', iBag: '袋詰め機で5個を1袋にすると、売値が1.2倍になります。',
@@ -422,7 +422,7 @@ const TXT = {
     save: 'セーブ', load: 'ロード', saved: 'セーブしました', loaded: 'ロードしました',
     confirmLoad: 'ロードしますか？（今の状態は消えます）', saveNG: 'この環境ではセーブできません',
     officeLv: '事務所', capP: n => `定員${n}人`, restSp: '休憩の速さ', full: '事務所の定員がいっぱいです', 
-    build: '設置', works: '工事', grpName: { drill: 'ドリル', belt: 'コンベア', pipe: '管', machine: '機械', other: 'その他', deco: '飾り', fac: '施設', works: '掘削・撤去', keep: '倉庫' }, dc_board: '説明板', dc_flag: '旗', dc_sign: '看板', dc_plant: '植木鉢', dc_bench: 'ベンチ', dc_photo: '社員の写真', dc_ore: '鉱石の標本棚', dc_cart: 'トロッコの飾り', dc_elight: '非常灯', dc_ladder: 'はしご', dc_fence: '柵', dc_fan: '送風機', decoStack: '重ねて置けます（掘ってあるマスなら、コンベアや機械の上にも）', fanEff: '効き目：まわり2マスで働く作業員の体力が、ほんの少し減りにくくなります（2%・いくつあっても同じ）。', boardEff: '効き目：まわり1マスの機械とコンベアが、少し速くなります（10%・いくつあっても同じ）。', decoEff: '効き目：まわり1マスで働く作業員の体力が、少し減りにくくなります（1つにつき5%・3つまで）。', decoFlav: { dc_board: '機械の使い方が書いてあるボード。読むと、手際がよくなる。', dc_flag: '会社の旗。地下でも、ここがうちの現場だと分かります。', dc_sign: '文字の無い看板。何を書くかは、見る人しだい。', dc_plant: '小さな植木鉢。地下でも、緑があると落ち着きます。', dc_bench: 'ひと休みできそうなベンチ。あるだけで、ほっとします。', dc_photo: '社員の集合写真。みんな、いい顔をしています。', dc_ore: '掘り当てた鉱石の見本。ぴかぴかに磨いてあります。', dc_cart: '昔のトロッコ。もう走らない、記念の品です。', dc_elight: '緑の非常灯。いつも静かについています。', dc_ladder: '飾りのはしご。登っても、どこにも行けません。', dc_fence: '木の柵。ここから先は、ていねいに。', dc_fan: '地下の空気をかき回す送風機。ぶーん。' },
+    build: '設置', works: '工事', grpName: { drill: 'ドリル', belt: 'コンベア', pipe: '管', machine: '機械', other: 'その他', deco: '飾り', fac: '施設', works: '掘削・撤去', keep: '保管庫' }, dc_board: '説明板', dc_flag: '旗', dc_sign: '看板', dc_plant: '植木鉢', dc_bench: 'ベンチ', dc_photo: '社員の写真', dc_ore: '鉱石の標本棚', dc_cart: 'トロッコの飾り', dc_elight: '非常灯', dc_ladder: 'はしご', dc_fence: '柵', dc_fan: '送風機', decoStack: '重ねて置けます（掘ってあるマスなら、コンベアや機械の上にも）', fanEff: '効き目：まわり2マスで働く作業員の体力が、ほんの少し減りにくくなります（2%・いくつあっても同じ）。', boardEff: '効き目：まわり1マスの機械とコンベアが、少し速くなります（10%・いくつあっても同じ）。', decoEff: '効き目：まわり1マスで働く作業員の体力が、少し減りにくくなります（1つにつき5%・3つまで）。', decoFlav: { dc_board: '機械の使い方が書いてあるボード。読むと、手際がよくなる。', dc_flag: '会社の旗。地下でも、ここがうちの現場だと分かります。', dc_sign: '文字の無い看板。何を書くかは、見る人しだい。', dc_plant: '小さな植木鉢。地下でも、緑があると落ち着きます。', dc_bench: 'ひと休みできそうなベンチ。あるだけで、ほっとします。', dc_photo: '社員の集合写真。みんな、いい顔をしています。', dc_ore: '掘り当てた鉱石の見本。ぴかぴかに磨いてあります。', dc_cart: '昔のトロッコ。もう走らない、記念の品です。', dc_elight: '緑の非常灯。いつも静かについています。', dc_ladder: '飾りのはしご。登っても、どこにも行けません。', dc_fence: '木の柵。ここから先は、ていねいに。', dc_fan: '地下の空気をかき回す送風機。ぶーん。' },
     fdrill: '高速ドリル', adrill: '自動ドリル', tee: 'T字路', cross: '交差', tri: '三叉路', branch: 'ト字路', sort2: '仕分け（両側）', abLab: '振り分ける物', abPort: { a: 'A口（左）', b: 'B口（右）' }, abNone: '（なし）', sort2Info: 'A口に選んだ物は左へ、B口に選んだ物は右へ出します。他はまっすぐ進みます。', resTool: '設置物', toolRes: 'この設置物を置けるようになります。',
     digDo: '掘削する', overwriteQ: '上書きしますか？（今ある物は撤去して半額戻ります）', advNote0: 'Lv2以上になると、地上の仕事（フォークリフト・トラック）にも就きます。',
     facility: '施設', labUnlocked: '研究所を建てられるようになりました（「設置」→施設→研究所）', labWhere: '研究所は地上の空いているマスに置けます', 
@@ -446,7 +446,7 @@ const TXT = {
     noMoney: 'おかねが たりません', cantPlace: 'ここには おけません', underOnly: 'ドリル・コンベア・きかいは ちかに おきます',
     cantDig: 'ここは ほれません（ちじょうと つながる あなの となりだけ）', maxed: 'さいだい',
     drillDir: 'ドリル', convDir: 'コンベア', sortTitle: 'しわけコンベア',
-    keepin: 'そうこに しまう', keepB: 'しまう', keepPop: 'そうこへ', keepFree: 'むりょう', keepRule: 'おいた ものを そうこに しまう（おかねは もどらない・レベルは そのまま）。「おく」の「そうこ」から、ただで おける',
+    keepin: 'ほかんこに しまう', keepB: 'しまう', keepPop: 'ほかんこへ', keepFree: 'むりょう', keepRule: 'おいた ものを ほかんこに しまう（おかねは もどらない・レベルは そのまま）。「おく」の「ほかんこ」から、ただで おける',
     removeQ: 'とりのぞきますか？（はんがく もどります）', lidName: 'わきぐちの ふた', lidOn: 'ふたを する', lidOff: 'ふたを はずす', autoDirB: 'オート',
     lidDesc: 'ふたの うえには ものを おけます。うえの ものを とりのぞいても、ふたは のこります。ふたを して いる あいだは わきません。',
     filter: 'えらぶ もの', side: 'だす ほう', left: 'ひだり', right: 'みぎ', both: 'りょうがわ', sortNone: 'なにも えらんで いません（ふりわけません）',
@@ -508,7 +508,7 @@ const TXT = {
     dur: (h, m) => (h ? `${h}じかん` : '') + `${m}ふん`, awayCalc: t => `おかえりなさい。るすの あいだ（${t}）の こうじょうを けいさん しています…`, awayEta: n => `おわるまで あと やく${n}びょう`,
     awayCushion: v => `おかねが なくなりそうだったので、かいちょうが ${v} いれてくれました`,
     awayDone: (t, sale, net) => `るすの あいだ（${t}）に、うりあげ ${fmt(sale)}・おかね ${net >= 0 ? '+' : ''}${fmt(net)}`,
-    hAway: t => `るすの あいだ ${t} こうじょうが うごいた`, autoSaveNote: 'ゲームは じどうで セーブ されます（30びょうごと・とじる とき・タイトルに もどる とき）。', saveIO: 'セーブの かきだし・よみこみ', saveIONote: 'スマホを かえた ときなどに つかいます。いまの ゲームを かきだして、べつの スマホや パソコンで よみこめます（よみこむと、いまの ゲームは きえて、いれかわります）。', exFile: 'セーブファイルを ほぞん', imFile: 'ファイルから よみこむ', exText: 'もじで コピー', imText: 'もじを はりつけて よみこむ', imTextPh: 'コピーした もじを ここに はりつけ', imGo: 'よみこむ', copied: 'コピーしました', copyNG: 'コピー できませんでした。したの もじを ぜんぶ えらんで コピーしてください', badSave: 'ほりほりこうじょうの セーブでは ないか、こわれています',
+    hAway: t => `るすの あいだ ${t} こうじょうが うごいた`, autoSaveNote: 'ゲームは じどうで セーブ されます（30びょうごと・とじる とき・タイトルに もどる とき）。', saveIO: 'セーブの かきだし・よみこみ', saveIONote: 'スマホを かえた ときなどに つかいます。いまの ゲームを かきだして、べつの スマホや パソコンで よみこめます（よみこむと、いまの ゲームは きえて、いれかわります）。', exFile: 'セーブファイルを ほぞん', imFile: 'ファイルから よみこむ', exText: 'もじで コピー', imText: 'もじを はりつけて よみこむ', imTextPh: 'コピーした もじを ここに はりつけ', imGo: 'よみこむ', copied: 'コピーしました', copyNG: 'コピー できませんでした。したの もじを ぜんぶ えらんで コピーしてください', badSave: 'ほりほりこうじょうの セーブでは ないか、こわれています', sumNG: 'この ファイルは、かきだした あとに かきかえられたか、こわれているので よみこめません', trialNG: 'この セーブは よみこむと ただしく うごかないので、よみこみを やめました（いまの ゲームは そのままです）', undoB: 'よみこむ まえに もどす', undoAsk: 'さいごに よみこむ まえの ゲームに もどしますか？（いまの じょうたいは きえます）', undone: 'よみこむ まえの ゲームに もどしました',
     finance: 'おかね', history: 'れきし', histEmpty: 'まだ ありません',
     prio: 'ゆうせん', pLow: 'ひくい', pMid: 'ふつう', pHigh: 'たかい',
     iRaw: 'げんりょう', iProd: 'せいひん', iFrom: 'つくりかた', iInto: 'つくりかえると', iBag: 'ふくろづめきで 5こを 1ふくろに すると、うるねが 1.2ばいに なります。',
@@ -554,7 +554,7 @@ const TXT = {
     save: 'セーブ', load: 'ロード', saved: 'セーブ しました', loaded: 'ロード しました',
     confirmLoad: 'ロード しますか？（いまの じょうたいは きえます）', saveNG: 'ここでは セーブ できません',
     officeLv: 'じむしょ', capP: n => `やとえる かず ${n}にん`, restSp: 'やすむ はやさ', full: 'じむしょが いっぱい です', 
-    build: 'おく', works: 'こうじ', grpName: { drill: 'ドリル', belt: 'コンベア', pipe: 'くだ', machine: 'きかい', other: 'そのほか', deco: 'かざり', fac: 'しせつ', works: 'ほる・どける', keep: 'そうこ' }, dc_board: 'せつめいばん', dc_flag: 'はた', dc_sign: 'かんばん', dc_plant: 'うえきばち', dc_bench: 'ベンチ', dc_photo: 'しゃいんの しゃしん', dc_ore: 'こうせきの ひょうほんだな', dc_cart: 'トロッコの かざり', dc_elight: 'ひじょうとう', dc_ladder: 'はしご', dc_fence: 'さく', dc_fan: 'せんぷうき', decoStack: 'かさねて おけます（ほってある マスなら、コンベアや きかいの うえにも）', fanEff: 'ききめ：まわり2ますで はたらく さぎょういんが、ほんの すこし つかれにくく なります。', boardEff: 'ききめ：まわり1ますの きかいと コンベアが、すこし はやく なります。', decoEff: 'ききめ：まわり1ますで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（1つで 5%・3つまで）。', decoFlav: { dc_board: 'きかいの つかいかたが かいてある ボード。よむと、てぎわが よくなる。', dc_flag: 'かいしゃの はた。ちかでも、ここが うちの げんばだと わかります。', dc_sign: 'もじの ない かんばん。なにを かくかは、みる ひと しだい。', dc_plant: 'ちいさな うえきばち。みどりが あると おちつきます。', dc_bench: 'ひとやすみ できそうな ベンチ。あるだけで、ほっとします。', dc_photo: 'しゃいんの しゅうごう しゃしん。みんな、いい かおを しています。', dc_ore: 'ほりあてた こうせきの みほん。ぴかぴかに みがいて あります。', dc_cart: 'むかしの トロッコ。もう はしらない、きねんの しなです。', dc_elight: 'みどりの ひじょうとう。いつも しずかに ついています。', dc_ladder: 'かざりの はしご。のぼっても、どこにも いけません。', dc_fence: 'きの さく。ここから さきは、ていねいに。', dc_fan: 'ちかの くうきを かきまぜる せんぷうき。ぶーん。' },
+    build: 'おく', works: 'こうじ', grpName: { drill: 'ドリル', belt: 'コンベア', pipe: 'くだ', machine: 'きかい', other: 'そのほか', deco: 'かざり', fac: 'しせつ', works: 'ほる・どける', keep: 'ほかんこ' }, dc_board: 'せつめいばん', dc_flag: 'はた', dc_sign: 'かんばん', dc_plant: 'うえきばち', dc_bench: 'ベンチ', dc_photo: 'しゃいんの しゃしん', dc_ore: 'こうせきの ひょうほんだな', dc_cart: 'トロッコの かざり', dc_elight: 'ひじょうとう', dc_ladder: 'はしご', dc_fence: 'さく', dc_fan: 'せんぷうき', decoStack: 'かさねて おけます（ほってある マスなら、コンベアや きかいの うえにも）', fanEff: 'ききめ：まわり2ますで はたらく さぎょういんが、ほんの すこし つかれにくく なります。', boardEff: 'ききめ：まわり1ますの きかいと コンベアが、すこし はやく なります。', decoEff: 'ききめ：まわり1ますで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（1つで 5%・3つまで）。', decoFlav: { dc_board: 'きかいの つかいかたが かいてある ボード。よむと、てぎわが よくなる。', dc_flag: 'かいしゃの はた。ちかでも、ここが うちの げんばだと わかります。', dc_sign: 'もじの ない かんばん。なにを かくかは、みる ひと しだい。', dc_plant: 'ちいさな うえきばち。みどりが あると おちつきます。', dc_bench: 'ひとやすみ できそうな ベンチ。あるだけで、ほっとします。', dc_photo: 'しゃいんの しゅうごう しゃしん。みんな、いい かおを しています。', dc_ore: 'ほりあてた こうせきの みほん。ぴかぴかに みがいて あります。', dc_cart: 'むかしの トロッコ。もう はしらない、きねんの しなです。', dc_elight: 'みどりの ひじょうとう。いつも しずかに ついています。', dc_ladder: 'かざりの はしご。のぼっても、どこにも いけません。', dc_fence: 'きの さく。ここから さきは、ていねいに。', dc_fan: 'ちかの くうきを かきまぜる せんぷうき。ぶーん。' },
     fdrill: 'はやい ドリル', adrill: 'じどう ドリル', tee: 'Tじろ', cross: 'こうさ', tri: 'さんさろ', branch: 'トじろ', sort2: 'しわけ（りょうがわ）', abLab: 'ふりわける もの', abPort: { a: 'Aぐち（ひだり）', b: 'Bぐち（みぎ）' }, abNone: '（なし）', sort2Info: 'Aぐちに えらんだ ものは ひだりへ、Bぐちに えらんだ ものは みぎへ だします。ほかは まっすぐ すすみます。', resTool: 'おく もの', toolRes: 'これを おけるように なります。',
     digDo: 'ほる', overwriteQ: 'うわがき しますか？（いまの ものは とりのぞいて はんがく もどります）', advNote0: 'Lv2いじょうに なると、ちじょうの しごと（フォークリフト・トラック）も します。',
     facility: 'しせつ', labUnlocked: 'けんきゅうじょを たてられるように なりました（「おく」→しせつ）', labWhere: 'けんきゅうじょは ちじょうの あいている マスに おけます', 
@@ -640,7 +640,7 @@ const TXT = {
     dur: (h, m) => (h ? `${h}h ` : '') + `${m}m`, awayCalc: t => `Welcome back. Working out your factory while you were away (${t})…`, awayEta: n => `About ${n}s left`,
     awayCushion: v => `Money was running out, so the chairman put in ${v}`,
     awayDone: (t, sale, net) => `While you were away (${t}): sales ${fmt(sale)}, money ${net >= 0 ? '+' : ''}${fmt(net)}`,
-    hAway: t => `Factory ran for ${t} while away`, autoSaveNote: 'The game saves automatically (every 30s, when closing, and when returning to the title).', saveIO: 'Export / import save', saveIONote: 'For moving to another device. Export this game and import it there (importing overwrites the current game).', exFile: 'Save a save file', imFile: 'Load from file', exText: 'Copy as text', imText: 'Paste text to load', imTextPh: 'Paste the copied text here', imGo: 'Load', copied: 'Copied', copyNG: 'Could not copy. Select all of the text below and copy it', badSave: 'This is not a Dig Factory save, or it is damaged',
+    hAway: t => `Factory ran for ${t} while away`, autoSaveNote: 'The game saves automatically (every 30s, when closing, and when returning to the title).', saveIO: 'Export / import save', saveIONote: 'For moving to another device. Export this game and import it there (importing overwrites the current game).', exFile: 'Save a save file', imFile: 'Load from file', exText: 'Copy as text', imText: 'Paste text to load', imTextPh: 'Paste the copied text here', imGo: 'Load', copied: 'Copied', copyNG: 'Could not copy. Select all of the text below and copy it', badSave: 'This is not a Dig Factory save, or it is damaged', sumNG: 'This file was changed after it was exported, or it is damaged, so it cannot be loaded', trialNG: 'This save does not run correctly, so it was not loaded (your current game is unchanged)', undoB: 'Undo last import', undoAsk: 'Go back to the game from before your last import? (current game will be lost)', undone: 'Went back to the game from before the import',
     finance: 'Finance', history: 'History', histEmpty: 'Nothing yet',
     prio: 'Priority', pLow: 'Low', pMid: 'Normal', pHigh: 'High',
     iRaw: 'Raw', iProd: 'Product', iFrom: 'Made from', iInto: 'Processes into', iBag: 'Bagging 5 of the same raises the price ×1.2.',
@@ -4218,7 +4218,7 @@ function apply(c, r, dragging) {
   if (!tutCellOk(c, r)) { if (!dragging) tutShake(); return; }   // v1.90：案内で絞っている時は、光っているマスだけ
   if (tool === 'dig') { if (!dragging) digAt(c, r); return; }
   const k = key(c, r), s = S.st.get(k);
-  if (tool === 'keepin') { if (s && s.type !== 'well') storeAt(k); else if (!dragging) say(tx().keepRule); return; }   /* v2.62（12）倉庫にしまう（尋ねない・なぞってもよい） */
+  if (tool === 'keepin') { if (s && s.type !== 'well') storeAt(k); else if (!dragging) say(tx().keepRule); return; }   /* v2.62（12）保管庫にしまう（尋ねない・なぞってもよい） */
   if (tool === 'remove') {   // コンベア・パイプはそのまま。ほかは尋ねる（なぞっている時は、とばす）
     const ask = f => { if (!dragging) askConfirm(tx().removeQ, () => { f(); updateUI(); }); };
     if (pipeAt(k) && s && !dragging) { openPop({ type: 'pick', c, r, opts: [[tx().pipeRm, () => { removePipe(k); closePop(); updateUI(); }], [stLabel(s), () => { closePop(); if (isLineLike(s)) removeAt(k); else ask(() => removeAt(k)); updateUI(); }]] }); return; }   // v1.72：パイプと重なっている時は、どちらを撤去するか選ぶ
@@ -4412,12 +4412,12 @@ function removeDeco(k) { const id = (S.decos || {})[k]; if (!id) return; delete 
 function removeLamp(k) { if (!S.lamps[k]) return; delete S.lamps[k]; lampVer++; const back = Math.floor(COST.lamp / 2); S.money += back; pop('+' + back, cOf(k) + 0.5, rOf(k) + 0.3, 'sale'); }
 function removePipe(k) { const o = S.pipes[k]; if (!o) return; delete S.pipes[k]; pipeUnlinkAround(k); pipeVer++; const back = Math.floor(COST[o.x ? 'pipex' : 'pipe'] / 2); S.money += back; pop('+' + back, cOf(k) + 0.5, rOf(k) + 0.3, 'sale'); }
 function removeElev(k) { if (!S.elev[k]) return; delete S.elev[k]; elevVer++; const back = Math.floor(COST.elev / 2); S.money += back; pop('+' + back, cOf(k) + 0.5, rOf(k) + 0.3, 'sale'); }
-/* v2.62（12）倉庫：置いた物（地下の物だけ）を、お金を戻さずにしまう。レベルはそのまま・設定は消える。置く時は無料 */
+/* v2.62（12）保管庫：置いた物（地下の物だけ）を、お金を戻さずにしまう。レベルはそのまま・設定は消える。置く時は無料 */
 const keepList = () => S.keep || (S.keep = []);
-let keepSel = null;   // 倉庫から選んでいる物 { id, lv }（セーブしない）
+let keepSel = null;   // 保管庫から選んでいる物 { id, lv }（セーブしない）
 const keepOn = id => !!(keepSel && keepSel.id === id && keepList().some(e => e.id === id && e.lv === keepSel.lv));
 const placeCost = id => (keepOn(id) ? 0 : buildCost(id));
-function keepTake(k) {   // 置いたばかりの物を、倉庫の1つに置きかえる（レベルを戻す）
+function keepTake(k) {   // 置いたばかりの物を、保管庫の1つに置きかえる（レベルを戻す）
   const st = S.st.get(k); if (!st) return;
   const id = idOfSt(st); if (!keepOn(id)) return;
   const L = keepList(), i = L.findIndex(e => e.id === id && e.lv === keepSel.lv); if (i < 0) return;
@@ -4732,7 +4732,7 @@ function buildPop() {
   $('popAction').hidden = !isTruck && t.type !== 'drill';
   $('popAction').textContent = isTruck ? T.depart : t.off ? T.drillOff : T.drillOn;
   $('popRemove').hidden = isTruck || isFork;
-  $('popKeep').hidden = isTruck || isFork || findKey(t) < 0;   /* v2.62：倉庫にしまう（地下の物だけ） */
+  $('popKeep').hidden = isTruck || isFork || findKey(t) < 0;   /* v2.62：保管庫にしまう（地下の物だけ） */
   if (!isTruck && t.type === 'sort') {
     buildFilterBox($('popFilters'), t);
   }
@@ -5010,7 +5010,7 @@ const DECO_IDS = ['dc_flag', 'dc_sign', 'dc_plant', 'dc_bench', 'dc_photo', 'dc_
 const BOARD_LV = 8;   // v2.23：説明板（会社レベル6）
 const FAN_LV = 2;   // v1.93：送風機（設備・飾りと同じ層に置く）が置けるようになる会社レベル
 const DECO_LV = { dc_plant: 3, dc_fence: 4, dc_flag: 5, dc_sign: 6, dc_bench: 6, dc_ladder: 7, dc_elight: 7, dc_cart: 8, dc_photo: 9, dc_ore: 9 };   /* v2.54：1レベルに0〜2つ（序盤は1つまで）。送風機は2のまま */   // v1.81：飾りが置けるようになる会社レベル
-const BUILD_GRPS = ['drill', 'belt', 'pipe', 'machine', 'other', 'deco', 'fac', 'works', 'keep'];   /* v2.62：倉庫（しまった物があれば出る） */   // v1.00：工事（掘削・撤去・施設）も設置の中へ
+const BUILD_GRPS = ['drill', 'belt', 'pipe', 'machine', 'other', 'deco', 'fac', 'works', 'keep'];   /* v2.62：保管庫（しまった物があれば出る） */   // v1.00：工事（掘削・撤去・施設）も設置の中へ
 const SOON_GRP = { drill: ['fdrill', 'adrill'], belt: ['sort', 'sort2', 'tee', 'branch', 'tri', 'cross'], pipe: ['pipe'], other: ['elev', 'lamp', 'vend'] };
 function soonList(g) {   /* v2.51：あと2レベルまでに置けるようになる物（[道具, 会社レベル]） */
   if (!S || S.tut) return [];
@@ -5081,7 +5081,7 @@ function recLines(def) {
   for (let i = 0; i < xs.length; i++) { if (i + 1 < xs.length && xs[i].length + xs[i + 1].length <= 12) { out.push(xs[i] + '・' + xs[i + 1]); i++; } else out.push(xs[i]); }
   return out.join('\n');
 }
-function keepBtn(id) {   // 倉庫の1行（同じ物・同じレベル ×n）
+function keepBtn(id) {   // 保管庫の1行（同じ物・同じレベル ×n）
   const T = tx(), b = document.createElement('button'); b.className = 'si';
   const at = id.lastIndexOf('@'), rid = id.slice(2, at), lv = +id.slice(at + 1), n = keepList().filter(e => e.id === rid && (e.lv || 0) === lv).length;
   const name = rid.startsWith('m:') ? T.mach[rid.slice(2)] : T[rid] || rid;
@@ -5818,21 +5818,93 @@ function renderPanel(id) {
 }
 // ---- v1.79 セーブの書き出し・読み込み（機種変更などの救済用。設定の中だけに置く） ----
 // ファイルは「.horihori」（中身は JSON）。文字のコピー・貼り付けでも同じ物を受け渡せる。読み込む前に、中身の形を確かめる
-function exportSave() { const d = JSON.parse(serialize()); d.app = 'horihori'; return JSON.stringify(d); }
-function checkSave(text) {   // ほりほり工場のセーブの形をしていれば、読み込んだ状態を返す。違えば null
+function exportSave() { const d = JSON.parse(serialize()); d.app = 'horihori'; d.sum = saveSum(d.S); return JSON.stringify(d); }   /* v2.64：中身の印（書きかえ・こわれの検出） */
+const saveSum = x => crc32(new TextEncoder().encode(JSON.stringify(x)));
+/* v2.64：外から来たセーブ（ファイル・貼り付け・カード）の点検。JSON なのでプログラムとしては動かないが、
+   おかしな値（大きすぎる数・巨大な配列・深すぎる入れ子・特別な名前のキー・知らない種類）で固まったり落ちたりしないよう、読む前に取り除く */
+const SAVE_LIM = { depth: 24, nodes: 6e6, str: 600, arr: 400000, workers: 5000, rows: 200000, hist: 500 };
+function saveTreeClean(o) {   // 全体を1回なめる：特別な名前のキーを消す・数でない数を0に・長すぎる文字を切る。大きすぎ・深すぎは失敗（throw）
+  let nodes = 0;
+  const walk = (v, dep) => {
+    if (++nodes > SAVE_LIM.nodes || dep > SAVE_LIM.depth) throw 0;
+    if (typeof v === 'number') return Number.isFinite(v) ? v : 0;
+    if (typeof v === 'string') return v.length > SAVE_LIM.str ? v.slice(0, SAVE_LIM.str) : v;
+    if (v === null || typeof v === 'boolean') return v;
+    if (Array.isArray(v)) { if (v.length > SAVE_LIM.arr) throw 0; for (let i = 0; i < v.length; i++) v[i] = walk(v[i], dep + 1); return v; }
+    if (typeof v === 'object') { for (const k of Object.keys(v)) { if (k === '__proto__' || k === 'constructor' || k === 'prototype') { delete v[k]; continue; } v[k] = walk(v[k], dep + 1); } return v; }
+    return null;
+  };
+  return walk(o, 0);
+}
+function saveShapeClean(x) {   // 形の点検：知らない資源・機械・施設、範囲外のマスは取り除く（ゲームが描けなくなるのを防ぐ）
+  const obj = v => v && typeof v === 'object' && !Array.isArray(v), int = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
+  const okIt = it => obj(it) && !!ITEMS[it.k] && (it.of === undefined || it.of === null || it.of === 0 || !!ITEMS[it.of]);
+  const items = a => (Array.isArray(a) ? a : []).filter(okIt);
+  x.rows = x.rows.filter(e => Array.isArray(e) && int(e[0], 0, SAVE_LIM.rows) && Array.isArray(e[1]) && e[1].length === COLS).map(e => [e[0], e[1].map(b => obj(b) ? b : null)]);
+  x.st = x.st.filter(e => Array.isArray(e) && int(+e[0], 0, SAVE_LIM.rows * COLS) && obj(e[1]) && typeof e[1].type === 'string' && (e[1].type !== 'machine' || !!MACHINES[e[1].m]));
+  x.workers = x.workers.filter(obj).slice(0, SAVE_LIM.workers);
+  x.money = Math.max(-1e15, Math.min(1e15, x.money)); x.time = Math.max(0, Math.min(1e10, x.time));
+  if (x.items !== undefined) x.items = items(x.items).filter(it => Number.isFinite(it.x) && Number.isFinite(it.y));
+  if (x.yard !== undefined) x.yard = items(x.yard);
+  if (x.dock !== undefined) { const d = obj(x.dock) ? x.dock : {}; for (const c of Object.keys(d)) { if (!int(+c, 0, COLS - 1)) { delete d[c]; continue; } d[c] = items(d[c]); } x.dock = d; }
+  if (x.fleet !== undefined) x.fleet = (Array.isArray(x.fleet) ? x.fleet : []).filter(obj).map(t => (t.cargo !== undefined && (t.cargo = items(t.cargo)), t));
+  if (x.forks !== undefined) x.forks = (Array.isArray(x.forks) ? x.forks : []).filter(obj).map(f => (f.load !== undefined && (f.load = items(f.load)), f));
+  if (x.fac !== undefined) x.fac = (Array.isArray(x.fac) ? x.fac : []).filter(f => obj(f) && (FAC_IDS.includes(f.f) || f.f === 'vend'));
+  if (x.history !== undefined) x.history = (Array.isArray(x.history) ? x.history : []).filter(obj).slice(-SAVE_LIM.hist);
+  if (x.keep !== undefined) x.keep = (Array.isArray(x.keep) ? x.keep : []).filter(e => obj(e) && typeof e.id === 'string' && int(e.lv, 0, 99));
+  for (const k of ['skills', 'unlock', 'opts', 'office', 'lab', 'pipes', 'elev', 'lamps', 'decos', 'lids', 'museum', 'vends', 'sold', 'priceLv', 'seen', 'seenIt', 'stats', 'boost'])
+    if (x[k] !== undefined && x[k] !== null && !obj(x[k])) delete x[k];
+  return x;
+}
+function checkSave(text) {   // ほりほり工場のセーブの形をしていれば、点検した後の文字を返す。違えば null・書きかえは 'sum'
   if (typeof text !== 'string' || text.length > 30e6) return null;
   let d; try { d = JSON.parse(text.trim()); } catch (e) { return null; }
-  if (!d || d.app !== 'horihori' || !d.S || typeof d.S !== 'object') return null;
+  if (!d || typeof d !== 'object' || d.app !== 'horihori' || !d.S || typeof d.S !== 'object' || Array.isArray(d.S)) return null;
+  if (d.sum !== undefined && d.sum !== saveSum(d.S)) return 'sum';   /* v2.64：書き出した後に書きかえられた・こわれた（印の無い前のファイルは、点検だけ） */
   const x = d.S;
   if (!Array.isArray(x.rows) || !Array.isArray(x.st) || !Array.isArray(x.workers) || typeof x.money !== 'number' || !isFinite(x.money) || typeof x.time !== 'number' || !x.office || typeof x.office.lv !== 'number') return null;
-  try { const st = deserialize(JSON.stringify({ v: d.v, at: d.at, S: x })); return st && st.rows instanceof Map ? st : null; } catch (e) { return null; }
+  const y0 = YARD_C;
+  try {
+    saveTreeClean(x); saveShapeClean(x);
+    const json = JSON.stringify({ v: typeof d.v === 'string' ? d.v.slice(0, 20) : undefined, at: typeof d.at === 'number' ? d.at : 0, S: x });
+    const st = deserialize(json); return st && st.rows instanceof Map ? json : null;
+  } catch (e) { return null; } finally { YARD_C = BED = CAB = y0; }   // 点検だけ：今のゲームのヤードの列は変えない
+}
+/* v2.64：読み込む前のゲームを1つ取っておく（IndexedDB：localStorage は大きなセーブ2つで満杯になりうるので使わない） */
+const kvDB = (() => {
+  let p = null; const open = () => p || (p = new Promise((res, rej) => { try { const q = indexedDB.open('horihori', 1); q.onupgradeneeded = () => q.result.createObjectStore('kv'); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); } catch (e) { rej(e); } }));
+  const run = (mode, f) => open().then(db => new Promise((res, rej) => { const t = db.transaction('kv', mode), r = f(t.objectStore('kv')); t.oncomplete = () => res(r.result); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error); }));
+  return { get: k => run('readonly', o => o.get(k)).catch(() => undefined), set: (k, v) => run('readwrite', o => o.put(v, k)).catch(() => { }), del: k => run('readwrite', o => o.delete(k)).catch(() => { }) };
+})();
+const preKey = () => 'preload' + curSlot();
+function applySave(st) {   // 読み込んだ状態に入れかえる（ヤードの列も合わせる）
+  S = st; YARD_C = BED = CAB = S.yardC; resetCaches(); pathCache.ver = -1; digCache.ver = -1; speedIdx = 0; pipeVer++;
+}
+function trialRun(json) {   // 試しに少し動かして描いてみる。失敗したら false（今のゲームに戻す）
+  const old = S, y0 = YARD_C;
+  try { applySave(deserialize(json)); sim(0.2); draw(); return true; }
+  catch (e) { console.error(e); S = old; YARD_C = BED = CAB = y0; resetCaches(); pathCache.ver = -1; digCache.ver = -1; pipeVer++; return false; }
 }
 function importSave(text) {
-  const st = checkSave(text); if (!st) { say(tx().badSave, 3500); return; }
+  const json = checkSave(text); if (!json || json === 'sum') { say(json === 'sum' ? tx().sumNG : tx().badSave, 4500); return; }
   askConfirm(tx().confirmLoad, () => {
-    S = st; resetCaches(); pathCache.ver = -1; digCache.ver = -1; speedIdx = 0; pipeVer++;
+    let before = null; try { before = inTitle ? savedJson() : serialize(); } catch (e) { }
+    if (!trialRun(json)) { say(tx().trialNG, 5000); return; }
+    applySave(deserialize(json));   // 試しに動かした分を捨てて、読み込んだままの状態から
+    if (before) kvDB.set(preKey(), { json: before, at: Date.now() });
     if (inTitle) leaveTitle();
     closePop(); closePanels(); tutAfterLoad(); autoSave(); updateUI(); say(tx().loaded);
+  });
+}
+function undoImport() {   // v2.64：最後に読み込む前のゲームに戻す
+  kvDB.get(preKey()).then(b => {
+    if (!b || typeof b.json !== 'string') return;
+    askConfirm(tx().undoAsk, () => {
+      let st; const y0 = YARD_C; try { st = deserialize(b.json); } catch (e) { YARD_C = BED = CAB = y0; say(tx().badSave); return; }
+      applySave(st); kvDB.del(preKey());
+      if (inTitle) leaveTitle();
+      closePop(); closePanels(); tutAfterLoad(); autoSave(); updateUI(); say(tx().undone);
+    });
   });
 }
 /* ===== v2.56：セーブカード（画像） =====
@@ -5843,10 +5915,14 @@ const CARD_W = 1080, CARD_TOP = 720, CARD_B = 6, CARD_COLS = CARD_W / CARD_B, CA
 const CARD_PAL = [[0, 0, 0], [255, 255, 255], [225, 30, 30], [30, 165, 45], [40, 75, 225], [245, 210, 20], [20, 195, 215], [195, 40, 195]];
 let crcTab = null;
 function crc32(b) { if (!crcTab) { crcTab = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; crcTab[n] = c >>> 0; } } let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = crcTab[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
-async function zipBytes(bytes, inflate) { const cs = inflate ? new DecompressionStream('deflate-raw') : new CompressionStream('deflate-raw'); const out = new Response(new Blob([bytes]).stream().pipeThrough(cs)); return new Uint8Array(await out.arrayBuffer()); }
+async function zipBytes(bytes, inflate) {
+  const cs = inflate ? new DecompressionStream('deflate-raw') : new CompressionStream('deflate-raw'), rd = new Blob([bytes]).stream().pipeThrough(cs).getReader(), parts = []; let n = 0;
+  for (;;) { const { done, value } = await rd.read(); if (done) break; n += value.length; if (inflate && n > 30e6) { try { rd.cancel(); } catch (e) { } throw 1; } parts.push(value); }   /* v2.64：解くと巨大になる物は途中でやめる */
+  const out = new Uint8Array(n); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; } return out;
+}
 const CARD_WK = ['id', 'lv', 'exp', 'vs', 'vt', 'boss', 'lic'];   // カードに残す作業員の値（ほかは、その場限りの値）
 function cardCompact(json, sell) {   // カード用に詰めたセーブ（文字）。sell：コンベアの上の資源を売った扱いにする
-  const d = JSON.parse(json), X = d.S; let sold = 0, n = 0;
+  const d = JSON.parse(json), X = d.S; let sold = 0, n = 0; delete d.sum;   // v2.64：中身を詰めるので、ファイルの印は外す（カードには自分の CRC がある）
   if (sell) { for (const it of X.items || []) { try { sold += itemVal(it); } catch (e) { } n++; } X.items = []; sold = Math.round(sold); X.money += sold; if (X.stats) X.stats.saleTotal = (X.stats.saleTotal || 0) + sold; }
   else X.items = (X.items || []).map(it => [it.k, Math.round(it.x * 10) / 10, Math.round(it.y * 10) / 10, it.of || 0, it.v === undefined ? 0 : Math.round(it.v * 100) / 100]);
   X.workers = (X.workers || []).map(w => CARD_WK.map(k => k === 'exp' ? Math.round(w.exp || 0) : w[k] === undefined ? 0 : w[k]));   /* v2.56：持ち場・位置・道すじなどは残さない（読み込むと事務所の前から仕事を探す） */
@@ -5964,7 +6040,9 @@ async function cardExport() {
 async function cardImport(file) {   // 画像からセーブを読む
   const C = tx().card;
   try {
-    const bmp = await createImageBitmap(file), W = bmp.width, H = bmp.height, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.drawImage(bmp, 0, 0);
+    const bmp = await createImageBitmap(file), W = bmp.width, H = bmp.height;
+    if (W < 200 || W > 6000 || H < 200 || H > 60000 || W * H > 80e6) { if (bmp.close) bmp.close(); throw 0; }   /* v2.64：ありえない大きさの画像は開かない（メモリを使い切らないように） */
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.drawImage(bmp, 0, 0);
     const px = g.getImageData(0, 0, W, H).data, sc = W / CARD_W, b = CARD_B * sc;
     const at = (x, y) => { let r = 0, gg = 0, bb = 0, n = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const xi = Math.min(W - 1, Math.max(0, Math.round(x + dx * b * 0.15))), yi = Math.min(H - 1, Math.max(0, Math.round(y + dy * b * 0.15))), o = (yi * W + xi) * 4; r += px[o]; gg += px[o + 1]; bb += px[o + 2]; n++; } return [r / n, gg / n, bb / n]; };
     const lum = p => p[0] * 0.3 + p[1] * 0.59 + p[2] * 0.11;
@@ -6011,7 +6089,8 @@ function saveIOSection(box) {
   });
   const imTextB = btn(T.imText, () => { ta.hidden = false; go.hidden = false; ta.value = ''; ta.focus(); });
   const corner = (title, note, ...els) => { const c = document.createElement('div'); c.className = 'saveCorner'; const t = document.createElement('div'); t.className = 'cornerT'; t.textContent = title; c.append(t); if (note) { const n = document.createElement('div'); n.className = 'sub'; n.textContent = note; c.append(n); } const r = document.createElement('div'); r.className = 'saveIOrow'; r.append(...els); c.append(r); return c; };
-  sec.append(corner(T.card.exT, T.card.exNote, exCard, exFileB, exTextB), corner(T.card.imT, T.card.imNote, imB, imTextB, file), ta, go);
+  const undoB = btn(T.undoB, () => undoImport()); undoB.hidden = true; kvDB.get(preKey()).then(b => { undoB.hidden = !(b && typeof b.json === 'string'); });   /* v2.64：読み込む前のゲームがあれば戻せる */
+  sec.append(corner(T.card.exT, T.card.exNote, exCard, exFileB, exTextB), corner(T.card.imT, T.card.imNote, imB, imTextB, undoB, file), ta, go);
   box.append(sec);
 }
 document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => { $(b.dataset.close).hidden = true; }));
@@ -9673,7 +9752,7 @@ window.__game = { specDump: () => {   // 開発用：今の仕様（解放の順
   cp: () => cp, offX: () => offX, groundY: () => groundY(), setGy: k => { gyK = k; },
   loadFrom: n => loadFrom(n),
   hopsN: () => hops.length, hop0: () => hops[0],
-  cardExport: () => cardExport(), cardImport: f => cardImport(f), cardCompact: (j, sell) => cardCompact(j, sell), exportSave: () => exportSave(),
+  cardExport: () => cardExport(), cardImport: f => cardImport(f), checkSave: t => checkSave(t), importSave: t => importSave(t), undoImport: () => undoImport(), kvGet: k => kvDB.get(k), preKey: () => preKey(), cardCompact: (j, sell) => cardCompact(j, sell), exportSave: () => exportSave(),
   jumpTo: (at, i) => jumpTo(at, i),
   roofBub: () => roofBub, bossFind: () => bossFind(), bossCall: () => bossCall(), soonList: g => soonList(g), t3PreUp: () => t3PreUp(), giftN: () => S.giftN,
   setTool: t => setTool(t), setDir: d => { dir = d; }, pause: () => { running = false; }, licBus: () => licBus, tutHold: () => tutHold(), tapPlace: p => tapPlace(p), t3Texts: () => tx().t3, t3Plan: () => S.t3 && S.t3.plan, coCost: lv => coCost(lv), coLv: () => coLv(), togglePanel: id => togglePanel(id), follow: o => { followObj = o; followWait = null; }, followState: () => ({ o: !!followObj, k: followObj && followObj.k, w: followWait && (followWait.m ? followWait.m.m : 'up') }),
