@@ -1,5 +1,11 @@
 [
   {
+    "v": "2.78",
+    "d": "2026-12-05",
+    "ja": "監督詰所を足した（会社レベル11）。横2マスで、岩盤と岩盤の間（地上から最初の岩盤までも）に1つだけ置ける。監督だけが2人まで働き、監督は詰所を先に選ぶ。働いている監督のレベルに応じて、その階の機械とコンベアを速く（最大1.2倍）するか、機械から出る物の売値を高く（最大1.05倍）する。窓で「速さ／売値」を切り替え、今の補正と、その階で機械についている人数が見られる。中に自販機があり、近くの作業員も寄る。断面図を押すと監督がしゃべる。",
+    "en": "Added the supervisor post (company level 11). It is 2 cells wide, and you can place one between each pair of bedrock layers (including surface to the first bedrock). Only supervisors work there, up to 2, and supervisors pick it first. Depending on their level, it speeds up machines and conveyors on that floor (up to 1.2x) or raises the price of what the machines make (up to 1.05x). Switch Speed or Price in its window, which also shows the current bonus and how many people are on machines on that floor. It has a vending machine that nearby workers use. Tap the inside view to hear the supervisors."
+  },
+  {
     "v": "2.77",
     "d": "2026-12-05",
     "ja": "監督を足した。作業員をタップすると「監督に抜擢」と「解雇」のボタンがある。監督は白いヘルメットで、掘った岩盤1つにつき2人まで。事務所の作業員の欄に「監督リスト」（見る・降格）。監督は、レベルごとの「1人やめてもらう」や、給料が払えない月にも先にはやめない。監督の働く詰所は次の更新で。",

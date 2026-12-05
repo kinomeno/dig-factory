@@ -205,7 +205,7 @@ ${table(rare, lg === 'ja' ? '珍しい物（深い所でまれに掘り当てる
 function machinesPage(lg) {
   const head = lg === 'ja' ? ['機械', '値段', '1回の時間', '作れる物'] : ['Machine', 'Cost', 'Time', 'Recipes'];
   const rows = Object.entries(MACHINES).map(([m, d]) => {
-    const rec = d.shower ? (T[lg].showerRule || '') : d.valve ? (T[lg].valveRule || '') : d.hop ? (T[lg].hopRule || '') : d.box ? (T[lg].boxRule || '') : d.bag ? (T[lg].bagRule || '') : d.src ? (T[lg].aditRule || '') : (d.recipes || []).map(r => `${insText(lg, r.ins ? r.ins : { [r.in]: r.n })} → ${iname(lg, r.out)}${r.outN > 1 ? ` ×${r.outN}` : ''}`).join(lg === 'ja' ? '　/　' : '  /  ');
+    const rec = d.post ? (T[lg].postRule || '') : d.shower ? (T[lg].showerRule || '') : d.valve ? (T[lg].valveRule || '') : d.hop ? (T[lg].hopRule || '') : d.box ? (T[lg].boxRule || '') : d.bag ? (T[lg].bagRule || '') : d.src ? (T[lg].aditRule || '') : (d.recipes || []).map(r => `${insText(lg, r.ins ? r.ins : { [r.in]: r.n })} → ${iname(lg, r.out)}${r.outN > 1 ? ` ×${r.outN}` : ''}`).join(lg === 'ja' ? '　/　' : '  /  ');
     return `<tr><td>${esc(mname(lg, m))}</td><td class="n">${d.cost}</td><td class="n">${d.time}${lg === 'ja' ? '秒' : 's'}</td><td>${esc(rec)}</td></tr>`;
   }).join('');
   const facs = FAC_IDS.map(f => `<li><b>${esc((T[lg].fac || {})[f] || f)}</b>：${esc((T[lg].facDesc || {})[f] || '')}</li>`).join('');
