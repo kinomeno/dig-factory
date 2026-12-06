@@ -37,7 +37,7 @@
     tab: 0.05, remove: 0.09, hire: 0.3, research: 0.5, pay: 1, gift: 1, bonus: 0.8, truckBack: 1, win: 1, rare: 1, ouch: 0.5, bossPop: 0.2,
     quit: 1, tick: 0.05, beep: 1.5, elev: 1.5, shopOpen: 1, boh: 0.7, gari: 0.7, mSmelt: 0.7, mGlass: 0.7, mCast: 0.7, mChem: 0.7, mCrush: 0.7, mRoll: 0.7, mSieve: 0.7, mCut: 0.7, mPolish: 0.7, mPress: 0.7, mBag: 0.7, mWash: 0.7, mDraw: 0.7, mAtelier: 0.7, mAsm: 0.7, mMetal: 0.7, mBox: 0.7, done: 1, gashan: 0.5, talk: 0.35, empty: 0.6 };
 
-  const MVOL = { mSmelt: 0.26, mGlass: 0.57, mCast: 0.38, mChem: 0.41, mCrush: 0.39, mRoll: 0.87, mSieve: 0.42, mCut: 1.33, mPolish: 0.75, mPress: 0.3, mBag: 0.81, mWash: 1.28, mDraw: 0.9, mAtelier: 0.67, mAsm: 1.14, mMetal: 0.37, mBox: 0.34 };   // v3.00：機械の音の大きさ（ピークを0.1〜0.2に）
+  const MVOL = { gari: 3, mSmelt: 0.65, mGlass: 1.42, mCast: 0.95, mChem: 1.02, mCrush: 0.98, mRoll: 2.17, mSieve: 1.05, mCut: 3.33, mPolish: 1.88, mPress: 0.75, mBag: 2.03, mWash: 3.2, mDraw: 2.25, mAtelier: 1.68, mAsm: 2.85, mMetal: 0.93, mBox: 0.85 };   // v3.02：機械の作業の音と横穴の がりっ を大きく（v3.00 で がりっ にそろえた大きさの、横穴3倍・ほか2.5倍。キノメノ「今ほとんど聞こえない」）
   const SND = {
     SONGS, pref,
     gate: () => false,     // main.js が差しかえる（いまは管理モードの時だけ true）
