@@ -1129,3 +1129,20 @@ body:not(.title) .tsnd { display: none; }
 #adminBtn[hidden] { display: none !important; }
 #admDot { position: fixed; left: 3px; top: 3px; width: 4px; height: 4px; border-radius: 50%; background: rgba(232,119,46,.75); z-index: 9999; pointer-events: none; }
 #admDot[hidden] { display: none; }
+/* v3.04（試作）：つづきからの2行目・左上の「読み込む」・読み込む窓 */
+#title .tmenu #tCont { display: flex; flex-direction: column; align-items: center; gap: 1px; padding-top: 7px; padding-bottom: 6px; }
+#title .tmenu #tCont[hidden] { display: none; }
+#tContInfo { font-size: 11px; letter-spacing: .04em; color: #6a6a70; line-height: 1.2; }
+#tContInfo[hidden] { display: none; }
+.tLoadBox { text-align: left; display: flex; flex-direction: column; gap: 8px; }
+.tLoadBox .hhead { display: flex; align-items: center; justify-content: space-between; }
+.tLoadBox .sub { margin: 0; font-size: 12px; }
+.tLoadBox .tLoadOr { font-size: 12px; color: #6a6a70; margin-top: 6px; }
+.tLoadBox textarea { width: 100%; box-sizing: border-box; font-size: 12px; }
+/* v3.04：読み込むはコピーライトの上に小さく（スマホ重視・キノメノ「位置を変える。コピーライトの上」） */
+.tload { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(26px + env(safe-area-inset-bottom, 0px)); z-index: 45; display: flex; align-items: center; gap: 3px; height: 18px; padding: 0 7px; font-size: 10px; letter-spacing: .08em; line-height: 1; color: rgba(255,255,255,.95); text-shadow: 0 1px 2px rgba(0,0,0,.45); background: rgba(0,0,0,.18); border: 1px solid rgba(255,255,255,.35); border-radius: 999px; box-shadow: none; -webkit-tap-highlight-color: transparent; }
+.tload::before { content: ''; position: absolute; inset: -8px -6px; }   /* 見た目は小さく、指の当たりは広めに */
+.tload[hidden] { display: none; }
+.tload .tlI { width: 10px; height: 10px; display: block; filter: drop-shadow(0 1px 1px rgba(0,0,0,.35)); }
+body:not(.title) .tload { display: none !important; }
+

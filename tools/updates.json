@@ -1,5 +1,11 @@
 [
   {
+    "v": "3.04",
+    "d": "2026-12-06",
+    "ja": "タイトル画面の「つづきから」に、そのセーブの年月・会社レベル・資金を小さく出すようにした。タイトル画面のいちばん下（コピーライトの上）に小さな「読み込む」を足して、セーブの画像・ファイル・貼り付けた文字から、タイトル画面のまま読み込めるようにした。",
+    "en": "The Continue button on the title screen now shows the save's date, company level and money. A small \"Load\" button at the bottom of the title screen (above the copyright) lets you load a save from an image, a file or pasted text right from the title."
+  },
+  {
     "v": "3.03",
     "d": "2026-12-06",
     "ja": "観察中に「移動」を押すと、作業員が「そろそろ行くか」などとしゃべるようにした。観察中の独り言に「てくてく」（歩いている時）、「暇だな」（持ち場で仕事がない時）、「よう」「あ、こんにちは」（すぐ近くに作業員がいる時）を足した。",
