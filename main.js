@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const VERSION = '3.05';
+const VERSION = '3.06';
 const NOTE_URL = 'https://note.com/kinomeno/n/n8ecbf906a59a';   // 紹介記事（noteでチップ・ご意見）
 const SITE_URL = 'https://www.kinomeno.com/';   // v2.95：キノメノのサイト（遊び方などの下の作者の行・タイトルの下の名前）
 const X_URL = 'https://x.com/kinome_no';   // キノメノのX（決まったら入れる。空の間はXのボタンを出さない）
@@ -1692,17 +1692,21 @@ function spend(cost, wx, wy, label, quiet) {
 }
 /* v2.89：効果音。画面に見えている所だけ・計算中や自動プレイでは鳴らさない */
 const SFX_FAR = { knock: 1, boh: 1, gari: 1, out: 1, drill: 1, pop: 1, puha: 1, mSmelt: 1, mGlass: 1, mCast: 1, mChem: 1, mCrush: 1, mRoll: 1, mSieve: 1, mCut: 1, mPolish: 1, mPress: 1, mBag: 1, mWash: 1, mDraw: 1, mAtelier: 1, mAsm: 1, mMetal: 1, mBox: 1 };   /* v3.00：ぷはーも */   /* v2.97：機械・ドリルの音は、画面のまん中から遠いほど小さく（いちばん遠くて2割） */
+/* v3.06：音の距離。画面の端までの距離で測る（上下・左右それぞれの半分を1とする＝拡大率と関係なし）。まん中1.5倍・画面の端で約0.35・画面の外へ半画面ぶんで0（そこから少しずつ聞こえ始める）。キノメノ「画面端までの距離によるように」「画面外のものの音が少しずつ聞こえ始め、最接近で最大音（1.5倍とか）」 */
+const SND_FAR = 2;
+function sndNear(sx, sy) { const e = Math.hypot((sx - cw / 2) / (cw / 2), (sy - ch / 2) / (ch / 2)); return e >= SND_FAR ? 0 : 1.5 * Math.pow(1 - e / SND_FAR, 2.1); }
 function sfx(n, c, r, obj) {
   const A = window.SND; if (!A || !A.on() || catchBusy || autoBusy || noDraw || autoLive || inTitle) return;
   let v, pan;
-  if (c !== undefined) { const sx = offX + (c - cam.x) * cp, sy = (r - cam.y) * cp; if (sx < -cp || sx > cw + cp || sy < -cp || sy > ch + cp) return;
+  if (c !== undefined) { const sx = offX + (c - cam.x) * cp, sy = (r - cam.y) * cp, far = !!SFX_FAR[n]; if (!far && (sx < -cp || sx > cw + cp || sy < -cp || sy > ch + cp)) return;
     const focus = obj && obj === popTarget && !$('pop').hidden; if (!focus) pan = Math.max(-1, Math.min(1, (sx - cw / 2) / (cw / 2))) * 0.75;   /* v2.98：画面の左にある物の音は左から、右は右から（詳細を開いている物はまん中） */
-    if (SFX_FAR[n] && !focus) { const d = Math.min(1, Math.hypot(sx - cw / 2, sy - ch / 2) / (0.5 * Math.hypot(cw, ch))); v = 0.1 + 1.5 * Math.pow(1 - d, 1.8); } }   /* v3.00：変化を大きく。近いほど大きく（まん中で1.6倍・4分の1の距離で約1倍・半分で約5割・いちばん遠くて0.1。前は1〜0.2） */   // 詳細を開いている機械は元の大きさ
+    if (far && !focus) { v = sndNear(sx, sy); if (v < 0.02) return; } else if (far && (sx < -cp || sx > cw + cp || sy < -cp || sy > ch + cp)) return; }   /* v3.00：変化を大きく。近いほど大きく（まん中で1.6倍・4分の1の距離で約1倍・半分で約5割・いちばん遠くて0.1。前は1〜0.2） */   // 詳細を開いている機械は元の大きさ
   A.se(n, v, pan);
 }
+const HUM_F = { kiln: 82, smelter: 78, glassF: 96, caster: 88, chem: 104, crusher: 74, roller: 92, sieve: 110, adit: 70, cutter: 118, polisher: 124, factory: 86, bagger: 100, washer: 98, drawer: 112, atelier: 106, asm: 116, metalwork: 90, boxer: 94 };   /* v3.06：機械ごとのうなりの高さ（低め・機械で少しずつ違う） */
 const MACH_SND = { kiln: 'boh', smelter: 'mSmelt', glassF: 'mGlass', caster: 'mCast', chem: 'mChem', crusher: 'mCrush', roller: 'mRoll', sieve: 'mSieve', adit: 'gari', cutter: 'mCut', polisher: 'mPolish', factory: 'mPress', bagger: 'mBag', washer: 'mWash', drawer: 'mDraw', atelier: 'mAtelier', assembler: 'mAsm', metalwork: 'mMetal', boxer: 'mBox' };   /* v3.00：機械ごとに別の音（横穴・窯はそのまま） */   /* v2.90：機械ごとの作る音（ほかは こんこん） */
 const sfxAway = () => sfx('done');   // 留守の計算が終わった
-const sndKnock = new WeakMap();   // 機械ごとの、前に鳴らした段（保存しない）
+const sndKnock = new WeakMap(), sndRun = new WeakMap();   // 機械ごとの、前に鳴らした段（保存しない）
 const sndMute = x => !!(popTarget && popTarget !== x && !$('pop').hidden);   /* v2.95：詳細の窓を開いている間は、ほかの機械・ドリルの音を鳴らさない */
 function sfxMach(m, k, done) { if (sndMute(m)) return; if (done) { sfx('out', cOf(k) + 0.5, rOf(k) + 0.5, m); return; } const def = MACHINES[m.m], ph = Math.floor(m.prog / def.time * 2); if (sndKnock.get(m) !== ph) { sndKnock.set(m, ph); if (ph > 0) sfx(MACH_SND[m.m] || 'knock', cOf(k) + 0.5, rOf(k) + 0.5, m); } }
 /* v2.90：画面の様子から、メニューの開け閉めの音・環境音・地下の曲の大きさを決める（毎こま） */
@@ -1720,10 +1724,10 @@ function sndTick() {
   if (sndClickT && performance.now() - sndClickT > 30) { sndClickT = 0; if (A.on()) A.se('click'); }   // メニューが開け閉めしなかった時だけ「とん」
   const now = performance.now(); if (now - sndAmbT < 300) return; sndAmbT = now;
   { const h = !sndOpen(); if ($('sndBtn').hidden !== h) { $('sndBtn').hidden = h; if (h && !$('sndPanel').hidden) $('sndPanel').hidden = true; } }   // v2.91：音のボタン（いまは管理モードだけ）
-  if (!A.on() || !S || inTitle || catchBusy || autoBusy || autoLive || noDraw || document.hidden) { A.amb(null); A.deep(0); if (A.room) A.room(false); if (A.echo) A.echo(0); return; }
+  if (!A.on() || !S || inTitle || catchBusy || autoBusy || autoLive || noDraw || document.hidden) { A.amb(null); if (A.mhum) A.mhum([]); A.deep(0); if (A.room) A.room(false); if (A.echo) A.echo(0); return; }
   const lv = {};
   const mid = cam.y + ch / cp / 2 - (YARD_R + 1);   // 画面のまん中が地面から何マス下か
-  A.deep((mid - 3) / (layerDepth(11) - 3));   /* v2.95：深いほど こもり＋ほんのり残響＋少しだけ小さく。いちばん深い＝岩盤10（地面から65マス）。前は深いほど小さく（最小3割） */
+  A.deep((mid - layerDepth(5)) / (layerDepth(11) - layerDepth(5)));   /* v3.06：岩盤4（地面から29マス）までは変化なし、そこから岩盤10（65マス）にかけて こもり・響きが増える（キノメノ「岩盤４くらいまでは変化無し、そこから岩盤１０にかけて変化」） */    /* v2.95：深いほど こもり＋ほんのり残響＋少しだけ小さく。いちばん深い＝岩盤10（地面から65マス）。前は深いほど小さく（最小3割） */
   const gy = (YARD_R + 1 - cam.y) * cp;   // 地面の線の画面の高さ
   if (gy > -cp && gy < ch + cp * 3) lv.town = Math.min(1, 0.3 + Math.max(0, gy) / ch) * 0.55;   // 地上が見えている：町の音
   const onScr = (c, r) => { const sx = offX + (c - cam.x) * cp, sy = (r - cam.y) * cp; return sx > -cp && sx < cw + cp && sy > -cp && sy < ch + cp; };
@@ -1749,6 +1753,16 @@ function sndTick() {
     if (cut === 'spa') { lv.bath = 1; if (ppl < 3) lv.chirp = 0.6; }
     if (cut === 'hc') lv.shop = 0.9;   /* v2.98：ホームセンターは店内の曲が流れている */
     for (const k2 of ['crowd', 'hum', 'chirp', 'bath', 'fountain']) if (lv[k2]) lv[k2] *= 1.8;   /* v2.95：室内の音を はっきり聞こえるように（曲は小さくこもらせる） */
+  }
+  if (A.mhum) {   /* v3.06：動いている機械の小さなうなり（近い3台まで・距離で大きさ・左右）。断面図を開いている間は鳴らさない。詳細の窓を開いている機械があれば、その1台だけ */
+    const hs = [], t0 = performance.now();
+    if (!cut) for (const m of typeList('mach')) {
+      const ru = sndRun.get(m); if (!ru || t0 - ru[0] > 900) continue; const k = stationKey(m); if (k < 0) continue;
+      const focus = popTarget === m && !$('pop').hidden; if (sndMute(m)) continue;
+      const sx = offX + (cOf(k) + 0.5 - cam.x) * cp, sy = (rOf(k) + 0.5 - cam.y) * cp, v = focus ? 1 : sndNear(sx, sy); if (v < 0.03) continue;
+      hs.push({ k, v, pan: focus ? 0 : Math.max(-1, Math.min(1, (sx - cw / 2) / (cw / 2))) * 0.75, f: HUM_F[m.m] || 100 });
+    }
+    hs.sort((a, b) => b.v - a.v); A.mhum(hs.slice(0, 3));
   }
   if (A.room) A.room(!!cut);
   if (A.echo) A.echo(cut === 'spa' ? 1 : 0);   /* v2.98：温泉の中はお風呂場のように響く */
@@ -1974,6 +1988,7 @@ function updateMachines(dt) {
     }
     if (m.cur) {
       m.prog = Math.min(def.time, m.prog + dt * valOf(m) * workFactor(m) * (def.src ? 1 : 1 + 0.05 * sk('newTech')) * (def.src ? Math.pow(BAL.aditMaxSpeed, (m.lv || 0) / BAL.aditMax) : 1));   // 横穴：最大レベルの速さは、今までの半分（途中のレベルはなめらかに）
+      if (m.prog !== (sndRun.get(m) || [0, -1])[1]) sndRun.set(m, [performance.now(), m.prog]);   // v3.06：うなり用に、進んでいる（動いている）ことを覚える
       sfxMach(m, k);
       if (m.prog >= def.time && emitFront(k, m)) { sfxMach(m, k, true); sndKnock.delete(m); if ((m.cur.n || 1) > 1) m.cur.n--; else m.cur = null; }   // 2つ出る物は、続けてもう1つ
     }
@@ -2509,7 +2524,7 @@ function updateFacs(dt) {
   for (let i = S.cars.length - 1; i >= 0; i--) {
     const car = S.cars[i], slot = S.cars.filter(o => o.f === car.f && o.st !== 'out').indexOf(car), to = car.f + 0.1 - (Math.max(0, slot) % 3) * 0.06;   // v2.39：駐車場は1台分の幅（重なって止まる。少しずつずらす。地上がごちゃつくので）
     if (car.st === 'in') { car.x = Math.min(to, car.x + 2.5 * dt); if (car.x >= to) { car.st = 'walkIn'; car.t = 0; } }
-    else if (car.st === 'walkIn') { car.t += dt; if (car.t >= 0.8) { car.st = 'inside'; car.t = 0; if (car.spa) sfx('kapon', car.f + 0.5, YARD_R); } }
+    else if (car.st === 'walkIn') { car.t += dt; if (car.t >= 0.8) { car.st = 'inside'; car.t = 0; if (car.spa && Math.random() < 0.35) sfx('zabu', car.f + 0.5, YARD_R);   /* v3.06：お客さんが入るたびではなく、ときどき */ } }
     else if (car.st === 'inside') { car.t += dt; if (car.t >= (car.spa ? 10 : car.shop ? 10 : 8)) { car.st = 'walkOut'; car.t = 0; { const hf0 = facAt(car.f); if (hf0) lifeFac(hf0.f); } if (car.want) { car.fee = 0; const hf = facAt(car.f), st = hf && hf.stock; for (const k of car.want) if (st && st[k] > 0) { st[k]--; const v1 = itemVal(hcItem(k)) * 1.5; car.fee += v1; addRev(k, v1); } car.fee = Math.round(car.fee); if (!car.fee) continue; }   /* v2.58：ホームセンターは、出る時に棚にある物だけ買う */
       const fee0 = car.fee || Math.round(40 * TUNE.price / 2.5); let buy = 0;
       if (car.spa && Math.random() < 1 / 3) { const hf = facAt(car.f), st = hf && hf.stock, ks = st ? Object.keys(st).filter(k => st[k] > 0 && SPA_KINDS.has(k)) : []; if (ks.length) { const k = ks[Math.floor(Math.random() * ks.length)]; st[k]--; buy = Math.round(itemVal({ k }) * 1.3); addRev(k, buy); } }   /* v2.75：温泉の売店（3人に1人が1個・出荷の1.3倍） */

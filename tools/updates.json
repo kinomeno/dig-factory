@@ -1,5 +1,11 @@
 [
   {
+    "v": "3.06",
+    "d": "2026-12-06",
+    "ja": "機械やドリルの音が、画面の外から少しずつ聞こえ始め、画面のまん中に近いほど大きくなるようにした（拡大しても縮小しても同じ）。機械の作業の音をさらに大きくした。動いている機械が小さくうなるようにした。温泉の音を「ざぶん」とお湯の「ちょろちょろ」に変えた。深い所で曲が響く効果は、岩盤4より深い所から少しずつかかるようにした。",
+    "en": "Machine and drill sounds now fade in from just off screen and get louder toward the center (the same at any zoom). Machine work sounds are louder. Running machines now hum softly. The hot spring now sounds like splashing and trickling water. The deep-underground echo on the music now starts below bedrock 4 and grows from there."
+  },
+  {
     "v": "3.05",
     "d": "2026-12-06",
     "ja": "セーブスロットが最初から3つになった（研究「セーブスロット増設」はなくなった）。タイトル画面のボタンの下に細い「セーブスロット 1 | 2 | 3」を置き、データのないスロットは数字を灰色にした。スロットを選ぶと、つづきから・はじめからのボタンが横から入れ替わる。「読み込む」の窓に、どのセーブに読み込むか（上書きするか）を出すようにした。遊び方「曲について」の志村ユリカさんの名前の横に、志村さんの絵の犬を置いた。",

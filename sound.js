@@ -33,11 +33,13 @@
   const last = {};         // 効果音ごとの最後に鳴らした時刻（間引き）
   const GAP = { click: 0.04, sell: 0.25, drill: 0.16, rock: 0.5, good: 0.6, bad: 0.6, levelup: 1.5, deny: 0.15,
     open: 0.15, close: 0.15, detail: 0.1, mumble: 0.8, place: 0.09, build: 0.6, lvup: 0.12, crow: 0.6, whoosh: 0.8,
-    pop: 0.12, horn: 1, truck: 1, knock: 0.7, out: 0.25, puha: 1.2, kapon: 1.2,
+    pop: 0.12, horn: 1, truck: 1, knock: 0.7, out: 0.25, puha: 1.2, zabu: 4,
     tab: 0.05, remove: 0.09, hire: 0.3, research: 0.5, pay: 1, gift: 1, bonus: 0.8, truckBack: 1, win: 1, rare: 1, ouch: 0.5, bossPop: 0.2,
     quit: 1, tick: 0.05, beep: 1.5, elev: 1.5, shopOpen: 1, boh: 0.7, gari: 0.7, mSmelt: 0.7, mGlass: 0.7, mCast: 0.7, mChem: 0.7, mCrush: 0.7, mRoll: 0.7, mSieve: 0.7, mCut: 0.7, mPolish: 0.7, mPress: 0.7, mBag: 0.7, mWash: 0.7, mDraw: 0.7, mAtelier: 0.7, mAsm: 0.7, mMetal: 0.7, mBox: 0.7, done: 1, gashan: 0.5, talk: 0.35, empty: 0.6 };
 
-  const MVOL = { gari: 3, mSmelt: 0.65, mGlass: 1.42, mCast: 0.95, mChem: 1.02, mCrush: 0.98, mRoll: 2.17, mSieve: 1.05, mCut: 3.33, mPolish: 1.88, mPress: 0.75, mBag: 2.03, mWash: 3.2, mDraw: 2.25, mAtelier: 1.68, mAsm: 2.85, mMetal: 0.93, mBox: 0.85 };   // v3.02：機械の作業の音と横穴の がりっ を大きく（v3.00 で がりっ にそろえた大きさの、横穴3倍・ほか2.5倍。キノメノ「今ほとんど聞こえない」）
+  const MVOL = { gari: 3, mSmelt: 0.65, mGlass: 1.42, mCast: 0.95, mChem: 1.02, mCrush: 0.98, mRoll: 2.17, mSieve: 1.05, mCut: 3.33, mPolish: 1.88, mPress: 0.75, mBag: 2.03, mWash: 3.2, mDraw: 2.25, mAtelier: 1.68, mAsm: 2.85, mMetal: 0.93, mBox: 0.85 };
+  for (const k of Object.keys(MVOL)) MVOL[k] *= 1.6;   // v3.06：機械の作業の音をさらに1.6倍（キノメノ「加工音最大値もっと大きく」）。割れないように、効果音の出口の圧縮（コンプレッサー）で抑える
+  MVOL.boh = 1.6;   // v3.02：機械の作業の音と横穴の がりっ を大きく（v3.00 で がりっ にそろえた大きさの、横穴3倍・ほか2.5倍。キノメノ「今ほとんど聞こえない」）
   const SND = {
     SONGS, pref,
     gate: () => false,     // main.js が差しかえる（いまは管理モードの時だけ true）
@@ -79,6 +81,7 @@
       const m = on ? 0.5 : 1; if (m === menuMul) return; menuMul = m;
       if (ctx && bgmG) bgmG.gain.setTargetAtTime(bgmVol(), ctx.currentTime, 0.2);
     },
+    mhum,                  // v3.06：動いている機械のうなり
     amb,                   // 環境音の大きさ（0〜1）を、画面の様子から決めて渡す
     dbg: () => ({ menu: menuMul, fade: bgmIn ? +bgmIn.gain.value.toFixed(2) : 0, busy, pos: pos() ? +pos().t.toFixed(1) : null, held, mst: mst ? +mst.gain.value.toFixed(2) : 1, serev: seRevG ? +seRevG.gain.value.toFixed(3) : 0, depth: +depthMul.toFixed(2), deep: +deepT.toFixed(2), rev: revG ? +revG.gain.value.toFixed(3) : 0, room: roomMul, lp: bgmF ? Math.round(bgmF.frequency.value) : 0, ctx: ctx && ctx.state, song: cur && cur.id, playing: !!(cur && (cur.el ? !cur.el.paused : cur.node)), loaded: Object.keys(bufCache), read: Object.keys(abCache), amb: Object.fromEntries(Object.entries(AMB).map(([k, a]) => [k, +(a.lv || 0).toFixed(2)])) }),   // 試験用
   };
@@ -222,6 +225,7 @@
     o.connect(g); g.connect(dest || seG); o.start(t); o.stop(t + dur + 0.02);
   }
   // 雑音：o = { type:'lowpass'|'bandpass'|'highpass', f, f2（終わりの周波数）, q, atk, dest }
+  function bubble(t0, vol, dest) { const f = R(450, 1100); tone(f, t0, R(0.03, 0.07), 'sine', vol, f * R(1.5, 2.3), dest, 0.002); }   // v3.06：水のあわ（ぷく）。雑音を使わない水の音（ちょろちょろ）
   function noise(t0, dur, vol, lp, o) {
     o = o || {};
     const t = ctx.currentTime + t0, n = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
@@ -330,7 +334,7 @@
     gashan() { noise(0, 0.05, 0.3, 0, { type: 'lowpass', f: 900 }); tone(95, 0, 0.12, 'sine', 0.4, 60); [[0.02, 2900], [0.05, 2250], [0.09, 3400], [0.14, 2600]].forEach(([t, f]) => { tone(f, t, 0.1, 'square', 0.035, f * 0.96); noise(t, 0.06, 0.12, 0, { type: 'bandpass', f: f * 1.2, q: 4 }); }); },   // v2.95：自販機で缶が落ちる：がしゃん
     talk() { mumble(0, 3 + Math.floor(Math.random() * 3), 0.34); },   // v2.96：断面図の吹き出し（人がしゃべる）
     empty() { noise(0, 0.9, 0.12, 0, { type: 'bandpass', f: 420, f2: 900, q: 2.5, atk: 0.3 }); tone(196, 0.05, 0.7, 'sine', 0.05, 185, null, 0.2); },   // v2.96：断面図の吹き出し（だれもいない）：ひゅう…
-    kapon() { tone(1250, 0, 0.04, 'triangle', 0.1); [0, 0.28, 0.56].forEach((t, i) => tone(430, t, 0.7, 'sine', 0.32 / (i * 1.8 + 1), 400)); },   // かぽーん（お風呂の響き）
+    zabu() { noise(0, 0.5, 0.12, 0, { type: 'lowpass', f: 1500, f2: 260, atk: 0.04 }); noise(0.04, 0.32, 0.05, 0, { type: 'bandpass', f: 800, f2: 420, q: 1.5, atk: 0.02 }); for (let i = 0; i < 6; i++) bubble(R(0.06, 0.55), R(0.02, 0.045)); },   // v3.06：ざぶん（お湯に入る。こもった水の音＋あわ）。前の かぽーん（こんこんこん）はやめた（テストプレイヤー「温泉のこんこんこんの音が気になりすぎ」・キノメノ「水が流れるちょろちょろ音みたいなのは？ざぶざぶとか」）
   };
   let sellN = 0, sellT = -9;
   function se(name, vol, pan) {   // v2.97：vol＝大きさ（0〜1。画面のまん中から遠い機械は小さく）。v2.98：pan＝左右（-1＝左〜1＝右）
@@ -372,7 +376,28 @@
     else if (k === 'shop') { const hp = ctx.createBiquadFilter(), lp = ctx.createBiquadFilter(); a.in = ctx.createGain(); a.in.gain.value = 0.5; hp.type = 'highpass'; hp.frequency.value = 220; lp.type = 'lowpass'; lp.frequency.value = 3800; a.in.connect(hp); hp.connect(lp); lp.connect(a.g); a.next = 0; a.step = 0; }   // v2.98：店内の曲（天井のスピーカー）
     // chirp・bath は、ときどき鳴る音だけ
   }
-  function ambStop() { for (const a of Object.values(AMB)) { if (a.g) { try { a.src.forEach(s => s.stop()); a.g.disconnect(); } catch (e) { /* 何もしない */ } } a.g = null; a.lv = 0; } }
+  function ambStop() { humStop(); for (const a of Object.values(AMB)) { if (a.g) { try { a.src.forEach(s => s.stop()); a.g.disconnect(); } catch (e) { /* 何もしない */ } } a.g = null; a.lv = 0; } }
+  // v3.06：動いている機械の小さなうなり。雑音は使わない（砂嵐にしない）＝低い三角波＋1オクターブ上のサイン波を、こもらせて、ゆっくり少し揺らす。近い3台まで
+  const HUM = new Map();
+  function humMake(f) {
+    const o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), g2 = ctx.createGain(), lp = ctx.createBiquadFilter(), g = ctx.createGain(), w = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain();
+    o1.type = 'triangle'; o1.frequency.value = f; o2.type = 'sine'; o2.frequency.value = f * 2.004; g2.gain.value = 0.45;
+    lp.type = 'lowpass'; lp.frequency.value = 620; lp.Q.value = 0.4; w.gain.value = 1; lfo.frequency.value = 0.6 + Math.random() * 0.8; lg.gain.value = 0.18; lfo.connect(lg); lg.connect(w.gain);
+    g.gain.value = 0; o1.connect(lp); o2.connect(g2); g2.connect(lp); lp.connect(w); w.connect(g);
+    let p = null; if (ctx.createStereoPanner) { p = ctx.createStereoPanner(); g.connect(p); p.connect(ambG); } else g.connect(ambG);
+    o1.start(); o2.start(); lfo.start(); return { src: [o1, o2, lfo], g, p, out: p || g, end: 0 };
+  }
+  function humKill(v) { try { v.src.forEach(s => s.stop()); v.out.disconnect(); } catch (e) { /* 外れている */ } }
+  function humStop() { for (const v of HUM.values()) humKill(v); HUM.clear(); }
+  function mhum(list) {   // list：[{ k：機械の場所, v：大きさ（0〜1.5）, pan：左右, f：高さ }]（大きい順）
+    if (!ctx) return; if (ctx.state !== 'running' || !SND.on()) list = [];
+    const t = ctx.currentTime, keep = new Set();
+    for (const h of (list || []).slice(0, 3)) {
+      let v = HUM.get(h.k); if (!v) { if (HUM.size >= 5) continue; v = humMake(h.f); HUM.set(h.k, v); }
+      keep.add(h.k); v.end = 0; v.g.gain.setTargetAtTime(Math.min(1.5, h.v) * 0.06, t, 0.25); if (v.p) v.p.pan.setTargetAtTime(Math.max(-1, Math.min(1, h.pan || 0)), t, 0.25);
+    }
+    for (const [k, v] of HUM) if (!keep.has(k)) { if (!v.end) { v.end = t + 1.6; v.g.gain.setTargetAtTime(0, t, 0.3); } else if (t > v.end) { humKill(v); HUM.delete(k); } }
+  }
   function amb(lv) {
     if (!ctx || ctx.state !== 'running' || !SND.on()) return;
     for (const k of Object.keys(AMB)) {
@@ -433,6 +458,6 @@
       if (Math.random() < 0.05) mumble(0, 2 + Math.floor(Math.random() * 3), 0.035, A.town.g);   // 遠くの人の声
     }
     if (A.shop.lv > 0.05) { if (!A.shop.g) ambMake('shop'); shopTick(A.shop); } else if (A.shop.g) { A.shop.next = 0; A.shop.step = 0; }   // 止まったら次は頭から
-    if (A.bath.lv > 0.05) { if (!A.bath.g) ambMake('bath'); if (Math.random() < 0.025) { const g0 = seG; seG = A.bath.g; try { SE.kapon(); } finally { seG = g0; } } }
+    if (A.bath.lv > 0.05) { if (!A.bath.g) ambMake('bath'); const n = 1 + Math.floor(Math.random() * 3); for (let i = 0; i < n; i++) bubble(R(0, 0.25), R(0.006, 0.016), A.bath.g); if (Math.random() < 0.02) { const g0 = seG; seG = A.bath.g; try { SE.zabu(); } finally { seG = g0; } } }   // v3.06：温泉の中は、お湯の ちょろちょろ（あわの音を続けて）＋ときどき ざぶん
   }
 })();
