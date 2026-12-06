@@ -981,12 +981,14 @@ body.dash #pipeModeBtn { bottom: calc(var(--dash) + var(--edge) + 48px); }
 /* v2.90：タイトル右上の音のスイッチ（つまみの位置と色で、今オンかオフかが分かる） */
 .tsnd { position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); right: calc(10px + env(safe-area-inset-right, 0px)); z-index: 45; display: flex; flex-direction: row-reverse; align-items: center; gap: 8px; }   /* v2.94：右上の♪ボタン。押すとスイッチが横にふわっと出る */
 .tsndNote { width: 44px; height: 44px; padding: 0; display: flex; align-items: center; justify-content: center; background: none; color: #8a9096; border: 0; box-shadow: none; }   /* 丸い地は付けない。♪だけ */
-.tsndNote svg { width: 28px; height: 28px; filter: drop-shadow(0 1px 0 rgba(255,255,255,.6)); }
+.tsndNote svg { width: 28px; height: 28px; }   /* v2.95：白い影はなし */
 .tsnd.on .tsndNote { color: #e8772e; }
 .tsndPop { opacity: 0; transform: translateX(10px) scale(.92); transform-origin: right center; pointer-events: none; transition: opacity .22s ease, transform .22s ease; }
 .tsnd.open .tsndPop { opacity: 1; transform: none; pointer-events: auto; }
 .tsndPop .sndSw { background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
-@media (max-width: 560px) { .tsndNote { width: 34px; height: 34px; } .tsndNote svg { width: 22px; height: 22px; } .tsndPop .sndSw { min-height: 30px; font-size: 12px; padding: 4px 10px 4px 12px; } }
+.tsndNote, .tsndNote:hover, .tsndNote:active, .tsndNote:focus { background: none; border: 0; outline: none; box-shadow: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }   /* v2.95：スマホで押したあと、ボタン共通の hover の白い四角が残っていた */
+.tsndNote:focus-visible { outline: 2px solid rgba(255,255,255,.8); outline-offset: -4px; border-radius: 6px; }   /* キーボードで選んだ時だけ枠 */
+@media (max-width: 560px) { .tsnd { top: calc(2px + env(safe-area-inset-top, 0px)); right: calc(2px + env(safe-area-inset-right, 0px)); gap: 4px; } .tsndNote { width: 30px; height: 30px; opacity: .7; } .tsnd.open .tsndNote { opacity: 1; } .tsndNote svg { width: 16px; height: 16px; }   /* v2.95：スマホはもっと小さく・少し透かして・隅へ */ .tsndPop .sndSw { min-height: 30px; font-size: 12px; padding: 4px 10px 4px 12px; } }
 @media (prefers-reduced-motion: reduce) { .tsndPop { transition: none; } }
 .tsnd[hidden] { display: none; }
 body:not(.title) .tsnd { display: none; }
@@ -1053,3 +1055,6 @@ body:not(.title) .tsnd { display: none; }
 .tsndNote.wig svg { animation: tsndWig .6s ease-in-out; }
 @keyframes tsndWig { 0% { transform: rotate(0); } 15% { transform: rotate(-14deg); } 32% { transform: rotate(11deg); } 50% { transform: rotate(-8deg); } 68% { transform: rotate(5deg); } 84% { transform: rotate(-2deg); } 100% { transform: rotate(0); } }
 @media (prefers-reduced-motion: reduce) { .tsndNote.wig svg { animation: none; } }
+/* v2.95：タイトルの下の「キノメノ / Kinomeno」は kinomeno.com へ */
+#title .tfoot .tSite { color: inherit; text-decoration: underline; text-decoration-color: rgba(255,255,255,.45); text-underline-offset: 2px; padding: 6px 2px; -webkit-tap-highlight-color: transparent; }
+#title .tfoot .tSite:hover { text-decoration-color: currentColor; }

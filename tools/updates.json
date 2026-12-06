@@ -1,5 +1,11 @@
 [
   {
+    "v": "2.95",
+    "d": "2026-12-06",
+    "ja": "作業員を押した時に、選ぶ一覧に出にくかったのを直した（絵の位置で当たるようにした。重なっている時は近い順に3人まで）。研究「土地買収」の値段を5倍にした。コンベアのいちばん遅い段を0.50にした（0.50〜1.30）。作業員のいないドリルから出る資源は、多くても3回当てて1個にした（前の半分より多くはならない）。タイトルの下の「キノメノ」と、遊び方などの下の作者の行から、kinomeno.com を開けるようにした。音の準備の続き。",
+    "en": "Workers are now much easier to tap and pick (the hit area matches the sprite; up to 3 nearby workers are listed). The \"Buy land\" research costs 5x more. The slowest conveyor tier is now 0.50 (0.50 to 1.30). Drills without an operator now yield at most 1 resource per 3 hits (never more than the old half rate). The name at the bottom of the title and the author line in How to play now link to kinomeno.com. More sound groundwork."
+  },
+  {
     "v": "2.94",
     "d": "2026-12-06",
     "ja": "音の準備の続き（タイトルの右上に音のボタン。まだふつうの画面では出ない）。",

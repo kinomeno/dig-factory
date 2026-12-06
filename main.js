@@ -5,8 +5,9 @@
 (() => {
 'use strict';
 
-const VERSION = '2.94';
-const NOTE_URL = 'https://note.com/kinomeno/n/n8ecbf906a59a';   // 紹介記事
+const VERSION = '2.95';
+const NOTE_URL = 'https://note.com/kinomeno/n/n8ecbf906a59a';   // 紹介記事（noteでチップ・ご意見）
+const SITE_URL = 'https://www.kinomeno.com/';   // v2.95：キノメノのサイト（遊び方などの下の作者の行・タイトルの下の名前）
 const X_URL = 'https://x.com/kinome_no';   // キノメノのX（決まったら入れる。空の間はXのボタンを出さない）
 // テスト用の管理メニュー：実機テストのため、当面は公開版でも出す（キノメノ指示 2026-11-23）。
 // 消すときは false にする（または URL に ?nodev を付けるとその時だけ消える）
@@ -31,7 +32,7 @@ const BAL = {
   tankCap: 100, facSlow: 0.1, drillHit: 0.6, grav: 14, loadRate: 10, walkH: 2.2, walkV: 1.2, restSec: 8,
   valueUp: 1.5, loan: 300, loanMax: 1500, advLv: 2, facSlots: 3, aditMax: 3, aditMaxSpeed: 0.5,
   hireFee0: 40, hireFeeLv: 30, wage0: 22, wageLv: 14, forkSpd0: 1.5, forkSpdG: 1.2, forkSpdMax: 3, forkBuy0: 300, forkBuyStep: 150,
-  digCost0: 250, digCostG: 2.8, digMon0: 10, digMonG: 3, landCost0: 45000000, landCostG: 2,   /* v2.58：1列ずつになったので、伸びは×2（2回で前の×4）・最初は3倍（キノメノ78） */
+  digCost0: 250, digCostG: 2.8, digMon0: 10, digMonG: 3, landCost0: 225000000,   /* v2.95：5倍（キノメノ「研究土地買収の値段5倍」） */ landCostG: 2,   /* v2.58：1列ずつになったので、伸びは×2（2回で前の×4）・最初は3倍（キノメノ78） */
   awayCost0: 300, awayCostG: 1.25,
   priceUpMul: 1.15, priceCostG: 1.6,
   ironP5: 0.17, ironP10: 0.33, goldP10: 0.035, goldP30: 0.08, diaP30: 0.045, diaP50: 0.11, oilP: 0.012, hotP: 0.03,   // v0.72：鉄・金・ダイヤを出やすく（×1.4）
@@ -85,7 +86,7 @@ const START_ZOOM = 1.8;        // 最初は拡大した状態から
 // val/cost の表を使い切ったら、vg（力）・cg（値段）の倍率で伸び続ける。cap＝上限
 const LV = {
   drill:   { v0: 0.5, vg: 1.5, c0: 30, cg0: 1.12, cgAt0: 0, cg: 1.12, cg2: 1.1, cgAt: 150, cap: Infinity },   /* v2.87：値段の伸び×1.12（Lv150からは×1.10） */   // v2.41：1.095→1.1（1回に複数出る・突破のどどどで稼ぎが増えた分、強化を高く）   // v1.08：値段の伸びは×1.095（岩盤10＝ドリル約210レベル＝数Bに合わせる）   // v0.95：強さは×1.5ずつ・値段は×1.3ずつ（次の岩盤まで約21レベル）   // v0.79：1レベルごとに力が2倍（上限なし。岩盤はドリルの強化で破る）                                   // 1回で削る力
-  belt:    { val: [0.6, 0.68, 0.76, 0.83, 0.91, 0.99, 1.07, 1.14, 1.22, 1.3],   /* v2.87：10段・最高1.30・最低0.60 */   // v0.95：上がり方を半分以下・最大も半分以下に（前は 0.8〜3）
+  belt:    { val: [0.5, 0.59, 0.68, 0.77, 0.86, 0.94, 1.03, 1.12, 1.21, 1.3],   /* v2.95：最低0.50（キノメノ「コンベアスピード最小0.5」）。v2.87：10段・最高1.30 */   // v0.95：上がり方を半分以下・最大も半分以下に（前は 0.8〜3）
               cost: [30, 300, 3000, 30000, 1e6, 3e7, 1e9, 1e10, 1e11] },   /* v2.87：段を細かく・1B以上も3段 */   // v1.12：最高レベル（Lv5）は約1B。レベルだけで渋滞が解決しないように   // コンベアの速さ（マス/秒）。Lv1〜5。最後（Lv5＝乗る数が無制限）はとても高い
   machine: { v0: 1, vg: 1.3, c0: 100, cg: 2.5, cap: 5 },   // レベルアップは5回まで（強化だけで解決しないように。効率化・施設を生かす余地を残す）   // 強化の値段は1レベルごとに2.5倍（作った物の売値は1.5倍ずつ上がるので、伸びすぎないように）                                    // 加工の速さ（倍）
   truck:   { val: [5, 8, 12, 18, 26, 38, 55, 80],   // v1.05：最初から5個（序盤にヤードが山にならない）
@@ -1616,7 +1617,8 @@ function sfx(n, c, r) {
 const MACH_SND = { kiln: 'boh', smelter: 'boh', glassF: 'boh', caster: 'boh', chem: 'boh', crusher: 'gari', roller: 'gari', sieve: 'gari', adit: 'gari', cutter: 'gari', polisher: 'gari' };   /* v2.90：機械ごとの作る音（ほかは こんこん） */
 const sfxAway = () => sfx('done');   // 留守の計算が終わった
 const sndKnock = new WeakMap();   // 機械ごとの、前に鳴らした段（保存しない）
-function sfxMach(m, k, done) { if (done) { sfx('out', cOf(k) + 0.5, rOf(k) + 0.5); return; } const def = MACHINES[m.m], ph = Math.floor(m.prog / def.time * 2); if (sndKnock.get(m) !== ph) { sndKnock.set(m, ph); if (ph > 0) sfx(MACH_SND[m.m] || 'knock', cOf(k) + 0.5, rOf(k) + 0.5); } }
+const sndMute = x => !!(popTarget && popTarget !== x && !$('pop').hidden);   /* v2.95：詳細の窓を開いている間は、ほかの機械・ドリルの音を鳴らさない */
+function sfxMach(m, k, done) { if (sndMute(m)) return; if (done) { sfx('out', cOf(k) + 0.5, rOf(k) + 0.5); return; } const def = MACHINES[m.m], ph = Math.floor(m.prog / def.time * 2); if (sndKnock.get(m) !== ph) { sndKnock.set(m, ph); if (ph > 0) sfx(MACH_SND[m.m] || 'knock', cOf(k) + 0.5, rOf(k) + 0.5); } }
 /* v2.90：画面の様子から、メニューの開け閉めの音・環境音・地下の曲の大きさを決める（毎こま） */
 let sndSig = null, sndClickT = 0, sndAmbT = 0;
 function sndUiSig() { return [openCat || '', ...PANELS.filter(x => !$(x).hidden), $('info').hidden ? '' : 'info', $('mapPanel').hidden ? '' : 'map'].join(','); }
@@ -1629,10 +1631,10 @@ function sndTick() {
   if (sndClickT && performance.now() - sndClickT > 30) { sndClickT = 0; if (A.on()) A.se('click'); }   // メニューが開け閉めしなかった時だけ「とん」
   const now = performance.now(); if (now - sndAmbT < 300) return; sndAmbT = now;
   { const h = !adminMode(); if ($('sndBtn').hidden !== h) { $('sndBtn').hidden = h; if (h && !$('sndPanel').hidden) $('sndPanel').hidden = true; } }   // v2.91：音のボタン（いまは管理モードだけ）
-  if (!A.on() || !S || inTitle || catchBusy || autoBusy || autoLive || noDraw || document.hidden) { A.amb(null); A.depth(1); return; }
+  if (!A.on() || !S || inTitle || catchBusy || autoBusy || autoLive || noDraw || document.hidden) { A.amb(null); A.deep(0); if (A.room) A.room(false); return; }
   const lv = {};
   const mid = cam.y + ch / cp / 2 - (YARD_R + 1);   // 画面のまん中が地面から何マス下か
-  A.depth(mid <= 3 ? 1 : Math.max(0.3, 1 - 0.7 * Math.min(1, Math.log10(mid / 3) / 2.2)));   // 地下に行くほど曲を小さく
+  A.deep((mid - 3) / (layerDepth(11) - 3));   /* v2.95：深いほど こもり＋ほんのり残響＋少しだけ小さく。いちばん深い＝岩盤10（地面から65マス）。前は深いほど小さく（最小3割） */
   const gy = (YARD_R + 1 - cam.y) * cp;   // 地面の線の画面の高さ
   if (gy > -cp && gy < ch + cp * 3) lv.town = Math.min(1, 0.3 + Math.max(0, gy) / ch) * 0.55;   // 地上が見えている：町の音
   const onScr = (c, r) => { const sx = offX + (c - cam.x) * cp, sy = (r - cam.y) * cp; return sx > -cp && sx < cw + cp && sy > -cp && sy < ch + cp; };
@@ -1650,12 +1652,15 @@ function sndTick() {
   }
   if (cut) {
     lv.town = (lv.town || 0) * 0.3; lv.belt = 0;
-    if (ppl >= 3) lv.crowd = Math.min(1, 0.3 + ppl / 12);
+    if (cut === 'office') lv.crowd = Math.min(1, 0.35 + ppl / 12);   /* v2.95：事務所はいつも誰かいる（無人の音は鳴らさない） */
+    else if (ppl >= 3) lv.crowd = Math.min(1, 0.3 + ppl / 12);
     else if (cut === 'park' || cut === 'shop' || cut === 'hc' || cut === 'museum') lv.chirp = 1;
     else lv.hum = 0.7;
     if (cut === 'park' && popTarget.open) lv.fountain = 1;
     if (cut === 'spa') { lv.bath = 1; if (ppl < 3) lv.chirp = 0.6; }
+    for (const k2 of ['crowd', 'hum', 'chirp', 'bath', 'fountain']) if (lv[k2]) lv[k2] *= 1.8;   /* v2.95：室内の音を はっきり聞こえるように（曲は小さくこもらせる） */
   }
+  if (A.room) A.room(!!cut);
   A.amb(lv);
 }
 function earn(v, wx, wy) {
@@ -3277,7 +3282,7 @@ function drillHit(k, s) {
     else s.stuck = true;
     return;
   }
-  s.stuck = false; s.hit = S.time; sfx('drill', tc, tr);
+  s.stuck = false; s.hit = S.time; if (!sndMute(s)) sfx('drill', tc, tr);
   if (fpsCtl.lite < 2 && !noDraw && !autoBusy && !catchBusy) dust(tc, tr, s.dir, g);   // 当たった所に土の粒（重い時は出さない）
   const pw = drillPw(s);
   g.p += pw;
@@ -3291,9 +3296,15 @@ function drillHit(k, s) {
   const nMax = BAL.multi100 && pw >= he * BAL.multi100 ? 3 : BAL.multi10 && pw >= he * BAL.multi10 ? 2 : 1;   // v2.41 案B：力に余りがあるほど1回に多く（10倍で2個・100倍で3個まで）
   s.racc = Math.min((s.racc || 0) + pw, he * 3);
   const man = !!opOf(s);
-  let n3 = 0, nOut = 0; while (s.racc >= he && n3 < nMax) { s.racc -= he; n3++; if (!man && (s.hv = s.hv ? 0 : 1)) continue; nOut++; emitOre(c, r, s, oreFrom(g)); }   /* v2.87：人が乗っていないドリルは出る量が半分（2個に1個） */
+  let n3 = 0, nOut = 0;
+  if (man) while (s.racc >= he && n3 < nMax) { s.racc -= he; n3++; nOut++; emitOre(c, r, s, oreFrom(g)); }
+  else {   /* v2.95：人が乗っていないドリルは「出る分の半分（2個に1個・v2.87）」と「3回当てて1個まで」の少ない方（キノメノ「無人のドリル、最大で3アタック毎に1つ」→ 案A） */
+    s.uh = Math.min(3, (s.uh || 0) + 1);
+    while (s.racc >= he && n3 < nMax) { s.racc -= he; n3++; s.hv = s.hv ? 0 : 1; if (!s.hv) s.upend = 1; }   // 2個に1個だけ「出してよい1個」になる（ためられるのは1個まで）
+    if (s.upend && s.uh >= 3) { s.upend = 0; s.uh = 0; nOut = 1; emitOre(c, r, s, oreFrom(g)); }
+  }   /* v2.87：人が乗っていないドリルは出る量が半分（2個に1個） */
   if (nOut) oreCnt[man ? 'man' : 'auto'] += nOut;   // 開発用：人あり／人なしのドリルが出した数（測定用・セーブしない）
-  if (n3) s.lastOre = S.time; else if (s.lastOre === undefined || s.lastOre > S.time) s.lastOre = S.time; else if (!(pw > 0) || s.off) s.lastOre = S.time; else if (S.time - s.lastOre >= 10) { s.lastOre = S.time; emitOre(c, r, s, oreFrom(g)); }   /* v2.59：止まっている（動かす人がいない・停止中の）ドリルは最低保証なし（キノメノ） */   /* v2.54：最低保証。10秒出なければ1個（マスの中の残りは減らさない） */
+  if (n3) s.lastOre = S.time; else if (s.lastOre === undefined || s.lastOre > S.time) s.lastOre = S.time; else if (!(pw > 0) || s.off) s.lastOre = S.time; else if (S.time - s.lastOre >= 10 && (man || s.uh >= 3)) { s.lastOre = S.time; if (!man) s.uh = 0; emitOre(c, r, s, oreFrom(g)); }   /* v2.59：止まっている（動かす人がいない・停止中の）ドリルは最低保証なし（キノメノ） */   /* v2.54：最低保証。10秒出なければ1個（マスの中の残りは減らさない） */
   if (!S.rockSeen && g.mat === 'rock' && !autoBusy && !catchBusy && !tut1On()) { S.rockSeen = 1; if (!S.tutDone && S.tut2) S.tutRockPend = 1; else say(tx().tut2.bedrock, 8000, 'info', { c, r }); }   // v1.90：初めて岩盤に当たった時だけ説明（毎回の「とても硬い」はやめた）   // 岩盤が硬い：ドリルを強化しよう
   if (g.left <= 0 && g.mat !== 'rock') {   // まれに珍しい物を掘り当てる（深いほど種類が増える）
     const d = tr - SKY, can = RARE.filter(([, md]) => d >= md);   // v2.28：深いほど出やすい（出始めから12段ごとに+1倍・最大5倍。博物館が空のままだった）
@@ -3344,7 +3355,7 @@ function feverTick(dt) {
   }
 }
 function emitOre(c, r, s, kind) {
-  sfx('pop', c, r);
+  if (!sndMute(s)) sfx('pop', c, r);
   const [bx, by] = DIRS[drillBack(s, r)], belt = drillBeltOn(s, r);
   const bc = c + bx, br = r + by;
   const m = machineAt(bc, br);
@@ -4351,7 +4362,7 @@ function updateWorkers(dt) {
         w.vend.t += dt;
         if (w.vend.t >= 1) {
           w.stamina = Math.min(maxS, w.stamina + maxS * 0.25); earn(100, cOf(vk) + 0.5, rOf(vk) + 0.3); addRev('f:vend', 100); lifeFac('vend');
-          if (!catchBusy && !autoBusy) { const hit = Math.random() < 0.03; bubble(w, hit ? tx().vendHit : tx().vendLine); sfx(hit ? 'win' : 'puha', cOf(vk) + 0.5, rOf(vk) + 0.5); }   // v2.38：まれに当たり（効果は同じ）
+          if (!catchBusy && !autoBusy) { const hit = Math.random() < 0.03; bubble(w, hit ? tx().vendHit : tx().vendLine); sfx('gashan', cOf(vk) + 0.5, rOf(vk) + 0.5); setTimeout(() => sfx(hit ? 'win' : 'puha', cOf(vk) + 0.5, rOf(vk) + 0.5), 380); }   /* v2.95：売れた時に がしゃん、少しして ぷはー */   // v2.38：まれに当たり（効果は同じ）
           w.vend = null; w.state = 'idle'; w.lastLook = -9;
         }
         break;
@@ -9227,7 +9238,7 @@ function setupText() {
   document.querySelectorAll('.credit').forEach(el => {
     el.innerHTML = '';
     const who = document.createElement('span'); who.append(document.createTextNode(T.author + '：'));
-    const a = document.createElement('a'); a.href = NOTE_URL; a.target = '_blank'; a.rel = 'noopener'; a.textContent = NOTE_URL.replace('https://', '');
+    const a = document.createElement('a'); a.href = SITE_URL; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'kinomeno.com';
     who.append(a);
     const k = document.createElement('a'); k.href = 'https://ko-fi.com/kinomeno'; k.target = '_blank'; k.rel = 'noopener'; k.textContent = T.kofi;
     const n = document.createElement('a'); n.href = NOTE_URL; n.target = '_blank'; n.rel = 'noopener'; n.textContent = T.tip;
@@ -9283,7 +9294,10 @@ function tapAt(p) {
       for (const e of [...cnt.values()].sort((x, y) => y.n - x.n)) cands.push([((e.k === 'bag' || e.k === 'crate') && e.of ? `${T.items[e.k]}（${T.items[e.of]}）` : T.items[e.k]) + (e.n > 1 ? ` ×${e.n}` : ''), () => openPop({ type: 'item', k: e.k, of: e.of, c: c0, r: r0, obj: e.obj })]);
     };
     if (p.wx !== undefined) addKinds(S.items.filter(it => Math.hypot(it.x - p.wx, it.y - p.wy) < 0.4), p.c, p.r);   // 資源（動いている物）
-    if (p.wx !== undefined) { const w0 = S.workers.find(w => w.state !== 'off' && w.state !== 'rest' && w.state !== 'idle' && !(w.state === 'drive' && w.target && w.target.type === 'truck' && w.target.phase !== 'here') && Math.hypot(w.x - p.wx, w.y - p.wy) < 0.38); if (w0) cands.push([w0.boss ? T.bossTitle : `${T.workerName}　${T.lv(w0.lv)}`,   /* v2.54：社長も選べる */ () => openPop({ type: 'worker', w: w0, c: p.c, r: p.r })]); }   // v2.38：作業員
+    if (p.wx !== undefined) {   /* v2.95：絵の位置で当てる（キノメノ「作業員を選びたいとタップしても、なかなか選択の中に出ない」）。前は足元の点から0.38で、絵は少し下・縦に動く時は半マス右に描くので、絵の半分ほどしか当たらなかった（測定：絵の45%・縦に動く時は7%）。近い順に3人まで */
+      const ws = []; for (const w of S.workers) { if (w.state === 'off' || w.state === 'rest' || w.state === 'idle' || (w.state === 'drive' && w.target && w.target.type === 'truck' && w.target.phase !== 'here')) continue; const walk = w.state !== 'drive' && w.state !== 'work'; const cx = w.x + (walk ? (w.lx || 0) : 0), cy = w.y + (walk ? 0.27 : 0), d = Math.hypot(cx - p.wx, cy - p.wy); if (d < (walk ? 0.45 : 0.38)) ws.push([d, w]); }
+      ws.sort((x, y) => x[0] - y[0]); for (const [, w0] of ws.slice(0, 3)) cands.push([w0.boss ? T.bossTitle : `${T.workerName}　${T.lv(w0.lv)}`,   /* v2.54：社長も選べる */ () => openPop({ type: 'worker', w: w0, c: p.c, r: p.r })]);
+    }   // v2.38：作業員
     if (p.r === YARD_R && facAt(p.c)) { const f0 = facAt(p.c); cands.push([T.fac[f0.f], () => openPop(f0)]); }
     if (p.r === YARD_R) { const f = S.forks.find(o => Math.abs(o.x - (p.c + 0.5)) < 0.6); if (f) cands.push([T.forkName, () => openPop(f)]); }
     if (p.r === YARD_R && S.dock[p.c] && S.dock[p.c].length) addKinds(S.dock[p.c], p.c, p.r);   // 地上に出た資源の山：種類ごと
