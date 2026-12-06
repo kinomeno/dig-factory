@@ -1125,3 +1125,7 @@ body:not(.title) .tsnd { display: none; }
 #followJob { flex: none; font-size: 10px; padding: 2px 8px; border-radius: 999px; background: #fff; color: #2b2b2e; border: 1px solid rgba(43,43,46,.5); }
 #followJob[hidden] { display: none; }
 #followJob:disabled { opacity: .45; }
+/* v3.03：管理のボタンは設定の中へ。管理モードの時だけ左上に小さな点 */
+#adminBtn[hidden] { display: none !important; }
+#admDot { position: fixed; left: 3px; top: 3px; width: 4px; height: 4px; border-radius: 50%; background: rgba(232,119,46,.75); z-index: 9999; pointer-events: none; }
+#admDot[hidden] { display: none; }

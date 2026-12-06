@@ -1,5 +1,11 @@
 [
   {
+    "v": "3.03",
+    "d": "2026-12-06",
+    "ja": "観察中に「移動」を押すと、作業員が「そろそろ行くか」などとしゃべるようにした。観察中の独り言に「てくてく」（歩いている時）、「暇だな」（持ち場で仕事がない時）、「よう」「あ、こんにちは」（すぐ近くに作業員がいる時）を足した。",
+    "en": "While watching a worker, pressing \"Move\" makes them say things like \"Time to move on\". New lines while watching: \"Step, step\" when walking, \"Nothing to do\" when idle at a post, and \"Hey\" / \"Oh, hello\" when another worker is right next to them."
+  },
+  {
     "v": "3.02",
     "d": "2026-12-06",
     "ja": "機械の作業の音と、横穴掘削口の音を大きくした（近くの機械がよく聞こえるように）。",
