@@ -1,5 +1,11 @@
 [
   {
+    "v": "3.01",
+    "d": "2026-12-06",
+    "ja": "自販機の「ぷはー」の吹き出しを、声と同じ時に出すようにした。観察中のボタンを「移動」にして、持ち場で作業している時だけ小さく出すようにした。",
+    "en": "The \"Ahh!\" bubble at the vending machine now appears together with the sound. While watching a worker, the button is now a small \"Move\" that only shows while they are working at a post."
+  },
+  {
     "v": "3.00",
     "d": "2026-12-06",
     "ja": "音が鳴るようになった。BGMはアーティストの志村ユリカさんの曲（7曲。研究で増える曲も）。効果音・環境音・機械ごとの作業の音。画面の上の♪で、音のオン・オフ、曲・音量を選べる（開いている間はゲームが止まる）。観察中の作業員に「別の仕事へ」ボタン。",
