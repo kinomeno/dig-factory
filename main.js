@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const VERSION = '2.93';
+const VERSION = '2.94';
 const NOTE_URL = 'https://note.com/kinomeno/n/n8ecbf906a59a';   // 紹介記事
 const X_URL = 'https://x.com/kinome_no';   // キノメノのX（決まったら入れる。空の間はXのボタンを出さない）
 // テスト用の管理メニュー：実機テストのため、当面は公開版でも出す（キノメノ指示 2026-11-23）。
@@ -4004,7 +4004,7 @@ function musicHelp(body, text) {   // 遊び方「曲について」
 function sndOwnedPrefetch() { if (window.SND && S) { SND.prefetch(SND.SONGS.map(x => x.id).filter(songOwned)); SND.refresh(); if (!$('sndPanel').hidden) renderSnd(); } }
 function sndUI() {   /* v2.89：タイトルの音のオン・オフ（いまは管理モードだけ）。v2.90：右上のスイッチ・はじめての時は先に聞く */
   const el = $('tSnd'); if (!el) return; el.hidden = !(window.SND && adminMode()); if (el.hidden) { $('sndAsk').hidden = true; return; }
-  const T = tx(), on = !!SND.pref.on, b = $('tSndBtn'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); $('tSndL').textContent = T.sndL; $('tSndS').textContent = T.sndOnOff(on);
+  const T = tx(), on = !!SND.pref.on, b = $('tSndBtn'); b.classList.toggle('on', on); el.classList.toggle('on', on); $('tSndNote').setAttribute('aria-label', T.sndL + '：' + T.sndOnOff(on)); b.setAttribute('aria-pressed', String(on)); $('tSndL').textContent = T.sndL; $('tSndS').textContent = T.sndOnOff(on);
   if (!SND.pref.asked && inTitle) { $('sndAskT').textContent = T.sndAsk; $('sndAskYes').textContent = T.sndYes; $('sndAskNo').textContent = T.sndNo; $('sndAsk').hidden = false; }
   else if (on) SND.preload();   // タイトルを出したら、曲を先に読みはじめる
 }
@@ -6701,7 +6701,15 @@ function saveIOSection(box) {
 }
 document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => { $(b.dataset.close).hidden = true; }));
 document.addEventListener('click', e => { const b = e.target && e.target.closest && e.target.closest('button'); if (!b || !window.SND || !SND.on()) return; if (b.dataset.itab) { SND.se('tab'); return; } sndClickT = performance.now(); }, true);   /* v2.89・v2.90：メニューが開け閉めした時は「しゃっ／しゅん」だけ */
-if ($('tSndBtn')) $('tSndBtn').addEventListener('click', () => { if (!window.SND) return; SND.pref.asked = 1; SND.set('on', !SND.pref.on); SND.unlock(); sndUI(); });
+let tSndT = 0;   /* v2.94：右上の♪を押すとスイッチがふわっと出る。切り替えたら閉じる・何もしなければ少しして消える */
+const tSndShow = open => { const el = $('tSnd'); if (!el) return; clearTimeout(tSndT); el.classList.toggle('open', open); $('tSndNote').setAttribute('aria-expanded', String(open)); if (open) tSndT = setTimeout(() => tSndShow(false), 3500); };
+if ($('tSndNote')) $('tSndNote').addEventListener('click', () => { tSndShow(!$('tSnd').classList.contains('open')); });
+if ($('tSndBtn')) $('tSndBtn').addEventListener('click', () => { if (!window.SND) return; SND.pref.asked = 1; SND.set('on', !SND.pref.on); SND.unlock(); sndUI(); clearTimeout(tSndT); tSndT = setTimeout(() => tSndShow(false), 450); });
+document.addEventListener('click', e => { const el = $('tSnd'); if (el && el.classList.contains('open') && !el.contains(e.target)) tSndShow(false); });
+(function tSndWig() {   // ♪が、たまに（5〜11秒おき）ちょちょちょっと揺れる。スイッチを出している間と、タイトル以外では揺れない
+  const n = $('tSndNote'), el = $('tSnd'); if (n && el && !el.hidden && inTitle && !el.classList.contains('open') && !document.hidden) { n.classList.remove('wig'); void n.offsetWidth; n.classList.add('wig'); }
+  setTimeout(tSndWig, 5000 + Math.random() * 6000);
+})();
 $('sndAskYes').addEventListener('click', () => sndPick(true)); $('sndAskNo').addEventListener('click', () => sndPick(false));
 document.querySelectorAll('#tSlot [data-slot]').forEach(b => b.addEventListener('click', () => { try { localStorage.setItem(SLOT_KEY, b.dataset.slot); } catch (e) { } slotUI(); }));   /* v2.60：セーブ1／2を切り替える（つづきから・はじめからは、選んだ方に） */
 document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => {

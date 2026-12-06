@@ -1,5 +1,11 @@
 [
   {
+    "v": "2.94",
+    "d": "2026-12-06",
+    "ja": "音の準備の続き（タイトルの右上に音のボタン。まだふつうの画面では出ない）。",
+    "en": "More sound groundwork (a sound button at the top right of the title). Still not shown in the normal game."
+  },
+  {
     "v": "2.93",
     "d": "2026-12-06",
     "ja": "更新情報で、変更の少ない版が続く所を1つにまとめた。",

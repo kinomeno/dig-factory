@@ -330,7 +330,7 @@ body.title .panel { z-index: 45; }
 #title .tmenu { display: flex; flex-direction: column; gap: 10px; width: 210px; margin: 0 auto; }
 #title .tmenu button { padding: 11px; font-size: 15px; letter-spacing: .2em; background: rgba(255,255,255,.94); }
 #title .tmenu button[hidden] { display: none; }
-#title .tlang { margin-top: 18px; display: flex; gap: 6px; justify-content: center; }
+#title .tlang { margin-top: 18px; display: flex; gap: 6px; justify-content: center; align-items: center; flex-wrap: wrap; }
 #title .tlang button { font-size: 11px; padding: 4px 8px; background: rgba(255,255,255,.6); }
 #title .tlang button.active { background: var(--selbg); color: #fff; }
 #title .tfoot { position: fixed; left: 0; right: 0; bottom: calc(8px + env(safe-area-inset-bottom)); text-align: center; font-size: 10px; letter-spacing: .1em; color: rgba(255,255,255,.92); text-shadow: 0 1px 2px rgba(0,0,0,.45); }   /* v1.69：コピーライトの行は画面のいちばん下 */
@@ -979,14 +979,22 @@ body.dash #pipeModeBtn { bottom: calc(var(--dash) + var(--edge) + 48px); }
 #title .tslot button.active { background: rgba(255,255,255,.95); color: #2b2b2e; box-shadow: 0 1px 3px rgba(20,40,70,.18); }
 /* v2.89：音（いまは管理モードだけ） */
 /* v2.90：タイトル右上の音のスイッチ（つまみの位置と色で、今オンかオフかが分かる） */
-.tsnd { position: fixed; top: calc(8px + env(safe-area-inset-top, 0px)); right: calc(8px + env(safe-area-inset-right, 0px)); z-index: 45; }
+.tsnd { position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); right: calc(10px + env(safe-area-inset-right, 0px)); z-index: 45; display: flex; flex-direction: row-reverse; align-items: center; gap: 8px; }   /* v2.94：右上の♪ボタン。押すとスイッチが横にふわっと出る */
+.tsndNote { width: 44px; height: 44px; padding: 0; display: flex; align-items: center; justify-content: center; background: none; color: #8a9096; border: 0; box-shadow: none; }   /* 丸い地は付けない。♪だけ */
+.tsndNote svg { width: 28px; height: 28px; filter: drop-shadow(0 1px 0 rgba(255,255,255,.6)); }
+.tsnd.on .tsndNote { color: #e8772e; }
+.tsndPop { opacity: 0; transform: translateX(10px) scale(.92); transform-origin: right center; pointer-events: none; transition: opacity .22s ease, transform .22s ease; }
+.tsnd.open .tsndPop { opacity: 1; transform: none; pointer-events: auto; }
+.tsndPop .sndSw { background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+@media (max-width: 560px) { .tsndNote { width: 34px; height: 34px; } .tsndNote svg { width: 22px; height: 22px; } .tsndPop .sndSw { min-height: 30px; font-size: 12px; padding: 4px 10px 4px 12px; } }
+@media (prefers-reduced-motion: reduce) { .tsndPop { transition: none; } }
 .tsnd[hidden] { display: none; }
 body:not(.title) .tsnd { display: none; }
-.sndSw { display: flex; align-items: center; gap: 6px; font-size: 12px; padding: 5px 10px; background: rgba(255,255,255,.75); border-radius: 999px; }
-.sndSw .swT { position: relative; width: 30px; height: 16px; border-radius: 8px; background: #b9bec4; transition: background-color .2s; }
-.sndSw .swT i { position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; transition: left .2s; box-shadow: 0 1px 2px rgba(0,0,0,.3); }
+.sndSw { display: flex; align-items: center; gap: 7px; font-size: 13px; padding: 6px 12px 6px 14px; min-height: 34px; background: rgba(255,255,255,.75); border-radius: 999px; }
+.sndSw .swT { position: relative; width: 38px; height: 20px; border-radius: 10px; background: #b9bec4; transition: background-color .2s; }
+.sndSw .swT i { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: left .2s; box-shadow: 0 1px 2px rgba(0,0,0,.3); }
 .sndSw.on .swT { background: var(--selbg); }
-.sndSw.on .swT i { left: 16px; }
+.sndSw.on .swT i { left: 20px; }
 .sndSw .swS { min-width: 2.4em; text-align: left; font-weight: bold; }
 #sndAsk { z-index: 60; } #sndLoad { z-index: 60; } #sndAskT { white-space: pre-line; }
 #sndLoadBar { display: block; height: 100%; width: 0; background: var(--good); }
@@ -1040,3 +1048,8 @@ body:not(.title) .tsnd { display: none; }
 #helpBody .musicBubble::after { bottom: -9px; left: 23px; border-width: 10px 8px 0; border-top-color: #fff; }
 #helpBody .musicBy { margin: 0 0 4px 12px; }
 #helpBody .musicBy b { margin-right: 4px; }
+/* v2.94：右上の♪が、たまにちょちょちょっと揺れる（回るだけ・明るさは変えない） */
+.tsndNote svg { transform-origin: 50% 85%; }
+.tsndNote.wig svg { animation: tsndWig .6s ease-in-out; }
+@keyframes tsndWig { 0% { transform: rotate(0); } 15% { transform: rotate(-14deg); } 32% { transform: rotate(11deg); } 50% { transform: rotate(-8deg); } 68% { transform: rotate(5deg); } 84% { transform: rotate(-2deg); } 100% { transform: rotate(0); } }
+@media (prefers-reduced-motion: reduce) { .tsndNote.wig svg { animation: none; } }

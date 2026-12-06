@@ -33,7 +33,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=2.93">
+<link rel="stylesheet" href="style.css?v=2.94">
 <!-- 広告（準備だけ。まだ動かしていない）：Google の H5 ゲーム広告を使う時に、下のコメントを外し、ca-pub-XXXX を自分の番号にする。main.js の AD_ON も true に
 <script async data-ad-client="ca-pub-8328461906614341" data-adbreak-test="on" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js" crossorigin="anonymous"></script>
 <script>window.adsbygoogle = window.adsbygoogle || []; var adBreak = adConfig = function (o) { adsbygoogle.push(o); }; adConfig({ preloadAdBreaks: 'on', sound: 'on' });</script>
@@ -308,7 +308,7 @@
 <!-- 留守の間の計算 -->
 <!-- v2.90：音（タイトルの右上のスイッチ・はじめての時の質問・曲の読みこみ） -->
 <div id="sndTopBar" hidden></div>
-<div class="tsnd" id="tSnd" hidden><button id="tSndBtn" class="sndSw" aria-pressed="false"><span class="swL" id="tSndL">音</span><span class="swT"><i></i></span><span class="swS" id="tSndS">オフ</span></button></div>
+<div class="tsnd" id="tSnd" hidden><button id="tSndNote" class="tsndNote" aria-label="sound" aria-expanded="false"><svg viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><rect x="7" y="2" width="2" height="10"/><rect x="9" y="2" width="2" height="2"/><rect x="11" y="4" width="2" height="2"/><rect x="11" y="6" width="2" height="1"/><rect x="3" y="10" width="5" height="4"/><rect x="4" y="9" width="3" height="1"/><rect x="4" y="14" width="3" height="1"/></svg></button><div class="tsndPop" id="tSndPop"><button id="tSndBtn" class="sndSw" aria-pressed="false"><span class="swL" id="tSndL">音</span><span class="swT"><i></i></span><span class="swS" id="tSndS">オフ</span></button></div></div>
 <div id="sndAsk" class="modal" hidden><div class="box"><p id="sndAskT"></p><div class="btns"><button id="sndAskNo"></button><button id="sndAskYes" class="primary"></button></div></div></div>
 <div id="sndLoad" class="modal" hidden><div class="box"><p id="sndLoadT"></p><div class="bar awaybar"><i id="sndLoadBar"></i></div><div class="btns" style="margin-top:12px"><button id="sndLoadSkip"></button></div></div></div>
 <div id="away" class="modal" hidden>
@@ -346,10 +346,10 @@
 
 <script>/* 共通のアクセス計測（開いた数・どこから来たか・案内を終えた数）。本番のアドレスで、管理モードでない時だけ */
 (function () { try { if (location.hostname !== 'horihori.kinomeno.com' || localStorage.getItem('dfAdminMode') === '1' || /[?&]dev/.test(location.search)) return; var e = document.createElement('script'); e.src = 'js/kn-track.js?v=1'; e.setAttribute('data-kn-app', 'horihori'); document.head.appendChild(e); } catch (e) { } })();</script>
-<script src="sprites.js?v=2.93"></script>
-<script src="profiles.js?v=2.93"></script>
-<script src="sound.js?v=2.93"></script>
-<script src="main.js?v=2.93"></script>
+<script src="sprites.js?v=2.94"></script>
+<script src="profiles.js?v=2.94"></script>
+<script src="sound.js?v=2.94"></script>
+<script src="main.js?v=2.94"></script>
 <noscript><p>ほりほり工場（Dig Factory Tycoon）は、ドリルで掘って、コンベアで運び、機械で加工して売る、無料のブラウザ採掘・工場経営ゲームです。遊ぶには JavaScript を有効にしてください。<a href="guide/">遊び方ガイド</a> / <a href="en/guide/">English guide</a></p></noscript>
 <script src="js/pv.js?v=1" defer></script>
 </body>
