@@ -247,14 +247,28 @@ function faqPage(lg) {
 const FAQ_LD = lg => ({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: FAQ[lg].map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
 
 // ---- 更新情報（tools/updates.json：版ごとに1行。新しい物を上に） ----
-const UPD = JSON.parse(fs.readFileSync(path.join(__dirname, 'updates.json'), 'utf8'));
+const UPD_RAW = JSON.parse(fs.readFileSync(path.join(__dirname, 'updates.json'), 'utf8'));
+/* v2.92：項目の少ない版（日本語で60字まで）が続く所は「v2.89〜v2.92」の1つにまとめる（キノメノ「項目の少ない版はver〇〇〜ver〇〇とまとめて」） */
+const UPD_SMALL = u => u.ja.length <= 60 && !String(u.v).includes('〜');   // もともと幅のある版（v2.00〜2.16 など）はまとめない
+const UPD = [];
+for (const u of UPD_RAW) {
+  const last = UPD[UPD.length - 1];
+  if (UPD_SMALL(u) && last && (last.group ? true : UPD_SMALL(last))) { if (!last.group) UPD[UPD.length - 1] = { group: [last] }; UPD[UPD.length - 1].group.push(u); }
+  else UPD.push(u);
+}
 const UPD_PER = 10, UPD_PAGES = Math.ceil(UPD.length / UPD_PER);   /* v2.54：10件ずつのページに分ける（新しい物が1ページ目） */
 const updFile = p => (p === 1 ? 'updates' : 'updates-' + p);
 let DIARY = []; try { DIARY = JSON.parse(fs.readFileSync(path.join(app, 'diary', 'list.json'), 'utf8')); } catch (e) { }
 const diaryShown = new Set();   // 日誌は、その日のいちばん新しい版にだけ付ける
 function updatesPage(lg, p) {
   if (p === 1) diaryShown.clear();
-  const rows = UPD.slice((p - 1) * UPD_PER, p * UPD_PER).map(u => {   /* v2.58：3つ以上の変更は、最初の1つ＋畳んだ箇条書き。同じ日の制作日誌へのリンク（キノメノ43） */
+  const rows = UPD.slice((p - 1) * UPD_PER, p * UPD_PER).map(u => {
+    if (u.group) {   // まとめた版：見出しは「新しい版〜古い版」ではなく「古い版〜新しい版」、中身は版ごとの1行
+      const g = u.group, lo = g[g.length - 1], hi = g[0], dd = lo.d === hi.d ? hi.d : `${lo.d}〜${hi.d}`;
+      const ds = DIARY.filter(d => g.some(x => x.d === d.date) && !diaryShown.has(d.file)); ds.forEach(d => diaryShown.add(d.file));
+      const dl = ds.length ? `<p class="sub">${lg === 'ja' ? '制作日誌' : 'Dev diary (Japanese)'}：${ds.map(d => `<a href="/diary/${esc(d.file.replace(/^d|\.md$/g, ''))}/">${esc(d.title)}</a>`).join(' ／ ')}</p>` : '';
+      return `<h2>v${esc(lo.v)}〜v${esc(hi.v)} <span class="sub">${esc(dd)}</span></h2><ul>${g.map(x => `<li><b>v${esc(x.v)}</b>　${esc(x[lg])}</li>`).join('')}</ul>${dl}`;
+    }   /* v2.58：3つ以上の変更は、最初の1つ＋畳んだ箇条書き。同じ日の制作日誌へのリンク（キノメノ43） */
     const parts = lg === 'ja' ? (u.ja.match(/[^。]+。?/g) || [u.ja]).map(x => x.trim()).filter(Boolean) : (u.en.match(/.+?(?:\.(?=\s+[A-Z("']|\s*$)|$)/g) || [u.en]).map(x => x.trim()).filter(Boolean);
     const body = parts.length >= 3 ? `<p>${esc(parts[0])}</p><details><summary>${lg === 'ja' ? `この版の変更をすべて見る（${parts.length}件）` : `All changes in this version (${parts.length})`}</summary><ul>${parts.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>` : `<p>${esc(u[lg])}</p>`;
     const ds = DIARY.filter(d => d.date === u.d && !diaryShown.has(d.file)); ds.forEach(d => diaryShown.add(d.file));
@@ -286,6 +300,7 @@ for (const lg of ['ja', 'en']) {
   w('faq', page(lg, 'faq', lg === 'ja' ? `${g} よくある質問｜無料？スマホ？セーブは？` : `${g} FAQ | free? mobile? saving?`,
     lg === 'ja' ? 'ほりほり工場のよくある質問。無料で遊べる？スマホは？セーブや放置は？子どもでも遊べる？' : 'Frequently asked questions about Dig Factory Tycoon: is it free, does it work on mobile, how saving and idle progress work.',
     faqPage(lg), FAQ_LD(lg)));
+  for (let p = UPD_PAGES + 1; fs.existsSync(path.join(dir, updFile(p) + ".html")); p++) fs.unlinkSync(path.join(dir, updFile(p) + ".html"));   /* v2.92：まとめて頁が減った時、余った古い頁を消す */
   for (let p = 1; p <= UPD_PAGES; p++) w(updFile(p), page(lg, updFile(p), (lg === 'ja' ? `${g} 更新情報｜バージョンごとの変更` : `${g} updates | changes by version`) + (p > 1 ? ` (${p})` : ''),
     lg === 'ja' ? `ほりほり工場の更新情報。最新は v${UPD[0].v}（${UPD[0].d}）。最初の遊べる版 v0.01 から、バージョンごとの主な変更。` : `Dig Factory Tycoon update history. Latest: v${UPD[0].v} (${UPD[0].d}). Main changes in each version since the first playable v0.01.`,
     updatesPage(lg, p), null));
