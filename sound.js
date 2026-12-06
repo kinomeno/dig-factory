@@ -29,13 +29,13 @@
   const bufCache = {};     // 読んで音にした曲
   const abCache = {};      // 読んだだけの曲（まだ音にしていない。画面をさわる前でも読める）
   const loading = {};      // 読んでいる途中 { p: Promise, got, total }
-  let depthMul = 1, roomMul = 1, bgmF = null, deepT = 0, revG = null;   // v2.95：deepT＝深さ（0＝地上〜1＝岩盤10あたり）。revG＝残響の大きさ   // v2.95：roomMul＝断面図（室内）を開いている時の曲の大きさ。bgmF＝曲をこもらせる（高い音を削る）        // 地下に行くほど曲を小さく（main.js が決める）
+  let depthMul = 1, roomMul = 1, bgmF = null, deepT = 0, revG = null, mst = null, held = false, seRevG = null;   // v2.97：mst＝全部の音の出口（CM中は0）。seRevG＝効果音の響き   // v2.95：deepT＝深さ（0＝地上〜1＝岩盤10あたり）。revG＝残響の大きさ   // v2.95：roomMul＝断面図（室内）を開いている時の曲の大きさ。bgmF＝曲をこもらせる（高い音を削る）        // 地下に行くほど曲を小さく（main.js が決める）
   const last = {};         // 効果音ごとの最後に鳴らした時刻（間引き）
   const GAP = { click: 0.04, sell: 0.25, drill: 0.16, rock: 0.5, good: 0.6, bad: 0.6, levelup: 1.5, deny: 0.15,
-    open: 0.08, close: 0.08, detail: 0.1, mumble: 0.8, place: 0.09, build: 0.6, lvup: 0.12, crow: 0.6, whoosh: 0.8,
-    pop: 0.12, horn: 1, truck: 1, knock: 0.7, out: 0.25, puha: 0.8, kapon: 1.2,
+    open: 0.15, close: 0.15, detail: 0.1, mumble: 0.8, place: 0.09, build: 0.6, lvup: 0.12, crow: 0.6, whoosh: 0.8,
+    pop: 0.12, horn: 1, truck: 1, knock: 0.7, out: 0.25, puha: 1.2, kapon: 1.2,
     tab: 0.05, remove: 0.09, hire: 0.3, research: 0.5, pay: 1, gift: 1, bonus: 0.8, truckBack: 1, win: 1, rare: 1, ouch: 0.5, bossPop: 0.2,
-    quit: 1, tick: 0.05, beep: 1.5, elev: 1.5, shopOpen: 1, boh: 0.7, gari: 0.7, done: 1, gashan: 0.5 };
+    quit: 1, tick: 0.05, beep: 1.5, elev: 1.5, shopOpen: 1, boh: 0.7, gari: 0.7, done: 1, gashan: 0.5, talk: 0.35, empty: 0.6 };
 
   const SND = {
     SONGS, pref,
@@ -53,36 +53,50 @@
     ready: () => !!(bufCache.m4 || abCache.m4),   // タイトルとふだんの曲（メインテーマ）が読めたか
     loadingNow: () => !!loading.m4,   // メインテーマを読んでいる途中か
     progress: () => { const L = loading.m4; return L && L.total ? L.got / L.total : 0; },
+    hold(on) {   // v2.97：CM・取引の確認の間は、曲も効果音も環境音も全部止める（ゲームも止まっている）
+      on = !!on; if (on === held) return; held = on;
+      if (ctx && mst) mst.gain.setTargetAtTime(on ? 0 : 1, ctx.currentTime, 0.06);
+    },
     deep(t) {   // v2.95：深いほど（t：0〜1）少しだけ小さく（いちばん深くて7割）・こもらせ・ほんのり残響（キノメノ「深いほど下げるのはやめてエコーに」→ 推奨）
       t = Math.max(0, Math.min(1, t || 0)); if (Math.abs(t - deepT) < 0.005) return; deepT = t; depthMul = 1 - 0.3 * t;
-      if (ctx && bgmG) { bgmG.gain.setTargetAtTime(bgmVol(), ctx.currentTime, 0.4); setF(0.4); revG.gain.setTargetAtTime(0.32 * t, ctx.currentTime, 0.4); }
+      if (ctx && bgmG) { bgmG.gain.setTargetAtTime(bgmVol(), ctx.currentTime, 0.4); setF(0.4); revG.gain.setTargetAtTime(0.75 * t, ctx.currentTime, 0.4); seRevG.gain.setTargetAtTime(0.6 * t, ctx.currentTime, 0.4); }   // v2.97：響きを強く（曲 0.32→0.75、効果音にも響き＋やまびこ）
     },
     room(on) {   // v2.95：断面図（室内）を開いている間、曲を4割の大きさにして、壁ごしのようにこもらせる（0.15秒の時定数でなめらかに）
       const m = on ? 0.4 : 1; if (m === roomMul) return; roomMul = m;
       if (ctx && bgmG) { bgmG.gain.setTargetAtTime(bgmVol(), ctx.currentTime, 0.15); setF(0.15); }
     },
     amb,                   // 環境音の大きさ（0〜1）を、画面の様子から決めて渡す
-    dbg: () => ({ depth: +depthMul.toFixed(2), deep: +deepT.toFixed(2), rev: revG ? +revG.gain.value.toFixed(3) : 0, room: roomMul, lp: bgmF ? Math.round(bgmF.frequency.value) : 0, ctx: ctx && ctx.state, song: cur && cur.id, playing: !!(cur && (cur.el ? !cur.el.paused : cur.node)), loaded: Object.keys(bufCache), read: Object.keys(abCache), amb: Object.fromEntries(Object.entries(AMB).map(([k, a]) => [k, +(a.lv || 0).toFixed(2)])) }),   // 試験用
+    dbg: () => ({ held, mst: mst ? +mst.gain.value.toFixed(2) : 1, serev: seRevG ? +seRevG.gain.value.toFixed(3) : 0, depth: +depthMul.toFixed(2), deep: +deepT.toFixed(2), rev: revG ? +revG.gain.value.toFixed(3) : 0, room: roomMul, lp: bgmF ? Math.round(bgmF.frequency.value) : 0, ctx: ctx && ctx.state, song: cur && cur.id, playing: !!(cur && (cur.el ? !cur.el.paused : cur.node)), loaded: Object.keys(bufCache), read: Object.keys(abCache), amb: Object.fromEntries(Object.entries(AMB).map(([k, a]) => [k, +(a.lv || 0).toFixed(2)])) }),   // 試験用
   };
   window.SND = SND;
   const song = id => SONGS.find(x => x.id === id) || SONGS[0];
   const setF = tc => { if (!bgmF) return; const f = Math.min(20000 * Math.pow(1800 / 20000, deepT), roomMul < 1 ? 700 : 20000); bgmF.frequency.setTargetAtTime(f, ctx.currentTime, tc); };   // こもり：深さ（いちばん深くて1800Hzより上を削る）と室内（700Hz）の、こもる方
   const bgmVol = () => { const s = cur ? song(cur.id) : song(pref.song); return pref.bgm * pref.bgm * 0.7 * (s.vol || 1) * Math.max(0.15, depthMul * roomMul); };   // v2.95：地下と室内を掛けても 0.15 より小さくしない   // つまみは2乗（小さい所を細かく）
 
+  let unlocked = false;
+  const aSess = t => { try { if (navigator.audioSession && navigator.audioSession.type !== t) navigator.audioSession.type = t; } catch (e) { /* 古いブラウザ */ } };   // v2.96：iPhone（iOS 17〜）で、マナースイッチがオンでも鳴らす（音オフの時は元に戻す）
   function unlock() {
     if (!SND.on()) return;
+    if (unlocked && ctx && ctx.state === 'running') return;   // もう鳴らせる（さわるたびに音量をやり直さない）
+    aSess('playback');
     try {
       if (!ctx) {
         const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
         ctx = new AC();
-        seG = ctx.createGain(); { const cp = ctx.createDynamicsCompressor(); cp.threshold.value = -12; cp.knee.value = 8; cp.ratio.value = 8; cp.attack.value = 0.002; cp.release.value = 0.15; seG.connect(cp); cp.connect(ctx.destination); }   // v2.95：効果音を大きくした分、重なって割れないように押さえる
-        bgmG = ctx.createGain(); bgmF = ctx.createBiquadFilter(); bgmF.type = 'lowpass'; bgmF.frequency.value = 20000; bgmF.Q.value = 0.5; bgmG.connect(bgmF); bgmF.connect(ctx.destination);
-        { const cv = ctx.createConvolver(), L = Math.floor(ctx.sampleRate * 2.4), ir = ctx.createBuffer(2, L, ctx.sampleRate); for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < L; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / L, 3.2); } cv.buffer = ir; revG = ctx.createGain(); revG.gain.value = 0; bgmF.connect(revG); revG.connect(cv); cv.connect(ctx.destination); }   // v2.95：深い所の残響（洞窟の響き。作りものの響きを曲に少しだけ足す）
-        ambG = ctx.createGain(); ambG.connect(ctx.destination);
+        mst = ctx.createGain(); mst.gain.value = held ? 0 : 1; mst.connect(ctx.destination);   // v2.97：全部の音はここを通る
+        seG = ctx.createGain(); { const cp = ctx.createDynamicsCompressor(); cp.threshold.value = -12; cp.knee.value = 8; cp.ratio.value = 8; cp.attack.value = 0.002; cp.release.value = 0.15; seG.connect(cp); cp.connect(mst); }   // v2.95：効果音を大きくした分、重なって割れないように押さえる
+        bgmG = ctx.createGain(); bgmF = ctx.createBiquadFilter(); bgmF.type = 'lowpass'; bgmF.frequency.value = 20000; bgmF.Q.value = 0.5; bgmG.connect(bgmF); bgmF.connect(mst);
+        { const cv = ctx.createConvolver(), L = Math.floor(ctx.sampleRate * 2.4), ir = ctx.createBuffer(2, L, ctx.sampleRate); for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < L; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / L, 3.2); } cv.buffer = ir; revG = ctx.createGain(); revG.gain.value = 0; bgmF.connect(revG); revG.connect(cv); cv.connect(mst);
+          seRevG = ctx.createGain(); seRevG.gain.value = 0; seG.connect(seRevG); seRevG.connect(cv);   // v2.97：効果音も深い所で響く
+          const dl = ctx.createDelay(1), fb = ctx.createGain(), dlp = ctx.createBiquadFilter(), dout = ctx.createGain(); dl.delayTime.value = 0.34; fb.gain.value = 0.42; dlp.type = 'lowpass'; dlp.frequency.value = 1600; dout.gain.value = 0.55;
+          revG.connect(dl); seRevG.connect(dl); dl.connect(dlp); dlp.connect(fb); fb.connect(dl); dlp.connect(dout); dout.connect(mst); }   // v2.97：やまびこ（0.34秒ごとに、こもりながら小さくなって返ってくる）   // v2.95：深い所の残響（洞窟の響き。作りものの響きを曲に少しだけ足す）
+        ambG = ctx.createGain(); ambG.connect(mst);
         const n = Math.floor(ctx.sampleRate * 2); noiseBuf = ctx.createBuffer(1, n, ctx.sampleRate);
         const d = noiseBuf.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+        { const b = ctx.createBufferSource(); b.buffer = ctx.createBuffer(1, 1, ctx.sampleRate); b.connect(ctx.destination); b.start(0); }   // v2.96：古いiPhoneは、さわった時に無音を1つ鳴らすと音が出せるようになる
       }
-      if (ctx.state === 'suspended' && !document.hidden) ctx.resume();
+      if (ctx.state !== 'running' && !document.hidden) { const p = ctx.resume(); if (p && p.then) p.then(() => { if (ctx.state === 'running') { unlocked = true; apply(); } }, () => { }); }   // v2.96：iPhone は suspended のほか interrupted（電話など）もある
+      else if (ctx.state === 'running') unlocked = true;
     } catch (e) { ctx = null; return; }
     apply();
   }
@@ -96,7 +110,7 @@
     const want = SND.on() && !document.hidden ? (SND.title() || !SND.songOk(pref.song) ? 'm4' : pref.song) : null;   // タイトルではいつもメインテーマ
     if (cur && cur.id !== want) stopSong();
     if (want && !cur) playSong(want);
-    if (!SND.on()) ambStop();
+    if (!SND.on()) { ambStop(); aSess('auto'); }
   }
   function stopSong() {
     if (!cur) return;
@@ -175,10 +189,10 @@
 
   document.addEventListener('visibilitychange', () => {   // 画面が隠れたら止める
     if (!ctx) return;
-    if (document.hidden) { ctx.suspend(); if (cur && cur.el) cur.el.pause(); }
+    if (document.hidden) { ctx.suspend(); unlocked = false; if (cur && cur.el) cur.el.pause(); }
     else { ctx.resume(); if (cur && cur.el) { const p = cur.el.play(); if (p && p.catch) p.catch(() => { }); } apply(); }
   });
-  for (const ev of ['pointerdown', 'keydown']) document.addEventListener(ev, unlock, true);
+  for (const ev of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) document.addEventListener(ev, unlock, true);   // v2.96：指で押した時は、さわり始め（pointerdown）は音を出してよい合図にならない（離した時の pointerup・touchend・click が合図）。前は pointerdown だけで、iPhone では鳴らなかった
 
   // ---- 合成の部品 ----
   const R = (a, b) => a + Math.random() * (b - a);
@@ -225,8 +239,8 @@
       tone(523, 0.53, 0.9, 'square', 0.04);
       for (let i = 0; i < 9; i++) tone(R(2000, 4200), 0.6 + i * 0.07, 0.12, 'sine', 0.05);
     },
-    open() { noise(0, 0.13, 0.16, 0, { type: 'bandpass', f: 1800, f2: 6500, q: 1.2, atk: 0.02 }); },         // しゃっ
-    close() { noise(0, 0.15, 0.14, 0, { type: 'bandpass', f: 5500, f2: 1100, q: 1.2, atk: 0.01 }); },        // しゅん
+    open() { noise(0, 0.36, 0.17, 0, { type: 'bandpass', f: 700, f2: 5200, q: 1.4, atk: 0.14 }); },         // v2.97：しゃー（伸びる。前は短い しゃっ）
+    close() { noise(0, 0.32, 0.16, 0, { type: 'bandpass', f: 5000, f2: 650, q: 1.4, atk: 0.04 }); },        // v2.97：しゅー（縮む。前は短い しゅん）
     detail() { noise(0, 0.24, 0.3, 0, { type: 'bandpass', f: 700, f2: 3200, q: 1, atk: 0.06 }); tone(660, 0.03, 0.18, 'sine', 0.14, 990); },   // v2.95：大きく   // すわっ
     mumble() { mumble(0, 4 + Math.floor(Math.random() * 3), 0.5); },   // v2.95：大きく                       // もごもご
     place() { tone(150, 0, 0.18, 'sine', 0.6, 55); noise(0, 0.22, 0.32, 900); for (let i = 0; i < 3; i++) noise(0.04 + i * 0.04, 0.05, 0.08, 0, { type: 'bandpass', f: R(1500, 3000), q: 2 }); },   // どしゃ
@@ -239,7 +253,17 @@
     truck() { noise(0, 1.6, 0.4, 0, { type: 'lowpass', f: 180, f2: 520, atk: 0.4 }); tone(48, 0, 1.6, 'sawtooth', 0.09, 80, null, 0.4); },   // ごー
     knock() { [0, 0.14].forEach(t => { tone(950, t, 0.05, 'triangle', 0.09, 700); tone(380, t, 0.07, 'sine', 0.13); }); },   // こんこん
     out() { noise(0, 0.08, 0.28, 1300); tone(210, 0, 0.09, 'sine', 0.48, 80); },                // だっ
-    puha() { tone(180, 0, 0.05, 'sine', 0.2, 90); noise(0.06, 0.55, 0.14, 0, { type: 'bandpass', f: 1500, f2: 600, q: 1, atk: 0.04 }); },   // ぷはー
+    puha() {   // v2.97：赤ちゃんが「ぷはー」と言ったような声（高い声の「ぷ」→ 息まじりの「はぁー」が下がっていく）
+      noise(0, 0.03, 0.25, 0, { type: 'lowpass', f: 900 }); tone(260, 0, 0.05, 'sine', 0.3, 140);   // ぷ（くちびるが はじける）
+      const t = ctx.currentTime + 0.1, d = 0.62, o = ctx.createOscillator(), g = ctx.createGain(), vb = ctx.createOscillator(), vg = ctx.createGain();
+      o.type = 'sawtooth'; o.frequency.setValueAtTime(520, t); o.frequency.linearRampToValueAtTime(600, t + 0.08); o.frequency.exponentialRampToValueAtTime(360, t + d);
+      vb.frequency.value = 7; vg.gain.value = 14; vb.connect(vg); vg.connect(o.frequency);   // 声のゆれ
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5, t + 0.05); g.gain.setValueAtTime(0.5, t + 0.2); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(g);
+      for (const [fq, q, v] of [[1000, 5, 1], [1500, 6, 0.6], [3300, 6, 0.25]]) { const b = ctx.createBiquadFilter(), bg = ctx.createGain(); b.type = 'bandpass'; b.frequency.value = fq; b.Q.value = q; bg.gain.value = v; g.connect(b); b.connect(bg); bg.connect(seG); }   // あ（赤ちゃんの口の形）
+      o.start(t); o.stop(t + d + 0.02); vb.start(t); vb.stop(t + d + 0.02);
+      noise(0.1, 0.5, 0.2, 0, { type: 'bandpass', f: 1400, f2: 800, q: 1.2, atk: 0.04 });   // はー（息）
+    },
     tab() { tone(1250, 0, 0.035, 'sine', 0.12); },                                            // タブ：ぴっ
     remove() { tone(320, 0, 0.12, 'sine', 0.4, 120); noise(0, 0.12, 0.15, 0, { type: 'lowpass', f: 1500, f2: 300 }); },   // 撤去：ぽこっ
     hire() { tone(880, 0, 0.1, 'triangle', 0.12); tone(1175, 0.09, 0.16, 'triangle', 0.12); tone(2350, 0.18, 0.2, 'sine', 0.04); },   // 雇う
@@ -261,12 +285,19 @@
     gari() { for (let i = 0; i < 4; i++) noise(i * 0.035, 0.04, 0.12, 0, { type: 'bandpass', f: R(1200, 2600), q: 3 }); },   // 砕く機械：がりっ
     done() { tone(988, 0, 0.12, 'triangle', 0.1); tone(1319, 0.1, 0.25, 'triangle', 0.1); },   // 留守の計算が終わった
     gashan() { noise(0, 0.05, 0.3, 0, { type: 'lowpass', f: 900 }); tone(95, 0, 0.12, 'sine', 0.4, 60); [[0.02, 2900], [0.05, 2250], [0.09, 3400], [0.14, 2600]].forEach(([t, f]) => { tone(f, t, 0.1, 'square', 0.035, f * 0.96); noise(t, 0.06, 0.12, 0, { type: 'bandpass', f: f * 1.2, q: 4 }); }); },   // v2.95：自販機で缶が落ちる：がしゃん
+    talk() { mumble(0, 3 + Math.floor(Math.random() * 3), 0.34); },   // v2.96：断面図の吹き出し（人がしゃべる）
+    empty() { noise(0, 0.9, 0.12, 0, { type: 'bandpass', f: 420, f2: 900, q: 2.5, atk: 0.3 }); tone(196, 0.05, 0.7, 'sine', 0.05, 185, null, 0.2); },   // v2.96：断面図の吹き出し（だれもいない）：ひゅう…
     kapon() { tone(1250, 0, 0.04, 'triangle', 0.1); [0, 0.28, 0.56].forEach((t, i) => tone(430, t, 0.7, 'sine', 0.32 / (i * 1.8 + 1), 400)); },   // かぽーん（お風呂の響き）
   };
-  function se(name) {
-    if (!ctx || !SND.on() || document.hidden || ctx.state !== 'running' || !SE[name]) return;
+  function se(name, vol) {   // v2.97：vol＝大きさ（0〜1。画面のまん中から遠い機械は小さく）
+    if (!ctx || !SND.on() || held || document.hidden || ctx.state !== 'running' || !SE[name]) return;
     const now = ctx.currentTime; if (now - (last[name] || -9) < (GAP[name] || 0.05)) return; last[name] = now;
-    try { SE[name](); } catch (e) { SND.err = name + ': ' + e.message; /* 鳴らせなくても続ける（試験用に覚える） */ }
+    const v = vol === undefined ? 1 : Math.max(0, Math.min(1, vol)); if (v < 0.02) return;
+    const g0 = seG; let g = null;
+    if (v < 0.98) { g = ctx.createGain(); g.gain.value = v; g.connect(g0); seG = g; }
+    try { SE[name](); } catch (e) { SND.err = name + ': ' + e.message; /* 鳴らせなくても続ける（試験用に覚える） */ } finally { seG = g0; }
+    if (g) setTimeout(() => { try { g.disconnect(); } catch (e) { /* もう外れている */ } }, 4000);
+    SND.lastSe = { name, v: +v.toFixed(2) };   // 試験用
   }
 
   // ---- 環境音：くり返す音（雑音・うなり）と、ときどきの音（鳥・車・人の声）。大きさは main.js が決める ----
@@ -278,7 +309,14 @@
   }
   function ambMake(k) {
     const a = AMB[k]; a.g = ctx.createGain(); a.g.gain.value = 0; a.g.connect(ambG); a.src = [];
-    if (k === 'crowd') loopNoise(a, 0.08, 'bandpass', 600, 0.8);
+    if (k === 'crowd') {   // v2.97：雑踏（前は一定の雑音だけで、映らないテレビの音に聞こえた）
+      const n = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), fl2 = ctx.createBiquadFilter(), g = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain(), lfo2 = ctx.createOscillator(), lg2 = ctx.createGain();
+      n.buffer = noiseBuf; n.loop = true; fl.type = 'lowpass'; fl.frequency.value = 520; fl2.type = 'highpass'; fl2.frequency.value = 140; g.gain.value = 0.035;
+      lfo.frequency.value = 0.13; lg.gain.value = 0.02; lfo.connect(lg); lg.connect(g.gain);   // 大きさがゆっくり波打つ
+      lfo2.frequency.value = 0.07; lg2.gain.value = 160; lfo2.connect(lg2); lg2.connect(fl.frequency);   // こもり具合もゆっくり変わる
+      n.connect(fl); fl.connect(fl2); fl2.connect(g); g.connect(a.g); n.start(0, Math.random() * 1.5); lfo.start(); lfo2.start(); a.src.push(n, lfo, lfo2);
+      a.swell = 1; a.mus = 0;
+    }
     else if (k === 'hum') { for (const [f, v] of [[60, 0.05], [120, 0.03], [181, 0.012]]) { const o = ctx.createOscillator(), lp = ctx.createBiquadFilter(), g = ctx.createGain(); o.type = 'sawtooth'; o.frequency.value = f; lp.type = 'lowpass'; lp.frequency.value = 320; g.gain.value = v; o.connect(lp); lp.connect(g); g.connect(a.g); o.start(); a.src.push(o); } }
     else if (k === 'fountain') { loopNoise(a, 0.09, 'highpass', 1800); loopNoise(a, 0.04, 'bandpass', 4500, 0.7); }
     else if (k === 'town') loopNoise(a, 0.12, 'lowpass', 380);
@@ -295,10 +333,33 @@
     }
   }
   setInterval(() => { try { ambTick(); } catch (e) { SND.err = 'amb: ' + e.message; } }, 250);
+  // v2.97：雑踏のときどきの音。人の声が重なり（波がある）、ときどき近くの人がはっきりしゃべり、遠くで車がぷっぷー、どこかの音楽がうっすら聞こえて消える
+  function crowdTick(c) {
+    const lv = Math.min(1, c.lv);
+    c.swell = Math.max(0.35, Math.min(1.4, (c.swell || 1) + R(-0.12, 0.12)));   // 混み具合の波
+    const busy = lv * c.swell;
+    for (let i = 0; i < 3; i++) if (Math.random() < 0.55 * busy) mumble(R(0, 0.25), 1 + Math.floor(Math.random() * 3), R(0.018, 0.04), c.g);   // 遠くの声（小さく、たくさん）
+    if (Math.random() < 0.05 * lv) mumble(0, 3 + Math.floor(Math.random() * 4), R(0.09, 0.14), c.g);   // 近くの人がしゃべる
+    if (Math.random() < 0.015 * lv) { const g0 = seG, g = ctx.createGain(), lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900; g.gain.value = 0.3; g.connect(lp); lp.connect(c.g); seG = g; try { SE.horn(); } finally { seG = g0; } setTimeout(() => { try { g.disconnect(); lp.disconnect(); } catch (e) { /* 外れている */ } }, 2000); }   // 遠くの車：ぷっぷー
+    if (!c.musT && Math.random() < 0.006 * lv) crowdMusic(c);   // どこかの店の音楽
+    if (Math.random() < 0.02 * lv) for (let i = 0; i < 2; i++) tone(R(1800, 2600), i * 0.07, 0.03, 'sine', 0.015, null, c.g);   // 食器・小物の ちりん
+  }
+  function crowdMusic(c) {   // 6〜9秒、うっすら聞こえてきて消える（こもった、ゆったりした4和音）
+    const len = R(6, 9), t0 = ctx.currentTime + 0.05, g = ctx.createGain(), lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.value = 1100; g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.05, t0 + len * 0.4); g.gain.exponentialRampToValueAtTime(0.0001, t0 + len); g.connect(lp); lp.connect(c.g);
+    const keys = [[262, 330, 392], [220, 262, 330], [175, 220, 262], [196, 247, 294]], root = R(0.85, 1.15), beat = R(0.38, 0.5);
+    for (let b = 0, t = 0; t < len; b++, t += beat) {
+      const ch = keys[Math.floor(b / 4) % 4];
+      tone(ch[0] / 2 * root, t + 0.05, beat * 0.9, 'triangle', 0.5, null, g);   // ベース
+      if (b % 2 === 1) ch.forEach(fq => tone(fq * root, t + 0.05, beat * 0.6, 'triangle', 0.18, null, g));   // あと打ちの和音
+      if (Math.random() < 0.5) tone(ch[Math.floor(Math.random() * 3)] * 2 * root, t + 0.05, beat * 0.8, 'sine', 0.2, null, g);   // メロディっぽい音
+    }
+    c.musT = setTimeout(() => { c.musT = 0; try { g.disconnect(); } catch (e) { /* 外れている */ } }, (len + 1) * 1000);
+  }
   function ambTick() {   // ときどきの音（0.25秒ごとに、くじを引く）
-    if (!ctx || ctx.state !== 'running' || !SND.on() || document.hidden) return;
+    if (!ctx || ctx.state !== 'running' || !SND.on() || held || document.hidden) return;
     const A = AMB;
-    if (A.crowd.g && A.crowd.lv > 0.05 && Math.random() < 0.5 * A.crowd.lv) mumble(R(0, 0.2), 1 + Math.floor(Math.random() * 3), 0.05 * A.crowd.lv, A.crowd.g);
+    if (A.crowd.g && A.crowd.lv > 0.05) crowdTick(A.crowd);
     if (A.chirp.lv > 0.05) { if (!A.chirp.g) ambMake('chirp'); if (Math.random() < 0.12) chirp(0, A.chirp.g, 0.07); }
     if (A.town.g && A.town.lv > 0.05) {
       if (Math.random() < 0.06) noise(0, R(2, 3.5), 0.12, 0, { type: 'bandpass', f: R(250, 400), f2: R(600, 900), q: 1, atk: R(0.8, 1.4), dest: A.town.g });   // 車が通る

@@ -1058,3 +1058,19 @@ body:not(.title) .tsnd { display: none; }
 /* v2.95：タイトルの下の「キノメノ / Kinomeno」は kinomeno.com へ */
 #title .tfoot .tSite { color: inherit; text-decoration: underline; text-decoration-color: rgba(255,255,255,.45); text-underline-offset: 2px; padding: 6px 2px; -webkit-tap-highlight-color: transparent; }
 #title .tfoot .tSite:hover { text-decoration-color: currentColor; }
+/* v2.96：畳む・引き出すの三角を大きく（前は11pxの文字で小さすぎた） */
+#hdr .fold, #unfoldBtn { display: inline-flex; align-items: center; justify-content: center; }
+#hdr .fold svg, #unfoldBtn svg { display: block; }
+#unfoldBtn { padding: 2px 12px 4px; }
+/* v2.96：再生位置の時間は、バーの下（右寄せ）に（横に並べると「1:23/2:45」がはみ出していた） */
+.sndRow.seek { grid-template-columns: 6.5em 1fr; row-gap: 0; }
+.sndRow.seek .tm { grid-column: 2; text-align: right; margin-top: -3px; }
+/* v2.96：狭い画面（320px）で、上の段の音のスイッチが右へはみ出していた → カセットの絵の方を縮める */
+#sndNow { flex: 0 1 160px; min-width: 0; width: auto; height: auto; aspect-ratio: 4 / 1; }
+.sndTop .sndSw { flex-shrink: 0; }
+/* v2.97：資金の横の +〇〇／-〇〇（ぱっと出て、すぐ消える。点滅はしない） */
+#monChips { display: inline-flex; gap: 5px; align-items: baseline; min-width: 0; }
+#moneyHud #monChips:empty { display: none; }
+.mchip { font-style: normal; font-size: 11.5px; font-weight: 700; letter-spacing: .02em; white-space: nowrap; animation: mchip 1.3s ease-out forwards; }
+.mchip.in { color: var(--good); } .mchip.out { color: var(--bad); }
+@keyframes mchip { 0% { opacity: 0; transform: translateY(4px); } 12% { opacity: 1; transform: none; } 65% { opacity: 1; } 100% { opacity: 0; transform: translateY(-3px); } }

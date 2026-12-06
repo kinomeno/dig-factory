@@ -33,7 +33,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=2.95">
+<link rel="stylesheet" href="style.css?v=2.97">
 <!-- 広告（準備だけ。まだ動かしていない）：Google の H5 ゲーム広告を使う時に、下のコメントを外し、ca-pub-XXXX を自分の番号にする。main.js の AD_ON も true に
 <script async data-ad-client="ca-pub-8328461906614341" data-adbreak-test="on" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js" crossorigin="anonymous"></script>
 <script>window.adsbygoogle = window.adsbygoogle || []; var adBreak = adConfig = function (o) { adsbygoogle.push(o); }; adConfig({ preloadAdBreaks: 'on', sound: 'on' });</script>
@@ -72,13 +72,13 @@
   <button id="homeBtn" class="icon" aria-label="surface" hidden><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8.2L8 3l6 5.2"/><path d="M4 7v6.5h8V7"/><path d="M8 13.5V9.5"/></svg></button>
   <button id="sndBtn" class="icon" aria-label="sound" hidden><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="2" width="9" height="2"/><rect x="5" y="4" width="2" height="7"/><rect x="12" y="4" width="2" height="6"/><rect x="2" y="10" width="5" height="4"/><rect x="9" y="9" width="5" height="4"/></svg></button>
   <span class="grow"></span>
-  <button id="foldBtn" class="fold" aria-label="fold">▴&#xFE0E;</button>
+  <button id="foldBtn" class="fold" aria-label="fold"><svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 4.5 14 11.5H2z"/></svg></button>
   </div>
 </header>
 
 <!-- ヘッダー2段目を畳んだときの、引き出すつまみ（ヘッダーの下に垂れる） -->
 <button id="unhideBtn" aria-label="show" hidden><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 6.5H9.5V2.5M9.5 6.5L14 2M2.5 9.5h4v4M6.5 9.5L2 14"/></svg></button>
-<button id="unfoldBtn" class="fold" aria-label="unfold" hidden>▾&#xFE0E;</button>
+<button id="unfoldBtn" class="fold" aria-label="unfold" hidden><svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M2 4.5h12L8 11.5z"/></svg></button>
 
 <!-- 移動：画面の端の帯を押している間、画面が動く（ボタンの絵は小さいまま） -->
 
@@ -140,7 +140,7 @@
 <!-- 秘書の提案（研究すると右下に顔。×で小さく灰色に） -->
 <div id="secAdv" hidden><canvas id="secAdvFace"></canvas><b id="secAdvN" hidden></b><button id="secAdvX" aria-label="minimize">×</button></div>
 <div id="secAdvBub" hidden><span id="secAdvT"></span><span class="advBtns"><button id="secAdvOk"></button><button id="secAdvNext"></button></span></div>
-<div id="moneyHud"><i class="mfold">▽</i><span data-t="money">資金</span><b id="money">0</b><small id="goalHud"></small><small id="monthHud"></small><small id="boostHud"></small><small id="aiTime"></small><small id="aiHud"></small></div>
+<div id="moneyHud"><i class="mfold">▽</i><span data-t="money">資金</span><b id="money">0</b><span id="monChips"></span><small id="goalHud"></small><small id="monthHud"></small><small id="boostHud"></small><small id="aiTime"></small><small id="aiHud"></small></div>
 
 <p id="msg" class="msg"></p>
 <button id="followTag" hidden></button>
@@ -346,10 +346,10 @@
 
 <script>/* 共通のアクセス計測（開いた数・どこから来たか・案内を終えた数）。本番のアドレスで、管理モードでない時だけ */
 (function () { try { if (location.hostname !== 'horihori.kinomeno.com' || localStorage.getItem('dfAdminMode') === '1' || /[?&]dev/.test(location.search)) return; var e = document.createElement('script'); e.src = 'js/kn-track.js?v=1'; e.setAttribute('data-kn-app', 'horihori'); document.head.appendChild(e); } catch (e) { } })();</script>
-<script src="sprites.js?v=2.95"></script>
-<script src="profiles.js?v=2.95"></script>
-<script src="sound.js?v=2.95"></script>
-<script src="main.js?v=2.95"></script>
+<script src="sprites.js?v=2.97"></script>
+<script src="profiles.js?v=2.97"></script>
+<script src="sound.js?v=2.97"></script>
+<script src="main.js?v=2.97"></script>
 <noscript><p>ほりほり工場（Dig Factory Tycoon）は、ドリルで掘って、コンベアで運び、機械で加工して売る、無料のブラウザ採掘・工場経営ゲームです。遊ぶには JavaScript を有効にしてください。<a href="guide/">遊び方ガイド</a> / <a href="en/guide/">English guide</a></p></noscript>
 <script src="js/pv.js?v=1" defer></script>
 </body>

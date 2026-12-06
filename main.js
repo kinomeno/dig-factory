@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const VERSION = '2.95';
+const VERSION = '2.97';
 const NOTE_URL = 'https://note.com/kinomeno/n/n8ecbf906a59a';   // 紹介記事（noteでチップ・ご意見）
 const SITE_URL = 'https://www.kinomeno.com/';   // v2.95：キノメノのサイト（遊び方などの下の作者の行・タイトルの下の名前）
 const X_URL = 'https://x.com/kinome_no';   // キノメノのX（決まったら入れる。空の間はXのボタンを出さない）
@@ -1603,27 +1603,48 @@ function fmt(v) {
   const n = a / u[0];
   return sg + (n >= 100 ? Math.floor(n) : n >= 10 ? Math.floor(n * 10) / 10 : Math.floor(n * 100) / 100) + u[1];
 }
+/* v2.97：お金が増えた・減った時、資金の横に小さく「+〇〇」「-〇〇」（ぱっと出て、すぐ消える）。0.3秒の間の分はまとめる。収入と支出が同時なら右に並ぶ。消えたら詰まる */
+let monIn = 0, monOut = 0, monBase = null, monBaseS = null, monChipT = 0;
+function monFlow(v) { if (v > 0) monIn += v; else monOut -= v; }
+function monChipTick() {
+  const now = performance.now(); if (now - monChipT < 300) return; monChipT = now;
+  const box = $('monChips'); if (!box) return;
+  if (!S || inTitle || catchBusy || autoBusy || noDraw || monBaseS !== S) { monBaseS = S; monBase = S ? S.money : null; monIn = monOut = 0; return; }
+  const diff = S.money - monBase - (monIn - monOut); if (diff > 0) monIn += diff; else monOut -= diff;   // earn・spend を通らない増減（会長からのお金など）も入れる
+  monBase = S.money;
+  for (const [v, cls] of [[monIn, 'in'], [-monOut, 'out']]) {
+    if (Math.abs(v) < 1) continue;
+    const el = document.createElement('i'); el.className = 'mchip ' + cls; el.textContent = (v > 0 ? '+' : '') + fmt(v);
+    el.addEventListener('animationend', () => el.remove()); box.append(el);
+    while (box.children.length > 4) box.firstChild.remove();
+  }
+  monIn = monOut = 0;
+}
 function pop(text, wx, wy, kind) { S.pops.push({ text, wx, wy, kind, t0: performance.now() }); }
 function spend(cost, wx, wy, label, quiet) {
-  S.money -= cost; S.stats.cur.cost += cost; S.stats.costTotal += cost;
+  S.money -= cost; monFlow(-cost); S.stats.cur.cost += cost; S.stats.costTotal += cost;
   if (!quiet) pop((label ? label + ' ' : '') + '-' + fmt(cost), wx, wy, 'cost');
 }
 /* v2.89：効果音。画面に見えている所だけ・計算中や自動プレイでは鳴らさない */
-function sfx(n, c, r) {
+const SFX_FAR = { knock: 1, boh: 1, gari: 1, out: 1, drill: 1, pop: 1 };   /* v2.97：機械・ドリルの音は、画面のまん中から遠いほど小さく（いちばん遠くて2割） */
+function sfx(n, c, r, obj) {
   const A = window.SND; if (!A || !A.on() || catchBusy || autoBusy || noDraw || autoLive || inTitle) return;
-  if (c !== undefined) { const sx = offX + (c - cam.x) * cp, sy = (r - cam.y) * cp; if (sx < -cp || sx > cw + cp || sy < -cp || sy > ch + cp) return; }
-  A.se(n);
+  let v;
+  if (c !== undefined) { const sx = offX + (c - cam.x) * cp, sy = (r - cam.y) * cp; if (sx < -cp || sx > cw + cp || sy < -cp || sy > ch + cp) return;
+    if (SFX_FAR[n] && !(obj && obj === popTarget && !$('pop').hidden)) { const d = Math.min(1, Math.hypot(sx - cw / 2, sy - ch / 2) / (0.5 * Math.hypot(cw, ch))); v = 1 - 0.8 * Math.pow(d, 0.8); } }   // 詳細を開いている機械は元の大きさ
+  A.se(n, v);
 }
 const MACH_SND = { kiln: 'boh', smelter: 'boh', glassF: 'boh', caster: 'boh', chem: 'boh', crusher: 'gari', roller: 'gari', sieve: 'gari', adit: 'gari', cutter: 'gari', polisher: 'gari' };   /* v2.90：機械ごとの作る音（ほかは こんこん） */
 const sfxAway = () => sfx('done');   // 留守の計算が終わった
 const sndKnock = new WeakMap();   // 機械ごとの、前に鳴らした段（保存しない）
 const sndMute = x => !!(popTarget && popTarget !== x && !$('pop').hidden);   /* v2.95：詳細の窓を開いている間は、ほかの機械・ドリルの音を鳴らさない */
-function sfxMach(m, k, done) { if (sndMute(m)) return; if (done) { sfx('out', cOf(k) + 0.5, rOf(k) + 0.5); return; } const def = MACHINES[m.m], ph = Math.floor(m.prog / def.time * 2); if (sndKnock.get(m) !== ph) { sndKnock.set(m, ph); if (ph > 0) sfx(MACH_SND[m.m] || 'knock', cOf(k) + 0.5, rOf(k) + 0.5); } }
+function sfxMach(m, k, done) { if (sndMute(m)) return; if (done) { sfx('out', cOf(k) + 0.5, rOf(k) + 0.5, m); return; } const def = MACHINES[m.m], ph = Math.floor(m.prog / def.time * 2); if (sndKnock.get(m) !== ph) { sndKnock.set(m, ph); if (ph > 0) sfx(MACH_SND[m.m] || 'knock', cOf(k) + 0.5, rOf(k) + 0.5, m); } }
 /* v2.90：画面の様子から、メニューの開け閉めの音・環境音・地下の曲の大きさを決める（毎こま） */
 let sndSig = null, sndClickT = 0, sndAmbT = 0;
 function sndUiSig() { return [openCat || '', ...PANELS.filter(x => !$(x).hidden), $('info').hidden ? '' : 'info', $('mapPanel').hidden ? '' : 'map'].join(','); }
 function sndTick() {
   const A = window.SND; if (!A) return;
+  if (A.hold) A.hold(adBusy);   /* v2.97：CM（取引）の間は、曲も効果音も環境音も止める。ゲームも止まっている */
   { const bar = $('sndTopBar'), show = inTitle && A.on() && !A.ready() && A.loadingNow(); if (bar.hidden !== !show) bar.hidden = !show; if (show) bar.style.width = ((1 - A.progress()) * 100).toFixed(1) + '%'; }   // v2.91：タイトルで曲を読んでいる間、画面の上端に細いバー（100%から減って0で完了）
   const sig = sndUiSig();
   if (sndSig !== null && sig !== sndSig) { const n0 = sndSig ? sndSig.split(',').filter(Boolean).length : 0, n1 = sig.split(',').filter(Boolean).length; if (!inTitle) A.on() && A.se(n1 >= n0 ? 'open' : 'close'); sndClickT = 0; }
@@ -1665,7 +1686,7 @@ function sndTick() {
 }
 function earn(v, wx, wy) {
   if (v > 0) sfx('sell', wx, wy);
-  S.money += v;
+  S.money += v; monFlow(v);
   if (v >= 0) { S.stats.cur.sale += v; S.stats.saleTotal += v; }
   pop((v >= 0 ? '+' : '') + fmt(v), wx, wy, v >= 0 ? 'sale' : 'cost');
 }
@@ -1979,7 +2000,7 @@ function obsInside(w) {
   else { const id = p.kind === 'office' ? 'office' : 'skillPanel'; if ($(id).hidden) togglePanel(id); }
 }
 function obsCutSay(w, text) {   // 断面図の中で独り言（人の頭の上）
-  const now = performance.now();
+  const now = performance.now(); sfx('talk');   // v2.96
   if (obsIn.kind === 'fac') { const who = Math.max(0, facHeads.findIndex(h => h[2] === 's')); cutBub = { kind: 'fac', i: 0, text, until: now + 2800, who }; return; }
   const rooms = cutRooms(obsIn.kind); let i = obsIn.kind === 'office' ? rooms.findIndex(r => r.key === (w.boss ? 'boss' : 'rest')) : rooms.findIndex(r => r.n > 0);
   if (i < 0) i = 0; cutBub = { kind: obsIn.kind, i, text, until: now + 2800, who: 0 };
@@ -3282,7 +3303,7 @@ function drillHit(k, s) {
     else s.stuck = true;
     return;
   }
-  s.stuck = false; s.hit = S.time; if (!sndMute(s)) sfx('drill', tc, tr);
+  s.stuck = false; s.hit = S.time; if (!sndMute(s)) sfx('drill', tc, tr, s);
   if (fpsCtl.lite < 2 && !noDraw && !autoBusy && !catchBusy) dust(tc, tr, s.dir, g);   // 当たった所に土の粒（重い時は出さない）
   const pw = drillPw(s);
   g.p += pw;
@@ -3355,7 +3376,7 @@ function feverTick(dt) {
   }
 }
 function emitOre(c, r, s, kind) {
-  if (!sndMute(s)) sfx('pop', c, r);
+  if (!sndMute(s)) sfx('pop', c, r, s);
   const [bx, by] = DIRS[drillBack(s, r)], belt = drillBeltOn(s, r);
   const bc = c + bx, br = r + by;
   const m = machineAt(bc, br);
@@ -4362,7 +4383,7 @@ function updateWorkers(dt) {
         w.vend.t += dt;
         if (w.vend.t >= 1) {
           w.stamina = Math.min(maxS, w.stamina + maxS * 0.25); earn(100, cOf(vk) + 0.5, rOf(vk) + 0.3); addRev('f:vend', 100); lifeFac('vend');
-          if (!catchBusy && !autoBusy) { const hit = Math.random() < 0.03; bubble(w, hit ? tx().vendHit : tx().vendLine); sfx('gashan', cOf(vk) + 0.5, rOf(vk) + 0.5); setTimeout(() => sfx(hit ? 'win' : 'puha', cOf(vk) + 0.5, rOf(vk) + 0.5), 380); }   /* v2.95：売れた時に がしゃん、少しして ぷはー */   // v2.38：まれに当たり（効果は同じ）
+          if (!catchBusy && !autoBusy) { const hit = Math.random() < 0.03; bubble(w, hit ? tx().vendHit : tx().vendLine); sfx('gashan', cOf(vk) + 0.5, rOf(vk) + 0.5); setTimeout(() => sfx(hit ? 'win' : 'puha', cOf(vk) + 0.5, rOf(vk) + 0.5), hit ? 380 : 650); }   /* v2.97：ぷはーは収入の音のあと */   /* v2.95：売れた時に がしゃん、少しして ぷはー */   // v2.38：まれに当たり（効果は同じ）
           w.vend = null; w.state = 'idle'; w.lastLook = -9;
         }
         break;
@@ -5310,7 +5331,7 @@ const RAW_NOTE = { soil: 'soil', stone: 'stone', iron: 'iron', gold: 'gold', dia
 function popInfoText() {
   const t = popTarget, T = tx();
   if (t === 'truck') {
-    const cnt = {};   // v2.43：1号車だけの「積んだ数・売値・運転手」は消した（一覧の行ごとに出す） for (const it of S.yard) cnt[it.k] = (cnt[it.k] || 0) + 1;
+    const cnt = {}; for (const it of S.yard) cnt[it.k] = (cnt[it.k] || 0) + 1;   // v2.43：1号車だけの「積んだ数・売値・運転手」は消した（一覧の行ごとに出す）。v2.96：数える所がコメントの中に入ってしまっていた（いつも「-」だった）を直した
     const has = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).slice(0, 5).map(k2 => `${T.items[k2]}×${cnt[k2]}`).join(' ');
     return `${T.yardHas}：${has || '-'}`;
   }
@@ -5962,6 +5983,7 @@ $('popView').addEventListener('click', () => {   // 温泉・博物館の中を�
   const f = popTarget, isV = !!(f && f.type === 'lamp' && f.vend), isM = isPost(f) || isShower(f); if (!f || (!isV && !isM && (f.type !== 'fac' || (f.f !== 'spa' && f.f !== 'park' && f.f !== 'museum' && f.f !== 'refinery' && f.f !== 'hc' && f.f !== 'shop' && f.f !== 'power')))) return;   // v1.76：製油所は作業員がしゃべる（v2.09：自販機コーナーも）
   const kind = isV ? 'vend' : isM ? f.m : f.f, RL = tx().roomLines, who = Math.floor(Math.random() * Math.max(1, facHeads.length)), h0 = facHeads[who];
   const L = (h0 && h0[2] === 's' ? RL[kind + 'S'] || RL[kind] : RL[kind]) || [], text = facHeads.length ? L[Math.floor(Math.random() * L.length)] : tx().roomEmpty;   // v2.23：従業員とお客さんでセリフを分ける
+  sfx(facHeads.length ? 'talk' : 'empty');   /* v2.96：吹き出しの音（人がいればしゃべる声・だれもいなければ ひゅう） */
   cutBub = { kind: 'fac', i: 0, text, until: performance.now() + 2600, who, showAt: performance.now() + 110 }; $('cutBub').hidden = true;   // v1.79：一瞬消えてから出る（押した感触）
 });
 function cutTap(cv2, kind, e) {
@@ -5973,10 +5995,11 @@ function cutTap(cv2, kind, e) {
   if (!rm.sleep && rm.key === 'tech') { const ws = S.workers.filter(w => !w.boss), rest = ws.filter(w => w.state === 'rest').length; if (Math.random() < (ws.length && rest / ws.length > 0.3 ? 0.5 : 0.1)) L = T0.techTired; }   // v2.24：休む人が多い時は体の痛み
   if (!rm.sleep && rm.key === 'hr' && S.month % 12 === 11 && Math.random() < 0.4) L = T0.hrDec;   // v2.24：12月は年末調整
   let text = rm.n || rm.exhibit ? (L.length ? pick(L) : '...') : T0.roomEmpty;
+  if (!(rm.key === 'boss' && rm.n)) sfx(rm.n || rm.exhibit ? 'talk' : 'empty');   /* v2.96：吹き出しの音（社長室は今までどおり ぽん・いたいいたい） */
   if (!rm.sleep && rm.key === 'boss' && rm.n) {   // v2.47：社長室を続けて押すと「連打が好き？」→「いたいいたい」（前は地図の社長）
-    const now = performance.now(); bossPokeN = now - bossPokeT < 1500 ? bossPokeN + 1 : 1; bossPokeT = now;
-    if (bossPokeN >= 3) text = T0.bossPoke3; else if (bossPokeN === 2) text = T0.bossPoke2; else if (Math.random() < 0.3) text = pick(T0.bossPoke1);
-    sfx(bossPokeN >= 3 ? 'ouch' : 'bossPop');
+    const now = performance.now(); bossPokeN = now - bossPokeT < 700 ? bossPokeN + 1 : 1; bossPokeT = now;   /* v2.97：0.7秒以内に続けて押した数 */
+    if (bossPokeN >= 10) text = T0.bossPoke3; else if (bossPokeN >= 4) text = T0.bossPoke2;   /* v2.97：「いたいいたい」は短い間に大量に連打した時だけ（10回目から。珍しい反応）。「連打が好き？」は4回目から */ else if (Math.random() < 0.3) text = pick(T0.bossPoke1);
+    sfx(bossPokeN >= 10 ? 'ouch' : 'bossPop');
   }
   const cons = rm.key === 'boss' && consultHere() && Math.random() < 0.5;   // v2.23：コンサルがいる時は半分の確率でコンサルがしゃべる
   if (cons && S.consultAt === undefined) S.consultAt = S.month;   // v2.24：はじめて会った月。半年たつと言うことが増える（きつくなる）
@@ -10267,7 +10290,7 @@ function frame(now) {
   }
   if (!$('mapPanel').hidden && panelTick % 5 === 0) renderMap();
   metrics();
-  placePop(); sndTick();
+  placePop(); sndTick(); monChipTick();
   if (!$('office').hidden) drawCutaway($('officeView'), 'office');   // 断面図（開いている時だけ）
   if (cutBub) {   // 吹き出しの持ち主（断面図・施設の絵）が閉じたら、吹き出しも消す
     const own = cutBub.kind === 'office' ? $('office') : cutBub.kind === 'lab' ? $('skillPanel') : $('pop');
@@ -10410,7 +10433,8 @@ setupText();
 resize();
 resetCam();
 showTitle();
-window.__game = { oreCnt, drillDbg: () => typeList('drill').map(s => { const k = stationKey(s), c = cOf(k), r = rOf(k), [dx, dy] = DIRS[s.dir], tc = c + dx, tr = r + dy, g = inB(tc, tr) ? blk(tc, tr) : null; const he = g ? Math.min(g.mat === 'rock' ? itemHpAt(tr - SKY - 1) : g.h, emitHp(tr - SKY)) : 0; return { man: !!opOf(s), lv: lvOf(s), pw: drillPw(s), he, rock: !!(g && g.mat === 'rock'), rockSec: g && g.mat === 'rock' ? g.h * g.left / Math.max(1e-9, drillPw(s)) * drillIv(s) : 0, stuck: !!s.stuck, out: drillOutFull(k, s), d: r - SKY, tid: s.tid || 'drill' }; }),   /* 開発用：ドリルの測定 */
+window.__game = { oreCnt, adSet: v => { adBusy = !!v; }, earn: v => earn(v), spend: v => spend(v),   /* 開発用：CM中・お金の出入りの試験 */
+  drillDbg: () => typeList('drill').map(s => { const k = stationKey(s), c = cOf(k), r = rOf(k), [dx, dy] = DIRS[s.dir], tc = c + dx, tr = r + dy, g = inB(tc, tr) ? blk(tc, tr) : null; const he = g ? Math.min(g.mat === 'rock' ? itemHpAt(tr - SKY - 1) : g.h, emitHp(tr - SKY)) : 0; return { man: !!opOf(s), lv: lvOf(s), pw: drillPw(s), he, rock: !!(g && g.mat === 'rock'), rockSec: g && g.mat === 'rock' ? g.h * g.left / Math.max(1e-9, drillPw(s)) * drillIv(s) : 0, stuck: !!s.stuck, out: drillOutFull(k, s), d: r - SKY, tid: s.tid || 'drill' }; }),   /* 開発用：ドリルの測定 */
    specDump: () => {   // 開発用：今の仕様（解放の順番・物・機械・研究・説明文）を書き出す
     const T = tx(), toolIds = Object.keys(TXT.kanji.toolDesc || {});
     return { co: CO_UNLOCK, cosk: CO_SK, stage: RES_STAGE, rare: RARE, br: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(BR), cost: COST, offCost: OFFICE_LV.cost,
