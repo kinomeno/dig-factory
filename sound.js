@@ -39,7 +39,10 @@
     quit: 1, tick: 0.05, beep: 1.5, elev: 1.5, shopOpen: 1, boh: 0.12, gari: 0.12, mSmelt: 0.12, mGlass: 0.12, mCast: 0.12, mChem: 0.12, mCrush: 0.12, mRoll: 0.12, mSieve: 0.12, mCut: 0.12, mPolish: 0.12, mPress: 0.12, mBag: 0.12, mWash: 0.12, mDraw: 0.12, mAtelier: 0.12, mAsm: 0.12, mMetal: 0.12, mBox: 0.12, done: 1, gashan: 0.5, talk: 0.35, empty: 0.6 };
 
   const MLOW = { mCrush: [-10, 220], mSmelt: [-10, 220], mPress: [-14, 260], mBox: [-16, 320], boh: [-10, 220], out: [-12, 300] };   // v3.09：低い機械の音の、低音を削る量（dB）と境目（Hz）
-  const MVOL = { gari: 4.8, mSmelt: 2.525, mGlass: 1.29, mCast: 0.79, mChem: 0.63, mCrush: 3.47, mRoll: 3.635, mSieve: 1.497, mCut: 2.25, mPolish: 1.12, mPress: 1.52, mBag: 1.92, mWash: 2.849, mDraw: 0.98, mAtelier: 0.92, mAsm: 2.654, mMetal: 0.63, mBox: 4.84, boh: 4.52, out: 3.47 };   /* v3.09：機械の作業の音を、聞こえ方の大きさ（A特性・0.4秒の大きさ）で測って同じにそろえた（ふるいより1dB小さい所。キノメノ「同じくらいに…ふるいをわずかに下げた音量。特に低いものは聞こえづらい」）。横穴の だっ（out）・窯（boh）も。がりっ は v3.06 のまま */
+  const MVOL = { gari: 4.8, mSmelt: 1.77, mGlass: 1.29, mCast: 0.79, mChem: 0.63, mCrush: 3.09, mRoll: 3.635, mSieve: 1.497, mCut: 2.25, mPolish: 1.12, mPress: 1.52, mBag: 1.92, mWash: 2.849, mDraw: 0.98, mAtelier: 0.92, mAsm: 2.654, mMetal: 0.63, mBox: 3.8, boh: 3.62, out: 1.66 };   /* v3.09：機械の作業の音を、聞こえ方の大きさ（A特性・0.4秒の大きさ）で測って同じにそろえた（ふるいより1dB小さい所。キノメノ「同じくらいに…ふるいをわずかに下げた音量。特に低いものは聞こえづらい」）。横穴の だっ（out）・窯（boh）も。がりっ は v3.06 のまま */
+  const MACH_DB = -7.2; for (const k of Object.keys(MVOL)) if (k !== 'gari') MVOL[k] *= Math.pow(10, MACH_DB / 20);   // v3.10：機械の作業の音を、そろえた比率のまま全部 7.2dB 下げる＝測った大きさ23（キノメノ「ちょっとうるさすぎるかも」→15・20・23を比べて「機械23として、他のSEとBGMとのバランスを調整」）
+  const SE_DB = { levelup: -8.7, horn: -6.7, shopOpen: -5.8, rare: -5.1, good: -4.6, gift: -3.4, crow: -2.8, gari: -7.7, detail: -2.3, mumble: -1.6, puha: -1.7, hire: -1.5, done: -1.3, research: -1.1, win: -1.1 };   // v3.10：曲（音楽50で 中ごろ23.5・大きい所26）とくらべて大きすぎた音を下げる（演出の音は30まで・ほかは29まで。横穴の がりっ は機械に合わせて24）
+  for (const [k, db] of Object.entries(SE_DB)) MVOL[k] = (MVOL[k] || 1) * Math.pow(10, db / 20);
   const SND = {
     SONGS, pref,
     gate: () => false,     // main.js が差しかえる（いまは管理モードの時だけ true）
@@ -387,7 +390,7 @@
       a.swell = 1; a.mus = 0;
     }
     else if (k === 'hum') { for (const [f, v] of [[60, 0.05], [120, 0.03], [181, 0.012]]) { const o = ctx.createOscillator(), lp = ctx.createBiquadFilter(), g = ctx.createGain(); o.type = 'sawtooth'; o.frequency.value = f; lp.type = 'lowpass'; lp.frequency.value = 320; g.gain.value = v; o.connect(lp); lp.connect(g); g.connect(a.g); o.start(); a.src.push(o); } }
-    else if (k === 'fountain') { loopNoise(a, 0.09, 'highpass', 1800); loopNoise(a, 0.04, 'bandpass', 4500, 0.7); }
+    else if (k === 'fountain') { loopNoise(a, 0.045, 'highpass', 1800); loopNoise(a, 0.02, 'bandpass', 4500, 0.7);   /* v3.10：曲と同じくらいの大きさだったので半分（-6dB） */ }
     else if (k === 'town') loopNoise(a, 0.12, 'lowpass', 380);
     else if (k === 'belt') { loopNoise(a, 0.05, 'bandpass', 220, 2); const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'square'; o.frequency.value = 7; g.gain.value = 0.01; o.connect(g); g.connect(a.g); o.start(); a.src.push(o); }   // コンベア：ごく小さな ごろごろ
     else if (k === 'shop') { const hp = ctx.createBiquadFilter(), lp = ctx.createBiquadFilter(); a.in = ctx.createGain(); a.in.gain.value = 0.5; hp.type = 'highpass'; hp.frequency.value = 220; lp.type = 'lowpass'; lp.frequency.value = 3800; a.in.connect(hp); hp.connect(lp); lp.connect(a.g); a.next = 0; a.step = 0; }   // v2.98：店内の曲（天井のスピーカー）

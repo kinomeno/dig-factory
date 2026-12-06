@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const VERSION = '3.09';
+const VERSION = '3.10';
 const NOTE_URL = 'https://note.com/kinomeno/n/n8ecbf906a59a';   // 紹介記事（noteでチップ・ご意見）
 const SITE_URL = 'https://www.kinomeno.com/';   // v2.95：キノメノのサイト（遊び方などの下の作者の行・タイトルの下の名前）
 const X_URL = 'https://x.com/kinome_no';   // キノメノのX（決まったら入れる。空の間はXのボタンを出さない）
@@ -6736,7 +6736,7 @@ function undoImport() {   // v2.64：最後に読み込む前のゲームに戻�
    上がカード（工場の絵・会社の数字・住所）、切り取り線から下がセーブの中身（8色・1マス6点の色の帯）。
    帯の1行目は白黒の目印、2行目は8色の見本（画像が縮められて色が少し変わっても、見本と見比べて読む）。
    中身：先頭12バイト（'HC'・版・印・長さ4・CRC32 4）＋縮めたセーブ。資源は種類と位置だけ、細かい数字は丸める。 */
-const CARD_W = 1080, CARD_TOP = 720, CARD_B = 6, CARD_COLS = CARD_W / CARD_B, CARD_MAX = 30000;   /* 30000：縮めた中身の上限（誤り訂正を足して約34KB・カードの縦は約3,800点まで） */
+const CARD_W = 1080, CARD_TOP = 720, CARD_B = 8, CARD_COLS = CARD_W / CARD_B, CARD_MAX = 30000;   /* 30000：縮めた中身の上限（誤り訂正を足して約34KB）。v3.10：マスを6→8点に（X などで半分以下に縮められても読める。カードの縦は約1.8倍・最大で約6,000点） */
 const CARD_PAL = [[0, 0, 0], [255, 255, 255], [225, 30, 30], [30, 165, 45], [40, 75, 225], [245, 210, 20], [20, 195, 215], [195, 40, 195]];
 let crcTab = null;
 function crc32(b) { if (!crcTab) { crcTab = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; crcTab[n] = c >>> 0; } } let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = crcTab[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
@@ -6868,26 +6868,43 @@ async function cardImport(file) {   // 画像からセーブを読む
     const bmp = await createImageBitmap(file), W = bmp.width, H = bmp.height;
     if (W < 200 || W > 6000 || H < 200 || H > 60000 || W * H > 80e6) { if (bmp.close) bmp.close(); throw 0; }   /* v2.64：ありえない大きさの画像は開かない（メモリを使い切らないように） */
     const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.drawImage(bmp, 0, 0);
-    const px = g.getImageData(0, 0, W, H).data, sc = W / CARD_W, b = CARD_B * sc;
-    const at = (x, y) => { let r = 0, gg = 0, bb = 0, n = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const xi = Math.min(W - 1, Math.max(0, Math.round(x + dx * b * 0.15))), yi = Math.min(H - 1, Math.max(0, Math.round(y + dy * b * 0.15))), o = (yi * W + xi) * 4; r += px[o]; gg += px[o + 1]; bb += px[o + 2]; n++; } return [r / n, gg / n, bb / n]; };
-    const lum = p => p[0] * 0.3 + p[1] * 0.59 + p[2] * 0.11;
-    let y0 = -1;   // 目印の行（白黒が交互）を探す
-    for (let y = Math.floor(H * 0.2); y < H - b * 3 && y0 < 0; y++) { let ok = true; for (let i = 0; i < 24 && ok; i++) { const L = lum(at((i + 0.5) * b, y)); ok = i % 2 ? L > 170 : L < 85; } if (ok) y0 = y; }
-    if (y0 < 0) throw 0;
-    // 目印の行のまん中へ（上の端から b/2 下）
-    let top = y0; while (top > 0) { const L = lum(at(0.5 * b, top - 1)); if (L > 85) break; top--; } const yMark = top + b / 2;
-    const pal = CARD_PAL.map((_, i) => at((i + 0.5) * b, yMark + b));
-    const near = p => { let bi = 0, bd = 1e9; for (let i = 0; i < 8; i++) { const q = pal[i], d = (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 + (p[2] - q[2]) ** 2; if (d < bd) { bd = d; bi = i; } } return bi; };
-    const sym = i => near(at((i % CARD_COLS + 0.5) * b, yMark + (2 + Math.floor(i / CARD_COLS)) * b));
-    const bytesFrom = (start, count) => { const outB = new Uint8Array(count); let acc = 0, nb = 0, k = 0, i = start; while (k < count) { acc = (acc << 3) | sym(i++); nb += 3; if (nb >= 8) { nb -= 8; outB[k++] = (acc >> nb) & 255; acc &= (1 << nb) - 1; } } return outB; };
-    const pre = bytesFrom(0, 6), cand = [0, 1, 2].map(k => (pre[k * 2] << 8) | pre[k * 2 + 1]);
-    const nb = cand[0] === cand[1] || cand[0] === cand[2] ? cand[0] : cand[1] === cand[2] ? cand[1] : -1; if (nb <= 0 || nb > 2000) throw 0;
-    const raw = bytesFrom(16, nb * RS_N), msg = new Uint8Array(nb * RS_K); let fixed = 0;
-    for (let b = 0; b < nb; b++) { const cw = new Array(RS_N); for (let j = 0; j < RS_N; j++) cw[j] = raw[j * nb + b]; const r = rsDecode(cw); if (!r) throw 1; for (let i = 0; i < RS_N; i++) if (i < RS_K && r[i] !== cw[i]) fixed++; msg.set(r, b * RS_K); }
-    if (msg[0] !== 72 || msg[1] !== 67) throw 0;
-    const dv = new DataView(msg.buffer), len = dv.getUint32(4), crc = dv.getUint32(8); if (len <= 0 || len > msg.length - 12) throw 0;
-    const data = msg.slice(12, 12 + len); if (crc32(data) !== crc) throw 1;
-    if (fixed) console.log('save card: fixed', fixed, 'bytes');
+    const px = g.getImageData(0, 0, W, H).data;
+    /* v3.10：マスの大きさを順に試す（8＝縮められても読める今の形・6＝前のカード）。X などで小さく縮められた画像も読めるように */
+    const readCard = (B, inner, mode) => {
+      const cols = Math.round(CARD_W / B), sc = W / CARD_W, b = B * sc;
+      const Ho = Math.max(CARD_W, CARD_TOP + Math.round((H / sc - CARD_TOP) / B) * B), sy = H / Ho, by = B * sy;   /* v3.10：縦の縮み方（元の高さはマスの数から決まる）。横とほんの少し違うだけでも、下の行ほどずれていくので */
+      const at = (x, y) => { const h = b * inner / 2, x0 = Math.max(0, Math.min(W - 1, Math.floor(x - h))), y0 = Math.max(0, Math.min(H - 1, Math.floor(y - h))), x1 = Math.max(x0 + 1, Math.min(W, Math.ceil(x + h))), y1 = Math.max(y0 + 1, Math.min(H, Math.ceil(y + h))); let r = 0, gg = 0, bb = 0, n = 0; for (let yi = y0; yi < y1; yi++) for (let xi = x0; xi < x1; xi++) { const o = (yi * W + xi) * 4; r += px[o]; gg += px[o + 1]; bb += px[o + 2]; n++; } return [r / n, gg / n, bb / n]; };   /* v3.10：マスのまん中の四角の平均（縮められた画像でも、となりのマスの色が混ざりにくい） */
+      const lum = p => p[0] * 0.3 + p[1] * 0.59 + p[2] * 0.11;
+      let y0 = -1;   // 目印の行（白黒が交互）を探す
+      for (let y = Math.floor(H * 0.2); y < H - b * 3 && y0 < 0; y++) { let ok = true; for (let i = 0; i < 24 && ok; i++) { const L = lum(at((i + 0.5) * b, y)); ok = i % 2 ? L > 170 : L < 85; } if (ok) y0 = y; }
+      if (y0 < 0) throw 0;
+      // 目印の行のまん中へ（上の端から b/2 下）
+      let top = y0; while (top > 0) { const L = lum(at(0.5 * b, top - 1)); if (L > 85) break; top--; }
+      { const ex = CARD_TOP * sy; if (Math.abs(top - ex) < 2 * b) top = ex; }   /* v3.10：目印の位置は形から決まる。縮められた画像は境目がぼやけて1点ずれ、マスが小さいと読み違えるので、近くで見つかれば計算した位置を使う */
+      const yMark = top + by / 2;
+      const pal = CARD_PAL.map((_, i) => at((i + 0.5) * b, yMark + by));
+      /* v3.10：マスの色をまとめて読んでから、記号に直す。iter＝マスのまん中の1点（間をなめらかに）を読み、となりのマスからにじんだ色を差し引いて、もとの8色とくらべ直す（縮められた画像向け） */
+      const rowsN = Math.max(0, Math.floor((Ho - CARD_TOP) / B)), nC = rowsN * cols, G = new Float32Array(nC * 3);
+      const bil = (x, y) => { x -= 0.5; y -= 0.5; let x0 = Math.floor(x), y0 = Math.floor(y); const fx = x - x0, fy = y - y0; x0 = Math.min(Math.max(x0, 0), W - 2); y0 = Math.min(Math.max(y0, 0), H - 2); const o = (y0 * W + x0) * 4, o2 = o + W * 4, r = [0, 0, 0]; for (let k = 0; k < 3; k++) r[k] = px[o + k] * (1 - fx) * (1 - fy) + px[o + 4 + k] * fx * (1 - fy) + px[o2 + k] * (1 - fx) * fy + px[o2 + 4 + k] * fx * fy; return r; };
+      for (let r = 0; r < rowsN; r++) for (let c = 0; c < cols; c++) { const p = mode === 'iter' ? bil((c + 0.5) * b, yMark + r * by) : at((c + 0.5) * b, yMark + r * by), o = (r * cols + c) * 3; G[o] = p[0]; G[o + 1] = p[1]; G[o + 2] = p[2]; }
+      const nearIn = (P, x0, x1, x2) => { let bi = 0, bd = 1e9; for (let i = 0; i < 8; i++) { const q = P[i], d = (x0 - q[0]) ** 2 + (x1 - q[1]) ** 2 + (x2 - q[2]) ** 2; if (d < bd) { bd = d; bi = i; } } return bi; };
+      let S = new Uint8Array(nC); for (let i = 0; i < nC; i++) S[i] = nearIn(pal, G[i * 3], G[i * 3 + 1], G[i * 3 + 2]);
+      if (mode === 'iter') { const a = 0.12; for (let t = 0; t < 3; t++) { const S2 = new Uint8Array(nC); for (let r = 0; r < rowsN; r++) for (let c = 0; c < cols; c++) { const i = r * cols + c, nb = [0, 0, 0]; for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) { const rr = Math.min(rowsN - 1, Math.max(0, r + dr)), cc = Math.min(cols - 1, Math.max(0, c + dc)), q = CARD_PAL[S[rr * cols + cc]]; nb[0] += q[0] / 4; nb[1] += q[1] / 4; nb[2] += q[2] / 4; } S2[i] = nearIn(CARD_PAL, (G[i * 3] - a * nb[0]) / (1 - a), (G[i * 3 + 1] - a * nb[1]) / (1 - a), (G[i * 3 + 2] - a * nb[2]) / (1 - a)); } S = S2; } }
+      const sym = i => { const k = (2 + Math.floor(i / cols)) * cols + i % cols; return k < nC ? S[k] : 0; };
+      const bytesFrom = (start, count) => { const outB = new Uint8Array(count); let acc = 0, nb = 0, k = 0, i = start; while (k < count) { acc = (acc << 3) | sym(i++); nb += 3; if (nb >= 8) { nb -= 8; outB[k++] = (acc >> nb) & 255; acc &= (1 << nb) - 1; } } return outB; };
+      const pre = bytesFrom(0, 6), cand = [0, 1, 2].map(k => (pre[k * 2] << 8) | pre[k * 2 + 1]);
+      const nb = cand[0] === cand[1] || cand[0] === cand[2] ? cand[0] : cand[1] === cand[2] ? cand[1] : -1; if (nb <= 0 || nb > 2000) throw 0;
+      const raw = bytesFrom(16, nb * RS_N), msg = new Uint8Array(nb * RS_K); let fixed = 0;
+      for (let b = 0; b < nb; b++) { const cw = new Array(RS_N); for (let j = 0; j < RS_N; j++) cw[j] = raw[j * nb + b]; const r = rsDecode(cw); if (!r) throw 1; for (let i = 0; i < RS_N; i++) if (i < RS_K && r[i] !== cw[i]) fixed++; msg.set(r, b * RS_K); }
+      if (msg[0] !== 72 || msg[1] !== 67) throw 0;
+      const dv = new DataView(msg.buffer), len = dv.getUint32(4), crc = dv.getUint32(8); if (len <= 0 || len > msg.length - 12) throw 0;
+      const data = msg.slice(12, 12 + len); if (crc32(data) !== crc) throw 1;
+      if (fixed) console.log('save card: fixed', fixed, 'bytes');
+      return { data, fixed };
+    };
+    let got = null, err = 0; for (const [B, inner, mode] of [[CARD_B, 0.45, 'mean'], [CARD_B, 0, 'iter'], [6, 0.3, 'mean'], [6, 0, 'iter']]) { try { got = readCard(B, inner, mode); break; } catch (e2) { if (e2 === 1) err = 1; } }
+    if (!got) throw err;
+    const { data } = got;
     const text = new TextDecoder().decode(await zipBytes(data, true));
     importSave(cardExpand(text));
   } catch (e) { say(e === 1 ? C.broken : C.notCard, 5000); }

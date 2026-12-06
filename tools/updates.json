@@ -1,5 +1,11 @@
 [
   {
+    "v": "3.10",
+    "d": "2026-12-07",
+    "ja": "音の大きさを曲とくらべて整えた。機械の音を少し小さくし、レベルアップなどの大きすぎた音と噴水の音を下げた。セーブカードを、X などに上げて小さく縮められた画像からでも読めるようにした（前に作ったカードも）。これから作るカードは、縮められても読めるように少し縦長になる。",
+    "en": "Balanced sound levels against the music: machine sounds are a little quieter, and over-loud sounds such as level-up and the fountain were turned down. Save cards can now be read even after being shrunk by sites like X (older cards too). New cards are a bit taller so they survive shrinking."
+  },
+  {
     "v": "3.09",
     "d": "2026-12-06",
     "ja": "機械の作業の音の大きさを、聞こえ方で同じくらいにそろえた。低くて聞こえにくかった音（粉砕機・溶鉱炉・プレス・箱詰め・窯など）は、聞こえやすい形にして大きくした。",
