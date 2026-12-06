@@ -1,5 +1,11 @@
 [
   {
+    "v": "3.05",
+    "d": "2026-12-06",
+    "ja": "セーブスロットが最初から3つになった（研究「セーブスロット増設」はなくなった）。タイトル画面のボタンの下に細い「セーブスロット 1 | 2 | 3」を置き、データのないスロットは数字を灰色にした。スロットを選ぶと、つづきから・はじめからのボタンが横から入れ替わる。「読み込む」の窓に、どのセーブに読み込むか（上書きするか）を出すようにした。遊び方「曲について」の志村ユリカさんの名前の横に、志村さんの絵の犬を置いた。",
+    "en": "There are now 3 save slots from the start (the \"Extra save slot\" research is gone). A thin \"Save slot 1 | 2 | 3\" bar sits under the title buttons, with empty slots shown in gray. Picking a slot slides the Continue / New game buttons in from the side. The Load window now shows which save it will load into (or overwrite). A dog drawn by Yurika Shimura now sits next to her name in How to play > About the music."
+  },
+  {
     "v": "3.04",
     "d": "2026-12-06",
     "ja": "タイトル画面の「つづきから」に、そのセーブの年月・会社レベル・資金を小さく出すようにした。タイトル画面のいちばん下（コピーライトの上）に小さな「読み込む」を足して、セーブの画像・ファイル・貼り付けた文字から、タイトル画面のまま読み込めるようにした。",

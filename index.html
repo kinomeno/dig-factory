@@ -33,7 +33,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=3.04">
+<link rel="stylesheet" href="style.css?v=3.05">
 <!-- 広告（準備だけ。まだ動かしていない）：Google の H5 ゲーム広告を使う時に、下のコメントを外し、ca-pub-XXXX を自分の番号にする。main.js の AD_ON も true に
 <script async data-ad-client="ca-pub-8328461906614341" data-adbreak-test="on" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js" crossorigin="anonymous"></script>
 <script>window.adsbygoogle = window.adsbygoogle || []; var adBreak = adConfig = function (o) { adsbygoogle.push(o); }; adConfig({ preloadAdBreaks: 'on', sound: 'on' });</script>
@@ -274,12 +274,12 @@
   <div class="tbox">
     <h1 class="tname" data-t="title">ほりほり工場</h1>
     <div class="tsub">DIG FACTORY TYCOON</div>
-    <div class="tslot" id="tSlot" hidden><button data-slot="1">セーブ1</button><button data-slot="2">セーブ2</button></div>
     <div class="tmenu">
       <button id="tCont"><span data-t="tCont">つづきから</span><small id="tContInfo"></small></button>
       <button id="tNew" data-t="tNew">はじめから</button>
       <button id="tHelp" data-t="help">遊び方</button>
     </div>
+    <div class="tslot" id="tSlot" hidden><span class="tsL" data-t="slotL">セーブスロット</span><button data-slot="1">1</button><button data-slot="2">2</button><button data-slot="3">3</button></div>
     <div class="tlang"><button data-lang="hira">ひらがな</button><button data-lang="kanji">漢字</button><button data-lang="en">English</button></div>
     <div class="tlinks"><a href="guide/updates.html" id="tUpd" target="_blank" rel="noopener" data-t="updLink">更新情報</a><a href="guide/" id="tGuide" target="_blank" rel="noopener" data-t="guideLink">ガイド</a><button id="tHome" data-t="homeAdd">ホーム画面に追加</button><a href="diary/" target="_blank" rel="noopener" data-t="diaryLink">制作日誌</a></div>
     <div class="tfoot"><span id="tVer"></span>　© 2026 <a class="tSite" href="https://www.kinomeno.com/" target="_blank" rel="noopener">キノメノ / Kinomeno</a></div>
@@ -347,10 +347,10 @@
 
 <script>/* 共通のアクセス計測（開いた数・どこから来たか・案内を終えた数）。本番のアドレスで、管理モードでない時だけ */
 (function () { try { if (location.hostname !== 'horihori.kinomeno.com' || localStorage.getItem('dfAdminMode') === '1' || /[?&]dev/.test(location.search)) return; var e = document.createElement('script'); e.src = 'js/kn-track.js?v=1'; e.setAttribute('data-kn-app', 'horihori'); document.head.appendChild(e); } catch (e) { } })();</script>
-<script src="sprites.js?v=3.04"></script>
-<script src="profiles.js?v=3.04"></script>
-<script src="sound.js?v=3.04"></script>
-<script src="main.js?v=3.04"></script>
+<script src="sprites.js?v=3.05"></script>
+<script src="profiles.js?v=3.05"></script>
+<script src="sound.js?v=3.05"></script>
+<script src="main.js?v=3.05"></script>
 <noscript><p>ほりほり工場（Dig Factory Tycoon）は、ドリルで掘って、コンベアで運び、機械で加工して売る、無料のブラウザ採掘・工場経営ゲームです。遊ぶには JavaScript を有効にしてください。<a href="guide/">遊び方ガイド</a> / <a href="en/guide/">English guide</a></p></noscript>
 <script src="js/pv.js?v=1" defer></script>
 </body>

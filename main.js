@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const VERSION = '3.04';
+const VERSION = '3.05';
 const NOTE_URL = 'https://note.com/kinomeno/n/n8ecbf906a59a';   // 紹介記事（noteでチップ・ご意見）
 const SITE_URL = 'https://www.kinomeno.com/';   // v2.95：キノメノのサイト（遊び方などの下の作者の行・タイトルの下の名前）
 const X_URL = 'https://x.com/kinome_no';   // キノメノのX（決まったら入れる。空の間はXのボタンを出さない）
@@ -393,7 +393,7 @@ const TXT = {
     stageUp: (n, names) => `岩盤レベル${n}突破。` + (names.length ? `${names.join('と')}が可能になりました。` : ''), stagePop: n => `岩盤レベル${n}突破`,
     nextRock: 'まだ研究できません（条件がそろうと出ます）', nextCo: n => `会社レベル${n}で研究できます`,
     hStart: '創業（社長ひとり・ドリル1台）', hOffice: n => `事務所をレベル${n}に`, hStage: n => `岩盤レベル${n}を突破`, hMoney: v => `資金が${fmt(v)}を超えた`,
-    tCont: 'つづきから', tLoad: '読み込む', tLoadT: 'セーブを読み込む', tLoadFile: '画像・ファイルを選ぶ', tNew: 'はじめから', confirmNew: 'はじめからにしますか？（今の遊びかけは消えます）', confirmTitle: 'タイトルにもどりますか？（自動でセーブします）',
+    tCont: 'つづきから', tLoad: '読み込む', slotL: 'セーブスロット', tLoadTo: (n, inf) => inf ? `セーブ${n}（${inf}）に上書きします` : `セーブ${n}に読み込みます`, slotNone: 'データなし', tLoadT: 'セーブを読み込む', tLoadFile: '画像・ファイルを選ぶ', tNew: 'はじめから', confirmNew: 'はじめからにしますか？（今の遊びかけは消えます）', confirmTitle: 'タイトルにもどりますか？（自動でセーブします）',
     dur: (h, m) => (h ? `${h}時間` : '') + `${m}分`, awayCalc: t => `おかえりなさい。留守の間（${t}）の工場を計算しています…`, awayEta: n => `完了まで あと約${n}秒`,
     awayCushion: v => `資金が尽きそうだったので、会長が ${v} を入れてくれました`,
     awayDone: (t, sale, net) => `留守の間（${t}）に、売上 ${fmt(sale)}・資金 ${net >= 0 ? '+' : ''}${fmt(net)}`,
@@ -533,7 +533,7 @@ const TXT = {
     stageUp: (n, names) => `がんばん レベル${n} とっぱ。` + (names.length ? `${names.join('と')}が できるように なりました。` : ''), stagePop: n => `がんばん レベル${n} とっぱ`,
     nextRock: 'まだ けんきゅう できません（じょうけんが そろうと でます）', nextCo: n => `かいしゃレベル${n}で けんきゅう できます`,
     hStart: 'かいしゃを はじめた（しゃちょう ひとり・ドリル1だい）', hOffice: n => `じむしょを レベル${n}に`, hStage: n => `がんばん レベル${n}を とっぱ`, hMoney: v => `おかねが ${fmt(v)}を こえた`,
-    tCont: 'つづきから', tLoad: 'よみこむ', tLoadT: 'セーブを よみこむ', tLoadFile: 'がぞう・ファイルを えらぶ', tNew: 'はじめから', confirmNew: 'はじめから に しますか？（いまの あそびかけは きえます）', confirmTitle: 'タイトルに もどりますか？（じどうで セーブします）',
+    tCont: 'つづきから', tLoad: 'よみこむ', slotL: 'セーブスロット', tLoadTo: (n, inf) => inf ? `セーブ${n}（${inf}）に うわがきします` : `セーブ${n}に よみこみます`, slotNone: 'データなし', tLoadT: 'セーブを よみこむ', tLoadFile: 'がぞう・ファイルを えらぶ', tNew: 'はじめから', confirmNew: 'はじめから に しますか？（いまの あそびかけは きえます）', confirmTitle: 'タイトルに もどりますか？（じどうで セーブします）',
     dur: (h, m) => (h ? `${h}じかん` : '') + `${m}ふん`, awayCalc: t => `おかえりなさい。るすの あいだ（${t}）の こうじょうを けいさん しています…`, awayEta: n => `おわるまで あと やく${n}びょう`,
     awayCushion: v => `おかねが なくなりそうだったので、かいちょうが ${v} いれてくれました`,
     awayDone: (t, sale, net) => `るすの あいだ（${t}）に、うりあげ ${fmt(sale)}・おかね ${net >= 0 ? '+' : ''}${fmt(net)}`,
@@ -666,7 +666,7 @@ const TXT = {
     stageUp: (n, names) => `Broke through bedrock level ${n}.` + (names.length ? ` Now available: ${names.join(', ')}.` : ''), stagePop: n => `Bedrock ${n} cleared`,
     nextRock: 'Not available yet (appears when its conditions are met)', nextCo: n => `Available at company level ${n}`,
     hStart: 'Company founded (just the boss, one drill)', hOffice: n => `Office upgraded to level ${n}`, hStage: n => `Broke through bedrock level ${n}`, hMoney: v => `Money passed ${fmt(v)}`,
-    tCont: 'Continue', tLoad: 'Load', tLoadT: 'Load a save', tLoadFile: 'Choose image or file', tNew: 'New game', confirmNew: 'Start a new game? (your current game will be lost)', confirmTitle: 'Back to the title? (the game is saved automatically)',
+    tCont: 'Continue', tLoad: 'Load', slotL: 'Save slot', tLoadTo: (n, inf) => inf ? `Overwrites Save ${n} (${inf})` : `Loads into Save ${n}`, slotNone: 'No data', tLoadT: 'Load a save', tLoadFile: 'Choose image or file', tNew: 'New game', confirmNew: 'Start a new game? (your current game will be lost)', confirmTitle: 'Back to the title? (the game is saved automatically)',
     dur: (h, m) => (h ? `${h}h ` : '') + `${m}m`, awayCalc: t => `Welcome back. Working out your factory while you were away (${t})…`, awayEta: n => `About ${n}s left`,
     awayCushion: v => `Money was running out, so the chairman put in ${v}`,
     awayDone: (t, sale, net) => `While you were away (${t}): sales ${fmt(sale)}, money ${net >= 0 ? '+' : ''}${fmt(net)}`,
@@ -1618,7 +1618,7 @@ const coNeedOf = id => { if (id.startsWith('sk:song_') && SONG_SK[id.slice(3)]) 
 function resAvail(id) {
   if (isGrant(id)) return false;   // 付与される物は研究に出さない
   if (id === 'sk:truck2') return false;   // v0.61：トラック増車は「強化」へ
-  if (id === 'sk:slot2' && slotsOn() && !sk('slot2')) return false;   // v2.60：このブラウザでもう解放してある
+  if (id === 'sk:slot2') return false;   // v3.05（試作）：セーブは最初から3つなので、研究には出さない
   if (id === 'sk:warehouse') return cappedAllDone();   // 最後の目標：上限のある研究が全部そろったら
   if (id === 'sk:trip') return sk('warehouse') > 0;
   if (id === 'sk:build') return sk('trip') > 0 && tripFull();
@@ -3640,7 +3640,7 @@ function cappedAllDone() {   // 上限のある研究が全部そろったか
   for (const m of Object.keys(RESEARCH_MACH)) if (!S.unlock[m]) return false;
   for (const f of Object.keys(RESEARCH_FAC)) if (!S.unlock[f]) return false;
   if (!S.unlock.batch) return false;
-  for (const [k, d] of Object.entries(SKILLS)) { if (k.startsWith('song_')) continue; if (TRIP_SK.includes(k) || ['beltMax', 'dragPlus', 'digLv', 'truck2', 'conne'].includes(k) || !(d.max < 99)) continue; if (k === 'slot2' && slotsOn()) continue; if (sk(k) < d.max) return false; }   /* v2.85：セーブスロットは、このブラウザで解放済みなら研究に出ないので、済み扱い（前はロケットの研究が出なかった） */
+  for (const [k, d] of Object.entries(SKILLS)) { if (k.startsWith('song_')) continue; if (TRIP_SK.includes(k) || ['beltMax', 'dragPlus', 'digLv', 'truck2', 'conne'].includes(k) || !(d.max < 99)) continue; if (k === 'slot2') continue; if (sk(k) < d.max) return false; }   /* v2.85：セーブスロットは、このブラウザで解放済みなら研究に出ないので、済み扱い（前はロケットの研究が出なかった） */
   return true;
 }
 const tripNeedLeft = k => (S.trip && TRIP_NEED[k] ? Math.max(0, TRIP_NEED[k] - (S.trip.got[k] || 0)) : 0);
@@ -4029,9 +4029,11 @@ function loadFrom(n) {
 }
 // 自動セーブ：1つだけ。30秒ごと・ページを閉じる時・タイトルに戻る時
 const SLOTS_KEY = 'digfactory.slots', SLOT_KEY = 'digfactory.slot';   /* v2.60（68）：セーブスロット（ブラウザに覚える） */
-const slotsOn = () => { try { return localStorage.getItem(SLOTS_KEY) === '1'; } catch (e) { return false; } };
-const curSlot = () => { try { return slotsOn() && localStorage.getItem(SLOT_KEY) === '2' ? 2 : 1; } catch (e) { return 1; } };
-const autoKey = () => (curSlot() === 2 ? 'digfactory.auto2' : 'digfactory.auto');
+const SLOT_N = 3;   /* v3.05（試作）：セーブは最初から3つ（研究「セーブスロット増設」はやめた。キノメノ「初めからスロット２個～３個ある（研究を廃止する）」） */
+const slotsOn = () => true;
+const curSlot = () => { try { const n = +localStorage.getItem(SLOT_KEY); return n >= 2 && n <= SLOT_N ? n : 1; } catch (e) { return 1; } };
+const slotKey = n => (n >= 2 ? 'digfactory.auto' + n : 'digfactory.auto');
+const autoKey = () => slotKey(curSlot());
 function contInfoUI() {   /* v3.04（試作）：「つづきから」の中の2行目に、年月・会社レベル・資金 */
   const el = $('tContInfo'); if (!el) return; let t = '';
   try { const raw = savedJson(); if (raw) { const j = JSON.parse(raw), d = j && j.S ? (typeof j.S === 'string' ? JSON.parse(j.S) : j.S) : j, mo = Math.floor((d.time || 0) / TUNE.month); t = tx().slotSub(Math.floor(mo / 12) + 1, mo % 12 + 1, (d.office && d.office.lv) || 0) + '・' + fmt(Math.floor(d.money || 0)); } } catch (e) { }
@@ -4042,6 +4044,7 @@ function tLoadOpen() {   /* v3.04（試作）：タイトルからセーブを�
   if (!box) { box = document.createElement('div'); box.id = 'tLoadBox'; box.className = 'modal'; box.hidden = true; box.addEventListener('click', e => { if (e.target === box) box.hidden = true; }); document.body.append(box); }
   box.replaceChildren(); const b = document.createElement('div'); b.className = 'box tLoadBox'; box.append(b);
   const hd = document.createElement('div'); hd.className = 'hhead'; const h = document.createElement('b'); h.textContent = T.tLoadT; const x = document.createElement('button'); x.className = 'x'; x.textContent = '✕'; x.setAttribute('aria-label', 'close'); x.addEventListener('click', () => { box.hidden = true; }); hd.append(h, x); b.append(hd);
+  const to = document.createElement('div'); to.className = 'tLoadTo'; to.textContent = T.tLoadTo(curSlot(), $('tContInfo') && !$('tCont').disabled ? $('tContInfo').textContent : ''); b.append(to);   /* v3.05（試作）：どのセーブに入るか（キノメノ「どのスロットに読み込まれるか分かるように」） */
   const p = document.createElement('p'); p.className = 'sub'; p.textContent = T.card.imNote; b.append(p);
   const file = document.createElement('input'); file.type = 'file'; file.accept = '.horihori,application/json,text/plain,image/png,image/jpeg,image/webp'; file.hidden = true;
   file.addEventListener('change', () => { const f = file.files && file.files[0]; if (!f) return; if (f.size > 30e6) { say(T.badSave); return; } box.hidden = true; if (/^image\//.test(f.type) || /\.(png|jpe?g|webp)$/i.test(f.name)) cardImport(f); else f.text().then(importSave, () => say(T.badSave)); });
@@ -4052,7 +4055,7 @@ function tLoadOpen() {   /* v3.04（試作）：タイトルからセーブを�
   b.append(fb, file, or, ta, go); box.hidden = false;
 }
 function slotInfo(n) {   // v2.86：スロットの中身の一言（年月・会社レベル）。読めなければ null
-  try { const raw = n === 2 ? localStorage.getItem('digfactory.auto2') : localStorage.getItem('digfactory.auto') || localStorage.getItem(SAVE_KEY(1)); if (!raw) return null;
+  try { const raw = n >= 2 ? localStorage.getItem(slotKey(n)) : localStorage.getItem(slotKey(1)) || localStorage.getItem(SAVE_KEY(1)); if (!raw) return null;
     const j = JSON.parse(raw), d = j && j.S ? (typeof j.S === 'string' ? JSON.parse(j.S) : j.S) : j, mo = Math.floor((d.time || 0) / TUNE.month); return { y: Math.floor(mo / 12) + 1, m: mo % 12 + 1, lv: (d.office && d.office.lv) || 0 }; } catch (e) { return null; }
 }
 /* v2.91：音の窓（ヘッダーの音のボタン）。曲はカセットのドット絵。動きはつまみと棒の高さだけ（明るさは変えない） */
@@ -4123,7 +4126,7 @@ function musicHelp(body, text) {   // 遊び方「曲について」
   for (const para of text.split('\n')) { const p = document.createElement('p'); p.textContent = para; body.append(p); }
   body.append(document.createElement('hr'));   /* v2.92：志村ユリカさんのことば（吹き出し）と、名前・SNS の印 */
   const q = document.createElement('div'); q.className = 'musicBubble'; for (const para of tx().musicQuote.split('\n')) { const p = document.createElement('p'); p.textContent = para; q.append(p); } body.append(q);
-  const by = document.createElement('div'); by.className = 'sndBy musicBy'; const nm = document.createElement('b'); nm.textContent = tx().musicName; by.append(nm); if (SONG_LINKS.length) by.append(snsIcons('big')); body.append(by);
+  const by = document.createElement('div'); by.className = 'sndBy musicBy'; const fc = document.createElement('img'); fc.className = 'musicFace'; fc.src = 'img/dog_face.jpg'; fc.alt = ''; fc.width = 40; fc.height = 40; fc.decoding = 'async'; const nm = document.createElement('b'); nm.textContent = tx().musicName; by.append(fc, nm);   /* v3.05（試作）：名前の前に犬の顔 */ if (SONG_LINKS.length) by.append(snsIcons('big')); body.append(by);
   const h = document.createElement('h4'); h.textContent = tx().musicList; body.append(h);
   const list = document.createElement('div'); list.className = 'sndSongs help';
   for (const so of (window.SND ? SND.SONGS : [])) { const own = songOwned(so.id); const d = document.createElement('div'); d.className = 'sndSong' + (own ? '' : ' locked'); const nm = document.createElement('span'); nm.className = 'nm'; const t1 = document.createElement('b'); t1.textContent = so[lang] || so.ja; const t2 = document.createElement('small'); t2.textContent = own ? '' : tx().songLocked(resDef('sk:' + songSkOf(so.id)).name); nm.append(t1, t2); d.append(cassette(so.c, !own, 2), nm); list.append(d); }
@@ -4148,8 +4151,13 @@ function sndWait(go) {
 function slotUI() {   // タイトルの「セーブ1／セーブ2」
   sndUI(); contInfoUI(); if ($('tLoad')) $('tLoad').hidden = false;   /* v3.04（試作）：つづきからの2行目・左上の「読み込む」（タイトルの時だけ CSS で出す） */
   const el = $('tSlot'); if (!el) return; el.hidden = !slotsOn(); if (el.hidden) return;
-  const T = tx(); el.querySelectorAll('button').forEach(b => { const n = +b.dataset.slot, inf = slotInfo(n); b.replaceChildren(); const a = document.createElement('span'); a.className = 'sn'; a.textContent = T.slotN(n); const c = document.createElement('span'); c.className = 'ss'; c.textContent = inf ? T.slotSub(inf.y, inf.m, inf.lv) : T.slotEmpty; b.append(a, c); b.classList.toggle('active', n === curSlot()); b.classList.toggle('empty', !inf); });   /* v2.86：名前の下に、そのセーブの年月と会社レベル（無ければ「空き」） */
-  $('tCont').hidden = !savedJson();
+  const T = tx(); el.querySelectorAll('button').forEach(b => { const n = +b.dataset.slot, inf = slotInfo(n); b.textContent = n; b.setAttribute('aria-label', T.slotN(n) + '：' + (inf ? T.slotSub(inf.y, inf.m, inf.lv) : T.slotEmpty)); b.classList.toggle('active', n === curSlot()); b.classList.toggle('empty', !inf); });   /* v3.05（試作）：細い1行「セーブスロット ‖ 1 | 2 | 3」。中身の年月はつづきからのボタンに出す */   /* v2.86：名前の下に、そのセーブの年月と会社レベル（無ければ「空き」） */
+  contBtnUI();
+}
+function contBtnUI() {   /* v3.05（試作）：どれかのセーブにデータがあれば「つづきから」の場所は残す（空きのセーブでは押せない灰色＋「データなし」）。スロットの行がずれないように */
+  const has = !!savedJson(), any = [1, 2, 3].some(n => slotInfo(n)), c = $('tCont');
+  c.hidden = !has && !any; c.disabled = !has; c.classList.toggle('none', !has);
+  if (!has && $('tContInfo')) { $('tContInfo').textContent = tx().slotNone; $('tContInfo').hidden = false; }
 }
 let inTitle = true;
 function autoSave() {
@@ -4157,7 +4165,7 @@ function autoSave() {
   try { localStorage.setItem(autoKey(), serialize()); } catch (e) { /* 保存できない環境 */ }
 }
 function savedJson() {
-  try { return curSlot() === 2 ? localStorage.getItem(autoKey()) : localStorage.getItem(autoKey()) || localStorage.getItem(SAVE_KEY(1)); } catch (e) { return null; }
+  try { return curSlot() >= 2 ? localStorage.getItem(autoKey()) : localStorage.getItem(autoKey()) || localStorage.getItem(SAVE_KEY(1)); } catch (e) { return null; }
 }
 // 放置できる時間（秒）：最初は1時間、研究「放置時間延長」で2時間ずつ、最大1日（v2.27〜）
 const awayLimit = () => Math.min(86400, 3600 * (1 + 2 * sk('away')));   // v2.27：放置できる時間：1時間＋研究ごとに2時間（最大1日）
@@ -6884,7 +6892,16 @@ document.addEventListener('click', e => { const el = $('tSnd'); if (el && el.cla
   setTimeout(tSndWig, 5000 + Math.random() * 6000);
 })();
 $('sndAskYes').addEventListener('click', () => sndPick(true)); $('sndAskNo').addEventListener('click', () => sndPick(false));
-document.querySelectorAll('#tSlot [data-slot]').forEach(b => b.addEventListener('click', () => { try { localStorage.setItem(SLOT_KEY, b.dataset.slot); } catch (e) { } slotUI(); }));   /* v2.60：セーブ1／2を切り替える（つづきから・はじめからは、選んだ方に） */
+let slotAnim = 0;
+document.querySelectorAll('#tSlot [data-slot]').forEach(b => b.addEventListener('click', () => {   /* v3.05（試作）：スロットを選ぶと「つづきから・はじめから」の組が横から入る（前の組は反対へはける）。光らせず、動きだけ */
+  const from = curSlot(), to = +b.dataset.slot; if (from === to) return;
+  const set = [$('tCont'), $('tNew')], dir = to > from ? 1 : -1, me = ++slotAnim;
+  const swap = () => { if (me !== slotAnim) return; try { localStorage.setItem(SLOT_KEY, String(to)); } catch (e) { } slotUI(); };
+  if (!set[0].animate || matchMedia('(prefers-reduced-motion: reduce)').matches) { swap(); return; }
+  try { localStorage.setItem(SLOT_KEY, String(to)); } catch (e) { } $('tSlot').querySelectorAll('button').forEach(x => x.classList.toggle('active', +x.dataset.slot === to));
+  const out = set.map(el => el.animate([{ transform: 'translateX(0)', opacity: 1 }, { transform: `translateX(${-dir * 48}px)`, opacity: 0 }], { duration: 110, easing: 'ease-in', fill: 'forwards' }));
+  out[1].onfinish = () => { if (me !== slotAnim) return; slotUI(); set.forEach((el, i) => { const a = el.animate([{ transform: `translateX(${dir * 48}px)`, opacity: 0 }, { transform: 'translateX(0)', opacity: 1 }], { duration: 160, delay: i * 30, easing: 'ease-out', fill: 'backwards' }); out[i].cancel(); }); };
+}));   /* v2.60：セーブ1／2を切り替える（つづきから・はじめからは、選んだ方に） */
 document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => {
   lang = b.dataset.lang;
   try { localStorage.setItem('saikutsu.lang', lang); } catch (e) { /* 保存できない環境 */ }
@@ -10188,7 +10205,7 @@ function boostText() {
 function showTitle() {
   inTitle = true; if (window.SND) (SND.restart || SND.refresh)();   /* v2.98：タイトルに戻ったら曲を頭からフェードイン */ document.body.classList.add('title'); $('title').hidden = false;
   closePop(); closePanels(); $('info').hidden = true; $('mapPanel').hidden = true;   /* v2.60：地図を出したままトップに戻ると、地図だけ残っていた */  tool = 'none'; openCat = null; renderSub();
-  $('tCont').hidden = !savedJson(); slotUI();
+  slotUI();
   document.body.classList.remove('tut');
   $('tutMsg').hidden = true; $('tutSkip').hidden = true; $('tutArrow').setAttribute('hidden', '');   // 案内の物は残さない
   document.querySelectorAll('.tutPulse2, .tutPulse').forEach(el => el.classList.remove('tutPulse2', 'tutPulse'));

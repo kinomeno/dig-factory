@@ -1140,9 +1140,32 @@ body:not(.title) .tsnd { display: none; }
 .tLoadBox .tLoadOr { font-size: 12px; color: #6a6a70; margin-top: 6px; }
 .tLoadBox textarea { width: 100%; box-sizing: border-box; font-size: 12px; }
 /* v3.04：読み込むはコピーライトの上に小さく（スマホ重視・キノメノ「位置を変える。コピーライトの上」） */
-.tload { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(26px + env(safe-area-inset-bottom, 0px)); z-index: 45; display: flex; align-items: center; gap: 3px; height: 18px; padding: 0 7px; font-size: 10px; letter-spacing: .08em; line-height: 1; color: rgba(255,255,255,.95); text-shadow: 0 1px 2px rgba(0,0,0,.45); background: rgba(0,0,0,.18); border: 1px solid rgba(255,255,255,.35); border-radius: 999px; box-shadow: none; -webkit-tap-highlight-color: transparent; }
+.tload { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(26px + env(safe-area-inset-bottom, 0px)); z-index: 44; display: flex; align-items: center; gap: 3px; height: 18px; padding: 0 7px; font-size: 10px; letter-spacing: .08em; line-height: 1; color: rgba(255,255,255,.95); text-shadow: 0 1px 2px rgba(0,0,0,.45); background: rgba(0,0,0,.18); border: 1px solid rgba(255,255,255,.35); border-radius: 999px; box-shadow: none; -webkit-tap-highlight-color: transparent; }
 .tload::before { content: ''; position: absolute; inset: -8px -6px; }   /* 見た目は小さく、指の当たりは広めに */
 .tload[hidden] { display: none; }
 .tload .tlI { width: 10px; height: 10px; display: block; filter: drop-shadow(0 1px 1px rgba(0,0,0,.35)); }
 body:not(.title) .tload { display: none !important; }
 
+/* v3.05（試作）：セーブスロットは細い1行（キノメノ「セーブスロット ‖ 1 | 2 | 3」「はじめから等のボタンと同じ幅。上下はかなり細い」） */
+#title .tslot { width: 210px; height: 24px; margin: 0 auto 10px; padding: 0; gap: 0; align-items: stretch; border-radius: 4px; background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.7); overflow: hidden; }
+#title .tslot .tsL { display: flex; align-items: center; padding: 0 9px 0 10px; font-size: 10.5px; letter-spacing: .1em; color: #fff; text-shadow: 0 1px 2px rgba(20,40,70,.35); border-right: 3px double rgba(255,255,255,.75); white-space: nowrap; }
+#title .tslot button { flex: 1; flex-direction: row; justify-content: center; padding: 0; border-radius: 0; font-size: 12px; letter-spacing: 0; line-height: 1; color: #fff; text-shadow: 0 1px 2px rgba(20,40,70,.35); }
+#title .tslot button + button { border-left: 1px solid rgba(255,255,255,.55); }
+#title .tslot button.empty { color: rgba(255,255,255,.6); }
+#title .tslot button.active { background: rgba(255,255,255,.95); color: #2b2b2e; text-shadow: none; box-shadow: none; }
+
+/* v3.05（試作）：遊び方「曲について」の名前の横に、犬の顔（絵：志村ユリカ）。吹き出しのしっぽの下 */
+.musicBy .musicFace { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; flex: none; border: 1px solid rgba(0,0,0,.12); box-sizing: border-box; }
+
+/* v3.05（試作2）：セーブスロットはボタンの組の下に、もっと細く。データのないスロットは数字を灰色に */
+#title .tslot { height: 17px; margin: 10px auto 0; border-radius: 3px; }
+#title .tslot .tsL { padding: 0 7px 0 8px; font-size: 9px; letter-spacing: .08em; border-right-width: 3px; }
+#title .tslot button { font-size: 10px; min-height: 0; }
+#title .tslot button.empty { color: rgba(40,60,90,.38); text-shadow: none; }
+#title .tslot button.active.empty { color: #a8a8ae; }
+#title .tslot button::before { content: ''; position: absolute; inset: -9px 0; }   /* 見た目は細く、指の当たりは上下に広め */
+#title .tslot button { position: relative; overflow: visible; }
+#title .tslot { overflow: visible; }
+#title .tmenu #tCont.none { background: rgba(255,255,255,.5); color: rgba(43,43,46,.45); cursor: default; }
+#title .tmenu #tCont.none #tContInfo { color: rgba(43,43,46,.45); }
+.tLoadBox .tLoadTo { font-size: 13px; font-weight: 600; color: #d0661f; }
