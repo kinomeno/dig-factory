@@ -38,9 +38,8 @@
     tab: 0.05, remove: 0.09, hire: 0.3, research: 0.5, pay: 1, gift: 1, bonus: 0.8, truckBack: 1, win: 1, rare: 1, ouch: 0.5, bossPop: 0.2,
     quit: 1, tick: 0.05, beep: 1.5, elev: 1.5, shopOpen: 1, boh: 0.12, gari: 0.12, mSmelt: 0.12, mGlass: 0.12, mCast: 0.12, mChem: 0.12, mCrush: 0.12, mRoll: 0.12, mSieve: 0.12, mCut: 0.12, mPolish: 0.12, mPress: 0.12, mBag: 0.12, mWash: 0.12, mDraw: 0.12, mAtelier: 0.12, mAsm: 0.12, mMetal: 0.12, mBox: 0.12, done: 1, gashan: 0.5, talk: 0.35, empty: 0.6 };
 
-  const MVOL = { gari: 3, mSmelt: 0.65, mGlass: 1.42, mCast: 0.95, mChem: 1.02, mCrush: 0.98, mRoll: 2.17, mSieve: 1.05, mCut: 3.33, mPolish: 1.88, mPress: 0.125, mBag: 2.03, mWash: 3.2, mDraw: 2.25, mAtelier: 1.68, mAsm: 2.85, mMetal: 0.93, mBox: 0.85 };
-  for (const k of Object.keys(MVOL)) MVOL[k] *= 1.6;   // v3.06：機械の作業の音をさらに1.6倍（キノメノ「加工音最大値もっと大きく」）。割れないように、効果音の出口の圧縮（コンプレッサー）で抑える
-  MVOL.boh = 1.6;   // v3.02：機械の作業の音と横穴の がりっ を大きく（v3.00 で がりっ にそろえた大きさの、横穴3倍・ほか2.5倍。キノメノ「今ほとんど聞こえない」）
+  const MLOW = { mCrush: [-10, 220], mSmelt: [-10, 220], mPress: [-14, 260], mBox: [-16, 320], boh: [-10, 220], out: [-12, 300] };   // v3.09：低い機械の音の、低音を削る量（dB）と境目（Hz）
+  const MVOL = { gari: 4.8, mSmelt: 2.525, mGlass: 1.29, mCast: 0.79, mChem: 0.63, mCrush: 3.47, mRoll: 3.635, mSieve: 1.497, mCut: 2.25, mPolish: 1.12, mPress: 1.52, mBag: 1.92, mWash: 2.849, mDraw: 0.98, mAtelier: 0.92, mAsm: 2.654, mMetal: 0.63, mBox: 4.84, boh: 4.52, out: 3.47 };   /* v3.09：機械の作業の音を、聞こえ方の大きさ（A特性・0.4秒の大きさ）で測って同じにそろえた（ふるいより1dB小さい所。キノメノ「同じくらいに…ふるいをわずかに下げた音量。特に低いものは聞こえづらい」）。横穴の だっ（out）・窯（boh）も。がりっ は v3.06 のまま */
   const SND = {
     SONGS, pref,
     gate: () => false,     // main.js が差しかえる（いまは管理モードの時だけ true）
@@ -363,9 +362,10 @@
     if (pan && Math.abs(pan) > 0.03 && ctx.createStereoPanner) { p = ctx.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan)); p.connect(g0); }   // 古いブラウザは左右なし
     if (track && !p && ctx.createStereoPanner) { p = ctx.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan || 0)); p.connect(g0); }
     if (track || Math.abs(v - 1) > 0.02) { g = ctx.createGain(); g.gain.value = v; g.connect(p || g0); seG = g; } else if (p) seG = p;
+    let lf = null; if (MLOW[name]) { lf = ctx.createBiquadFilter(); lf.type = 'lowshelf'; lf.frequency.value = MLOW[name][1]; lf.gain.value = MLOW[name][0]; lf.connect(seG); seG = lf; }   /* v3.09：低い機械の音は、耳に届きにくい低音を削って、そのぶん大きく（低音のせいで圧縮が先にかかり、上げても聞こえなかった） */
     try { SE[name](); } catch (e) { SND.err = name + ': ' + e.message; /* 鳴らせなくても続ける（試験用に覚える） */ } finally { seG = g0; }
     if (track && g) return { g, p, mv: v / Math.max(0.0001, vol === undefined ? 1 : Math.max(0, Math.min(1.8, vol))) };
-    if (g || p) setTimeout(() => { try { if (g) g.disconnect(); if (p) p.disconnect(); } catch (e) { /* もう外れている */ } }, 4000);
+    if (g || p || lf) setTimeout(() => { try { if (lf) lf.disconnect(); if (g) g.disconnect(); if (p) p.disconnect(); } catch (e) { /* もう外れている */ } }, 4000);
     SND.lastSe = { name, v: +v.toFixed(2), pan: p ? +p.pan.value.toFixed(2) : 0 };   // 試験用
   }
 

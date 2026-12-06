@@ -1,5 +1,11 @@
 [
   {
+    "v": "3.09",
+    "d": "2026-12-06",
+    "ja": "機械の作業の音の大きさを、聞こえ方で同じくらいにそろえた。低くて聞こえにくかった音（粉砕機・溶鉱炉・プレス・箱詰め・窯など）は、聞こえやすい形にして大きくした。",
+    "en": "Machine work sounds now play at about the same perceived loudness. Low sounds that were hard to hear (crusher, smelter, press, boxer, kiln and others) were reshaped to be easier to hear and made louder."
+  },
+  {
     "v": "3.08",
     "d": "2026-12-06",
     "ja": "機械は、物が1つ出るたびに、その機械の作業の音が鳴るようにした（これまで鳴っていなかった機械も鳴る）。温泉や機械など、鳴っている場所が分かる音は、画面の中心からの距離で大きさが、左右の位置で聞こえる向きが変わる。走るトラック・エレベーター・車の音は、動きに合わせて大きさと向きが変わる。案内の文字が出る時に小さな音が鳴り、その間は曲が少し小さくなる。機械のうなりはなくした。",
