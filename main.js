@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const VERSION = '2.99';
+const VERSION = '3.00';
 const NOTE_URL = 'https://note.com/kinomeno/n/n8ecbf906a59a';   // 紹介記事（noteでチップ・ご意見）
 const SITE_URL = 'https://www.kinomeno.com/';   // v2.95：キノメノのサイト（遊び方などの下の作者の行・タイトルの下の名前）
 const X_URL = 'https://x.com/kinome_no';   // キノメノのX（決まったら入れる。空の間はXのボタンを出さない）
@@ -14,7 +14,7 @@ const X_URL = 'https://x.com/kinome_no';   // キノメノのX（決まったら
 // 55 管理モード：タイトル画面の下の版の数字（v1.xx）を、3秒以内に5回続けて押すと入る／もう一度で出る。ブラウザに覚える
 // v2.41 itch.io 版：index.html で window.KN_ITCH = 1 を立てる。管理モードは隠す（window.KN_ITCH_ADMIN = 1 で戻せる）。版の表示に (itch.io)。うらがわへは、もともと本サイトの住所の時しか送らない
 const ITCH = !!(typeof window !== 'undefined' && window.KN_ITCH), ITCH_LOCK = ITCH && !window.KN_ITCH_ADMIN;
-if (window.SND) { window.SND.gate = () => adminMode(); window.SND.songOk = id => songOwned(id); window.SND.title = () => inTitle; }   /* v2.89：音はいまは管理モードだけ。v2.91：曲は研究で増える・タイトルではメインテーマ */
+if (window.SND) { window.SND.gate = () => sndOpen(); window.SND.songOk = id => songOwned(id); window.SND.title = () => inTitle; }   /* v2.89：音はいまは管理モードだけ。v2.91：曲は研究で増える・タイトルではメインテーマ */
 const adminMode = () => { if (ITCH_LOCK) return false; try { return localStorage.getItem('dfAdminMode') === '1'; } catch (e) { return false; } };
 const DEV = adminMode() || (!ITCH_LOCK && new URLSearchParams(location.search).has('dev'));
 
@@ -1624,7 +1624,7 @@ function resAvail(id) {
   if (id === 'sk:build') return sk('trip') > 0 && tripFull();
   if (id === 'sk:depart') return sk('build') > 0;
   if (id === 'sk:digLv') return false;   // v0.79：掘削レベルは廃止（岩盤はドリルの強化で破る）   // 次の岩盤のぶんだけ・会社レベルの分だけ研究できる（会社レベルが主な目標）
-  if (id.startsWith('sk:song_') && !adminMode()) return false;   // v2.91：曲の研究は、いまは管理モードだけ
+  if (id.startsWith('sk:song_') && !sndOpen()) return false;   // v2.91：曲の研究は、いまは管理モードだけ
   if (id === 'sk:conne') return false;   // v2.88：コネ採用は廃止（どうせ200人になる）。研究済みの段の効き目はそのまま
   if (id === 'sk:beltMax') return false;   // v0.49：コンベアはLv5まで（この研究は無くなった）
   if (id === 'sk:dragPlus') return false;   // v0.61：基本機能になった
@@ -1691,16 +1691,16 @@ function spend(cost, wx, wy, label, quiet) {
   if (!quiet) pop((label ? label + ' ' : '') + '-' + fmt(cost), wx, wy, 'cost');
 }
 /* v2.89：効果音。画面に見えている所だけ・計算中や自動プレイでは鳴らさない */
-const SFX_FAR = { knock: 1, boh: 1, gari: 1, out: 1, drill: 1, pop: 1 };   /* v2.97：機械・ドリルの音は、画面のまん中から遠いほど小さく（いちばん遠くて2割） */
+const SFX_FAR = { knock: 1, boh: 1, gari: 1, out: 1, drill: 1, pop: 1, puha: 1, mSmelt: 1, mGlass: 1, mCast: 1, mChem: 1, mCrush: 1, mRoll: 1, mSieve: 1, mCut: 1, mPolish: 1, mPress: 1, mBag: 1, mWash: 1, mDraw: 1, mAtelier: 1, mAsm: 1, mMetal: 1, mBox: 1 };   /* v3.00：ぷはーも */   /* v2.97：機械・ドリルの音は、画面のまん中から遠いほど小さく（いちばん遠くて2割） */
 function sfx(n, c, r, obj) {
   const A = window.SND; if (!A || !A.on() || catchBusy || autoBusy || noDraw || autoLive || inTitle) return;
   let v, pan;
   if (c !== undefined) { const sx = offX + (c - cam.x) * cp, sy = (r - cam.y) * cp; if (sx < -cp || sx > cw + cp || sy < -cp || sy > ch + cp) return;
     const focus = obj && obj === popTarget && !$('pop').hidden; if (!focus) pan = Math.max(-1, Math.min(1, (sx - cw / 2) / (cw / 2))) * 0.75;   /* v2.98：画面の左にある物の音は左から、右は右から（詳細を開いている物はまん中） */
-    if (SFX_FAR[n] && !focus) { const d = Math.min(1, Math.hypot(sx - cw / 2, sy - ch / 2) / (0.5 * Math.hypot(cw, ch))); v = 1 - 0.8 * Math.pow(d, 0.8); } }   // 詳細を開いている機械は元の大きさ
+    if (SFX_FAR[n] && !focus) { const d = Math.min(1, Math.hypot(sx - cw / 2, sy - ch / 2) / (0.5 * Math.hypot(cw, ch))); v = 0.1 + 1.5 * Math.pow(1 - d, 1.8); } }   /* v3.00：変化を大きく。近いほど大きく（まん中で1.6倍・4分の1の距離で約1倍・半分で約5割・いちばん遠くて0.1。前は1〜0.2） */   // 詳細を開いている機械は元の大きさ
   A.se(n, v, pan);
 }
-const MACH_SND = { kiln: 'boh', smelter: 'boh', glassF: 'boh', caster: 'boh', chem: 'boh', crusher: 'gari', roller: 'gari', sieve: 'gari', adit: 'gari', cutter: 'gari', polisher: 'gari' };   /* v2.90：機械ごとの作る音（ほかは こんこん） */
+const MACH_SND = { kiln: 'boh', smelter: 'mSmelt', glassF: 'mGlass', caster: 'mCast', chem: 'mChem', crusher: 'mCrush', roller: 'mRoll', sieve: 'mSieve', adit: 'gari', cutter: 'mCut', polisher: 'mPolish', factory: 'mPress', bagger: 'mBag', washer: 'mWash', drawer: 'mDraw', atelier: 'mAtelier', assembler: 'mAsm', metalwork: 'mMetal', boxer: 'mBox' };   /* v3.00：機械ごとに別の音（横穴・窯はそのまま） */   /* v2.90：機械ごとの作る音（ほかは こんこん） */
 const sfxAway = () => sfx('done');   // 留守の計算が終わった
 const sndKnock = new WeakMap();   // 機械ごとの、前に鳴らした段（保存しない）
 const sndMute = x => !!(popTarget && popTarget !== x && !$('pop').hidden);   /* v2.95：詳細の窓を開いている間は、ほかの機械・ドリルの音を鳴らさない */
@@ -1716,9 +1716,10 @@ function sndTick() {
   const sig = sndUiSig();
   if (sndSig !== null && sig !== sndSig) { const n0 = sndSig ? sndSig.split(',').filter(Boolean).length : 0, n1 = sig.split(',').filter(Boolean).length; if (!inTitle) A.on() && A.se(n1 >= n0 ? 'open' : 'close'); sndClickT = 0; }
   sndSig = sig;
+  if (A.menu) A.menu(!inTitle && sig.split(',').some(x => x && x !== 'sndPanel'));   /* v3.00：下のメニューを開いている間は曲を小さく（♪の窓は曲を聞くので除く） */
   if (sndClickT && performance.now() - sndClickT > 30) { sndClickT = 0; if (A.on()) A.se('click'); }   // メニューが開け閉めしなかった時だけ「とん」
   const now = performance.now(); if (now - sndAmbT < 300) return; sndAmbT = now;
-  { const h = !adminMode(); if ($('sndBtn').hidden !== h) { $('sndBtn').hidden = h; if (h && !$('sndPanel').hidden) $('sndPanel').hidden = true; } }   // v2.91：音のボタン（いまは管理モードだけ）
+  { const h = !sndOpen(); if ($('sndBtn').hidden !== h) { $('sndBtn').hidden = h; if (h && !$('sndPanel').hidden) $('sndPanel').hidden = true; } }   // v2.91：音のボタン（いまは管理モードだけ）
   if (!A.on() || !S || inTitle || catchBusy || autoBusy || autoLive || noDraw || document.hidden) { A.amb(null); A.deep(0); if (A.room) A.room(false); if (A.echo) A.echo(0); return; }
   const lv = {};
   const mid = cam.y + ch / cp / 2 - (YARD_R + 1);   // 画面のまん中が地面から何マス下か
@@ -2858,6 +2859,7 @@ const T3 = {
 const T3_URA = { hire1: 'hire', sell1: 'sell', co2: 'office', m1: 'kiln', m2: 'test', r1: 'research' };   // うらがわに送る段の名前
 const tutFrameOn = () => !!(S && !inTitle && ((S.co0 && S.tut && !['hello', 'walk', 'dig', 'carry', 'load', 'away', 'tired'].includes(S.tut.step)) ||   // v2.47：掘る所を選んでから「ですよね」までは、書くことが無いので枠を出さない（スキップは残す）
  (S.t3 && (S.t3.p === 1 || ['r1', 'r2', 'r3'].includes(S.t3.step)))));
+function sndOpen() { return true; }   /* v3.00：音と曲をみんなに公開（前は管理モードだけ。曲の使用許可をいただいた） */
 const tutHold = () => !!(S && ((S.co0 && S.tut && ['pick', 'tired', 'yes', 'buy', 'easy'].includes(S.tut.step)) || (S.t3 && S.t3.hold)));
 const t3Def = () => (S && S.t3 && !S.tut ? T3[S.t3.step] : null);
 function t3Go(step) {
@@ -4104,7 +4106,7 @@ function musicHelp(body, text) {   // 遊び方「曲について」
 }
 function sndOwnedPrefetch() { if (window.SND && S) { SND.prefetch(SND.SONGS.map(x => x.id).filter(songOwned)); SND.refresh(); if (!$('sndPanel').hidden) renderSnd(); } }
 function sndUI() {   /* v2.89：タイトルの音のオン・オフ（いまは管理モードだけ）。v2.90：右上のスイッチ・はじめての時は先に聞く */
-  const el = $('tSnd'); if (!el) return; el.hidden = !(window.SND && adminMode()); if (el.hidden) { $('sndAsk').hidden = true; return; }
+  const el = $('tSnd'); if (!el) return; el.hidden = !(window.SND && sndOpen()); if (el.hidden) { $('sndAsk').hidden = true; return; }
   const T = tx(), on = !!SND.pref.on, b = $('tSndBtn'); b.classList.toggle('on', on); el.classList.toggle('on', on); $('tSndNote').setAttribute('aria-label', T.sndL + '：' + T.sndOnOff(on)); b.setAttribute('aria-pressed', String(on)); $('tSndL').textContent = T.sndL; $('tSndS').textContent = T.sndOnOff(on);
   if (!SND.pref.asked && inTitle) { $('sndAskT').textContent = T.sndAsk; $('sndAskYes').textContent = T.sndYes; $('sndAskNo').textContent = T.sndNo; $('sndAsk').hidden = false; }
   else if (on) SND.preload();   // タイトルを出したら、曲を先に読みはじめる
@@ -6394,7 +6396,7 @@ function renderPanel(id) {
     for (const k of ['dig', 'carry', 'make', 'worker', 'grow', 'money']) addT(k, 'how', HL.t[k][0], HL.t[k][1]);
     if (S.stage >= 5 || S.deepest - SKY > BR(4)) addT('oil', 'how', HL.t.oil[0], HL.t.oil[1]);   // 石油と温泉（段階5から）
     addT('depth', 'ref', HL.t.depth[0], ''); addT('items', 'ref', HL.t.items[0], '');
-    if (window.SND && adminMode()) addT('music', 'other', T.musicT, T.musicText);   // 曲について（いまは管理モードだけ・中身は前のまま）
+    if (window.SND && sndOpen()) addT('music', 'other', T.musicT, T.musicText);   // 曲について（いまは管理モードだけ・中身は前のまま）
     addT('home', 'other', HL.t.home[0], HL.t.home[1]);
     addT('please', 'other', T.pleaseT, T.please);
     const idxOf = id => topics.findIndex(x => x.id === id);
@@ -6519,7 +6521,7 @@ function renderPanel(id) {
       }
       row.append(lab, opts); box.append(row);
     }
-    if (window.SND && adminMode()) {   /* v2.89：音（いまは管理モードだけ）。v2.91：細かい設定は ヘッダーの音の窓へ */
+    if (window.SND && sndOpen()) {   /* v2.89：音（いまは管理モードだけ）。v2.91：細かい設定は ヘッダーの音の窓へ */
       const row = document.createElement('div'); row.className = 'prow labeled'; const lab = document.createElement('span'); lab.className = 'lab'; lab.textContent = T.sndOpt; const opts = document.createElement('span'); opts.className = 'opts';
       const b = document.createElement('button'); b.textContent = T.sndOpen; b.addEventListener('click', () => togglePanel('sndPanel')); opts.append(b); row.append(lab, opts); box.append(row);
     }
@@ -9394,7 +9396,9 @@ function cellAtXY(x, y) { const wx = (x - offX) / cp + cam.x, wy = y / cp + cam.
 const stLabel = st => { const T = tx(); return st.type === 'machine' ? T.mach[st.m] : st.type === 'sort' ? T.sortTitle : st.type === 'well' ? T.wellName[st.kind] : st.type === 'pipe' ? T.pipe : T[st.tid || st.type] || st.type; };
 // v2.38：社長を押すと一言（続けて押すと「連打が好き？」「いたいいたい」）・社長像を押すと説明
 let bossPokeN = 0, bossPokeT = -1e9, followObj = null, followWait = null;
-if ($('followTag')) onTap($('followTag'), () => { followObj = null; followWait = null; });   /* 古い index.html が残っていても止まらないように */   // 札を押すと、ついていくのをやめる   // v2.41：followWait＝機械の中で待っている／地上に着いた
+if ($('followTag')) onTap($('followTag'), () => { followObj = null; followWait = null; });
+const obsJobOk = w => !!(w && w.target && !(w.state === 'drive' && w.target.type === 'truck' && w.target.phase !== 'here') && !(w.boss && !S.bossWork));   /* v3.00：観察中の「別の仕事へ」が押せるか（作業員の窓と同じ条件） */
+if ($('followJob')) onTap($('followJob'), () => { const w = followObj; if (!w || w.stamina === undefined || !S.workers.includes(w) || !obsJobOk(w)) return; leavePost(w); say(tx().moveJobMsg, 2500); });   /* v3.00：観察中に、別の仕事へ行かせる（ずっと同じ機械だと見ていて退屈） */   /* 古い index.html が残っていても止まらないように */   // 札を押すと、ついていくのをやめる   // v2.41：followWait＝機械の中で待っている／地上に着いた
 function pokeAt(wx, wy) {
   const T = tx();
   if (sk('statue') && Math.abs(wx - (OFFICE_C + 0.846)) < 0.22 && wy > YARD_R + 0.5 && wy < YARD_R + 1.05) { say(T.statueDesc, 4500); return true; }
@@ -10367,11 +10371,13 @@ function frame(now) {
     if (isW) { obsInside(followObj); obsTalk(followObj); } else if (obsIn) obsShut();
     const txt0 = isW ? `${T.followTag}：${workerDoing(followObj)}・${T.obs.hp(Math.round(100 * followObj.stamina / maxStamina(followObj)))}` : followObj ? T.followTag : followWait ? (followWait.m ? T.followIn(T.mach[followWait.m.m]) : T.followUp) : '', txt = txt0 ? txt0 + '  ✕' : '';   /* v2.54：押すと終わる印。作業員は、いまの様子と体力も */
     if (tag && tag.textContent !== txt) { tag.textContent = txt; tag.hidden = !txt; }
+    const jb = $('followJob');   /* v3.00：観察中の作業員を別の仕事へ */
+    if (jb) { const on = !!isW, ok = on && obsJobOk(followObj); if (jb.hidden === on) jb.hidden = !on; if (jb.disabled === ok) jb.disabled = !ok; if (on && jb.textContent !== T.moveJob) jb.textContent = T.moveJob; }
   }
   const sp = speeds(); if (speedIdx >= sp.length) speedIdx = sp.length - 1;
   try { t3Poll(); } catch (e) { }
   drawDt = 0;   /* v2.52：時間が止まっている時（停止・案内・メニュー）は、コンベアや機械の動きも止める */
-  if (running && !inTitle && !launchT && !adBusy && $('away').hidden && !tutHold() && !(popTarget && !popLive(popTarget))) {   // v2.21：機械・ドリル・施設・自販機コーナーのメニューでは止めない（中の様子と数字がそのまま動く）   // 16：タップメニューを開いている間は止める（閉じると再開）   // 発進〜宇宙の間・広告の間（56）は、ゲームを止める
+  if (running && !inTitle && !launchT && !adBusy && $('away').hidden && (!$('sndPanel') || $('sndPanel').hidden) && !tutHold() && !(popTarget && !popLive(popTarget))) {   // v2.21：機械・ドリル・施設・自販機コーナーのメニューでは止めない（中の様子と数字がそのまま動く）   // 16：タップメニューを開いている間は止める（閉じると再開）   // 発進〜宇宙の間・広告の間（56）は、ゲームを止める
     const gdt = dt * sp[speedIdx] * (Date.now() < S.boost.speedUntil ? 10 : 1) * (S.t3 && !S.tut && S.t3.step === 'm1' && !S.t3.plan ? 6 : 1);   /* v2.51：案内でドリルを待つ間は早送り */
     drawDt = gdt; animT += dt;   /* animT：ゲームが動いている間だけ進む時計（送風機・配管の流れ） */
     const tS = performance.now(); sim(gdt); fpsMs('sim', performance.now() - tS);

@@ -1,5 +1,11 @@
 [
   {
+    "v": "3.00",
+    "d": "2026-12-06",
+    "ja": "音が鳴るようになった。BGMはアーティストの志村ユリカさんの曲（7曲。研究で増える曲も）。効果音・環境音・機械ごとの作業の音。画面の上の♪で、音のオン・オフ、曲・音量を選べる（開いている間はゲームが止まる）。観察中の作業員に「別の仕事へ」ボタン。",
+    "en": "The game now has sound! Music by the artist Yurika Shimura (7 songs, some unlocked by research), plus sound effects, ambience and a work sound for each machine. Use the ♪ button at the top to turn sound on or off and pick songs and volume (the game pauses while it is open). While watching a worker, an \"Another job\" button sends them elsewhere."
+  },
+  {
     "v": "2.99",
     "d": "2026-12-06",
     "ja": "新しい研究「横穴増強」（岩盤の段ごとに横穴掘削口を2つまで置ける）。後半、作業員がもっと疲れて休憩するようにした（「疲れづらい」「休憩が短くなる」の効き目を控えめに）。遊び方を作り直した（まとまりごとの目次・手順・前後のボタン。スマホは「目次」を押すと開く）。ガイドページに絵とスクショをたくさん入れた。音の準備の続き。",

@@ -1118,3 +1118,10 @@ body:not(.title) .tsnd { display: none; }
   #helpNav .hlist button.active { background: var(--selbg); color: #fff; }
   #helpNav .hmark { display: none; }
 }
+/* v3.00：観察中の札の横に「別の仕事へ」 */
+#followBar { position: fixed; left: 8px; bottom: calc(60px + env(safe-area-inset-bottom)); z-index: 30; display: flex; align-items: center; gap: 6px; pointer-events: none; max-width: calc(100vw - 16px); }
+#followBar > button { pointer-events: auto; }
+#followBar #followTag { position: static; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#followJob { flex: none; font-size: 11px; padding: 3px 10px; border-radius: 999px; background: #fff; color: #2b2b2e; border: 1px solid rgba(43,43,46,.5); }
+#followJob[hidden] { display: none; }
+#followJob:disabled { opacity: .45; }

@@ -29,14 +29,15 @@
   const bufCache = {};     // 読んで音にした曲
   const abCache = {};      // 読んだだけの曲（まだ音にしていない。画面をさわる前でも読める）
   const loading = {};      // 読んでいる途中 { p: Promise, got, total }
-  let depthMul = 1, roomMul = 1, bgmF = null, deepT = 0, revG = null, mst = null, held = false, seRevG = null, bgmIn = null, busy = false, echoT = 0, ambRevG = null, wetIn = null;   // v2.98：echoT＝温泉の響き（0〜1）   // v2.98：bgmIn＝曲のフェードイン。busy＝再開の計算中（曲を止める）   // v2.97：mst＝全部の音の出口（CM中は0）。seRevG＝効果音の響き   // v2.95：deepT＝深さ（0＝地上〜1＝岩盤10あたり）。revG＝残響の大きさ   // v2.95：roomMul＝断面図（室内）を開いている時の曲の大きさ。bgmF＝曲をこもらせる（高い音を削る）        // 地下に行くほど曲を小さく（main.js が決める）
+  let depthMul = 1, roomMul = 1, menuMul = 1, bgmF = null, deepT = 0, revG = null, mst = null, held = false, seRevG = null, bgmIn = null, busy = false, echoT = 0, ambRevG = null, wetIn = null;   // v2.98：echoT＝温泉の響き（0〜1）   // v2.98：bgmIn＝曲のフェードイン。busy＝再開の計算中（曲を止める）   // v2.97：mst＝全部の音の出口（CM中は0）。seRevG＝効果音の響き   // v2.95：deepT＝深さ（0＝地上〜1＝岩盤10あたり）。revG＝残響の大きさ   // v2.95：roomMul＝断面図（室内）を開いている時の曲の大きさ。bgmF＝曲をこもらせる（高い音を削る）        // 地下に行くほど曲を小さく（main.js が決める）
   const last = {};         // 効果音ごとの最後に鳴らした時刻（間引き）
   const GAP = { click: 0.04, sell: 0.25, drill: 0.16, rock: 0.5, good: 0.6, bad: 0.6, levelup: 1.5, deny: 0.15,
     open: 0.15, close: 0.15, detail: 0.1, mumble: 0.8, place: 0.09, build: 0.6, lvup: 0.12, crow: 0.6, whoosh: 0.8,
     pop: 0.12, horn: 1, truck: 1, knock: 0.7, out: 0.25, puha: 1.2, kapon: 1.2,
     tab: 0.05, remove: 0.09, hire: 0.3, research: 0.5, pay: 1, gift: 1, bonus: 0.8, truckBack: 1, win: 1, rare: 1, ouch: 0.5, bossPop: 0.2,
-    quit: 1, tick: 0.05, beep: 1.5, elev: 1.5, shopOpen: 1, boh: 0.7, gari: 0.7, done: 1, gashan: 0.5, talk: 0.35, empty: 0.6 };
+    quit: 1, tick: 0.05, beep: 1.5, elev: 1.5, shopOpen: 1, boh: 0.7, gari: 0.7, mSmelt: 0.7, mGlass: 0.7, mCast: 0.7, mChem: 0.7, mCrush: 0.7, mRoll: 0.7, mSieve: 0.7, mCut: 0.7, mPolish: 0.7, mPress: 0.7, mBag: 0.7, mWash: 0.7, mDraw: 0.7, mAtelier: 0.7, mAsm: 0.7, mMetal: 0.7, mBox: 0.7, done: 1, gashan: 0.5, talk: 0.35, empty: 0.6 };
 
+  const MVOL = { mSmelt: 0.26, mGlass: 0.57, mCast: 0.38, mChem: 0.41, mCrush: 0.39, mRoll: 0.87, mSieve: 0.42, mCut: 1.33, mPolish: 0.75, mPress: 0.3, mBag: 0.81, mWash: 1.28, mDraw: 0.9, mAtelier: 0.67, mAsm: 1.14, mMetal: 0.37, mBox: 0.34 };   // v3.00：機械の音の大きさ（ピークを0.1〜0.2に）
   const SND = {
     SONGS, pref,
     gate: () => false,     // main.js が差しかえる（いまは管理モードの時だけ true）
@@ -74,14 +75,18 @@
       const m = on ? 0.4 : 1; if (m === roomMul) return; roomMul = m;
       if (ctx && bgmG) { bgmG.gain.setTargetAtTime(bgmVol(), ctx.currentTime, 0.15); setF(0.15); }
     },
+    menu(on) {   // v3.00：下のメニュー（設置・事務所などの窓）を開いている間、曲を5割に（0.2秒でなめらかに）
+      const m = on ? 0.5 : 1; if (m === menuMul) return; menuMul = m;
+      if (ctx && bgmG) bgmG.gain.setTargetAtTime(bgmVol(), ctx.currentTime, 0.2);
+    },
     amb,                   // 環境音の大きさ（0〜1）を、画面の様子から決めて渡す
-    dbg: () => ({ fade: bgmIn ? +bgmIn.gain.value.toFixed(2) : 0, busy, pos: pos() ? +pos().t.toFixed(1) : null, held, mst: mst ? +mst.gain.value.toFixed(2) : 1, serev: seRevG ? +seRevG.gain.value.toFixed(3) : 0, depth: +depthMul.toFixed(2), deep: +deepT.toFixed(2), rev: revG ? +revG.gain.value.toFixed(3) : 0, room: roomMul, lp: bgmF ? Math.round(bgmF.frequency.value) : 0, ctx: ctx && ctx.state, song: cur && cur.id, playing: !!(cur && (cur.el ? !cur.el.paused : cur.node)), loaded: Object.keys(bufCache), read: Object.keys(abCache), amb: Object.fromEntries(Object.entries(AMB).map(([k, a]) => [k, +(a.lv || 0).toFixed(2)])) }),   // 試験用
+    dbg: () => ({ menu: menuMul, fade: bgmIn ? +bgmIn.gain.value.toFixed(2) : 0, busy, pos: pos() ? +pos().t.toFixed(1) : null, held, mst: mst ? +mst.gain.value.toFixed(2) : 1, serev: seRevG ? +seRevG.gain.value.toFixed(3) : 0, depth: +depthMul.toFixed(2), deep: +deepT.toFixed(2), rev: revG ? +revG.gain.value.toFixed(3) : 0, room: roomMul, lp: bgmF ? Math.round(bgmF.frequency.value) : 0, ctx: ctx && ctx.state, song: cur && cur.id, playing: !!(cur && (cur.el ? !cur.el.paused : cur.node)), loaded: Object.keys(bufCache), read: Object.keys(abCache), amb: Object.fromEntries(Object.entries(AMB).map(([k, a]) => [k, +(a.lv || 0).toFixed(2)])) }),   // 試験用
   };
   window.SND = SND;
   const song = id => SONGS.find(x => x.id === id) || SONGS[0];
   const wetUpd = tc => { seRevG.gain.setTargetAtTime(Math.max(0.6 * deepT, 0.9 * echoT), ctx.currentTime, tc); ambRevG.gain.setTargetAtTime(0.9 * echoT, ctx.currentTime, tc); };   // 効果音・環境音の響き：深さと温泉の、強い方
   const setF = tc => { if (!bgmF) return; const f = Math.min(20000 * Math.pow(1800 / 20000, deepT), roomMul < 1 ? 700 : 20000); bgmF.frequency.setTargetAtTime(f, ctx.currentTime, tc); };   // こもり：深さ（いちばん深くて1800Hzより上を削る）と室内（700Hz）の、こもる方
-  const bgmVol = () => { const s = cur ? song(cur.id) : song(pref.song); return pref.bgm * pref.bgm * 0.7 * (s.vol || 1) * Math.max(0.15, depthMul * roomMul); };   // v2.95：地下と室内を掛けても 0.15 より小さくしない   // つまみは2乗（小さい所を細かく）
+  const bgmVol = () => { const s = cur ? song(cur.id) : song(pref.song); return pref.bgm * pref.bgm * 0.7 * (s.vol || 1) * Math.max(0.15, depthMul * roomMul * menuMul); };   // v2.95：地下と室内を掛けても 0.15 より小さくしない   // つまみは2乗（小さい所を細かく）
 
   let unlocked = false;
   const aSess = t => { try { if (navigator.audioSession && navigator.audioSession.type !== t) navigator.audioSession.type = t; } catch (e) { /* 古いブラウザ */ } };   // v2.96：iPhone（iOS 17〜）で、マナースイッチがオンでも鳴らす（音オフの時は元に戻す）
@@ -303,6 +308,24 @@
     shopOpen() { [[1319, 0], [988, 0.14], [1319, 0.28]].forEach(([f, t]) => { tone(f, t, 0.5, 'triangle', 0.09); tone(f * 2.01, t, 0.3, 'sine', 0.03); }); },   // 開店：からんころん
     boh() { noise(0, 0.25, 0.28, 0, { type: 'lowpass', f: 500, f2: 200, atk: 0.03 }); tone(90, 0, 0.2, 'sine', 0.26, 60); },   // 焼く機械：ぼっ
     gari() { for (let i = 0; i < 4; i++) noise(i * 0.035, 0.04, 0.12, 0, { type: 'bandpass', f: R(1200, 2600), q: 3 }); },   // 砕く機械：がりっ
+    /* v3.00：機械ごとの作業の音（横穴掘削口は がりっ のまま。窯は ぼっ のまま） */
+    mSmelt() { noise(0, 0.42, 0.3, 0, { type: 'lowpass', f: 380, f2: 150, atk: 0.06 }); tone(70, 0, 0.36, 'sine', 0.22, 50); for (let i = 0; i < 3; i++) noise(0.08 + i * 0.09, 0.02, 0.06, 0, { type: 'highpass', f: 3000 }); },   // 溶鉱炉：ごおっ（ぱちぱち）
+    mGlass() { noise(0, 0.5, 0.2, 0, { type: 'bandpass', f: 600, f2: 1400, q: 1.5, atk: 0.12 }); tone(110, 0, 0.4, 'sine', 0.14, 95); },   // ガラス炉：ふおー
+    mCast() { noise(0, 0.12, 0.12, 0, { type: 'lowpass', f: 700 }); noise(0.1, 0.45, 0.1, 0, { type: 'highpass', f: 4200, f2: 6000, atk: 0.02 }); },   // 鋳造機：とろっ・じゅー
+    mChem() { [0, 0.12, 0.2, 0.34].forEach((t, i) => tone(R(380, 620), t, 0.07, 'sine', 0.13, R(800, 1100))); },   // 化学プラント：ぽこぽこ
+    mCrush() { for (let i = 0; i < 6; i++) noise(i * 0.05, 0.05, 0.13, 0, { type: 'bandpass', f: R(500, 1200), q: 2.5 }); tone(85, 0, 0.12, 'sine', 0.2, 60); },   // クラッシャー：ごりごり
+    mRoll() { noise(0, 0.5, 0.26, 0, { type: 'lowpass', f: 260, atk: 0.08 }); [0, 0.12, 0.24, 0.36].forEach(t => tone(120, t, 0.08, 'sine', 0.09, 100)); },   // 圧延機：ごろろ
+    mSieve() { [0, 0.11, 0.22, 0.33].forEach(t => noise(t, 0.07, 0.07, 0, { type: 'highpass', f: R(3500, 5000), atk: 0.02 })); },   // ふるい：しゃかしゃか
+    mCut() { tone(900, 0, 0.32, 'sawtooth', 0.025, 1500, null, 0.05); noise(0, 0.32, 0.07, 0, { type: 'bandpass', f: 2800, f2: 4200, q: 3, atk: 0.04 }); },   // 切断機：しゅいーん
+    mPolish() { [0, 0.18].forEach(t => tone(1700, t, 0.1, 'triangle', 0.06, 2500, null, 0.02)); },   // 研磨機：きゅっきゅっ
+    mPress() { tone(95, 0, 0.14, 'sine', 0.34, 55); noise(0, 0.05, 0.2, 0, { type: 'lowpass', f: 1200 }); tone(1830, 0.01, 0.18, 'triangle', 0.035); tone(2710, 0.01, 0.14, 'triangle', 0.025); },   // 工場：がしゃん
+    mBag() { noise(0, 0.14, 0.12, 0, { type: 'bandpass', f: 3200, q: 1.2, atk: 0.01 }); noise(0.16, 0.1, 0.09, 0, { type: 'bandpass', f: 2600, q: 1.2 }); },   // 袋詰め機：がさっ
+    mWash() { [0, 0.22].forEach(t => noise(t, 0.2, 0.17, 0, { type: 'bandpass', f: 500, f2: 1300, q: 1.8, atk: 0.06 })); },   // 洗浄機：ざぶざぶ
+    mDraw() { tone(1300, 0, 0.36, 'sine', 0.045, 2100, null, 0.08); noise(0, 0.3, 0.04, 0, { type: 'bandpass', f: 5000, q: 4, atk: 0.06 }); },   // 伸線機：きゅいーん
+    mAtelier() { [0, 0.15, 0.24].forEach(t => { tone(2350, t, 0.12, 'triangle', 0.05); tone(3520, t, 0.07, 'sine', 0.02); }); },   // 装飾工房：ちんちん
+    mAsm() { [0, 0.07, 0.19, 0.26].forEach(t => { noise(t, 0.02, 0.1, 0, { type: 'bandpass', f: R(2000, 3200), q: 4 }); tone(R(700, 900), t, 0.03, 'square', 0.025); }); },   // 組立機：かちゃかちゃ
+    mMetal() { [[0, 1], [0.3, 0.6]].forEach(([t, k]) => { tone(1180, t, 0.3, 'triangle', 0.07 * k); tone(1710, t, 0.22, 'sine', 0.04 * k); noise(t, 0.02, 0.1 * k, 0, { type: 'highpass', f: 2000 }); }); },   // 金属加工機：かーん
+    mBox() { noise(0, 0.06, 0.16, 0, { type: 'lowpass', f: 900 }); tone(160, 0, 0.08, 'sine', 0.26, 90); noise(0.18, 0.03, 0.08, 0, { type: 'bandpass', f: 2400, q: 3 }); },   // 箱詰め機：ぱたん
     done() { tone(988, 0, 0.12, 'triangle', 0.1); tone(1319, 0.1, 0.25, 'triangle', 0.1); },   // 留守の計算が終わった
     gashan() { noise(0, 0.05, 0.3, 0, { type: 'lowpass', f: 900 }); tone(95, 0, 0.12, 'sine', 0.4, 60); [[0.02, 2900], [0.05, 2250], [0.09, 3400], [0.14, 2600]].forEach(([t, f]) => { tone(f, t, 0.1, 'square', 0.035, f * 0.96); noise(t, 0.06, 0.12, 0, { type: 'bandpass', f: f * 1.2, q: 4 }); }); },   // v2.95：自販機で缶が落ちる：がしゃん
     talk() { mumble(0, 3 + Math.floor(Math.random() * 3), 0.34); },   // v2.96：断面図の吹き出し（人がしゃべる）
@@ -313,12 +336,13 @@
   function se(name, vol, pan) {   // v2.97：vol＝大きさ（0〜1。画面のまん中から遠い機械は小さく）。v2.98：pan＝左右（-1＝左〜1＝右）
     if (!ctx || !SND.on() || held || document.hidden || ctx.state !== 'running' || !SE[name]) return;
     const now = ctx.currentTime; if (now - (last[name] || -9) < (GAP[name] || 0.05)) return; last[name] = now;
-    let v = vol === undefined ? 1 : Math.max(0, Math.min(1, vol));
+    let v = vol === undefined ? 1 : Math.max(0, Math.min(1.8, vol));   /* v3.00：近い物は1より大きく（1.8まで） */
+    v *= MVOL[name] || 1;   /* v3.00：機械の音は、横穴の がりっ に近い大きさにそろえる（測って決めた） */
     if (name === 'sell') { sellN = now - sellT < 1.5 ? sellN + 1 : 0; sellT = now; v *= Math.max(0.22, Math.pow(0.82, sellN)); }   // v2.98：収入が続く時は、だんだん小さく（1.5秒あくと元に戻る）
     if (v < 0.02) return;
     const g0 = seG; let g = null, p = null;
     if (pan && Math.abs(pan) > 0.03 && ctx.createStereoPanner) { p = ctx.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan)); p.connect(g0); }   // 古いブラウザは左右なし
-    if (v < 0.98) { g = ctx.createGain(); g.gain.value = v; g.connect(p || g0); seG = g; } else if (p) seG = p;
+    if (Math.abs(v - 1) > 0.02) { g = ctx.createGain(); g.gain.value = v; g.connect(p || g0); seG = g; } else if (p) seG = p;
     try { SE[name](); } catch (e) { SND.err = name + ': ' + e.message; /* 鳴らせなくても続ける（試験用に覚える） */ } finally { seG = g0; }
     if (g || p) setTimeout(() => { try { if (g) g.disconnect(); if (p) p.disconnect(); } catch (e) { /* もう外れている */ } }, 4000);
     SND.lastSe = { name, v: +v.toFixed(2), pan: p ? +p.pan.value.toFixed(2) : 0 };   // 試験用
