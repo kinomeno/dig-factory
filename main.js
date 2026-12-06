@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const VERSION = '2.97';
+const VERSION = '2.98';
 const NOTE_URL = 'https://note.com/kinomeno/n/n8ecbf906a59a';   // 紹介記事（noteでチップ・ご意見）
 const SITE_URL = 'https://www.kinomeno.com/';   // v2.95：キノメノのサイト（遊び方などの下の作者の行・タイトルの下の名前）
 const X_URL = 'https://x.com/kinome_no';   // キノメノのX（決まったら入れる。空の間はXのボタンを出さない）
@@ -1629,10 +1629,11 @@ function spend(cost, wx, wy, label, quiet) {
 const SFX_FAR = { knock: 1, boh: 1, gari: 1, out: 1, drill: 1, pop: 1 };   /* v2.97：機械・ドリルの音は、画面のまん中から遠いほど小さく（いちばん遠くて2割） */
 function sfx(n, c, r, obj) {
   const A = window.SND; if (!A || !A.on() || catchBusy || autoBusy || noDraw || autoLive || inTitle) return;
-  let v;
+  let v, pan;
   if (c !== undefined) { const sx = offX + (c - cam.x) * cp, sy = (r - cam.y) * cp; if (sx < -cp || sx > cw + cp || sy < -cp || sy > ch + cp) return;
-    if (SFX_FAR[n] && !(obj && obj === popTarget && !$('pop').hidden)) { const d = Math.min(1, Math.hypot(sx - cw / 2, sy - ch / 2) / (0.5 * Math.hypot(cw, ch))); v = 1 - 0.8 * Math.pow(d, 0.8); } }   // 詳細を開いている機械は元の大きさ
-  A.se(n, v);
+    const focus = obj && obj === popTarget && !$('pop').hidden; if (!focus) pan = Math.max(-1, Math.min(1, (sx - cw / 2) / (cw / 2))) * 0.75;   /* v2.98：画面の左にある物の音は左から、右は右から（詳細を開いている物はまん中） */
+    if (SFX_FAR[n] && !focus) { const d = Math.min(1, Math.hypot(sx - cw / 2, sy - ch / 2) / (0.5 * Math.hypot(cw, ch))); v = 1 - 0.8 * Math.pow(d, 0.8); } }   // 詳細を開いている機械は元の大きさ
+  A.se(n, v, pan);
 }
 const MACH_SND = { kiln: 'boh', smelter: 'boh', glassF: 'boh', caster: 'boh', chem: 'boh', crusher: 'gari', roller: 'gari', sieve: 'gari', adit: 'gari', cutter: 'gari', polisher: 'gari' };   /* v2.90：機械ごとの作る音（ほかは こんこん） */
 const sfxAway = () => sfx('done');   // 留守の計算が終わった
@@ -1644,7 +1645,8 @@ let sndSig = null, sndClickT = 0, sndAmbT = 0;
 function sndUiSig() { return [openCat || '', ...PANELS.filter(x => !$(x).hidden), $('info').hidden ? '' : 'info', $('mapPanel').hidden ? '' : 'map'].join(','); }
 function sndTick() {
   const A = window.SND; if (!A) return;
-  if (A.hold) A.hold(adBusy);   /* v2.97：CM（取引）の間は、曲も効果音も環境音も止める。ゲームも止まっている */
+  if (A.hold) A.hold(adBusy);
+  if (A.busy) A.busy(catchBusy);   /* v2.98：再開の計算中は曲なし（終わったら頭からフェードイン） */   /* v2.97：CM（取引）の間は、曲も効果音も環境音も止める。ゲームも止まっている */
   { const bar = $('sndTopBar'), show = inTitle && A.on() && !A.ready() && A.loadingNow(); if (bar.hidden !== !show) bar.hidden = !show; if (show) bar.style.width = ((1 - A.progress()) * 100).toFixed(1) + '%'; }   // v2.91：タイトルで曲を読んでいる間、画面の上端に細いバー（100%から減って0で完了）
   const sig = sndUiSig();
   if (sndSig !== null && sig !== sndSig) { const n0 = sndSig ? sndSig.split(',').filter(Boolean).length : 0, n1 = sig.split(',').filter(Boolean).length; if (!inTitle) A.on() && A.se(n1 >= n0 ? 'open' : 'close'); sndClickT = 0; }
@@ -1652,7 +1654,7 @@ function sndTick() {
   if (sndClickT && performance.now() - sndClickT > 30) { sndClickT = 0; if (A.on()) A.se('click'); }   // メニューが開け閉めしなかった時だけ「とん」
   const now = performance.now(); if (now - sndAmbT < 300) return; sndAmbT = now;
   { const h = !adminMode(); if ($('sndBtn').hidden !== h) { $('sndBtn').hidden = h; if (h && !$('sndPanel').hidden) $('sndPanel').hidden = true; } }   // v2.91：音のボタン（いまは管理モードだけ）
-  if (!A.on() || !S || inTitle || catchBusy || autoBusy || autoLive || noDraw || document.hidden) { A.amb(null); A.deep(0); if (A.room) A.room(false); return; }
+  if (!A.on() || !S || inTitle || catchBusy || autoBusy || autoLive || noDraw || document.hidden) { A.amb(null); A.deep(0); if (A.room) A.room(false); if (A.echo) A.echo(0); return; }
   const lv = {};
   const mid = cam.y + ch / cp / 2 - (YARD_R + 1);   // 画面のまん中が地面から何マス下か
   A.deep((mid - 3) / (layerDepth(11) - 3));   /* v2.95：深いほど こもり＋ほんのり残響＋少しだけ小さく。いちばん深い＝岩盤10（地面から65マス）。前は深いほど小さく（最小3割） */
@@ -1679,9 +1681,11 @@ function sndTick() {
     else lv.hum = 0.7;
     if (cut === 'park' && popTarget.open) lv.fountain = 1;
     if (cut === 'spa') { lv.bath = 1; if (ppl < 3) lv.chirp = 0.6; }
+    if (cut === 'hc') lv.shop = 0.9;   /* v2.98：ホームセンターは店内の曲が流れている */
     for (const k2 of ['crowd', 'hum', 'chirp', 'bath', 'fountain']) if (lv[k2]) lv[k2] *= 1.8;   /* v2.95：室内の音を はっきり聞こえるように（曲は小さくこもらせる） */
   }
   if (A.room) A.room(!!cut);
+  if (A.echo) A.echo(cut === 'spa' ? 1 : 0);   /* v2.98：温泉の中はお風呂場のように響く */
   A.amb(lv);
 }
 function earn(v, wx, wy) {
@@ -4089,7 +4093,7 @@ function drillsAway(sec) {
 let catchBusy = false;   // 放置の計算中：画面は描かない（真っ暗にバーだけ）
 async function catchUp(sec) {
   if (catchBusy) return;
-  catchBusy = true; closePop();
+  catchBusy = true; closePop(); if (window.SND && SND.busy) SND.busy(true);   /* v2.98：再開の計算中は曲なし（毎こまの処理はこの間 走らない） */
   const T = tx(), box = $('away');
   box.hidden = false; box.classList.add('calc'); $('awayOk').hidden = true;
   { const bb = $('awayBar'); bb.parentNode.classList.remove('done'); bb.style.transition = 'none'; bb.style.width = '0%'; void bb.offsetWidth; bb.style.transition = ''; }   /* v2.58：バーは0からなめらかに伸びる（キノメノ53） */
@@ -4145,7 +4149,7 @@ async function catchUp(sec) {
   }
   if ((parseFloat($('awayBar').style.width) || 0) < 100) { const w0 = parseFloat($('awayBar').style.width) || 0, tf = performance.now(), dur = Math.max(120, AB_MIN - (tf - r0)); for (;;) { const q = Math.min(1, (performance.now() - tf) / dur); $('awayBar').style.width = (w0 + (100 - w0) * q) + '%'; if (q >= 1) break; await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))); } }   /* v2.59：短い留守（全部きちんと計算）でも、伸びるのを見せる */
   $('awayBar').parentNode.classList.add('done');   /* v2.58：できたら、バーの色が液体のように青へ変わる（消さない） */
-  simStep = SUB_SEC; S.pops = []; catchBusy = false; box.classList.remove('calc'); $('awayEta').textContent = ''; last = performance.now();
+  simStep = SUB_SEC; S.pops = []; catchBusy = false; if (window.SND && SND.busy) SND.busy(false);   /* v2.98：終わったら曲を頭からフェードイン */ box.classList.remove('calc'); $('awayEta').textContent = ''; last = performance.now();
   sfxAway(); $('awayMsg').textContent = T.awayDone(fmtDur(sec), S.stats.saleTotal - s0, S.money - m0) + (cushion ? String.fromCharCode(10) + T.awayCushion(fmt(BAL.awayCushion)) : '');
   $('awayOk').hidden = false;
   addHist(T.hAway(fmtDur(sec)));
@@ -10042,7 +10046,7 @@ function boostText() {
 
 // ---- タイトル画面 ----
 function showTitle() {
-  inTitle = true; if (window.SND) SND.refresh(); document.body.classList.add('title'); $('title').hidden = false;
+  inTitle = true; if (window.SND) (SND.restart || SND.refresh)();   /* v2.98：タイトルに戻ったら曲を頭からフェードイン */ document.body.classList.add('title'); $('title').hidden = false;
   closePop(); closePanels(); $('info').hidden = true; $('mapPanel').hidden = true;   /* v2.60：地図を出したままトップに戻ると、地図だけ残っていた */  tool = 'none'; openCat = null; renderSub();
   $('tCont').hidden = !savedJson(); slotUI();
   document.body.classList.remove('tut');
@@ -10062,7 +10066,7 @@ function titleCam() {   /* v2.52：タイトルの背景（事務所など）を
   cam.y = SKY - gy / cp; cam.x = OFFICE_C + 1 - cw / cp / 2; metrics();
 }
 function leaveTitle() {
-  inTitle = false; if (window.SND) { SND.refresh(); sndOwnedPrefetch(); } document.body.classList.remove('title'); $('title').hidden = true;
+  inTitle = false; if (window.SND) { (SND.restart || SND.refresh)();   /* v2.98：ゲームに入ったら曲を頭からフェードイン */ sndOwnedPrefetch(); } document.body.classList.remove('title'); $('title').hidden = true;
   if (typeof tutShow === 'function' && S) tutShow();
   fitHeader(); resize(); resetCam(); updateUI();
 }
@@ -10262,7 +10266,7 @@ function frame(now) {
   const sp = speeds(); if (speedIdx >= sp.length) speedIdx = sp.length - 1;
   try { t3Poll(); } catch (e) { }
   drawDt = 0;   /* v2.52：時間が止まっている時（停止・案内・メニュー）は、コンベアや機械の動きも止める */
-  if (running && !inTitle && !launchT && !adBusy && !tutHold() && !(popTarget && !popLive(popTarget))) {   // v2.21：機械・ドリル・施設・自販機コーナーのメニューでは止めない（中の様子と数字がそのまま動く）   // 16：タップメニューを開いている間は止める（閉じると再開）   // 発進〜宇宙の間・広告の間（56）は、ゲームを止める
+  if (running && !inTitle && !launchT && !adBusy && $('away').hidden && !tutHold() && !(popTarget && !popLive(popTarget))) {   // v2.21：機械・ドリル・施設・自販機コーナーのメニューでは止めない（中の様子と数字がそのまま動く）   // 16：タップメニューを開いている間は止める（閉じると再開）   // 発進〜宇宙の間・広告の間（56）は、ゲームを止める
     const gdt = dt * sp[speedIdx] * (Date.now() < S.boost.speedUntil ? 10 : 1) * (S.t3 && !S.tut && S.t3.step === 'm1' && !S.t3.plan ? 6 : 1);   /* v2.51：案内でドリルを待つ間は早送り */
     drawDt = gdt; animT += dt;   /* animT：ゲームが動いている間だけ進む時計（送風機・配管の流れ） */
     const tS = performance.now(); sim(gdt); fpsMs('sim', performance.now() - tS);
@@ -10433,7 +10437,7 @@ setupText();
 resize();
 resetCam();
 showTitle();
-window.__game = { oreCnt, adSet: v => { adBusy = !!v; }, earn: v => earn(v), spend: v => spend(v),   /* 開発用：CM中・お金の出入りの試験 */
+window.__game = { oreCnt, showTitle: () => showTitle(), catchUp: sec => catchUp(sec), adSet: v => { adBusy = !!v; }, earn: v => earn(v), spend: v => spend(v),   /* 開発用：CM中・お金の出入りの試験 */
   drillDbg: () => typeList('drill').map(s => { const k = stationKey(s), c = cOf(k), r = rOf(k), [dx, dy] = DIRS[s.dir], tc = c + dx, tr = r + dy, g = inB(tc, tr) ? blk(tc, tr) : null; const he = g ? Math.min(g.mat === 'rock' ? itemHpAt(tr - SKY - 1) : g.h, emitHp(tr - SKY)) : 0; return { man: !!opOf(s), lv: lvOf(s), pw: drillPw(s), he, rock: !!(g && g.mat === 'rock'), rockSec: g && g.mat === 'rock' ? g.h * g.left / Math.max(1e-9, drillPw(s)) * drillIv(s) : 0, stuck: !!s.stuck, out: drillOutFull(k, s), d: r - SKY, tid: s.tid || 'drill' }; }),   /* 開発用：ドリルの測定 */
    specDump: () => {   // 開発用：今の仕様（解放の順番・物・機械・研究・説明文）を書き出す
     const T = tx(), toolIds = Object.keys(TXT.kanji.toolDesc || {});

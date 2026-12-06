@@ -1,5 +1,11 @@
 [
   {
+    "v": "2.98",
+    "d": "2026-12-06",
+    "ja": "読み込んだあとの「留守の間〜」の知らせは、OKを押すまでゲームが止まるようにした。資金の横の「+〇〇」を小さくし、上下に動かないようにした。音の準備の続き。",
+    "en": "The game now stays paused while the \"While you were away\" message is shown, until you press OK. The \"+...\" next to your funds is smaller and no longer moves up and down. More sound groundwork."
+  },
+  {
     "v": "2.97",
     "d": "2026-12-06",
     "ja": "お金が増えた・減った時、資金の横に小さく「+〇〇」「-〇〇」が出てすぐ消えるようにした（収入と支出が同時なら右に並ぶ）。音の準備の続き。",
