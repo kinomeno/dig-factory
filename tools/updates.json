@@ -1,5 +1,11 @@
 [
   {
+    "v": "2.99",
+    "d": "2026-12-06",
+    "ja": "新しい研究「横穴増強」（岩盤の段ごとに横穴掘削口を2つまで置ける）。後半、作業員がもっと疲れて休憩するようにした（「疲れづらい」「休憩が短くなる」の効き目を控えめに）。遊び方を作り直した（まとまりごとの目次・手順・前後のボタン。スマホは「目次」を押すと開く）。ガイドページに絵とスクショをたくさん入れた。音の準備の続き。",
+    "en": "New research \"Adit expansion\" (up to 2 Adits on each bedrock row). Later in the game, workers now get tired and rest more (the welfare research is milder). The How to play screen was rebuilt with grouped topics, steps and next/back buttons (on phones, tap \"Contents\" to open the list). The guide pages now have many pictures and screenshots. More sound groundwork."
+  },
+  {
     "v": "2.98",
     "d": "2026-12-06",
     "ja": "読み込んだあとの「留守の間〜」の知らせは、OKを押すまでゲームが止まるようにした。資金の横の「+〇〇」を小さくし、上下に動かないようにした。音の準備の続き。",

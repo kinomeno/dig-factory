@@ -1074,3 +1074,47 @@ body:not(.title) .tsnd { display: none; }
 .mchip { font-style: normal; font-size: 9.5px; font-weight: 700; letter-spacing: .02em; white-space: nowrap; animation: mchip 1.3s ease-out forwards; }
 .mchip.in { color: var(--good); } .mchip.out { color: var(--bad); }
 @keyframes mchip { 0% { opacity: 0; } 10% { opacity: 1; } 65% { opacity: 1; } 100% { opacity: 0; } }   /* v2.98：小さく・縦に動かない */
+/* v2.99：遊び方（作り直し）：まとまりの見出し・ひとこと・小見出し・箇条書き・手順・注・前後のボタン。スマホは「目次」を押すと開く */
+.help2 { grid-template-columns: 11em 1fr; }
+#helpNav .htoc { display: none; }
+#helpNav .hlist { position: relative; display: flex; flex-direction: column; gap: 1px; }
+#helpNav .hgroup { font-size: 10px; letter-spacing: .14em; color: #8a8a90; margin: 10px 8px 2px; }
+#helpNav .hgroup:first-of-type { margin-top: 0; }
+#helpBody h3 { font-size: 16px; margin: 2px 0 10px; }
+#helpBody .hlead { font-size: 14px; font-weight: 600; line-height: 1.7; padding: 8px 12px; background: #f1efe9; border-left: 3px solid var(--accent); border-radius: 0 4px 4px 0; margin: 0 0 12px; }
+#helpBody h4 { display: flex; align-items: center; gap: 6px; font-size: 13px; letter-spacing: .06em; margin: 16px 0 6px; }
+#helpBody h4::before { content: ""; width: 4px; height: 13px; background: #2b2b2e; border-radius: 1px; }
+#helpBody .hul { margin: 0 0 8px; padding: 0; list-style: none; }
+#helpBody .hul li { position: relative; padding-left: 14px; font-size: 13px; line-height: 1.7; margin: 0 0 4px; }
+#helpBody .hul li::before { content: ""; position: absolute; left: 3px; top: .72em; width: 5px; height: 5px; background: #8a8a90; border-radius: 1px; }
+#helpBody .hol { margin: 0 0 8px; padding: 0; list-style: none; counter-reset: hs; }
+#helpBody .hol li { counter-increment: hs; position: relative; padding: 6px 0 6px 32px; font-size: 13px; line-height: 1.6; border-top: 1px solid rgba(0,0,0,.07); }
+#helpBody .hol li:first-child { border-top: 0; }
+#helpBody .hol li::before { content: counter(hs); position: absolute; left: 0; top: 6px; width: 22px; height: 22px; line-height: 22px; text-align: center; font-size: 12px; font-weight: 700; color: #fff; background: #2b2b2e; border-radius: 50%; }
+#helpBody .hol li b { display: block; font-size: 13px; }
+#helpBody .hnote { font-size: 12px; color: #6a6a70; margin: 10px 0 0; }
+#helpBody .helpRows { font-size: 13px; }
+.hfig .harr { align-self: center; font-size: 20px; color: #8a8a90; }
+#helpBody .hrel { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 16px 0 0; font-size: 12px; color: #6a6a70; }
+#helpBody .hrel button { font-size: 12px; padding: 4px 10px; }
+#helpBody .hpager { display: flex; justify-content: space-between; gap: 8px; margin: 18px 0 2px; padding-top: 12px; border-top: 1px solid var(--line); }
+#helpBody .hpager button { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 6px 12px; max-width: 48%; text-align: left; }
+#helpBody .hpager .hnext { align-items: flex-end; text-align: right; margin-left: auto; }
+#helpBody .hpager small { font-size: 10px; color: #8a8a90; letter-spacing: .08em; }
+#helpBody .hpager .hprev small::before { content: "‹ "; } #helpBody .hpager .hnext small::after { content: " ›"; }
+#helpBody .hpager span { font-size: 12.5px; }
+@media (max-width: 560px) {
+  .help2 { grid-template-columns: 1fr; gap: 8px; }
+  #helpNav { display: block; padding: 0 0 6px; }
+  #helpNav .htoc { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; padding: 8px 10px; font-size: 13px; background: #fff; border: 1px solid rgba(0,0,0,.2); }
+  #helpNav .htoc b { font-size: 11px; letter-spacing: .1em; color: #8a8a90; font-weight: 600; }
+  #helpNav .htoc span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #helpNav .htoc i { font-style: normal; color: #8a8a90; transition: transform .15s; }
+  #helpNav.open .htoc i { transform: rotate(180deg); }
+  #helpNav .hlist { display: none; flex-direction: row; flex-wrap: wrap; gap: 4px; padding: 6px 0 2px; }
+  #helpNav.open .hlist { display: flex; }
+  #helpNav .hgroup { flex-basis: 100%; margin: 6px 2px 0; }
+  #helpNav .hlist button { border: 1px solid rgba(0,0,0,.12); background: #fff; padding: 6px 10px; }
+  #helpNav .hlist button.active { background: var(--selbg); color: #fff; }
+  #helpNav .hmark { display: none; }
+}

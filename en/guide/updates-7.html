@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dig Factory Tycoon updates | changes by version (7)</title>
-<meta name="description" content="Dig Factory Tycoon update history. Latest: v2.98 (2026-12-06). Main changes in each version since the first playable v0.01.">
+<meta name="description" content="Dig Factory Tycoon update history. Latest: v2.99 (2026-12-06). Main changes in each version since the first playable v0.01.">
 <link rel="canonical" href="https://horihori.kinomeno.com/en/guide/updates-7.html">
 <link rel="alternate" hreflang="en" href="https://horihori.kinomeno.com/en/guide/updates-7.html">
 <link rel="alternate" hreflang="ja" href="https://horihori.kinomeno.com/guide/updates-7.html">
 <link rel="alternate" hreflang="x-default" href="https://horihori.kinomeno.com/guide/updates-7.html">
 <meta property="og:title" content="Dig Factory Tycoon updates | changes by version (7)">
-<meta property="og:description" content="Dig Factory Tycoon update history. Latest: v2.98 (2026-12-06). Main changes in each version since the first playable v0.01.">
+<meta property="og:description" content="Dig Factory Tycoon update history. Latest: v2.99 (2026-12-06). Main changes in each version since the first playable v0.01.">
 <meta property="og:url" content="https://horihori.kinomeno.com/en/guide/updates-7.html">
 <meta property="og:image" content="https://horihori.kinomeno.com/icons/og.png">
 <meta property="og:type" content="website">
@@ -32,6 +32,43 @@ td.n { white-space: nowrap; font-variant-numeric: tabular-nums; text-align: righ
 img { max-width: 100%; height: auto; border-radius: 6px; }
 footer { padding: 10px 16px 40px; font-size: 13px; color: var(--sub); } footer a { color: var(--sub); margin-right: 12px; }
 a { color: #3f7cc4; }
+/* v2.99：絵とスクショ */
+img.ico { width: 24px; height: 24px; image-rendering: pixelated; vertical-align: -6px; margin-right: 6px; border-radius: 0; }
+img.pic { width: 44px; height: 44px; image-rendering: pixelated; border-radius: 0; }
+.strip { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 10px; background: #eceae4; border-radius: 6px; margin: 6px 0 12px; }
+@media (prefers-color-scheme: dark) { .strip { background: #30333a; } }
+.strip .arr { font-size: 22px; color: var(--sub); }
+figure.shot { margin: 8px 0 14px; } figure.shot img { display: block; width: 100%; border: 1px solid var(--line); } figure.shot figcaption { font-size: 12.5px; color: var(--sub); margin-top: 4px; }
+.hero { display: grid; grid-template-columns: 1fr 230px; gap: 18px; align-items: start; }
+.hero figure.shot { margin: 0; } .hero figure.shot img { border-radius: 14px; }
+.play.big { font-size: 17px; padding: 12px 22px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; margin: 8px 0 14px; padding: 0; list-style: none; }
+.cards li { display: grid; grid-template-columns: 44px 1fr; gap: 4px 10px; align-items: start; padding: 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); }
+.cards li img.pic, .cards li .badge { grid-row: span 2; }
+.cards li b { font-size: 15px; } .cards li span { font-size: 13.5px; line-height: 1.6; color: var(--text); }
+.badge { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; background: #2b2b2e; color: #fff; font-weight: 700; font-size: 20px; border-radius: 6px; }
+.toc { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 12px; } .toc a { font-size: 13px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; text-decoration: none; color: var(--text); background: var(--bg); }
+section.topic { border-top: 1px solid var(--line); padding-top: 4px; margin-top: 18px; scroll-margin-top: 10px; }
+section.topic.two { display: grid; grid-template-columns: 1fr 260px; gap: 0 18px; } section.topic.two > h2 { grid-column: 1 / -1; } section.topic.two > figure { grid-column: 2; grid-row: 2 / span 20; }
+.lead { font-weight: 700; padding: 8px 12px; background: var(--bg); border-left: 3px solid var(--accent); border-radius: 0 4px 4px 0; }
+ol.steps { list-style: none; padding: 0; counter-reset: st; } ol.steps li { counter-increment: st; position: relative; padding: 6px 0 6px 36px; border-top: 1px solid var(--line); } ol.steps li:first-child { border-top: 0; }
+ol.steps li::before { content: counter(st); position: absolute; left: 0; top: 8px; width: 24px; height: 24px; line-height: 24px; text-align: center; border-radius: 50%; background: var(--text); color: var(--paper); font-size: 13px; font-weight: 700; }
+ol.steps li b { display: block; }
+dl.rows { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 6px 0 12px; font-size: 14.5px; } dl.rows dt { font-weight: 700; } dl.rows dd { margin: 0; }
+p.note { font-size: 13px; color: var(--sub); }
+td .nm { display: inline-flex; align-items: center; } td .nm img { flex: none; }
+article > figure.shot { max-width: 340px; margin-left: auto; margin-right: auto; }
+.cards li span.badge { color: #fff; }
+@media (max-width: 600px) {
+  .hero { grid-template-columns: 1fr; } .hero figure.shot { max-width: 260px; margin: 0 auto; }
+  section.topic.two { display: block; } section.topic.two > figure { max-width: 100%; }
+  dl.rows { grid-template-columns: 1fr; gap: 0; } dl.rows dd { margin: 0 0 8px; }
+  table.cardt thead { display: none; } table.cardt, table.cardt tbody, table.cardt tr, table.cardt td { display: block; width: auto; }
+  table.cardt tr { border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; margin: 0 0 8px; background: var(--bg); }
+  table.cardt td { border: 0; padding: 2px 0; text-align: left; } table.cardt td.n { text-align: left; }
+  table.cardt td[data-l]::before { content: attr(data-l) '：'; color: var(--sub); font-size: 12.5px; }
+  table.cardt td:first-child { font-weight: 700; font-size: 15px; }
+}
 </style>
 
 </head>
@@ -41,12 +78,13 @@ a { color: #3f7cc4; }
 <nav><a href="/en/guide/">Guide</a><a href="/en/guide/items.html">Resources &amp; products</a><a href="/en/guide/machines.html">Machines</a><a href="/en/guide/faq.html">FAQ</a><a href="/en/guide/updates.html">Updates</a><a href="/guide/updates-7.html" hreflang="ja">日本語</a></nav>
 </header>
 <main>
-<article><h1>Dig Factory Tycoon updates（7）</h1><p>Changes in each version of Dig Factory Tycoon, newest first.</p><p class="sub"><a href="/en/guide/updates-6.html">← Newer</a>　<a href="/en/guide/updates.html">1</a> <a href="/en/guide/updates-2.html">2</a> <a href="/en/guide/updates-3.html">3</a> <a href="/en/guide/updates-4.html">4</a> <a href="/en/guide/updates-5.html">5</a> <a href="/en/guide/updates-6.html">6</a> <b>7</b></p><h2>v0.01 <span class="sub">2026-11-23</span></h2><p>The first playable version.</p><p class="sub"><a href="/en/guide/updates-6.html">← Newer</a>　<a href="/en/guide/updates.html">1</a> <a href="/en/guide/updates-2.html">2</a> <a href="/en/guide/updates-3.html">3</a> <a href="/en/guide/updates-4.html">4</a> <a href="/en/guide/updates-5.html">5</a> <a href="/en/guide/updates-6.html">6</a> <b>7</b></p><p class="sub">The making-of is in the dev diary (Japanese).</p></article>
+<article><h1>Dig Factory Tycoon updates（7）</h1><p>Changes in each version of Dig Factory Tycoon, newest first.</p><p class="sub"><a href="/en/guide/updates-6.html">← Newer</a>　<a href="/en/guide/updates.html">1</a> <a href="/en/guide/updates-2.html">2</a> <a href="/en/guide/updates-3.html">3</a> <a href="/en/guide/updates-4.html">4</a> <a href="/en/guide/updates-5.html">5</a> <a href="/en/guide/updates-6.html">6</a> <b>7</b></p><h2>v0.02〜0.09 <span class="sub">2026-11-23</span></h2><p>Smooth resource movement.</p><details><summary>All changes in this version (9)</summary><ul><li>Smooth resource movement.</li><li>Full screen.</li><li>Soil, iron and gold.</li><li>Sorting.</li><li>Portrait layout.</li><li>Unlimited depth.</li><li>Upgrades.</li><li>Processing machines.</li><li>The truck yard.</li></ul></details>
+<h2>v0.01 <span class="sub">2026-11-23</span></h2><p>The first playable version.</p><p class="sub"><a href="/en/guide/updates-6.html">← Newer</a>　<a href="/en/guide/updates.html">1</a> <a href="/en/guide/updates-2.html">2</a> <a href="/en/guide/updates-3.html">3</a> <a href="/en/guide/updates-4.html">4</a> <a href="/en/guide/updates-5.html">5</a> <a href="/en/guide/updates-6.html">6</a> <b>7</b></p><p class="sub">The making-of is in the dev diary (Japanese).</p></article>
 <p><a class="play" href="/">▶ Play now (free, in your browser)</a></p>
 </main>
 <footer>
 <p>Made by Kinomeno. <a href="https://www.kinomeno.com/">More games (kinomeno.com)</a><a href="/diary/">Dev diary (Japanese)</a><a href="/privacy/">Privacy policy</a></p>
-<p>v2.98</p>
+<p>v2.99</p>
 </footer>
 <script src="/js/pv.js?v=1" defer></script>
 </body>

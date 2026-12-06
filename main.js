@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const VERSION = '2.98';
+const VERSION = '2.99';
 const NOTE_URL = 'https://note.com/kinomeno/n/n8ecbf906a59a';   // 紹介記事（noteでチップ・ご意見）
 const SITE_URL = 'https://www.kinomeno.com/';   // v2.95：キノメノのサイト（遊び方などの下の作者の行・タイトルの下の名前）
 const X_URL = 'https://x.com/kinome_no';   // キノメノのX（決まったら入れる。空の間はXのボタンを出さない）
@@ -226,7 +226,8 @@ const MACHINES = {
 };
 // 岩盤と岩盤の間（ゾーン）：0＝5mより上、1＝5〜10m、2＝10〜20m…。横穴掘削口はゾーンごとに1つ
 const zoneOf = r => { let n = 0; while (SKY + layerDepth(n + 1) < r) n++; return n; };
-const aditFree = (c, r) => { const z = zoneOf(r); for (const [k, s] of S.st) if (s.type === 'machine' && s.m === 'adit' && k !== key(c, r) && zoneOf(rOf(k)) === z) return false; return true; };
+const aditCap = () => (sk('aditPlus') ? 2 : 1);   // v2.99：横穴増強で1段に2つ
+const aditFree = (c, r) => { const z = zoneOf(r); let n = 0; for (const [k, s] of S.st) if (s.type === 'machine' && s.m === 'adit' && k !== key(c, r) && zoneOf(rOf(k)) === z) n++; return n < aditCap(); };
 function aditOre(r) { return oreFrom(makeBlock(r)); }   // その深さで掘った時と同じ出方
 const MACHINE_ORDER = Object.keys(MACHINES);
 const valueMul = m => Math.pow(BAL.valueUp, m.lv || 0);
@@ -283,7 +284,8 @@ const SKILLS = {
   consult:  { max: 1, cost: [1e7], months: [3] },   // v2.26：3億→1千万（屋上庭園と同じ）
   forkLic:  { max: 1, cost: [20000], months: [2] },   // v2.24：フォークリフト免許（速さ+5%）   // v2.23：コンサルタント契約（社長室にたまに来る。人件費0.5%減・説明には書かない）      // 社長像（見た目）
   garden:   { max: 1, cost: [1e7], months: [3] },
-  techPlus: { max: 1, cost: [2e7], months: [3] },   // v2.38：技術部増員（技術部の強化が月に3か所→6か所）
+  techPlus: { max: 1, cost: [2e7], months: [3] },
+  aditPlus: { max: 1, cost: [5e7], months: [4] },   /* v2.99：横穴増強（岩盤の段ごとに横穴掘削口を2つまで） */   // v2.38：技術部増員（技術部の強化が月に3か所→6か所）
   sortPlus: { max: 1, cost: [20000], months: [3] },
   sortPlus2: { max: 1, cost: [60000], months: [3] },   // v1.20：仕分けコンベア改良2（のみ／以外）   // 仕分けコンベア改良：選ぶ資源を複数にできる
   secAdv:   { max: 1, cost: [3000], months: [2] },   // v0.99：秘書の提案（右下の顔）
@@ -788,7 +790,7 @@ const TXT_ADD = {
     live10: '+10分', live60: '+60分',
     lt1m: '1分未満', durDHM: (d, h, m) => (d ? `${d}日` : '') + (d || h ? `${h}時間` : '') + `${m}分`,
     playTime: (mo, x1, others) => `ここまで：ゲーム内${mo}か月＝実際に遊ぶと ×1で${x1}（${others}）`,
-    aditRule: '材料なし → その深さの資源（出続ける。岩盤の段にだけ・1段に1つ・レベルアップは3回まで）', 
+    aditRule: '材料なし → その深さの資源（出続ける。岩盤の段にだけ・1段に1つ（研究「横穴増強」で2つ）・レベルアップは3回まで）', 
     
     items: { clay: '粘土', copper: '銅', coal: '石炭', quartz: '水晶', silver: '銀', kawara: '瓦', pottery: '陶器', copperBar: '銅の延べ棒', silverBar: '銀の延べ棒', steel: '鋼', ironPlate: '鉄板', copperPlate: '銅板',
       glass: 'ガラス', luxGlass: '高級ガラス', crate: '木箱', silicon: 'シリコン', silicone: 'シリコーン', squeeze: 'スクイーズ', drum: 'ドラム缶', drumHot: 'お湯の缶', drumOil: '石油の缶', paint: '金の塗料', yunohana: '湯の花', bathSalt: '入浴剤', goldRc: '金のラジコン', mansion: '豪邸', ironPot: '鉄鍋', copperPot: '銅鍋', wireMesh: '金網', silverware: '銀食器', steelPart: '鋼の部品', concrete: 'コンクリートブロック', copperWire: '銅線', cable: '電線', goldTile: '金縁タイル', lens: 'レンズ', engine: '機械', switchboard: '配電盤', decoPanel: '装飾パネル', telescope: '望遠鏡', plastic: 'プラスチック', hose: 'ホース', bucket: 'バケツ', rcCar: 'ラジコン', decoGravel: '化粧砂利', rebar: '鉄筋', rcBlock: '鉄筋コンクリート', window: '窓ガラス', house: '家', kintsugi: '金継ぎの器', glasses: 'めがね',
@@ -828,7 +830,7 @@ const TXT_ADD = {
       song_inaba: ['因幡のごっこ遊び', '新しい曲「因幡のごっこ遊び」が加わります（音の窓で選べます。曲：志村ユリカ）。'],
       song_iseki: ['僕らはいつか遺跡になる', '新しい曲「僕らはいつか遺跡になる」が加わります（音の窓で選べます。曲：志村ユリカ）。'],
       slowLife: ['スローライフ', '再生の速さに×0.5（ゆっくり）が加わります。速さのボタンで、いちばん速い次に出ます。'],
-      homeBtn: ['地上に戻るボタン', '画面の上のボタン列に、地上へ一気に戻るボタン（家の絵）が出ます。'], treasure: ['人間国宝見学', '作業員の経験がたまる速さが上がります（1段ごとに+25%）。'], statue: ['社長像', '事務所の前に、自分の銅像を建てたいと言い出した。'], forkLic: ['フォークリフト免許', 'みんなでフォークリフトの免許を取りに行きます。フォークリフトが少し速くなります（+5%）。'], consult: ['コンサルタント契約', 'コンサルタントが、経営に有益なアドバイスをくれます。'], techPlus: ['技術部増員', '技術部が、1か月に6か所まで強化できるようになります（研究前は3か所）。'], garden: ['屋上庭園', '事務所の屋上が森に。休憩が少し速くなります。虫も増えます。'],
+      homeBtn: ['地上に戻るボタン', '画面の上のボタン列に、地上へ一気に戻るボタン（家の絵）が出ます。'], treasure: ['人間国宝見学', '作業員の経験がたまる速さが上がります（1段ごとに+25%）。'], statue: ['社長像', '事務所の前に、自分の銅像を建てたいと言い出した。'], forkLic: ['フォークリフト免許', 'みんなでフォークリフトの免許を取りに行きます。フォークリフトが少し速くなります（+5%）。'], consult: ['コンサルタント契約', 'コンサルタントが、経営に有益なアドバイスをくれます。'], techPlus: ['技術部増員', '技術部が、1か月に6か所まで強化できるようになります（研究前は3か所）。'], aditPlus: ['横穴増強', '横穴掘削口を、岩盤の段ごとに2つまで置けるようになります（研究前は1つ）。'], garden: ['屋上庭園', '事務所の屋上が森に。休憩が少し速くなります。虫も増えます。'],
       vein: ['鉱脈探知', '地面の中の鉱脈が、灰色の粒で見えるようになります（掘り始めると資源の色に）。珍しい物（化石・埴輪など）も出やすくなります（1段ごとに+25%）。'], labRoom: ['研究室の増室', '研究室が1つ増え、同時に研究できる数が増えます（最大4室）。研究所にいる研究員の数だけ、並んで進みます。'], land: ['土地買収', '自分の土地が1列ずつ広がります（左→右→左…の順。研究するごとに高くなる）。'], digLv: ['掘削レベル', '硬い岩盤（10mにLv1、その後は10mごと）を1段ずつ破れるようになります（Lv0は会社レベル1で破れる）。'] },
     deal: { land: ['地上げ', '土地買収のレベルが1つ上がります（土地が1列広がる）。', '地上げ'] },
     dealMax: '上限です',
@@ -882,7 +884,7 @@ const TXT_ADD = {
     greet: '「ほりほりこうじょう」で あそんでくれて、ありがとう ございます！　つくった キノメノです。\nじめんを ほって、はこんで、つくって、うる。ちいさな こうじょうを すこしずつ おおきく していく ゲームです。\nさいしょは、レンガづくりと、トラック・フォークリフトを つよく することを めざしてみてね。かいしゃ レベルを 2に すると 5mの がんばんを われて、あたらしい しげんが でてきます。\nまだ そだてている とちゅうの ゲームです。ゆっくり、ふかくまで ほってみてください。',
     drillOn: 'うごいている（おすと とめる）', drillOff: 'とまっている（おすと うごかす）', digUpTo: n => `（がんばん${n}まで ほれる）`,
     needDig: n => `がんばん${n}：ドリルを つよく すると われます（つよく できる さいだいは、かいしゃ レベルで あがります）`,
-    aditRule: 'ざいりょう なし → その ふかさの もの（でつづける。がんばんの だんに 1つだけ）', 
+    aditRule: 'ざいりょう なし → その ふかさの もの（でつづける。がんばんの だんに 1つ。けんきゅうで 2つ）', 
     help1: ['ほる', 'ドリルは おく ところを タップして、ほる むきを えらんで「おく」。ほった ものは ドリルの うしろに でます。\n5mに がんばん0、そのあとは 10mごとに かたい がんばんが あります。けんきゅうじょで「あなほり レベル」を けんきゅう しないと、とても ゆっくり です。5mより うえは つちしか でません。'],
     deal: { land: ['じあげ', '「とちを かう」の レベルが 1つ あがります。', 'じあげ'] },
     dealMax: 'もう いっぱい',
@@ -909,7 +911,7 @@ const TXT_ADD = {
       song_iseki: ['ぼくらは いつか いせきに なる', 'あたらしい きょく「ぼくらは いつか いせきに なる」が ふえるよ（おとの まどで えらべます。きょく：しむら ゆりか）。'],
       slowLife: ['スローライフ', 'さいせいの はやさに ×0.5（ゆっくり）が ふえるよ。'],
       homeBtn: ['ちじょうに もどる ボタン', 'がめんの うえに、ちじょうへ いっきに もどる ボタン（いえの え）が でます。'], treasure: ['にんげん こくほう けんがく', 'さぎょういんの けいけんが はやく たまります。'], forkLic: ['フォークリフト めんきょ', 'みんなで フォークリフトの めんきょを とりに いきます。フォークリフトが すこし はやく なります。'], consult: ['コンサルタント けいやく', 'コンサルタントが、けいえいに やくだつ アドバイスを くれます。'], statue: ['しゃちょうぞう', 'じむしょの まえに、しゃちょうの どうぞうが たちます。'],
-      techPlus: ['ぎじゅつぶ ぞういん', 'ぎじゅつぶが、1かげつに 6かしょまで きょうか できるように なります（まえは 3かしょ）。'], garden: ['おくじょう ていえん', 'じむしょの おくじょうが もりに。きゅうけいが すこし はやく なります。'],
+      techPlus: ['ぎじゅつぶ ぞういん', 'ぎじゅつぶが、1かげつに 6かしょまで きょうか できるように なります（まえは 3かしょ）。'], aditPlus: ['よこあな ぞうきょう', 'よこあなの くちを、がんばんの だんごとに 2つまで おけるように なります（まえは 1つ）。'], garden: ['おくじょう ていえん', 'じむしょの おくじょうが もりに。きゅうけいが すこし はやく なります。'],
       truck2: ['トラック ぞうしゃ', 'トラックが 1だい ふえます。'] },
     bossName: lv => `しゃちょう（あなた）　Lv${lv}`, bossDesc: 'きゅうりょう 0。やとえる にんずうには かぞえません。かいしゃが おおきく なると…すこしずつ からだが おおきく なります。ボタンで、げんばで はたらくか じむしょに いるかを きりかえます。',
     bossOn: 'げんばで さぎょう', bossOff: 'じむしょに いる', bossLock: 'かいしゃ レベル1で えらべます',
@@ -991,7 +993,7 @@ const TXT_ADD = {
     live10: '+10 min', live60: '+60 min',
     lt1m: '<1m', durDHM: (d, h, m) => (d ? `${d}d ` : '') + (d || h ? `${h}h ` : '') + `${m}m`,
     playTime: (mo, x1, others) => `So far: ${mo} months in game = ${x1} of real play at ×1 (${others})`,
-    aditRule: 'No input → resources of its depth (keeps coming; only on a bedrock row, one per row)', 
+    aditRule: 'No input → resources of its depth (keeps coming; only on a bedrock row, one per row; two after Adit expansion)', 
     
     items: { clay: 'Clay', copper: 'Copper', coal: 'Coal', quartz: 'Crystal', silver: 'Silver', kawara: 'Roof tile', pottery: 'Pottery', copperBar: 'Copper bar', silverBar: 'Silver bar', steel: 'Steel', ironPlate: 'Iron plate', copperPlate: 'Copper plate',
       glass: 'Glass', luxGlass: 'Fine glass', crate: 'Crate', silicon: 'Silicon', silicone: 'Silicone', squeeze: 'Squishy toys', drum: 'Drum', drumHot: 'Hot water drum', drumOil: 'Oil drum', paint: 'Gold paint', yunohana: 'Hot spring flakes', bathSalt: 'Bath salts', goldRc: 'Gold RC car', mansion: 'Mansion', ironPot: 'Iron pot', copperPot: 'Copper pot', wireMesh: 'Wire mesh', silverware: 'Silverware', steelPart: 'Steel parts', concrete: 'Concrete block', copperWire: 'Copper wire', cable: 'Cable', goldTile: 'Gold-rim tile', lens: 'Lens', engine: 'Engine', switchboard: 'Switchboard', decoPanel: 'Deco panel', telescope: 'Telescope', plastic: 'Plastic', hose: 'Hose', bucket: 'Bucket', rcCar: 'RC car', decoGravel: 'Decorative gravel', rebar: 'Rebar', rcBlock: 'Reinforced concrete', window: 'Window', house: 'House', kintsugi: 'Kintsugi bowl', glasses: 'Glasses',
@@ -1031,7 +1033,7 @@ const TXT_ADD = {
       song_inaba: ['Make-believe in Inaba', 'Adds the song "Make-believe in Inaba" (choose it in the sound window. Music: Yurika Shimura).'],
       song_iseki: ['Someday We Will Be Ruins', 'Adds the song "Someday We Will Be Ruins" (choose it in the sound window. Music: Yurika Shimura).'],
       slowLife: ['Slow Life', 'Adds a ×0.5 (slow) playback speed. It comes after the fastest speed on the speed button.'],
-      homeBtn: ['Back to surface button', 'Adds a button (a house icon) at the top that jumps straight back to the surface.'], treasure: ['Master craftsman tour', 'Workers gain experience faster (+25% per level).'], forkLic: ['Forklift license', 'Everyone goes to get a forklift license. Forklifts get a little faster (+5%).'], consult: ['Consultant contract', 'A consultant gives you valuable management advice.'], statue: ['Boss statue', 'A bronze statue of the boss stands at the entrance.'], techPlus: ['More engineers', 'The engineering team can upgrade up to 6 things a month (3 before).'], garden: ['Rooftop garden', 'A forest on the office roof. Rest is a little faster.'],
+      homeBtn: ['Back to surface button', 'Adds a button (a house icon) at the top that jumps straight back to the surface.'], treasure: ['Master craftsman tour', 'Workers gain experience faster (+25% per level).'], forkLic: ['Forklift license', 'Everyone goes to get a forklift license. Forklifts get a little faster (+5%).'], consult: ['Consultant contract', 'A consultant gives you valuable management advice.'], statue: ['Boss statue', 'A bronze statue of the boss stands at the entrance.'], techPlus: ['More engineers', 'The engineering team can upgrade up to 6 things a month (3 before).'], aditPlus: ['Adit expansion', 'Allows up to 2 Adits on each bedrock row (1 before).'], garden: ['Rooftop garden', 'A forest on the office roof. Rest is a little faster.'],
       vein: ['Vein finder', 'Ore veins underground show as grey specks (in colour once you dig into them). Rare finds (fossils, haniwa...) also appear more often (+25% per level).'], labRoom: ['Extra lab room', 'Adds a lab room so more research can run at once (up to 4). Each research needs its own researcher in the Lab.'], land: ['Land purchase', 'Your land grows by one column (left, right, left... in turn; each purchase costs more).'], digLv: ['Dig level', 'Break hard bedrock (Lv1 at 10m, then every 10m), one layer per level (Lv0 breaks at company level 1).'] },
     deal: { land: ['Land deal', 'Raises Land purchase by one level (one more column of land).', 'Land'] },
     dealMax: 'Maxed',
@@ -1096,6 +1098,69 @@ const HELP_V2 = {
   },
 };
 for (const l of Object.keys(HELP_V2)) if (TXT[l]) { TXT[l].helpTopics = HELP_V2[l].topics; TXT[l].levelHelp = HELP_V2[l].levelHelp; }
+/* v2.99：遊び方を作り直し（キノメノ「もっとわかりやすく内容や構成やデザインを」）。まとまり（はじめに・しくみ・調べる・そのほか）に分け、
+   1項目＝ひとこと（>）＋小見出し（#）＋箇条書き（・）＋手順（1.）＋「項目：本文」の行＋注（※）。下に前後へ進むボタン。曲についてはそのまま */
+const HELP3 = {
+  kanji: {
+    groups: { start: 'はじめに', how: 'しくみ', ref: '調べる', other: 'そのほか' },
+    toc: '目次', prev: '前', next: '次', rel: 'あわせて読む',
+    t: {
+      greet: ['ごあいさつ', '「ほりほり工場」で遊んでくれて、ありがとうございます！　作者のキノメノです。\n地面を掘って、運んで、加工して、売る。そんな小さな工場を、少しずつ大きくしていくゲームです。ドリル1台と小さな事務所から始まります。\n遊び方に迷ったら、次の「遊びの流れ」から読んでみてください。\nまだ育てている途中のゲームです。ゆっくり、深くまで掘っていってもらえたらうれしいです。'],
+      flow: ['遊びの流れ', '>掘る → 運ぶ → 加工する → 売る。このくり返しで、会社を大きくしていきます。\n# ひと回り\n1. 掘る：地下に置いたドリルが、土や石などの資源を掘り出します\n1. 運ぶ：コンベアで地上へ。地上に積もった資源は、フォークリフトがヤードへ運びます\n1. 加工する：途中に機械を置くと、資源が製品に変わって、高く売れます\n1. 売る：トラックがヤードの荷を積んで出発し、帰ってくると売上が入ります\n1. 大きくする：お金で強化・会社レベル・研究。もっと深く掘れるようになります\n# 最初の目標\n・土を焼いてレンガを作り、売ってみる\n・トラックとフォークリフトを強化して、たくさん運べるようにする\n・会社レベルを2にして、深さ15mの岩盤0を破る（新しい資源が出てきます）\n※困った時は、画面に出るお知らせやカードも見てみてください。'],
+      ctrl: ['操作', '>画面はなぞって動かし、下のタブから物を置きます。\n動かす：指（マウス）でなぞる\n拡大・縮小：2本指・Ctrl＋ホイール・虫眼鏡のボタン\n全体を見る：地図のボタン\n置く：下のタブ（設置・研究・強化・情報）で引き出しを開いて、道具を選ぶ。もう一度押すと解除\n置いた物：タップすると、向き・レベルアップ・撤去\n画面を広く：右上のボタンで、ヘッダーと下のメニューを隠す'],
+      dig: ['掘る', '>ドリルを地下に置くと、後ろの出口から資源が出てきます。\n# ドリル\n・地下に置きます。坑道の隣の土なら、上書きして置けます\n・掘った資源は、ドリルの後ろの出口から出ます\n・地面は1マス3mです\n# 岩盤\n・普通の層が5つ続くと、硬い岩盤があります（岩盤0は15m、そのあとは18mごと）\n・ドリルを強化すると破れます。強化の上限は、会社レベルで上がります\n・深い岩盤ほど、とても硬くなります（20秒で破れるドリルでも、次は約24時間）\n・破るまでの間も資源は出続け、破るとご褒美が地上に出ます\n# 資源\n・岩盤1より下から、新しい資源が増えていきます\n・1マスから出る数は決まっているので、深く掘るほど新しい資源に出会えます'],
+      carry: ['運ぶ', '>コンベアで地上へ運び、フォークリフトとトラックで売りに出します。\n# コンベアの種類\nコンベア：資源を前へ運ぶ\n仕分け：選んだ資源を横へ（改良すると「以外」も選べる）\nT字路：左右へ分ける\n三叉路・ト字路：順番に均等に分ける\n交差：2つの流れを交差させる\n# 地上\n・地上に出た資源は、その場に積もります\n・フォークリフト（運転手が必要）が、ヤードへ運びます\n・トラックはヤードの荷を積んで出発し、帰ってくると売上になります'],
+      make: ['加工する', '>機械で資源を作りかえると、高く売れます。\n# 機械の決まり\n・前以外の方向から材料を入れると、前に製品を出します\n・作り方がいくつもある機械は、材料のそろった物から並行して作ります\n・材料は種類ごとに500個まで中で待ちます。いっぱいの材料は通り抜けます\n・メニューの「材料を排出」で、中の材料を出せます\n# 高く売るには\n・加工の段が増えるほど高く売れます（最後の段は組立機）\n・強化（下のタブ）で、資源の売値も上げられます'],
+      worker: ['作業員', '>作業員は、ドリルや機械へ歩いて行って働きます。\n# 雇う・育てる\n・事務所で雇います（定員は会社レベルで増えます）\n・仕事をするほどレベルが上がります（暇な時は上がりません）\n・給料は毎月。上級ほど・会社が大きいほど高くなります\n# 人がいないと\n・機械とフォークリフトは止まります（研究「自動化」で、わずかに動きます）\n・ドリルも、研究「ドリル自動」をするまでは止まります\n# 疲れたら\n・疲れると、事務所の休憩室で休みます\n・自販機コーナーやシャワー室があると、その場で一息つけます'],
+      grow: ['会社を大きく', '>会社レベル・強化・研究の3つで、会社を大きくします。\n会社レベル：事務所で上げます。新しい機械や研究が出てきて（カードで知らせます）、定員・フォークリフトの台数・ドリルの強化の上限も上がります\n強化：下のタブ。お金で、ドリル・機械・コンベア・トラック・フォークリフトのレベルや、資源の売値を上げます。置いた物をタップしても強化できます\n研究：研究所で、時間をかけて、高級な機械・地上の施設・会社の力を手に入れます。研究員がいると速く進みます\n# 研究所\n・会社レベル2から建てられます（設置 → 施設）\n・研究室は最大6室まで増やせます\n※機械や道具の多くは、会社レベルが上がると研究なしで使えるようになります。'],
+      money: ['お金', '>売上は、トラックが帰ってきた時に入ります。\n・お金が少なく売上も無い時は、銀行が融資してくれます（売上から少しずつ返します）\n・資金の横に小さく出る「+〇〇」「-〇〇」で、お金の出入りが分かります\n・「情報」のタブで、経営の様子をグラフで見られます\n・ゲームは自動でセーブされます'],
+      oil: ['石油と温泉', '>深い所を掘り抜くと、温泉や石油が湧くことがあります。\n# 湧く所\n・岩盤3より深い所で温泉、岩盤4より深い所で石油も\n・湧き口の上には何も置けません\n# パイプでつなぐ\n・湧き口の角から、使う施設の下の角まで、パイプ（マスの辺の上に引く管）をつなぎます\n・掘ってあるマスの辺なら、コンベアや機械と重ねて置けます\n・1本の管には、お湯か石油の片方だけ（横切る時は「パイプの交差」）\n・温泉・発電所・製油所のどれかを研究すると使えます\n# 地上の施設\n温泉：お湯を使う\n発電所：お湯か石油を使う\n製油所：石油を使う\n※地上の施設は、作業員がいると速く動きます。土地が足りなければ、研究「土地買収」で広げられます。'],
+      depth: ['資源の出る深さ', ''],
+      items: ['施設・設置物・資源', ''],
+      home: ['ホーム画面に追加', '>スマホのホーム画面に置くと、アプリのように全画面で遊べます（無料）。\niPhone：Safari の共有ボタン[share]→「ホーム画面に追加」→「追加」\nAndroid：Chrome の右上の[menu]→「ホーム画面に追加」（または「アプリをインストール」）\nパソコン：Chrome・Edge のアドレスバーの右にある、インストールの印\n※タイトル画面の「ホーム画面に追加」からも、やり方を見られます。'],
+    },
+  },
+  hira: {
+    groups: { start: 'はじめに', how: 'しくみ', ref: 'しらべる', other: 'そのほか' },
+    toc: 'もくじ', prev: 'まえ', next: 'つぎ', rel: 'あわせて よむ',
+    t: {
+      greet: ['ごあいさつ', '「ほりほりこうじょう」で あそんでくれて、ありがとう ございます！　つくった キノメノです。\nじめんを ほって、はこんで、つくって、うる。ちいさな こうじょうを すこしずつ おおきく していく ゲームです。\nあそびかたに まよったら、つぎの「あそびの ながれ」から よんでみてね。\nまだ そだてている とちゅうの ゲームです。ゆっくり ふかくまで ほって いってね。'],
+      flow: ['あそびの ながれ', '>ほる → はこぶ → つくる → うる。この くりかえしで、かいしゃを おおきく します。\n# ひとまわり\n1. ほる：ちかに おいた ドリルが、つちや いしを ほりだします\n1. はこぶ：コンベアで ちじょうへ。フォークリフトが ヤードへ はこびます\n1. つくる：とちゅうに きかいを おくと、たかく うれる ものに かわります\n1. うる：トラックが にもつを つんで でかけ、かえって くると おかねが はいります\n1. おおきく する：おかねで つよく したり、けんきゅう したり。もっと ふかく ほれます\n# さいしょの もくひょう\n・つちを やいて レンガを つくって、うってみる\n・トラックと フォークリフトを つよく する\n・かいしゃ レベルを 2に して、ふかさ 15mの がんばん0を わる'],
+      ctrl: ['そうさ', '>がめんは なぞって うごかし、したの タブから ものを おきます。\nうごかす：ゆびで なぞる\nおおきく・ちいさく：2ほんゆび・むしめがねの ボタン\nぜんたい：ちずの ボタン\nおく：したの タブで ひきだしを ひらいて えらぶ。もういちど おすと やめる\nおいた もの：タップすると、むき・レベルアップ・どける'],
+      dig: ['ほる', '>ドリルを ちかに おくと、うしろの でぐちから しげんが でます。\n# ドリル\n・ちかに おきます\n・ほった ものは、ドリルの うしろから でます\n・じめんは 1マス 3mです\n# がんばん\n・ふつうの そうが 5つ つづくと、かたい がんばんが あります\n・ドリルを つよく すると われます\n・ふかい がんばんほど、とても かたく なります\n・われるまでも しげんは でつづけ、わると ごほうびが でます\n# しげん\n・がんばん1より したから、あたらしい しげんが ふえて いきます'],
+      carry: ['はこぶ', '>コンベアで ちじょうへ はこび、トラックで うりに いきます。\n# コンベア\nコンベア：まえへ はこぶ\nしわけ：えらんだ ものを よこへ\nTじろ：さゆうへ わける\nさんさろ・トじろ：じゅんばんに わける\nこうさ：2つの ながれを まじわらせる\n# ちじょう\n・ちじょうに でた ものは、その ばに つもります\n・フォークリフト（うんてんしゅが いる）が ヤードへ はこびます\n・トラックが つんで でかけ、かえって くると うりあげに なります'],
+      make: ['つくる', '>きかいで つくりかえると、たかく うれます。\n・まえ いがいから ざいりょうを いれると、まえに せいひんを だします\n・つくりかたが いくつも ある きかいは、いっしょに つくります\n・「ざいりょうを だす」で なかの ものを だせます\n・つくりかえを かさねるほど、たかく うれます'],
+      worker: ['さぎょういん', '>さぎょういんは、ドリルや きかいへ あるいて いって はたらきます。\n・じむしょで やといます\n・しごとを するほど レベルが あがります\n・きかいと フォークリフトは、ひとが いないと とまります（けんきゅう「じどうか」で すこし うごきます）\n・ドリルも、けんきゅう「ドリル じどう」を するまでは とまります\n・つかれると やすみます'],
+      grow: ['かいしゃを おおきく', '>かいしゃ レベル・つよくする・けんきゅう の 3つで おおきく します。\nかいしゃ レベル：じむしょで あげます。あたらしい きかいや けんきゅうが でて きます\nつよくする：したの タブ。おかねで、ドリルや きかいの レベル、ねだんを あげます\nけんきゅう：けんきゅうしょで、じかんを かけて あたらしい きかいや ちからを てに いれます\n※きかいや どうぐの おおくは、かいしゃ レベルが あがると つかえるように なります。'],
+      money: ['おかね', '>うりあげは トラックが かえって きた ときに はいります。\n・おかねが たりない ときは、ぎんこうが かして くれます\n・しきんの よこの「+〇〇」「-〇〇」で、おかねの でいりが わかります\n・ゲームは じどうで セーブされます'],
+      oil: ['せきゆと おんせん', '>ふかい ところを ほりぬくと、おんせんや せきゆが わくことが あります。\n・がんばん3より ふかいと おんせん、がんばん4より ふかいと せきゆも\n・わきぐちの かどから、つかう しせつの したの かどまで パイプ（ますの へりに ひく くだ）を つなぎます\n・1ぽんの くだには、おゆか せきゆの どちらかだけ\n・ちじょうには おんせん・はつでんしょ などを たてられます'],
+      depth: ['しげんの でる ふかさ', ''],
+      items: ['しせつ・おくもの・しげん', ''],
+      home: ['ホームがめんに ついか', '>スマホの ホームがめんに おくと、アプリのように ぜんがめんで あそべます（むりょう）。\niPhone：Safari の きょうゆうボタン[share]→「ホーム画面に追加」→「追加」\nAndroid：Chrome の みぎうえの [menu]→「ホーム画面に追加」（または「アプリをインストール」）\nパソコン：Chrome・Edge の アドレスバーの みぎの インストールの しるし'],
+    },
+  },
+  en: {
+    groups: { start: 'Start here', how: 'How it works', ref: 'Look up', other: 'More' },
+    toc: 'Contents', prev: 'Back', next: 'Next', rel: 'See also',
+    t: {
+      greet: ['Welcome', 'Thank you for playing Dig Factory! I am Kinomeno, the maker.\nDig the ground, carry, process and sell: grow a tiny factory, little by little. You start with one drill and a small office.\nIf you are not sure what to do, read "How to play" next.\nThe game is still growing. I hope you enjoy digging deep, at your own pace.'],
+      flow: ['How to play', '>Dig → carry → process → sell. Repeat this loop to grow your company.\n# The loop\n1. Dig: drills placed underground mine soil, stone and more\n1. Carry: conveyors bring items to the surface; forklifts take them to the yard\n1. Process: machines on the way turn items into products that sell for more\n1. Sell: the truck loads the yard, leaves, and you get paid when it returns\n1. Grow: spend money on upgrades, company level and research, and dig deeper\n# First goals\n- Bake soil into bricks and sell them\n- Upgrade the truck and forklift so they carry more\n- Raise the company to level 2 and break bedrock 0 at 15m (new resources appear)\nNote: When stuck, check the messages and cards that appear on screen.'],
+      ctrl: ['Controls', '>Drag to move around; place things from the bottom tabs.\nMove: drag with a finger or the mouse\nZoom: two fingers, Ctrl+wheel or the zoom buttons\nOverview: the Map button\nPlace: open a drawer from the bottom tabs (Build, Research, Upgrade, Info) and pick a tool; tap it again to put it down\nPlaced things: tap to turn, upgrade or remove\nMore room: the top-right button hides the header and menu'],
+      dig: ['Digging', '>Place a drill underground and items come out of the opening at its back.\n# Drills\n- Place them underground; they can replace soil next to a tunnel\n- Mined items come out at the back\n- One cell is 3m\n# Bedrock\n- Every five normal layers there is hard bedrock (bedrock 0 at 15m, then every 18m)\n- Upgrade the drill to break it; the upgrade limit rises with company level\n- Deeper bedrock is much harder (a drill that breaks one in 20s needs about a day for the next)\n- Resources keep coming meanwhile, and breaking through gives a bonus\n# Resources\n- New resources appear below bedrock 1\n- Each cell holds a fixed number of items, so dig deeper to find more'],
+      carry: ['Moving', '>Conveyors bring items up; forklifts and the truck take them to market.\n# Conveyor types\nConveyor: carries items forward\nSorter: sends picked items sideways (or everything else, after research)\nT-junction: splits left and right\n3-way, side splitter: share evenly in turn\nCrossing: lets two flows cross\n# On the surface\n- Items reaching the surface pile up there\n- Forklifts (they need a driver) bring them to the yard\n- The truck loads the yard, leaves, and you get paid when it returns'],
+      make: ['Processing', '>Machines turn items into products that sell for more.\n# Machine rules\n- Materials go in from any side but the front; products come out of the front\n- Machines with several recipes work on them in parallel\n- Up to 500 of each material wait inside; extra ones pass through\n- "Eject materials" in the menu empties a machine\n# Selling higher\n- The more steps of processing, the higher the price (the Assembler is the last step)\n- Upgrades (bottom tab) also raise resource prices'],
+      worker: ['Workers', '>Workers walk to drills and machines and run them.\n# Hire and grow\n- Hire at the office (the staff limit rises with company level)\n- They level up by working (not while idle)\n- Wages are monthly, higher for senior staff and bigger companies\n# Without a worker\n- Machines and forklifts stop (the Automation research lets them move a little)\n- Drills also stop until you research Auto drill\n# When tired\n- Tired workers rest in the office break room\n- A vending corner or shower room lets them take a break on the spot'],
+      grow: ['Growing', '>Grow your company with company level, upgrades and research.\nCompany level: raise it at the office. New machines and research appear (a card shows them), and the staff limit, forklift count and drill upgrade limit go up\nUpgrades: the bottom tab. Spend money to level up drills, machines, conveyors, the truck and forklifts, and raise prices. You can also tap a placed thing\nResearch: at the Lab. Takes time; gives advanced machines, surface facilities and company skills. Faster with researchers\n# The Lab\n- You can build it from company level 2 (Build → Facilities)\n- Up to 6 lab rooms\nNote: Many machines and tools become available as the company level rises, without research.'],
+      money: ['Money', '>You get paid when the truck returns.\n- If you are short of money with no sales, the bank lends you some (repaid from sales)\n- The small "+..." and "-..." next to your funds show money coming in and going out\n- Info shows charts of your business\n- The game saves automatically'],
+      oil: ['Oil & hot springs', '>Digging out deep cells may reveal hot springs or oil.\n# Where\n- Hot springs below bedrock 3, oil also below bedrock 4\n- Nothing can be built on a source\n# Pipes\n- Run pipe along cell edges from a corner of the source to a bottom corner of the facility that uses it\n- Any edge of a dug cell works, even next to conveyors and machines\n- One network carries only hot water or only oil (use a Pipe crossing to cross)\n- Pipes unlock with the hot spring, power plant or refinery research\n# Surface facilities\nHot spring: uses hot water\nPower plant: uses either\nRefinery: uses oil\nNote: Surface facilities run faster with workers. Short of land? The Buy land research makes room.'],
+      depth: ['Where resources appear', ''],
+      items: ['Buildings & items', ''],
+      home: ['Home Screen', '>Put the game on your phone home screen to play full screen like an app (free).\niPhone: Safari Share button [share] → "Add to Home Screen" → "Add"\nAndroid: Chrome [menu] at the top right → "Add to Home screen" (or "Install app")\nComputer: the install icon at the right of the Chrome/Edge address bar\nNote: You can also open the steps from "Add to Home Screen" on the title screen.'],
+    },
+  },
+};
+const HELP3_FIG = { greet: 'greet', flow: 'flow', ctrl: 0, dig: 1, carry: 2, make: 3, worker: 4, grow: 5, money: 6, oil: 7 };
+const HELP3_REL = { flow: ['ctrl', 'dig'], dig: ['depth', 'carry'], carry: ['make'], make: ['items', 'money'], worker: ['grow'], grow: ['worker'], oil: ['items'] };
 
 for (const l of ['hira', 'en']) for (const k of Object.keys(TXT.kanji)) if (TXT[l][k] === undefined) TXT[l][k] = TXT.kanji[k];
 // 中の言葉（研究の名前・管理メニューなど）も、足りない物は漢字の言葉で補う
@@ -1163,7 +1228,7 @@ const beltHard = s => 600;   /* v2.54：1マスにこれ以上は入れない数
 const beltFull = (c, r) => { const t = S.st.get(key(c, r)); return !!t && isBelt(t) && (beltN.get(key(c, r)) || 0) >= beltHard(t); };
 // 時間の速さ：最初は×1だけ。スキルで増える（管理メニューの×16はテスト用）
 function speeds() { const a = autoLive ? [1, 2, 4, 8] : [1, 1.5, 2, 2.5].slice(0, 1 + sk('speed')); if (!autoLive && S && sk('slowLife')) a.push(0.5); if (S.adminFast || autoLive) a.push(16); return a; }   // v1.01：研究で手に入る速さは2.5倍まで（自動プレイを見る間は16倍まで）
-const drainMul = () => [1, 0.75, 0.5][sk('welfare')];                         // 福利厚生：疲れにくい
+const drainMul = () => [1, 0.88, 0.78][sk('welfare')];   /* v2.99：後半も疲れて休むように弱めた（前は 0.75・0.5） */                         // 福利厚生：疲れにくい
 // 会社レベル：表の先も上限なし。値段はインフレ（3倍ずつ）、定員は1.3倍ずつ、フォークリフトは1台ずつ、休憩は0.25ずつ
 const offLast = a => a[a.length - 1];
 const offCost = lv => (lv < OFFICE_LV.cost.length ? OFFICE_LV.cost[lv] : Math.round(offLast(OFFICE_LV.cost) * Math.pow(BAL.offCostG, lv - OFFICE_LV.cost.length + 1) / 1000) * 1000);
@@ -1174,8 +1239,8 @@ const offRest = lv => (lv < OFFICE_LV.rest.length ? OFFICE_LV.rest[lv] : offLast
 const brandMul = () => Math.pow(BAL.brandMul, Math.floor((S.office.lv + 1) / 10));   // 会社レベル10・20…ごとに、売値が上がる（ブランド力）
 const BONUS_STAM = { '-1': 0.9, 0: 1, 1: 1.15, 2: 1.3 }, BONUS_WALK = { '-1': 0.95, 0: 1, 1: 1.05, 2: 1.1 };   // v1.79：ボーナスの効き目（無し＝0が普通・ふつう＝1・はずむ＝2で体力に割り増し・業績不振で出なかった＝-1で少し落ちる）
 const bonusLv = () => (S && S.bonusFx && S.month < S.bonusFx.until ? S.bonusFx.lv : 0);
-const restRes = () => [1, 1.5, 2][sk('welfare')] * (sk('garden') ? 1.2 : 1);   /* v2.54：休憩を速くする研究の分だけ（会社レベルでは速くならない） */
-const restMul = () => [1, 1.5, 2][sk('welfare')] * offRest(S.office.lv) * (sk('garden') ? 1.2 : 1); // 休憩の速さ（屋上庭園で少し速い）
+const restRes = () => [1, 1.25, 1.5][sk('welfare')] * (sk('garden') ? 1.1 : 1);   /* v2.99：休憩が速くなる分を弱めた（前は 1.5・2、庭園1.2） */   /* v2.54：休憩を速くする研究の分だけ（会社レベルでは速くならない） */
+const restMul = () => [1, 1.25, 1.5][sk('welfare')] * offRest(S.office.lv) * (sk('garden') ? 1.1 : 1); // 休憩の速さ（屋上庭園で少し速い）
 const newTruck = phase => ({ type: 'truck', op: null, load: 0, value: 0, phase, t: 0, acc: 0, lv: S && S.fleet && S.fleet.length ? Math.min(...S.fleet.map(x => x.lv || 0)) : (S && S.truck ? S.truck.lv : 0) });   // v2.40：1台ずつレベル（新しい車は、いちばん低い車と同じ）
 const truckCapOf = t => lvVal('truck', t && t.lv !== undefined ? t.lv : (S.truck ? S.truck.lv : 0));   // v2.40：その車の積める数
 const syncTruckLv = () => { if (S.fleet.length) S.truck.lv = Math.min(...S.fleet.map(x => x.lv || 0)); };   // 共有のレベル（＝いちばん低い車）。絵・AI・案内用
@@ -1523,7 +1588,7 @@ const CO_UNLOCK = { 'sk:drillAuto': 0,   // v2.37：1レベルで「すぐ置け
   'sk:sortPlus2': 19,
   'sk:treasure': 20, 'f:museum': 20,
   'm:polisher': 21, 'sk:veteran': 21,
-  'sk:black': 22,
+  'sk:black': 22, 'sk:aditPlus': 22,
   'sk:diaUp': 23, 'sk:garden': 23,
   'sk:speeding': 24, 'm:atelier': 24,
   'sk:oilScan': 25,
@@ -6320,37 +6385,91 @@ function renderPanel(id) {
     add(A.colReset, () => { if (confirm(A.colReset + '?')) { colReset(); say(A.colReset, 2500); } });   /* v2.58 */
     add(A.diary, () => { window.open('diary/', '_blank'); });
   } else if (id === 'help') {
-    // 2ペイン：左に項目、右に説明
-    const nav = $('helpNav'), body = $('helpBody');
+    /* v2.99：遊び方（作り直し）。左（スマホは上の「目次」）に まとまりごとの項目、右に説明。下に前後へ進むボタン */
+    const nav = $('helpNav'), body = $('helpBody'), HL = HELP3[lang] || HELP3.kanji;
     nav.innerHTML = '';
+    const topics = [];   // { id, g（まとまり）, title, text }
+    const addT = (id, g, title, text) => topics.push({ id, g, title, text });
+    for (const k of ['greet', 'flow', 'ctrl']) addT(k, 'start', HL.t[k][0], HL.t[k][1]);
+    for (const k of ['dig', 'carry', 'make', 'worker', 'grow', 'money']) addT(k, 'how', HL.t[k][0], HL.t[k][1]);
+    if (S.stage >= 5 || S.deepest - SKY > BR(4)) addT('oil', 'how', HL.t.oil[0], HL.t.oil[1]);   // 石油と温泉（段階5から）
+    addT('depth', 'ref', HL.t.depth[0], ''); addT('items', 'ref', HL.t.items[0], '');
+    if (window.SND && adminMode()) addT('music', 'other', T.musicT, T.musicText);   // 曲について（いまは管理モードだけ・中身は前のまま）
+    addT('home', 'other', HL.t.home[0], HL.t.home[1]);
+    addT('please', 'other', T.pleaseT, T.please);
+    const idxOf = id => topics.findIndex(x => x.id === id);
+    // 文の決まり：>ひとこと　#小見出し　・（- ）箇条書き　1. 手順　※（Note:）注　「項目：本文」は左右2列
+    const para = (el, text) => fillIcons(el, text);
+    const fillText = text => {
+      let list = null, rows = null;
+      const end = () => { list = null; rows = null; };
+      for (const ln0 of text.split('\n')) {
+        const ln = ln0.trim(); if (!ln) { end(); continue; }
+        let m;
+        if (ln[0] === '>') { end(); body.append(para(Object.assign(document.createElement('p'), { className: 'hlead' }), ln.slice(1).trim())); continue; }
+        if (ln[0] === '#') { end(); const h = document.createElement('h4'); h.textContent = ln.replace(/^#\s*/, ''); body.append(h); continue; }
+        if ((m = ln.match(/^(?:※|Note:\s*)(.+)$/))) { end(); body.append(para(Object.assign(document.createElement('p'), { className: 'hnote' }), m[1])); continue; }
+        if ((m = ln.match(/^(?:・|- )(.+)$/))) { rows = null; if (!list || list.tagName !== 'UL') { list = document.createElement('ul'); list.className = 'hul'; body.append(list); } list.append(para(document.createElement('li'), m[1])); continue; }
+        if ((m = ln.match(/^\d+\.\s*(.+)$/))) {
+          rows = null; if (!list || list.tagName !== 'OL') { list = document.createElement('ol'); list.className = 'hol'; body.append(list); }
+          const li = document.createElement('li'), mm = m[1].match(/^([^：:]{1,14})[：:]\s*(.+)$/);
+          if (mm) { const b = document.createElement('b'); b.textContent = mm[1]; li.append(b, para(document.createElement('span'), mm[2])); } else para(li, m[1]);
+          list.append(li); continue;
+        }
+        if ((m = ln.match(/^([^：:。、.!?]{1,22})[：:](.+)$/))) {
+          list = null; if (!rows) { rows = document.createElement('div'); rows.className = 'helpRows'; body.append(rows); }
+          const row = document.createElement('div'); row.className = 'helpRow'; const hl = document.createElement('b'); hl.className = 'hl'; hl.textContent = m[1];
+          row.append(hl, para(document.createElement('span'), m[2].trim())); rows.append(row); continue;
+        }
+        end(); body.append(para(document.createElement('p'), ln));
+      }
+    };
     const fill = i => {
-      body.innerHTML = '';
-      const h = document.createElement('h3'); h.textContent = topics[i][0]; body.append(h);
-      if (topics[i][2] === 'items') { body.append(helpItemList()); return; }
-      if (topics[i][2] === 'music') { musicHelp(body, topics[i][1]); return; }   // 施設・設置物・資源の一覧（絵つき）
-      if (topics[i][2] === 'please') {   // おねがい：ご意見と、応援（寄付）
-        for (const para of topics[i][1].split('\n')) { const pEl = document.createElement('p'); pEl.textContent = para; body.append(pEl); }
+      const tp = topics[i]; body.innerHTML = '';
+      const h = document.createElement('h3'); h.textContent = tp.title; body.append(h);
+      if (tp.id === 'items') body.append(helpItemList());
+      else if (tp.id === 'depth') body.append(depthTable());
+      else if (tp.id === 'music') musicHelp(body, tp.text);
+      else if (tp.id === 'please') {   // おねがい：ご意見と、応援（寄付）
+        for (const p of tp.text.split('\n')) { const pEl = document.createElement('p'); pEl.textContent = p; body.append(pEl); }
         const row = document.createElement('div'); row.className = 'pleaseBtns';
         const link = (label, url) => { const a = document.createElement('a'); a.className = 'btnLink'; a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = label; row.append(a); };
         if (X_URL) link(T.feedbackX, X_URL);
         link(T.feedbackNote, NOTE_URL);
         link(T.kofi, 'https://ko-fi.com/kinomeno'); link(T.tip, NOTE_URL); link(T.privacy, 'privacy/');
         body.append(row);
-        const pk = document.createElement('p'); pk.className = 'kinoLead'; pk.textContent = T.kinoLead; body.append(pk);   // v2.12：キノメノのサイト（ほかのゲーム）の紹介
+        const pk = document.createElement('p'); pk.className = 'kinoLead'; pk.textContent = T.kinoLead; body.append(pk);
         const row2 = document.createElement('div'); row2.className = 'pleaseBtns'; const ak = document.createElement('a'); ak.className = 'btnLink'; ak.href = 'https://www.kinomeno.com/'; ak.target = '_blank'; ak.rel = 'noopener'; ak.textContent = T.kinoSite; row2.append(ak); body.append(row2);
-        return;
+      } else {
+        const fk = HELP3_FIG[tp.id]; const fg = fk !== undefined ? helpFig(fk) : null; if (fg) body.append(fg);
+        fillText(tp.text);
       }
-      const fg = helpFig(topics[i][2]); if (fg) body.append(fg);
-      for (const para of topics[i][1].split('\n')) {   /* v2.58：「項目：本文」は、項目を左の列・本文を右で折り返す（キノメノ23） */
-        const m = para.match(/^([^：:。、]{1,16})[：:](.+)$/);
-        if (!m) { body.append(fillIcons(document.createElement('p'), para)); continue; }
-        const row = document.createElement('div'); row.className = 'helpRow'; const hl = document.createElement('b'); hl.className = 'hl'; hl.textContent = m[1];
-        row.append(hl, fillIcons(document.createElement('span'), m[2].trim()));
-        let grp = body.lastElementChild; if (!grp || !grp.classList.contains('helpRows')) { grp = document.createElement('div'); grp.className = 'helpRows'; body.append(grp); } grp.append(row);   // 続いた行は、本文の列をそろえる
+      // あわせて読む
+      const rel = (HELP3_REL[tp.id] || []).map(idxOf).filter(j => j >= 0);
+      if (rel.length) { const r = document.createElement('div'); r.className = 'hrel'; const l = document.createElement('span'); l.textContent = HL.rel; r.append(l); for (const j of rel) { const b = document.createElement('button'); b.textContent = topics[j].title; b.addEventListener('click', () => show(j)); r.append(b); } body.append(r); }
+      // 前・次
+      const pg = document.createElement('div'); pg.className = 'hpager';
+      for (const [d, lab] of [[-1, HL.prev], [1, HL.next]]) {
+        const j = i + d, b = document.createElement('button'); b.className = d < 0 ? 'hprev' : 'hnext';
+        if (j < 0 || j >= topics.length) { b.style.visibility = 'hidden'; b.disabled = true; }
+        else { b.innerHTML = ''; const s1 = document.createElement('small'); s1.textContent = lab; const s2 = document.createElement('span'); s2.textContent = topics[j].title; b.append(s1, s2); b.addEventListener('click', () => show(j)); }
+        pg.append(b);
       }
+      body.append(pg);
     };
-    // 選択の印（黒い四角）は1つだけ。押した項目へ滑らかに移る
-    const mark = document.createElement('span'); mark.className = 'hmark';
+    // 目次（スマホでは、押すと開く）
+    const tocBtn = document.createElement('button'); tocBtn.className = 'htoc';
+    const tocT = document.createElement('b'); tocT.textContent = HL.toc; const tocCur = document.createElement('span'); const tocArr = document.createElement('i'); tocArr.textContent = '▾';
+    tocBtn.append(tocT, tocCur, tocArr); tocBtn.addEventListener('click', () => nav.classList.toggle('open'));
+    const lst = document.createElement('div'); lst.className = 'hlist';
+    const mark = document.createElement('span'); mark.className = 'hmark'; lst.append(mark);
+    const btns = [];
+    let g0 = null;
+    topics.forEach((tp, i) => {
+      if (tp.g !== g0) { g0 = tp.g; const gl = document.createElement('div'); gl.className = 'hgroup'; gl.textContent = HL.groups[tp.g]; lst.append(gl); }
+      const b = document.createElement('button'); b.textContent = tp.title; b.addEventListener('click', () => { nav.classList.remove('open'); show(i); }); lst.append(b); btns.push(b);
+    });
+    nav.append(tocBtn, lst);
     const moveMark = (b, anim) => {
       mark.style.transition = anim ? '' : 'none';
       mark.style.transform = `translate(${b.offsetLeft}px, ${b.offsetTop}px)`;
@@ -6358,28 +6477,13 @@ function renderPanel(id) {
     };
     const show = (i, anim = true) => {
       helpIdx = i;
-      [...nav.querySelectorAll('button')].forEach((b, j) => { b.classList.toggle('active', i === j); if (i === j) moveMark(b, anim); });
-      fill(i);
+      btns.forEach((b, j) => { b.classList.toggle('active', i === j); if (i === j) moveMark(b, anim); });
+      tocCur.textContent = topics[i].title + `　${i + 1}/${topics.length}`;
+      fill(i); body.scrollTop = 0; const pnl = $('help'); if (pnl && pnl.scrollTop > nav.offsetTop) pnl.scrollTop = 0;
     };
-    // 最初に「ごあいさつ」。事務所と研究所の話は会社レベル1から・石油と温泉は段階5から。3つ目＝挿絵の番号
-    const H = T.helpTopics;
-    const topics = [[T.greetT, T.greet, 'greet'], [T.hBasic, H[0][1], 0], [T.hDig, H[1][1] + '\n' + H[2][1], 1], [T.hMake, H[3][1] + '\n' + H[6][1], 3],
-      [H[4][0], H[4][1], 4], [T.hLevel, T.levelHelp + '\n' + H[5][1], 5]];
-    if (S.stage >= 5 || S.deepest - SKY > BR(4)) topics.push([H[7][0], H[7][1], 7]);                                  // 石油と温泉（段階5から）
-    topics.push([T.hDepth, depthTable(), 'depth']);   // 81：資源の出る深さ（まだ見ていない物は？）
-    if (H[8]) topics.push([H[8][0], H[8][1], 'home']);   // v1.69：ホーム画面に追加（v1.66 で文だけ足して、目次に入れ忘れていた）
-    if (window.SND && adminMode()) topics.push([T.musicT, T.musicText, 'music']);   // v2.91：曲について（いまは管理モードだけ）
-    topics.push([T.hItems, '', 'items'], [T.pleaseT, T.please, 'please']);
-    nav.append(mark);
-    topics.forEach(([t], i) => { const b = document.createElement('button'); b.textContent = t; b.addEventListener('click', () => show(i)); nav.append(b); });
-    // 高さは、いちばん長い説明に合わせて最初に確保する（項目を替えても窓の大きさが変わらない）
     body.style.minHeight = '';
-    let tall = 0;
-    for (let i = 0; i < topics.length; i++) { if (topics[i][2] === 'items') continue; fill(i); tall = Math.max(tall, body.offsetHeight); }   // 一覧は長いので、高さの計算に入れない（縦にスクロール）
-    body.style.minHeight = tall + 'px';
     show(Math.min(helpIdx, topics.length - 1), false);
-    // v1.81：目次の幅が変わって折り返しがずれても、黒い印を選んでいる項目に置き直す（前は作った時の位置に残り、となりの項目の上にずれた）
-    const reMark = () => { const b = nav.querySelector('button.active'); if (b) moveMark(b, false); };
+    const reMark = () => { const b = lst.querySelector('button.active'); if (b) moveMark(b, false); };
     requestAnimationFrame(reMark);
     if (window.ResizeObserver) { if (nav._ro) nav._ro.disconnect(); nav._ro = new ResizeObserver(reMark); nav._ro.observe(nav); }
   } else if (id === 'settings') {
@@ -8686,13 +8790,14 @@ function drawTruck1(t) {   // 1マスの小さなトラック。右からヤー�
 }
 
 // 遊び方の挿絵：ゲームのドット絵を並べる
-const HELP_FIG = { adit: ['m:adit', '@rock', '#stone', '#iron'], greet: ['drill', 'conv', 'm:kiln', '@truck'], 0: ['drill', 'conv', 'remove'], 1: ['drill', '@rock', '#soil', '#stone'], 2: ['conv', 'sort', '#brick', '@truck'],
+const HELP_FIG = { flow: ['drill', '>', 'conv', '>', 'm:kiln', '>', '@truck'], adit: ['m:adit', '@rock', '#stone', '#iron'], greet: ['drill', 'conv', 'm:kiln', '@truck'], 0: ['drill', 'conv', 'remove'], 1: ['drill', '@rock', '#soil', '#stone'], 2: ['conv', 'sort', '#brick', '@truck'],
   3: ['m:kiln', 'm:crusher', 'm:smelter'], 4: ['@worker', 'drill', 'm:kiln'], 5: ['lab', '@worker'], 6: ['#goldbar', '#gem', '@truck'], 7: ['@spring', '@oilwell', 'spa', 'power'] };
 function helpFig(k) {
   const list = HELP_FIG[k]; if (!list) return null;
   const box = document.createElement('div'); box.className = 'hfig';
   for (const id of list) {
     let c;
+    if (id === '>') { const ar = document.createElement('span'); ar.className = 'harr'; ar.textContent = '›'; box.append(ar); continue; }   // v2.99：流れの矢印
     if (id === '@sec') { c = secIcon('good', 'hpic'); }
     else if (id[0] === '#') { c = document.createElement('canvas'); c.width = c.height = 16; c.getContext('2d').drawImage(itemSprite(id.slice(1)), 0, 0); c.className = 'hpic'; }
     else if (id[0] === '@') {
@@ -10437,7 +10542,8 @@ setupText();
 resize();
 resetCam();
 showTitle();
-window.__game = { oreCnt, showTitle: () => showTitle(), catchUp: sec => catchUp(sec), adSet: v => { adBusy = !!v; }, earn: v => earn(v), spend: v => spend(v),   /* 開発用：CM中・お金の出入りの試験 */
+window.__game = { oreCnt, aditFree: (c, r) => aditFree(c, r), resList: () => allResIds().filter(id => resAvail(id) && !resDef(id).done), thumb: id => thumb(id), view: () => ({ cp, cw, ch, offX, SKY, YARD_R }), cr: k => [cOf(k), rOf(k)],   /* 開発用：ガイドの絵を書き出す */
+  showTitle: () => showTitle(), catchUp: sec => catchUp(sec), adSet: v => { adBusy = !!v; }, earn: v => earn(v), spend: v => spend(v),   /* 開発用：CM中・お金の出入りの試験 */
   drillDbg: () => typeList('drill').map(s => { const k = stationKey(s), c = cOf(k), r = rOf(k), [dx, dy] = DIRS[s.dir], tc = c + dx, tr = r + dy, g = inB(tc, tr) ? blk(tc, tr) : null; const he = g ? Math.min(g.mat === 'rock' ? itemHpAt(tr - SKY - 1) : g.h, emitHp(tr - SKY)) : 0; return { man: !!opOf(s), lv: lvOf(s), pw: drillPw(s), he, rock: !!(g && g.mat === 'rock'), rockSec: g && g.mat === 'rock' ? g.h * g.left / Math.max(1e-9, drillPw(s)) * drillIv(s) : 0, stuck: !!s.stuck, out: drillOutFull(k, s), d: r - SKY, tid: s.tid || 'drill' }; }),   /* 開発用：ドリルの測定 */
    specDump: () => {   // 開発用：今の仕様（解放の順番・物・機械・研究・説明文）を書き出す
     const T = tx(), toolIds = Object.keys(TXT.kanji.toolDesc || {});

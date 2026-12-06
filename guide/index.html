@@ -32,6 +32,43 @@ td.n { white-space: nowrap; font-variant-numeric: tabular-nums; text-align: righ
 img { max-width: 100%; height: auto; border-radius: 6px; }
 footer { padding: 10px 16px 40px; font-size: 13px; color: var(--sub); } footer a { color: var(--sub); margin-right: 12px; }
 a { color: #3f7cc4; }
+/* v2.99：絵とスクショ */
+img.ico { width: 24px; height: 24px; image-rendering: pixelated; vertical-align: -6px; margin-right: 6px; border-radius: 0; }
+img.pic { width: 44px; height: 44px; image-rendering: pixelated; border-radius: 0; }
+.strip { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 10px; background: #eceae4; border-radius: 6px; margin: 6px 0 12px; }
+@media (prefers-color-scheme: dark) { .strip { background: #30333a; } }
+.strip .arr { font-size: 22px; color: var(--sub); }
+figure.shot { margin: 8px 0 14px; } figure.shot img { display: block; width: 100%; border: 1px solid var(--line); } figure.shot figcaption { font-size: 12.5px; color: var(--sub); margin-top: 4px; }
+.hero { display: grid; grid-template-columns: 1fr 230px; gap: 18px; align-items: start; }
+.hero figure.shot { margin: 0; } .hero figure.shot img { border-radius: 14px; }
+.play.big { font-size: 17px; padding: 12px 22px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; margin: 8px 0 14px; padding: 0; list-style: none; }
+.cards li { display: grid; grid-template-columns: 44px 1fr; gap: 4px 10px; align-items: start; padding: 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); }
+.cards li img.pic, .cards li .badge { grid-row: span 2; }
+.cards li b { font-size: 15px; } .cards li span { font-size: 13.5px; line-height: 1.6; color: var(--text); }
+.badge { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; background: #2b2b2e; color: #fff; font-weight: 700; font-size: 20px; border-radius: 6px; }
+.toc { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 12px; } .toc a { font-size: 13px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; text-decoration: none; color: var(--text); background: var(--bg); }
+section.topic { border-top: 1px solid var(--line); padding-top: 4px; margin-top: 18px; scroll-margin-top: 10px; }
+section.topic.two { display: grid; grid-template-columns: 1fr 260px; gap: 0 18px; } section.topic.two > h2 { grid-column: 1 / -1; } section.topic.two > figure { grid-column: 2; grid-row: 2 / span 20; }
+.lead { font-weight: 700; padding: 8px 12px; background: var(--bg); border-left: 3px solid var(--accent); border-radius: 0 4px 4px 0; }
+ol.steps { list-style: none; padding: 0; counter-reset: st; } ol.steps li { counter-increment: st; position: relative; padding: 6px 0 6px 36px; border-top: 1px solid var(--line); } ol.steps li:first-child { border-top: 0; }
+ol.steps li::before { content: counter(st); position: absolute; left: 0; top: 8px; width: 24px; height: 24px; line-height: 24px; text-align: center; border-radius: 50%; background: var(--text); color: var(--paper); font-size: 13px; font-weight: 700; }
+ol.steps li b { display: block; }
+dl.rows { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 6px 0 12px; font-size: 14.5px; } dl.rows dt { font-weight: 700; } dl.rows dd { margin: 0; }
+p.note { font-size: 13px; color: var(--sub); }
+td .nm { display: inline-flex; align-items: center; } td .nm img { flex: none; }
+article > figure.shot { max-width: 340px; margin-left: auto; margin-right: auto; }
+.cards li span.badge { color: #fff; }
+@media (max-width: 600px) {
+  .hero { grid-template-columns: 1fr; } .hero figure.shot { max-width: 260px; margin: 0 auto; }
+  section.topic.two { display: block; } section.topic.two > figure { max-width: 100%; }
+  dl.rows { grid-template-columns: 1fr; gap: 0; } dl.rows dd { margin: 0 0 8px; }
+  table.cardt thead { display: none; } table.cardt, table.cardt tbody, table.cardt tr, table.cardt td { display: block; width: auto; }
+  table.cardt tr { border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; margin: 0 0 8px; background: var(--bg); }
+  table.cardt td { border: 0; padding: 2px 0; text-align: left; } table.cardt td.n { text-align: left; }
+  table.cardt td[data-l]::before { content: attr(data-l) '：'; color: var(--sub); font-size: 12.5px; }
+  table.cardt td:first-child { font-weight: 700; font-size: 15px; }
+}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"ほりほり工場","alternateName":"Dig Factory Tycoon","url":"https://horihori.kinomeno.com/","image":"https://horihori.kinomeno.com/icons/og.png","inLanguage":["ja","en"],"genre":["経営シミュレーション","採掘ゲーム","放置ゲーム"],"gamePlatform":["Web browser","iOS (Safari)","Android (Chrome)","PC"],"applicationCategory":"Game","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"author":{"@type":"Person","name":"キノメノ / Kinomeno","url":"https://www.kinomeno.com/"},"description":"ドリルで地面を掘り、コンベアと機械で資源を運んで加工し、トラックで売る。縦に掘り進む採掘経営ゲーム。無料・ブラウザで遊べます。"}</script>
 </head>
@@ -42,40 +79,88 @@ a { color: #3f7cc4; }
 </header>
 <main>
 <article>
+<div class="hero"><div>
 <h1>ほりほり工場 ガイド：縦に掘り進む、無料の採掘・工場経営ゲーム</h1>
 <p>「ほりほり工場」は、ドリルで地面を掘り、コンベアで資源を地上へ運び、機械で加工して、トラックで売る、ブラウザで遊べる採掘・工場経営ゲームです。スマホでもパソコンでも、インストールせずに無料で遊べます。</p>
 <p>はじめは社長ひとり。スコップで穴を掘るところから始まり、ドリルを置き、作業員を雇い、研究を進めて、深い岩盤の下へ掘り進みます。</p>
-<img src="/icons/og.png" alt="ほりほり工場のタイトル画像" width="1200" height="630" loading="lazy">
+<p><a class="play big" href="/">▶ 今すぐ遊ぶ（無料）</a></p>
+</div>
+<figure class="shot"><img src="/guide/img/hero.jpg" alt="ほりほり工場のゲーム画面（スマホ）" loading="lazy"></figure></div>
 <h2>こんなゲームです</h2>
-<ul>
-<li><b>掘る</b>：ドリルが土・石・鉄・金・ダイヤなどを掘り出します。深いほど、珍しい資源や化石が出ます。</li>
-<li><b>運ぶ</b>：コンベア、仕分けコンベア、エレベーター、フォークリフト、トラック。流れを組むのがパズルのように楽しい。</li>
-<li><b>加工する</b>：23種類の機械で、レンガから鉄の延べ棒、宝石、ラジコン、そして「家」まで、62種類以上の製品を作れます。</li>
-<li><b>人を雇う</b>：作業員はドリルや機械へ自分で歩いて行き、働くほど上手になります。疲れたら事務所で休みます。</li>
-<li><b>研究する</b>：研究所で新しい機械や便利な力を研究。会社レベルを上げて、硬い岩盤を破っていきます。</li>
-<li><b>放置もOK</b>：留守の間も工場は動きます（最初は1時間、研究で最大1日）。</li>
-<li><b>ひらがなモード</b>：10歳くらいの子どもでも読める言葉の「ひらがな」、ふつうの「漢字」、「English」から選べます。</li>
+<ul class="cards">
+<li><img class="pic" src="/guide/img/s/t_drill.png" alt="" width="48" height="48" loading="lazy"><b>掘る</b><span>ドリルが土・石・鉄・金・ダイヤなどを掘り出します。深いほど、珍しい資源や化石が出ます。</span></li>
+<li><img class="pic" src="/guide/img/s/t_conv.png" alt="" width="48" height="48" loading="lazy"><b>運ぶ</b><span>コンベア・仕分け・エレベーター・フォークリフト・トラック。流れを組むのがパズルのように楽しい。</span></li>
+<li><img class="pic" src="/guide/img/s/m_kiln.png" alt="" width="48" height="48" loading="lazy"><b>加工する</b><span>23種類の機械で、レンガから宝石、ラジコン、そして「家」まで、62種類以上の製品を作れます。</span></li>
+<li><img class="pic" src="/guide/img/s/t_vend.png" alt="" width="48" height="48" loading="lazy"><b>人を雇う</b><span>作業員はドリルや機械へ自分で歩いて行き、働くほど上手に。疲れたら事務所で休みます。</span></li>
+<li><img class="pic" src="/guide/img/s/t_lab.png" alt="" width="48" height="48" loading="lazy"><b>研究する</b><span>研究所で新しい機械や便利な力を研究。会社レベルを上げて、硬い岩盤を破っていきます。</span></li>
+<li><img class="pic" src="/guide/img/s/t_spa.png" alt="" width="48" height="48" loading="lazy"><b>放置もOK</b><span>留守の間も工場は動きます（最初は1時間、研究で最大1日）。</span></li>
+<li><span class="badge">あ</span><b>ひらがなモード</b><span>10歳くらいの子どもでも読める「ひらがな」、ふつうの「漢字」、「English」から選べます。</span></li>
 </ul>
 <h2>はじめ方（3ステップ）</h2>
-<ol>
-<li>トップページで「はじめから」を押します。</li>
-<li>社長が穴を掘って見せてくれます。案内に沿って、ドリルを置きましょう。</li>
-<li>コンベアで地上へ運び、トラックで売ってお金をためます。あとは自由に会社を大きくしてください。</li>
+<ol class="steps">
+<li><b>「はじめから」を押す</b>トップページで「はじめから」を押します。</li>
+<li><b>ドリルを置く</b>社長が穴を掘って見せてくれます。案内に沿って、ドリルを置きましょう。</li>
+<li><b>運んで売る</b>コンベアで地上へ運び、トラックで売ってお金をためます。あとは自由に会社を大きくしてください。</li>
 </ol>
+<figure class="shot"><img src="/guide/img/help.jpg" alt="ゲームの中の「遊び方」" loading="lazy"><figcaption>迷ったら、ゲームの中の「遊び方」（画面の上の ? ）でも読めます</figcaption></figure>
 </article><article><h2>遊び方（ゲームの中の説明と同じ）</h2>
-<h3>操作</h3><p>画面は指（マウス）でなぞると動きます。画面の端（▲▼◀▶）を押しても動きます。2本指・Ctrl＋ホイール・虫眼鏡のボタンで拡大縮小、地図のボタンで全体を見られます。<br>下のタブを押すと引き出しが開き、道具を選べます。ドリル・機械などは1つ置くと選択が外れます。コンベアなどは続けて置けて、左下の「×」かタブを押すと外れます。ドリルは、置く所をタップしてから掘る向きを選んで「設置する」。置いた物をタップすると、向きの変更やレベルアップができます。</p>
-<h3>掘る</h3><p>ドリルは地下に置きます（地上とつながった穴の隣なら、土を上書きして置けます）。置く所をタップして、掘る向きを選んで「設置する」。掘った資源はドリルの後ろに出て、空中の資源は下に落ちます。<br>5mに岩盤0、その後は10mごとに硬い岩盤があります。岩盤0は会社レベルを1にすると、Lv1から先は研究所で「掘削レベル」を研究すると破れます。破れない間もドリルは止まらず、資源が半分の速さで出続けます。岩盤を掘り抜くと、新しい研究ができるようになります。5mより上は土しか出ません。ドリルはタップで止めたり動かしたりできます。</p>
-<h3>運ぶ</h3><p>コンベアで資源を運びます。仕分けコンベアは、選んだ資源だけを左右に出します。<br>地上に出た資源はその場に置かれ、フォークリフトがヤードまで運びます。トラックが積んで出発し、帰ってきたら売上になります。</p>
-<h3>加工</h3><p>機械は、前以外の方向から材料を入れると、前に製品を出します。対応していない資源は、機械の中を2倍の時間をかけて通り抜けます。<br>最初はレンガ焼成機とクラッシャーだけ。</p>
-<h3>作業員</h3><p>事務所で「Lv0を増員」して雇います。作業員はドリル・機械へ自分で歩いて行って操作し、働くほどレベルが上がります。作業員がいない所は、止まっていれば「z」、人がいなくてもゆっくり動いていれば「A」の印が付きます。<br>Lv2以上になると、地上・上級勤務（フォークリフト・トラック・研究所）にも就きます。疲れると事務所で休みます。給料は毎月。払えない月は1人やめます。</p>
-<h3>事務所と研究所</h3><p>事務所はタップでレベルアップできます。定員・フォークリフトの台数・休憩の速さが上がり、レベル2で下のタブの「施設」から研究所（1マス・地上のどこでも）を建てられます。<br>研究所では、機械・まとめて強化・スキルを研究できます。Lv2以上の研究員がいないと、研究はとても遅くなります。フォークリフトは「強化」で買い足せます。</p>
-<h3>お金</h3><p>売上はトラックが帰ってきた時に入ります。お金が少なく売上も無い月は、銀行が融資してくれます（売上から少しずつ返します）。<br>「情報」で経営の様子をグラフで見られます。ゲームは自動でセーブされます。タイトルを押すとタイトル画面に戻ります。</p>
-<h3>石油と温泉</h3><p>岩盤3より深い所では、掘り抜くと温泉が湧くことがあります（岩盤4より深いと石油も）。湧き口の上には何も置けません。湧き口はパイプライン（マスの辺の上に引く管）でつなぎ、地上の施設の下の角まで届くとタンクにたまります。<br>地上には温泉（お客さんが車で来る）・発電所（地熱か石油で売電）・製油所（石油から燃料）を建てられます。地上の施設は作業員がいないととても遅くなります。土地が足りなければ、研究「土地買収」で左右に広げられます。</p></article>
+<nav class="toc" aria-label="遊び方の目次"><a href="#flow">遊びの流れ</a><a href="#ctrl">操作</a><a href="#dig">掘る</a><a href="#carry">運ぶ</a><a href="#make">加工する</a><a href="#worker">作業員</a><a href="#grow">会社を大きく</a><a href="#money">お金</a><a href="#oil">石油と温泉</a><a href="#home">ホーム画面に追加</a></nav>
+<section class="topic" id="flow"><h2>遊びの流れ</h2><div class="strip"><img class="pic" src="/guide/img/s/t_drill.png" alt="" width="48" height="48" loading="lazy"><span class="arr">›</span><img class="pic" src="/guide/img/s/t_conv.png" alt="" width="48" height="48" loading="lazy"><span class="arr">›</span><img class="pic" src="/guide/img/s/m_kiln.png" alt="" width="48" height="48" loading="lazy"><span class="arr">›</span><img class="pic" src="/guide/img/s/i_brick.png" alt="" width="48" height="48" loading="lazy"></div><p class="lead">掘る → 運ぶ → 加工する → 売る。このくり返しで、会社を大きくしていきます。</p>
+<h3>ひと回り</h3>
+<ol class="steps"><li><b>掘る</b>地下に置いたドリルが、土や石などの資源を掘り出します</li><li><b>運ぶ</b>コンベアで地上へ。地上に積もった資源は、フォークリフトがヤードへ運びます</li><li><b>加工する</b>途中に機械を置くと、資源が製品に変わって、高く売れます</li><li><b>売る</b>トラックがヤードの荷を積んで出発し、帰ってくると売上が入ります</li><li><b>大きくする</b>お金で強化・会社レベル・研究。もっと深く掘れるようになります</li></ol>
+<h3>最初の目標</h3>
+<ul><li>土を焼いてレンガを作り、売ってみる</li><li>トラックとフォークリフトを強化して、たくさん運べるようにする</li><li>会社レベルを2にして、深さ15mの岩盤0を破る（新しい資源が出てきます）</li></ul>
+<p class="note">困った時は、画面に出るお知らせやカードも見てみてください。</p></section>
+<section class="topic" id="ctrl"><h2>操作</h2><p class="lead">画面はなぞって動かし、下のタブから物を置きます。</p>
+<dl class="rows"><dt>動かす</dt><dd>指（マウス）でなぞる</dd><dt>拡大・縮小</dt><dd>2本指・Ctrl＋ホイール・虫眼鏡のボタン</dd><dt>全体を見る</dt><dd>地図のボタン</dd><dt>置く</dt><dd>下のタブ（設置・研究・強化・情報）で引き出しを開いて、道具を選ぶ。もう一度押すと解除</dd><dt>置いた物</dt><dd>タップすると、向き・レベルアップ・撤去</dd><dt>画面を広く</dt><dd>右上のボタンで、ヘッダーと下のメニューを隠す</dd></dl></section>
+<section class="topic two" id="dig"><h2>掘る</h2><figure class="shot"><img src="/guide/img/dig.jpg" alt="掘る" loading="lazy"></figure><div class="strip"><img class="pic" src="/guide/img/s/t_drill.png" alt="" width="48" height="48" loading="lazy"><img class="pic" src="/guide/img/s/i_soil.png" alt="" width="48" height="48" loading="lazy"><img class="pic" src="/guide/img/s/i_stone.png" alt="" width="48" height="48" loading="lazy"><img class="pic" src="/guide/img/s/i_iron.png" alt="" width="48" height="48" loading="lazy"><img class="pic" src="/guide/img/s/i_gold.png" alt="" width="48" height="48" loading="lazy"></div><p class="lead">ドリルを地下に置くと、後ろの出口から資源が出てきます。</p>
+<h3>ドリル</h3>
+<ul><li>地下に置きます。坑道の隣の土なら、上書きして置けます</li><li>掘った資源は、ドリルの後ろの出口から出ます</li><li>地面は1マス3mです</li></ul>
+<h3>岩盤</h3>
+<ul><li>普通の層が5つ続くと、硬い岩盤があります（岩盤0は15m、そのあとは18mごと）</li><li>ドリルを強化すると破れます。強化の上限は、会社レベルで上がります</li><li>深い岩盤ほど、とても硬くなります（20秒で破れるドリルでも、次は約24時間）</li><li>破るまでの間も資源は出続け、破るとご褒美が地上に出ます</li></ul>
+<h3>資源</h3>
+<ul><li>岩盤1より下から、新しい資源が増えていきます</li><li>1マスから出る数は決まっているので、深く掘るほど新しい資源に出会えます</li></ul></section>
+<section class="topic two" id="carry"><h2>運ぶ</h2><figure class="shot"><img src="/guide/img/carry.jpg" alt="運ぶ" loading="lazy"></figure><div class="strip"><img class="pic" src="/guide/img/s/t_conv.png" alt="" width="48" height="48" loading="lazy"><img class="pic" src="/guide/img/s/t_sort.png" alt="" width="48" height="48" loading="lazy"><img class="pic" src="/guide/img/s/t_tee.png" alt="" width="48" height="48" loading="lazy"><img class="pic" src="/guide/img/s/t_tri.png" alt="" width="48" height="48" loading="lazy"><img class="pic" src="/guide/img/s/t_cross.png" alt="" width="48" height="48" loading="lazy"><img class="pic" src="/guide/img/s/t_elev.png" alt="" width="48" height="48" loading="lazy"></div><p class="lead">コンベアで地上へ運び、フォークリフトとトラックで売りに出します。</p>
+<h3>コンベアの種類</h3>
+<dl class="rows"><dt>コンベア</dt><dd>資源を前へ運ぶ</dd><dt>仕分け</dt><dd>選んだ資源を横へ（改良すると「以外」も選べる）</dd><dt>T字路</dt><dd>左右へ分ける</dd><dt>三叉路・ト字路</dt><dd>順番に均等に分ける</dd><dt>交差</dt><dd>2つの流れを交差させる</dd></dl>
+<h3>地上</h3>
+<ul><li>地上に出た資源は、その場に積もります</li><li>フォークリフト（運転手が必要）が、ヤードへ運びます</li><li>トラックはヤードの荷を積んで出発し、帰ってくると売上になります</li></ul></section>
+<section class="topic two" id="make"><h2>加工する</h2><figure class="shot"><img src="/guide/img/make.jpg" alt="加工する" loading="lazy"></figure><div class="strip"><img class="pic" src="/guide/img/s/m_kiln.png" alt="" width="48" height="48" loading="lazy"><img class="pic" src="/guide/img/s/m_crusher.png" alt="" width="48" height="48" loading="lazy"><img class="pic" src="/guide/img/s/m_smelter.png" alt="" width="48" height="48" loading="lazy"><img class="pic" src="/guide/img/s/m_polisher.png" alt="" width="48" height="48" loading="lazy"><img class="pic" src="/guide/img/s/m_assembler.png" alt="" width="48" height="48" loading="lazy"></div><p class="lead">機械で資源を作りかえると、高く売れます。</p>
+<h3>機械の決まり</h3>
+<ul><li>前以外の方向から材料を入れると、前に製品を出します</li><li>作り方がいくつもある機械は、材料のそろった物から並行して作ります</li><li>材料は種類ごとに500個まで中で待ちます。いっぱいの材料は通り抜けます</li><li>メニューの「材料を排出」で、中の材料を出せます</li></ul>
+<h3>高く売るには</h3>
+<ul><li>加工の段が増えるほど高く売れます（最後の段は組立機）</li><li>強化（下のタブ）で、資源の売値も上げられます</li></ul></section>
+<section class="topic two" id="worker"><h2>作業員</h2><figure class="shot"><img src="/guide/img/office.jpg" alt="作業員" loading="lazy"></figure><div class="strip"><img class="pic" src="/guide/img/s/t_vend.png" alt="" width="48" height="48" loading="lazy"><img class="pic" src="/guide/img/s/m_shower.png" alt="" width="48" height="48" loading="lazy"></div><p class="lead">作業員は、ドリルや機械へ歩いて行って働きます。</p>
+<h3>雇う・育てる</h3>
+<ul><li>事務所で雇います（定員は会社レベルで増えます）</li><li>仕事をするほどレベルが上がります（暇な時は上がりません）</li><li>給料は毎月。上級ほど・会社が大きいほど高くなります</li></ul>
+<h3>人がいないと</h3>
+<ul><li>機械とフォークリフトは止まります（研究「自動化」で、わずかに動きます）</li><li>ドリルも、研究「ドリル自動」をするまでは止まります</li></ul>
+<h3>疲れたら</h3>
+<ul><li>疲れると、事務所の休憩室で休みます</li><li>自販機コーナーやシャワー室があると、その場で一息つけます</li></ul></section>
+<section class="topic" id="grow"><h2>会社を大きく</h2><div class="strip"><img class="pic" src="/guide/img/s/t_lab.png" alt="" width="48" height="48" loading="lazy"></div><p class="lead">会社レベル・強化・研究の3つで、会社を大きくします。</p>
+<dl class="rows"><dt>会社レベル</dt><dd>事務所で上げます。新しい機械や研究が出てきて（カードで知らせます）、定員・フォークリフトの台数・ドリルの強化の上限も上がります</dd><dt>強化</dt><dd>下のタブ。お金で、ドリル・機械・コンベア・トラック・フォークリフトのレベルや、資源の売値を上げます。置いた物をタップしても強化できます</dd><dt>研究</dt><dd>研究所で、時間をかけて、高級な機械・地上の施設・会社の力を手に入れます。研究員がいると速く進みます</dd></dl>
+<h3>研究所</h3>
+<ul><li>会社レベル2から建てられます（設置 → 施設）</li><li>研究室は最大6室まで増やせます</li></ul>
+<p class="note">機械や道具の多くは、会社レベルが上がると研究なしで使えるようになります。</p></section>
+<section class="topic" id="money"><h2>お金</h2><div class="strip"><img class="pic" src="/guide/img/s/i_goldbar.png" alt="" width="48" height="48" loading="lazy"><img class="pic" src="/guide/img/s/i_gem.png" alt="" width="48" height="48" loading="lazy"></div><p class="lead">売上は、トラックが帰ってきた時に入ります。</p>
+<ul><li>お金が少なく売上も無い時は、銀行が融資してくれます（売上から少しずつ返します）</li><li>資金の横に小さく出る「+〇〇」「-〇〇」で、お金の出入りが分かります</li><li>「情報」のタブで、経営の様子をグラフで見られます</li><li>ゲームは自動でセーブされます</li></ul></section>
+<section class="topic two" id="oil"><h2>石油と温泉</h2><figure class="shot"><img src="/guide/img/oil.jpg" alt="石油と温泉" loading="lazy"></figure><div class="strip"><img class="pic" src="/guide/img/s/t_pipe.png" alt="" width="48" height="48" loading="lazy"><img class="pic" src="/guide/img/s/t_spa.png" alt="" width="48" height="48" loading="lazy"><img class="pic" src="/guide/img/s/t_power.png" alt="" width="48" height="48" loading="lazy"><img class="pic" src="/guide/img/s/t_refinery.png" alt="" width="48" height="48" loading="lazy"></div><p class="lead">深い所を掘り抜くと、温泉や石油が湧くことがあります。</p>
+<h3>湧く所</h3>
+<ul><li>岩盤3より深い所で温泉、岩盤4より深い所で石油も</li><li>湧き口の上には何も置けません</li></ul>
+<h3>パイプでつなぐ</h3>
+<ul><li>湧き口の角から、使う施設の下の角まで、パイプ（マスの辺の上に引く管）をつなぎます</li><li>掘ってあるマスの辺なら、コンベアや機械と重ねて置けます</li><li>1本の管には、お湯か石油の片方だけ（横切る時は「パイプの交差」）</li><li>温泉・発電所・製油所のどれかを研究すると使えます</li></ul>
+<h3>地上の施設</h3>
+<dl class="rows"><dt>温泉</dt><dd>お湯を使う</dd><dt>発電所</dt><dd>お湯か石油を使う</dd><dt>製油所</dt><dd>石油を使う</dd></dl>
+<p class="note">地上の施設は、作業員がいると速く動きます。土地が足りなければ、研究「土地買収」で広げられます。</p></section>
+<section class="topic" id="home"><h2>ホーム画面に追加</h2><p class="lead">スマホのホーム画面に置くと、アプリのように全画面で遊べます（無料）。</p>
+<dl class="rows"><dt>iPhone</dt><dd>Safari の共有ボタン→「ホーム画面に追加」→「追加」</dd><dt>Android</dt><dd>Chrome の右上の→「ホーム画面に追加」（または「アプリをインストール」）</dd><dt>パソコン</dt><dd>Chrome・Edge のアドレスバーの右にある、インストールの印</dd></dl>
+<p class="note">タイトル画面の「ホーム画面に追加」からも、やり方を見られます。</p></section>
+<p class="note">資源と製品は<a href="/guide/items.html">資源と製品の一覧</a>、機械は<a href="/guide/machines.html">機械の一覧</a>で、絵つきで見られます。</p></article>
 <p><a class="play" href="/">▶ 今すぐ遊ぶ（無料・ブラウザで）</a></p>
 </main>
 <footer>
 <p>キノメノ（Kinomeno）が作っています。 <a href="https://www.kinomeno.com/">ほかのゲーム（kinomeno.com）</a><a href="/diary/">制作日誌</a><a href="/privacy/">プライバシーポリシー</a></p>
-<p>v2.98</p>
+<p>v2.99</p>
 </footer>
 <script src="/js/pv.js?v=1" defer></script>
 </body>

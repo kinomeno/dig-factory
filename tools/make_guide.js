@@ -20,6 +20,7 @@ const TXT_ADD = ev(block('const TXT_ADD = {'));
 const RARE = ev(src.match(/const RARE = (\[.*?\]);/)[1]);
 const BAL_PRESET = ev(src.match(/const BAL_PRESET = (\{.*?\});/)[1]);
 const FAC_IDS = ev(src.match(/const FAC_IDS = (\[.*?\]);/)[1]);
+const HELP3 = ev(block('const HELP3 = {'));   // v2.99：ゲームの中の遊び方（作り直した物）と同じ文
 for (const l of Object.keys(TXT_ADD)) {   // ゲームと同じように言葉を足す
   const a = TXT_ADD[l];
   for (const k of Object.keys(a)) {
@@ -45,6 +46,12 @@ const depthOf = (lg, k) => { const rows = Function('T', 'return ' + DEPTH_ROWS)(
 const RAW = ['soil', 'stone', 'clay', 'iron', 'copper', 'coal', 'gold', 'quartz', 'silver', 'dia'];
 
 // ---- 書き出しの部品 ----
+/* v2.99：ゲームの絵（guide/img/s/*.png：資源 i_・機械 m_・道具 t_）と画面写真（guide/img/*.jpg）。絵は tools の外で書き出した物（ガイドの絵を作り直す時は、試験用の書き出しで作る） */
+const IMGDIR = path.join(app, 'guide', 'img');
+const hasS = n => fs.existsSync(path.join(IMGDIR, 's', n + '.png'));
+const ico = (n, alt, cls) => hasS(n) ? `<img class="${cls || 'ico'}" src="/guide/img/s/${n}.png" alt="${esc(alt || '')}" width="48" height="48" loading="lazy">` : '';
+const shot = (n, alt, cap) => fs.existsSync(path.join(IMGDIR, n + '.jpg')) ? `<figure class="shot"><img src="/guide/img/${n}.jpg" alt="${esc(alt)}" loading="lazy">${cap ? `<figcaption>${esc(cap)}</figcaption>` : ''}</figure>` : '';
+const strip = list => `<div class="strip">${list.map(n => n === '>' ? '<span class="arr">›</span>' : ico(n, '', 'pic')).join('')}</div>`;
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const nl = s => esc(s).replace(/\n/g, '<br>').replace(/\[[a-z]+\]/g, '');
 const L = {
@@ -96,6 +103,43 @@ td.n { white-space: nowrap; font-variant-numeric: tabular-nums; text-align: righ
 img { max-width: 100%; height: auto; border-radius: 6px; }
 footer { padding: 10px 16px 40px; font-size: 13px; color: var(--sub); } footer a { color: var(--sub); margin-right: 12px; }
 a { color: #3f7cc4; }
+/* v2.99：絵とスクショ */
+img.ico { width: 24px; height: 24px; image-rendering: pixelated; vertical-align: -6px; margin-right: 6px; border-radius: 0; }
+img.pic { width: 44px; height: 44px; image-rendering: pixelated; border-radius: 0; }
+.strip { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 10px; background: #eceae4; border-radius: 6px; margin: 6px 0 12px; }
+@media (prefers-color-scheme: dark) { .strip { background: #30333a; } }
+.strip .arr { font-size: 22px; color: var(--sub); }
+figure.shot { margin: 8px 0 14px; } figure.shot img { display: block; width: 100%; border: 1px solid var(--line); } figure.shot figcaption { font-size: 12.5px; color: var(--sub); margin-top: 4px; }
+.hero { display: grid; grid-template-columns: 1fr 230px; gap: 18px; align-items: start; }
+.hero figure.shot { margin: 0; } .hero figure.shot img { border-radius: 14px; }
+.play.big { font-size: 17px; padding: 12px 22px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; margin: 8px 0 14px; padding: 0; list-style: none; }
+.cards li { display: grid; grid-template-columns: 44px 1fr; gap: 4px 10px; align-items: start; padding: 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); }
+.cards li img.pic, .cards li .badge { grid-row: span 2; }
+.cards li b { font-size: 15px; } .cards li span { font-size: 13.5px; line-height: 1.6; color: var(--text); }
+.badge { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; background: #2b2b2e; color: #fff; font-weight: 700; font-size: 20px; border-radius: 6px; }
+.toc { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 12px; } .toc a { font-size: 13px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; text-decoration: none; color: var(--text); background: var(--bg); }
+section.topic { border-top: 1px solid var(--line); padding-top: 4px; margin-top: 18px; scroll-margin-top: 10px; }
+section.topic.two { display: grid; grid-template-columns: 1fr 260px; gap: 0 18px; } section.topic.two > h2 { grid-column: 1 / -1; } section.topic.two > figure { grid-column: 2; grid-row: 2 / span 20; }
+.lead { font-weight: 700; padding: 8px 12px; background: var(--bg); border-left: 3px solid var(--accent); border-radius: 0 4px 4px 0; }
+ol.steps { list-style: none; padding: 0; counter-reset: st; } ol.steps li { counter-increment: st; position: relative; padding: 6px 0 6px 36px; border-top: 1px solid var(--line); } ol.steps li:first-child { border-top: 0; }
+ol.steps li::before { content: counter(st); position: absolute; left: 0; top: 8px; width: 24px; height: 24px; line-height: 24px; text-align: center; border-radius: 50%; background: var(--text); color: var(--paper); font-size: 13px; font-weight: 700; }
+ol.steps li b { display: block; }
+dl.rows { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 6px 0 12px; font-size: 14.5px; } dl.rows dt { font-weight: 700; } dl.rows dd { margin: 0; }
+p.note { font-size: 13px; color: var(--sub); }
+td .nm { display: inline-flex; align-items: center; } td .nm img { flex: none; }
+article > figure.shot { max-width: 340px; margin-left: auto; margin-right: auto; }
+.cards li span.badge { color: #fff; }
+@media (max-width: 600px) {
+  .hero { grid-template-columns: 1fr; } .hero figure.shot { max-width: 260px; margin: 0 auto; }
+  section.topic.two { display: block; } section.topic.two > figure { max-width: 100%; }
+  dl.rows { grid-template-columns: 1fr; gap: 0; } dl.rows dd { margin: 0 0 8px; }
+  table.cardt thead { display: none; } table.cardt, table.cardt tbody, table.cardt tr, table.cardt td { display: block; width: auto; }
+  table.cardt tr { border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; margin: 0 0 8px; background: var(--bg); }
+  table.cardt td { border: 0; padding: 2px 0; text-align: left; } table.cardt td.n { text-align: left; }
+  table.cardt td[data-l]::before { content: attr(data-l) '：'; color: var(--sub); font-size: 12.5px; }
+  table.cardt td:first-child { font-weight: 700; font-size: 15px; }
+}
 </style>
 ${ld ? `<script type="application/ld+json">${JSON.stringify(ld)}</script>` : ''}
 </head>
@@ -130,56 +174,88 @@ const GAME_LD = lg => ({
 });
 
 const INTRO = {
-  ja: `<article>
+  ja: () => `<article>
+<div class="hero"><div>
 <h1>ほりほり工場 ガイド：縦に掘り進む、無料の採掘・工場経営ゲーム</h1>
 <p>「ほりほり工場」は、ドリルで地面を掘り、コンベアで資源を地上へ運び、機械で加工して、トラックで売る、ブラウザで遊べる採掘・工場経営ゲームです。スマホでもパソコンでも、インストールせずに無料で遊べます。</p>
 <p>はじめは社長ひとり。スコップで穴を掘るところから始まり、ドリルを置き、作業員を雇い、研究を進めて、深い岩盤の下へ掘り進みます。</p>
-<img src="/icons/og.png" alt="ほりほり工場のタイトル画像" width="1200" height="630" loading="lazy">
+<p><a class="play big" href="/">▶ 今すぐ遊ぶ（無料）</a></p>
+</div>
+${shot('hero', 'ほりほり工場のゲーム画面（スマホ）')}</div>
 <h2>こんなゲームです</h2>
-<ul>
-<li><b>掘る</b>：ドリルが土・石・鉄・金・ダイヤなどを掘り出します。深いほど、珍しい資源や化石が出ます。</li>
-<li><b>運ぶ</b>：コンベア、仕分けコンベア、エレベーター、フォークリフト、トラック。流れを組むのがパズルのように楽しい。</li>
-<li><b>加工する</b>：${nMach}種類の機械で、レンガから鉄の延べ棒、宝石、ラジコン、そして「家」まで、${nProducts}種類以上の製品を作れます。</li>
-<li><b>人を雇う</b>：作業員はドリルや機械へ自分で歩いて行き、働くほど上手になります。疲れたら事務所で休みます。</li>
-<li><b>研究する</b>：研究所で新しい機械や便利な力を研究。会社レベルを上げて、硬い岩盤を破っていきます。</li>
-<li><b>放置もOK</b>：留守の間も工場は動きます（最初は1時間、研究で最大1日）。</li>
-<li><b>ひらがなモード</b>：10歳くらいの子どもでも読める言葉の「ひらがな」、ふつうの「漢字」、「English」から選べます。</li>
+<ul class="cards">
+<li>${ico('t_drill', '', 'pic')}<b>掘る</b><span>ドリルが土・石・鉄・金・ダイヤなどを掘り出します。深いほど、珍しい資源や化石が出ます。</span></li>
+<li>${ico('t_conv', '', 'pic')}<b>運ぶ</b><span>コンベア・仕分け・エレベーター・フォークリフト・トラック。流れを組むのがパズルのように楽しい。</span></li>
+<li>${ico('m_kiln', '', 'pic')}<b>加工する</b><span>${nMach}種類の機械で、レンガから宝石、ラジコン、そして「家」まで、${nProducts}種類以上の製品を作れます。</span></li>
+<li>${ico('t_vend', '', 'pic')}<b>人を雇う</b><span>作業員はドリルや機械へ自分で歩いて行き、働くほど上手に。疲れたら事務所で休みます。</span></li>
+<li>${ico('t_lab', '', 'pic')}<b>研究する</b><span>研究所で新しい機械や便利な力を研究。会社レベルを上げて、硬い岩盤を破っていきます。</span></li>
+<li>${ico('t_spa', '', 'pic')}<b>放置もOK</b><span>留守の間も工場は動きます（最初は1時間、研究で最大1日）。</span></li>
+<li><span class="badge">あ</span><b>ひらがなモード</b><span>10歳くらいの子どもでも読める「ひらがな」、ふつうの「漢字」、「English」から選べます。</span></li>
 </ul>
 <h2>はじめ方（3ステップ）</h2>
-<ol>
-<li>トップページで「はじめから」を押します。</li>
-<li>社長が穴を掘って見せてくれます。案内に沿って、ドリルを置きましょう。</li>
-<li>コンベアで地上へ運び、トラックで売ってお金をためます。あとは自由に会社を大きくしてください。</li>
+<ol class="steps">
+<li><b>「はじめから」を押す</b>トップページで「はじめから」を押します。</li>
+<li><b>ドリルを置く</b>社長が穴を掘って見せてくれます。案内に沿って、ドリルを置きましょう。</li>
+<li><b>運んで売る</b>コンベアで地上へ運び、トラックで売ってお金をためます。あとは自由に会社を大きくしてください。</li>
 </ol>
+${shot('help', 'ゲームの中の「遊び方」', '迷ったら、ゲームの中の「遊び方」（画面の上の ? ）でも読めます')}
 </article>`,
-  en: `<article>
+  en: () => `<article>
+<div class="hero"><div>
 <h1>Dig Factory Tycoon guide: a free vertical mining & factory game</h1>
 <p><b>Dig Factory Tycoon</b> (ほりほり工場) is a browser game about digging down with drills, carrying resources up with conveyors, processing them in machines and selling them by truck. It runs on phones and PCs with no install, and it is free.</p>
 <p>You start as a lone boss with a shovel. Place drills, hire workers, research new machines and break through harder and harder bedrock.</p>
-<img src="/icons/og.png" alt="Dig Factory Tycoon title image" width="1200" height="630" loading="lazy">
+<p><a class="play big" href="/">▶ Play now (free)</a></p>
+</div>
+${shot('hero', 'Dig Factory Tycoon gameplay on a phone')}</div>
 <h2>What you do</h2>
-<ul>
-<li><b>Dig</b>: drills dig soil, stone, iron, gold, diamonds and more. Deeper layers hide rare finds and fossils.</li>
-<li><b>Carry</b>: conveyors, sorters, elevators, forklifts and trucks. Building the flow is a relaxing puzzle.</li>
-<li><b>Process</b>: ${nMach} machines turn raw resources into ${nProducts}+ products, from bricks and iron bars to gems, RC cars and even houses.</li>
-<li><b>Hire</b>: workers walk to drills and machines, get better as they work, and rest at the office when tired.</li>
-<li><b>Research</b>: unlock machines and perks at the lab, raise your company level and break bedrock.</li>
-<li><b>Idle friendly</b>: the factory keeps running while you are away (1 hour at first, up to a day with research).</li>
-<li><b>Languages</b>: English, Japanese (kanji) and a simple Japanese hiragana mode for kids.</li>
+<ul class="cards">
+<li>${ico('t_drill', '', 'pic')}<b>Dig</b><span>Drills dig soil, stone, iron, gold, diamonds and more. Deeper layers hide rare finds and fossils.</span></li>
+<li>${ico('t_conv', '', 'pic')}<b>Carry</b><span>Conveyors, sorters, elevators, forklifts and trucks. Building the flow is a relaxing puzzle.</span></li>
+<li>${ico('m_kiln', '', 'pic')}<b>Process</b><span>${nMach} machines turn raw resources into ${nProducts}+ products, from bricks to gems, RC cars and even houses.</span></li>
+<li>${ico('t_vend', '', 'pic')}<b>Hire</b><span>Workers walk to drills and machines, get better as they work, and rest at the office when tired.</span></li>
+<li>${ico('t_lab', '', 'pic')}<b>Research</b><span>Unlock machines and perks at the lab, raise your company level and break bedrock.</span></li>
+<li>${ico('t_spa', '', 'pic')}<b>Idle friendly</b><span>The factory keeps running while you are away (1 hour at first, up to a day with research).</span></li>
+<li><span class="badge">A</span><b>Languages</b><span>English, Japanese (kanji) and a simple Japanese hiragana mode for kids.</span></li>
 </ul>
 <h2>Getting started</h2>
-<ol>
-<li>Open the game and press "New game".</li>
-<li>The boss digs the first hole for you. Follow the guide and place a drill.</li>
-<li>Carry resources up with conveyors and sell them by truck. Then grow your company your own way.</li>
+<ol class="steps">
+<li><b>Press "New game"</b>Open the game and start a new game.</li>
+<li><b>Place a drill</b>The boss digs the first hole for you. Follow the guide and place a drill.</li>
+<li><b>Carry and sell</b>Carry resources up with conveyors and sell them by truck. Then grow your company your own way.</li>
 </ol>
+${shot('help', 'The in-game help', 'You can also read the in-game help (the ? button at the top)')}
 </article>`,
 };
 
-function howto(lg) {   // ゲームの中の「遊び方」と同じ説明（文字で読めるように）
-  const H = T[lg].helpTopics || [];
-  const parts = H.filter(h => h && h[0] && h[1]).map(h => `<h3>${esc(h[0])}</h3><p>${nl(h[1])}</p>`).join('\n');
-  return `<article><h2>${lg === 'ja' ? '遊び方（ゲームの中の説明と同じ）' : 'How to play (same as the in-game help)'}</h2>\n${parts}</article>`;
+/* v2.99：ゲームの中の遊び方（HELP3）と同じ文。目次・項目ごとの絵と画面写真つき */
+const HOW_ORDER = ['flow', 'ctrl', 'dig', 'carry', 'make', 'worker', 'grow', 'money', 'oil', 'home'];
+const HOW_STRIP = { flow: ['t_drill', '>', 't_conv', '>', 'm_kiln', '>', 'i_brick'], dig: ['t_drill', 'i_soil', 'i_stone', 'i_iron', 'i_gold'], carry: ['t_conv', 't_sort', 't_tee', 't_tri', 't_cross', 't_elev'], make: ['m_kiln', 'm_crusher', 'm_smelter', 'm_polisher', 'm_assembler'], worker: ['t_vend', 'm_shower'], grow: ['t_lab'], money: ['i_goldbar', 'i_gem'], oil: ['t_pipe', 't_spa', 't_power', 't_refinery'] };
+const HOW_SHOT = { dig: 'dig', carry: 'carry', make: 'make', worker: 'office', oil: 'oil' };
+function hmd(text) {   // ゲームと同じ決まり：>ひとこと #小見出し ・箇条書き 1.手順 ※注 「項目：本文」
+  const out = []; let list = null, rows = null;
+  const flush = () => { if (list) out.push(list.tag === 'ul' ? `<ul>${list.a.join('')}</ul>` : `<ol class="steps">${list.a.join('')}</ol>`); if (rows) out.push(`<dl class="rows">${rows.join('')}</dl>`); list = null; rows = null; };
+  const t = x => esc(x).replace(/\[[a-z]+\]/g, '');
+  for (const ln0 of text.split('\n')) {
+    const ln = ln0.trim(); let m; if (!ln) { flush(); continue; }
+    if (ln[0] === '>') { flush(); out.push(`<p class="lead">${t(ln.slice(1).trim())}</p>`); continue; }
+    if (ln[0] === '#') { flush(); out.push(`<h3>${t(ln.replace(/^#\s*/, ''))}</h3>`); continue; }
+    if ((m = ln.match(/^(?:※|Note:\s*)(.+)$/))) { flush(); out.push(`<p class="note">${t(m[1])}</p>`); continue; }
+    if ((m = ln.match(/^(?:・|- )(.+)$/))) { if (rows || (list && list.tag !== 'ul')) flush(); list = list || { tag: 'ul', a: [] }; list.a.push(`<li>${t(m[1])}</li>`); continue; }
+    if ((m = ln.match(/^\d+\.\s*(.+)$/))) { if (rows || (list && list.tag !== 'ol')) flush(); list = list || { tag: 'ol', a: [] }; const mm = m[1].match(/^([^：:]{1,14})[：:]\s*(.+)$/); list.a.push(mm ? `<li><b>${t(mm[1])}</b>${t(mm[2])}</li>` : `<li>${t(m[1])}</li>`); continue; }
+    if ((m = ln.match(/^([^：:。、.!?]{1,22})[：:](.+)$/))) { if (list) flush(); rows = rows || []; rows.push(`<dt>${t(m[1])}</dt><dd>${t(m[2].trim())}</dd>`); continue; }
+    flush(); out.push(`<p>${t(ln)}</p>`);
+  }
+  flush(); return out.join('\n');
+}
+function howto(lg) {
+  const H = HELP3[lg === 'ja' ? 'kanji' : 'en'];
+  const toc = `<nav class="toc" aria-label="${lg === 'ja' ? '遊び方の目次' : 'How to play contents'}">${HOW_ORDER.map(k => `<a href="#${k}">${esc(H.t[k][0])}</a>`).join('')}</nav>`;
+  const secs = HOW_ORDER.map(k => {
+    const [title, text] = H.t[k], sh = HOW_SHOT[k] ? shot(HOW_SHOT[k], title) : '';
+    return `<section class="topic${sh ? ' two' : ''}" id="${k}"><h2>${esc(title)}</h2>${sh}${HOW_STRIP[k] ? strip(HOW_STRIP[k]) : ''}${hmd(text)}</section>`;
+  }).join('\n');
+  return `<article><h2>${lg === 'ja' ? '遊び方（ゲームの中の説明と同じ）' : 'How to play (same as the in-game help)'}</h2>\n${toc}\n${secs}\n<p class="note">${lg === 'ja' ? `資源と製品は<a href="/guide/items.html">資源と製品の一覧</a>、機械は<a href="/guide/machines.html">機械の一覧</a>で、絵つきで見られます。` : `See <a href="/en/guide/items.html">Resources & products</a> and <a href="/en/guide/machines.html">Machines</a> for illustrated lists.`}</p></article>`;
 }
 
 function itemsPage(lg) {
@@ -188,8 +264,8 @@ function itemsPage(lg) {
   const where = (T[lg].iWhere || {});
   const head = lg === 'ja' ? ['名前', '売値', '作り方・出る場所', '使い道'] : ['Name', 'Price', 'How to get', 'Used for'];
   const how = k => (RAW.includes(k) || rareSet.has(k)) ? [where[k] || (depthOf(lg, k) + (rareSet.has(k) ? (lg === 'ja' ? '（まれに掘り当てる）' : ' (rare find)') : '')), ...madeBy(k).map(x => (lg === 'ja' ? '機械でも：' : 'Also: ') + x)].filter(Boolean).join(' / ') : madeBy(k).join(' / ');
-  const row = k => `<tr><td>${esc(iname(lg, k))}</td><td class="n">${ITEMS[k].v}</td><td>${esc(how(k))}</td><td>${esc([...new Set(usedIn(k))].join(lg === 'ja' ? '、' : ', '))}</td></tr>`;
-  const table = (keys, cap) => `<h2>${esc(cap)}</h2><table><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${keys.map(row).join('')}</tbody></table>`;
+  const row = k => `<tr><td><span class="nm">${ico('i_' + k)}${esc(iname(lg, k))}</span></td><td class="n" data-l="${head[1]}">${ITEMS[k].v}</td><td data-l="${head[2]}">${esc(how(k))}</td><td data-l="${head[3]}">${esc([...new Set(usedIn(k))].join(lg === 'ja' ? '、' : ', ')) || '―'}</td></tr>`;
+  const table = (keys, cap) => `<h2>${esc(cap)}</h2><table class="cardt"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${keys.map(row).join('')}</tbody></table>`;
   const products = Object.keys(ITEMS).filter(k => k !== 'bag' && !RAW.includes(k) && !rareSet.has(k)).sort((a, b) => ITEMS[a].v - ITEMS[b].v);
   const rare = RARE.map(r => r[0]).filter(k => ITEMS[k]);
   const body = `<article>
@@ -206,13 +282,13 @@ function machinesPage(lg) {
   const head = lg === 'ja' ? ['機械', '値段', '1回の時間', '作れる物'] : ['Machine', 'Cost', 'Time', 'Recipes'];
   const rows = Object.entries(MACHINES).map(([m, d]) => {
     const rec = d.post ? (T[lg].postRule || '') : d.shower ? (T[lg].showerRule || '') : d.valve ? (T[lg].valveRule || '') : d.hop ? (T[lg].hopRule || '') : d.box ? (T[lg].boxRule || '') : d.bag ? (T[lg].bagRule || '') : d.src ? (T[lg].aditRule || '') : (d.recipes || []).map(r => `${insText(lg, r.ins ? r.ins : { [r.in]: r.n })} → ${iname(lg, r.out)}${r.outN > 1 ? ` ×${r.outN}` : ''}`).join(lg === 'ja' ? '　/　' : '  /  ');
-    return `<tr><td>${esc(mname(lg, m))}</td><td class="n">${d.cost}</td><td class="n">${d.time}${lg === 'ja' ? '秒' : 's'}</td><td>${esc(rec)}</td></tr>`;
+    return `<tr><td><span class="nm">${ico('m_' + m)}${esc(mname(lg, m))}</span></td><td class="n" data-l="${head[1]}">${d.cost}</td><td class="n" data-l="${head[2]}">${d.time}${lg === 'ja' ? '秒' : 's'}</td><td data-l="${head[3]}">${esc(rec)}</td></tr>`;
   }).join('');
-  const facs = FAC_IDS.map(f => `<li><b>${esc((T[lg].fac || {})[f] || f)}</b>：${esc((T[lg].facDesc || {})[f] || '')}</li>`).join('');
+  const facs = FAC_IDS.map(f => `<li>${ico('t_' + f)}<b>${esc((T[lg].fac || {})[f] || f)}</b>：${esc((T[lg].facDesc || {})[f] || '')}</li>`).join('');
   return `<article>
 <h1>${lg === 'ja' ? 'ほりほり工場 機械の一覧（レシピ・値段）' : 'Dig Factory Tycoon: all machines (recipes & costs)'}</h1>
 <p>${lg === 'ja' ? '機械は、前以外の方向から材料を入れると、前に製品を出します。人がいると速く動きます。' : 'Feed a machine from any side except its front; the product comes out of the front. Machines run much faster with a worker.'}</p>
-<table><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
+<table class="cardt"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
 <h2>${lg === 'ja' ? '地上の施設' : 'Surface facilities'}</h2>
 <ul>${facs}</ul>
 </article>`;
@@ -290,7 +366,7 @@ for (const lg of ['ja', 'en']) {
   const g = L[lg].game;
   w('index', page(lg, 'index', lg === 'ja' ? 'ほりほり工場 ガイド｜無料ブラウザの採掘・工場経営ゲーム' : 'Dig Factory Tycoon guide | Free browser mining & factory game',
     lg === 'ja' ? 'ほりほり工場の遊び方ガイド。ドリルで掘って、コンベアで運んで、機械で加工して売る、無料のブラウザ採掘・工場経営ゲーム。スマホ・PC対応、ひらがなモードあり。' : 'How to play Dig Factory Tycoon, a free browser game where you dig with drills, carry resources on conveyors, process them in machines and sell them. Works on phone and PC.',
-    INTRO[lg] + howto(lg), GAME_LD(lg)));
+    INTRO[lg]() + howto(lg), GAME_LD(lg)));
   w('items', page(lg, 'items', lg === 'ja' ? `${g} 資源と製品の一覧｜作り方・売値・使い道` : `${g}: resources & products list | recipes, prices, uses`,
     lg === 'ja' ? `ほりほり工場の資源と製品、全部の一覧。鉄・金・ダイヤから、鉄の延べ棒・宝石・ラジコン・家まで、作り方と売値と使い道。` : 'Every resource and product in Dig Factory Tycoon, from iron, gold and diamonds to iron bars, gems, RC cars and houses, with recipes, prices and uses.',
     itemsPage(lg), null));

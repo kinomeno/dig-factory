@@ -32,6 +32,43 @@ td.n { white-space: nowrap; font-variant-numeric: tabular-nums; text-align: righ
 img { max-width: 100%; height: auto; border-radius: 6px; }
 footer { padding: 10px 16px 40px; font-size: 13px; color: var(--sub); } footer a { color: var(--sub); margin-right: 12px; }
 a { color: #3f7cc4; }
+/* v2.99：絵とスクショ */
+img.ico { width: 24px; height: 24px; image-rendering: pixelated; vertical-align: -6px; margin-right: 6px; border-radius: 0; }
+img.pic { width: 44px; height: 44px; image-rendering: pixelated; border-radius: 0; }
+.strip { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 10px; background: #eceae4; border-radius: 6px; margin: 6px 0 12px; }
+@media (prefers-color-scheme: dark) { .strip { background: #30333a; } }
+.strip .arr { font-size: 22px; color: var(--sub); }
+figure.shot { margin: 8px 0 14px; } figure.shot img { display: block; width: 100%; border: 1px solid var(--line); } figure.shot figcaption { font-size: 12.5px; color: var(--sub); margin-top: 4px; }
+.hero { display: grid; grid-template-columns: 1fr 230px; gap: 18px; align-items: start; }
+.hero figure.shot { margin: 0; } .hero figure.shot img { border-radius: 14px; }
+.play.big { font-size: 17px; padding: 12px 22px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; margin: 8px 0 14px; padding: 0; list-style: none; }
+.cards li { display: grid; grid-template-columns: 44px 1fr; gap: 4px 10px; align-items: start; padding: 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); }
+.cards li img.pic, .cards li .badge { grid-row: span 2; }
+.cards li b { font-size: 15px; } .cards li span { font-size: 13.5px; line-height: 1.6; color: var(--text); }
+.badge { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; background: #2b2b2e; color: #fff; font-weight: 700; font-size: 20px; border-radius: 6px; }
+.toc { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 12px; } .toc a { font-size: 13px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; text-decoration: none; color: var(--text); background: var(--bg); }
+section.topic { border-top: 1px solid var(--line); padding-top: 4px; margin-top: 18px; scroll-margin-top: 10px; }
+section.topic.two { display: grid; grid-template-columns: 1fr 260px; gap: 0 18px; } section.topic.two > h2 { grid-column: 1 / -1; } section.topic.two > figure { grid-column: 2; grid-row: 2 / span 20; }
+.lead { font-weight: 700; padding: 8px 12px; background: var(--bg); border-left: 3px solid var(--accent); border-radius: 0 4px 4px 0; }
+ol.steps { list-style: none; padding: 0; counter-reset: st; } ol.steps li { counter-increment: st; position: relative; padding: 6px 0 6px 36px; border-top: 1px solid var(--line); } ol.steps li:first-child { border-top: 0; }
+ol.steps li::before { content: counter(st); position: absolute; left: 0; top: 8px; width: 24px; height: 24px; line-height: 24px; text-align: center; border-radius: 50%; background: var(--text); color: var(--paper); font-size: 13px; font-weight: 700; }
+ol.steps li b { display: block; }
+dl.rows { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 6px 0 12px; font-size: 14.5px; } dl.rows dt { font-weight: 700; } dl.rows dd { margin: 0; }
+p.note { font-size: 13px; color: var(--sub); }
+td .nm { display: inline-flex; align-items: center; } td .nm img { flex: none; }
+article > figure.shot { max-width: 340px; margin-left: auto; margin-right: auto; }
+.cards li span.badge { color: #fff; }
+@media (max-width: 600px) {
+  .hero { grid-template-columns: 1fr; } .hero figure.shot { max-width: 260px; margin: 0 auto; }
+  section.topic.two { display: block; } section.topic.two > figure { max-width: 100%; }
+  dl.rows { grid-template-columns: 1fr; gap: 0; } dl.rows dd { margin: 0 0 8px; }
+  table.cardt thead { display: none; } table.cardt, table.cardt tbody, table.cardt tr, table.cardt td { display: block; width: auto; }
+  table.cardt tr { border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; margin: 0 0 8px; background: var(--bg); }
+  table.cardt td { border: 0; padding: 2px 0; text-align: left; } table.cardt td.n { text-align: left; }
+  table.cardt td[data-l]::before { content: attr(data-l) '：'; color: var(--sub); font-size: 12.5px; }
+  table.cardt td:first-child { font-weight: 700; font-size: 15px; }
+}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Dig Factory Tycoon","alternateName":"ほりほり工場","url":"https://horihori.kinomeno.com/","image":"https://horihori.kinomeno.com/icons/og.png","inLanguage":["ja","en"],"genre":["Management simulation","Mining","Idle game"],"gamePlatform":["Web browser","iOS (Safari)","Android (Chrome)","PC"],"applicationCategory":"Game","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"author":{"@type":"Person","name":"キノメノ / Kinomeno","url":"https://www.kinomeno.com/"},"description":"Dig down with drills, carry resources on conveyors, process them in machines and sell by truck. A free browser mining & factory management game."}</script>
 </head>
@@ -42,40 +79,88 @@ a { color: #3f7cc4; }
 </header>
 <main>
 <article>
+<div class="hero"><div>
 <h1>Dig Factory Tycoon guide: a free vertical mining & factory game</h1>
 <p><b>Dig Factory Tycoon</b> (ほりほり工場) is a browser game about digging down with drills, carrying resources up with conveyors, processing them in machines and selling them by truck. It runs on phones and PCs with no install, and it is free.</p>
 <p>You start as a lone boss with a shovel. Place drills, hire workers, research new machines and break through harder and harder bedrock.</p>
-<img src="/icons/og.png" alt="Dig Factory Tycoon title image" width="1200" height="630" loading="lazy">
+<p><a class="play big" href="/">▶ Play now (free)</a></p>
+</div>
+<figure class="shot"><img src="/guide/img/hero.jpg" alt="Dig Factory Tycoon gameplay on a phone" loading="lazy"></figure></div>
 <h2>What you do</h2>
-<ul>
-<li><b>Dig</b>: drills dig soil, stone, iron, gold, diamonds and more. Deeper layers hide rare finds and fossils.</li>
-<li><b>Carry</b>: conveyors, sorters, elevators, forklifts and trucks. Building the flow is a relaxing puzzle.</li>
-<li><b>Process</b>: 23 machines turn raw resources into 62+ products, from bricks and iron bars to gems, RC cars and even houses.</li>
-<li><b>Hire</b>: workers walk to drills and machines, get better as they work, and rest at the office when tired.</li>
-<li><b>Research</b>: unlock machines and perks at the lab, raise your company level and break bedrock.</li>
-<li><b>Idle friendly</b>: the factory keeps running while you are away (1 hour at first, up to a day with research).</li>
-<li><b>Languages</b>: English, Japanese (kanji) and a simple Japanese hiragana mode for kids.</li>
+<ul class="cards">
+<li><img class="pic" src="/guide/img/s/t_drill.png" alt="" width="48" height="48" loading="lazy"><b>Dig</b><span>Drills dig soil, stone, iron, gold, diamonds and more. Deeper layers hide rare finds and fossils.</span></li>
+<li><img class="pic" src="/guide/img/s/t_conv.png" alt="" width="48" height="48" loading="lazy"><b>Carry</b><span>Conveyors, sorters, elevators, forklifts and trucks. Building the flow is a relaxing puzzle.</span></li>
+<li><img class="pic" src="/guide/img/s/m_kiln.png" alt="" width="48" height="48" loading="lazy"><b>Process</b><span>23 machines turn raw resources into 62+ products, from bricks to gems, RC cars and even houses.</span></li>
+<li><img class="pic" src="/guide/img/s/t_vend.png" alt="" width="48" height="48" loading="lazy"><b>Hire</b><span>Workers walk to drills and machines, get better as they work, and rest at the office when tired.</span></li>
+<li><img class="pic" src="/guide/img/s/t_lab.png" alt="" width="48" height="48" loading="lazy"><b>Research</b><span>Unlock machines and perks at the lab, raise your company level and break bedrock.</span></li>
+<li><img class="pic" src="/guide/img/s/t_spa.png" alt="" width="48" height="48" loading="lazy"><b>Idle friendly</b><span>The factory keeps running while you are away (1 hour at first, up to a day with research).</span></li>
+<li><span class="badge">A</span><b>Languages</b><span>English, Japanese (kanji) and a simple Japanese hiragana mode for kids.</span></li>
 </ul>
 <h2>Getting started</h2>
-<ol>
-<li>Open the game and press "New game".</li>
-<li>The boss digs the first hole for you. Follow the guide and place a drill.</li>
-<li>Carry resources up with conveyors and sell them by truck. Then grow your company your own way.</li>
+<ol class="steps">
+<li><b>Press "New game"</b>Open the game and start a new game.</li>
+<li><b>Place a drill</b>The boss digs the first hole for you. Follow the guide and place a drill.</li>
+<li><b>Carry and sell</b>Carry resources up with conveyors and sell them by truck. Then grow your company your own way.</li>
 </ol>
+<figure class="shot"><img src="/guide/img/help.jpg" alt="The in-game help" loading="lazy"><figcaption>You can also read the in-game help (the ? button at the top)</figcaption></figure>
 </article><article><h2>How to play (same as the in-game help)</h2>
-<h3>Controls</h3><p>Swipe the screen to scroll (or press the screen edges). Pinch, Ctrl+wheel or the magnifier buttons to zoom; &quot;Map&quot; shows everything.<br>Pick tools from the tabs at the bottom. Drills and machines are deselected after placing one; conveyors stay selected until you press the &quot;x&quot; (bottom left) or a tab. For a drill, tap the spot, pick a direction, then Place.</p>
-<h3>Digging</h3><p>Tap a spot, pick a direction and Place to put a drill. Mined items come out behind the drill and fall through the air.<br>Bedrock 0 is at 5m (break it at company level 1), then every 10m (research Dig level). Until then drills keep running and give resources at half speed. Above 5m there is only soil. Tap a drill to stop or start it.</p>
-<h3>Moving</h3><p>Conveyors carry items; a sorter sends the chosen item to its side.<br>Items that reach the surface are dropped there; forklifts carry them to the yard, and you get paid when the truck returns.</p>
-<h3>Processing</h3><p>Machines take input from any side but the front and output to the front. Items they do not accept pass through at half speed.<br>You start with the Brick kiln and the Crusher; research more at the Lab.</p>
-<h3>Workers</h3><p>Add Lv0 workers at the office. They walk to drills and machines and level up as they work; places without one show &quot;z&quot; (stopped) or &quot;A&quot; (running slowly on their own).<br>From Lv2 they also take surface jobs (forklifts, trucks, the Lab). Tired workers rest at the office. Wages are monthly; if you cannot pay, one quits.</p>
-<h3>Office &amp; Lab</h3><p>Tap the office to upgrade it: more staff, more forklifts, faster rest. At level 2 you can build the Lab (1 cell, anywhere on the surface) from the Facilities tab.<br>Research machines, batch upgrades and skills at the Lab; without a Lv2+ researcher it is very slow. Buy forklifts from &quot;Upgrade&quot;.</p>
-<h3>Money</h3><p>You get paid when the truck returns. If money is low and sales are zero, the bank lends you some (repaid from sales).<br>&quot;Info&quot; shows graphs. Save from Settings. Tap the title to reset.</p>
-<h3>Oil &amp; hot springs</h3><p>Below bedrock 3, digging out a cell may reveal a hot spring (oil below bedrock 4). Nothing can be built on a source. Run pipe along cell edges from a corner of the source to a bottom corner of the facility to fill its tank.<br>On the surface you can build a Hot spring, a Power plant and a Refinery. Surface facilities are very slow without a worker. Need room? Research Land purchase.</p></article>
+<nav class="toc" aria-label="How to play contents"><a href="#flow">How to play</a><a href="#ctrl">Controls</a><a href="#dig">Digging</a><a href="#carry">Moving</a><a href="#make">Processing</a><a href="#worker">Workers</a><a href="#grow">Growing</a><a href="#money">Money</a><a href="#oil">Oil &amp; hot springs</a><a href="#home">Home Screen</a></nav>
+<section class="topic" id="flow"><h2>How to play</h2><div class="strip"><img class="pic" src="/guide/img/s/t_drill.png" alt="" width="48" height="48" loading="lazy"><span class="arr">›</span><img class="pic" src="/guide/img/s/t_conv.png" alt="" width="48" height="48" loading="lazy"><span class="arr">›</span><img class="pic" src="/guide/img/s/m_kiln.png" alt="" width="48" height="48" loading="lazy"><span class="arr">›</span><img class="pic" src="/guide/img/s/i_brick.png" alt="" width="48" height="48" loading="lazy"></div><p class="lead">Dig → carry → process → sell. Repeat this loop to grow your company.</p>
+<h3>The loop</h3>
+<ol class="steps"><li><b>Dig</b>drills placed underground mine soil, stone and more</li><li><b>Carry</b>conveyors bring items to the surface; forklifts take them to the yard</li><li><b>Process</b>machines on the way turn items into products that sell for more</li><li><b>Sell</b>the truck loads the yard, leaves, and you get paid when it returns</li><li><b>Grow</b>spend money on upgrades, company level and research, and dig deeper</li></ol>
+<h3>First goals</h3>
+<ul><li>Bake soil into bricks and sell them</li><li>Upgrade the truck and forklift so they carry more</li><li>Raise the company to level 2 and break bedrock 0 at 15m (new resources appear)</li></ul>
+<p class="note">When stuck, check the messages and cards that appear on screen.</p></section>
+<section class="topic" id="ctrl"><h2>Controls</h2><p class="lead">Drag to move around; place things from the bottom tabs.</p>
+<dl class="rows"><dt>Move</dt><dd>drag with a finger or the mouse</dd><dt>Zoom</dt><dd>two fingers, Ctrl+wheel or the zoom buttons</dd><dt>Overview</dt><dd>the Map button</dd><dt>Place</dt><dd>open a drawer from the bottom tabs (Build, Research, Upgrade, Info) and pick a tool; tap it again to put it down</dd><dt>Placed things</dt><dd>tap to turn, upgrade or remove</dd><dt>More room</dt><dd>the top-right button hides the header and menu</dd></dl></section>
+<section class="topic two" id="dig"><h2>Digging</h2><figure class="shot"><img src="/guide/img/dig.jpg" alt="Digging" loading="lazy"></figure><div class="strip"><img class="pic" src="/guide/img/s/t_drill.png" alt="" width="48" height="48" loading="lazy"><img class="pic" src="/guide/img/s/i_soil.png" alt="" width="48" height="48" loading="lazy"><img class="pic" src="/guide/img/s/i_stone.png" alt="" width="48" height="48" loading="lazy"><img class="pic" src="/guide/img/s/i_iron.png" alt="" width="48" height="48" loading="lazy"><img class="pic" src="/guide/img/s/i_gold.png" alt="" width="48" height="48" loading="lazy"></div><p class="lead">Place a drill underground and items come out of the opening at its back.</p>
+<h3>Drills</h3>
+<ul><li>Place them underground; they can replace soil next to a tunnel</li><li>Mined items come out at the back</li><li>One cell is 3m</li></ul>
+<h3>Bedrock</h3>
+<ul><li>Every five normal layers there is hard bedrock (bedrock 0 at 15m, then every 18m)</li><li>Upgrade the drill to break it; the upgrade limit rises with company level</li><li>Deeper bedrock is much harder (a drill that breaks one in 20s needs about a day for the next)</li><li>Resources keep coming meanwhile, and breaking through gives a bonus</li></ul>
+<h3>Resources</h3>
+<ul><li>New resources appear below bedrock 1</li><li>Each cell holds a fixed number of items, so dig deeper to find more</li></ul></section>
+<section class="topic two" id="carry"><h2>Moving</h2><figure class="shot"><img src="/guide/img/carry.jpg" alt="Moving" loading="lazy"></figure><div class="strip"><img class="pic" src="/guide/img/s/t_conv.png" alt="" width="48" height="48" loading="lazy"><img class="pic" src="/guide/img/s/t_sort.png" alt="" width="48" height="48" loading="lazy"><img class="pic" src="/guide/img/s/t_tee.png" alt="" width="48" height="48" loading="lazy"><img class="pic" src="/guide/img/s/t_tri.png" alt="" width="48" height="48" loading="lazy"><img class="pic" src="/guide/img/s/t_cross.png" alt="" width="48" height="48" loading="lazy"><img class="pic" src="/guide/img/s/t_elev.png" alt="" width="48" height="48" loading="lazy"></div><p class="lead">Conveyors bring items up; forklifts and the truck take them to market.</p>
+<h3>Conveyor types</h3>
+<dl class="rows"><dt>Conveyor</dt><dd>carries items forward</dd><dt>Sorter</dt><dd>sends picked items sideways (or everything else, after research)</dd><dt>T-junction</dt><dd>splits left and right</dd><dt>3-way, side splitter</dt><dd>share evenly in turn</dd><dt>Crossing</dt><dd>lets two flows cross</dd></dl>
+<h3>On the surface</h3>
+<ul><li>Items reaching the surface pile up there</li><li>Forklifts (they need a driver) bring them to the yard</li><li>The truck loads the yard, leaves, and you get paid when it returns</li></ul></section>
+<section class="topic two" id="make"><h2>Processing</h2><figure class="shot"><img src="/guide/img/make.jpg" alt="Processing" loading="lazy"></figure><div class="strip"><img class="pic" src="/guide/img/s/m_kiln.png" alt="" width="48" height="48" loading="lazy"><img class="pic" src="/guide/img/s/m_crusher.png" alt="" width="48" height="48" loading="lazy"><img class="pic" src="/guide/img/s/m_smelter.png" alt="" width="48" height="48" loading="lazy"><img class="pic" src="/guide/img/s/m_polisher.png" alt="" width="48" height="48" loading="lazy"><img class="pic" src="/guide/img/s/m_assembler.png" alt="" width="48" height="48" loading="lazy"></div><p class="lead">Machines turn items into products that sell for more.</p>
+<h3>Machine rules</h3>
+<ul><li>Materials go in from any side but the front; products come out of the front</li><li>Machines with several recipes work on them in parallel</li><li>Up to 500 of each material wait inside; extra ones pass through</li><li>&quot;Eject materials&quot; in the menu empties a machine</li></ul>
+<h3>Selling higher</h3>
+<ul><li>The more steps of processing, the higher the price (the Assembler is the last step)</li><li>Upgrades (bottom tab) also raise resource prices</li></ul></section>
+<section class="topic two" id="worker"><h2>Workers</h2><figure class="shot"><img src="/guide/img/office.jpg" alt="Workers" loading="lazy"></figure><div class="strip"><img class="pic" src="/guide/img/s/t_vend.png" alt="" width="48" height="48" loading="lazy"><img class="pic" src="/guide/img/s/m_shower.png" alt="" width="48" height="48" loading="lazy"></div><p class="lead">Workers walk to drills and machines and run them.</p>
+<h3>Hire and grow</h3>
+<ul><li>Hire at the office (the staff limit rises with company level)</li><li>They level up by working (not while idle)</li><li>Wages are monthly, higher for senior staff and bigger companies</li></ul>
+<h3>Without a worker</h3>
+<ul><li>Machines and forklifts stop (the Automation research lets them move a little)</li><li>Drills also stop until you research Auto drill</li></ul>
+<h3>When tired</h3>
+<ul><li>Tired workers rest in the office break room</li><li>A vending corner or shower room lets them take a break on the spot</li></ul></section>
+<section class="topic" id="grow"><h2>Growing</h2><div class="strip"><img class="pic" src="/guide/img/s/t_lab.png" alt="" width="48" height="48" loading="lazy"></div><p class="lead">Grow your company with company level, upgrades and research.</p>
+<dl class="rows"><dt>Company level</dt><dd>raise it at the office. New machines and research appear (a card shows them), and the staff limit, forklift count and drill upgrade limit go up</dd><dt>Upgrades</dt><dd>the bottom tab. Spend money to level up drills, machines, conveyors, the truck and forklifts, and raise prices. You can also tap a placed thing</dd><dt>Research</dt><dd>at the Lab. Takes time; gives advanced machines, surface facilities and company skills. Faster with researchers</dd></dl>
+<h3>The Lab</h3>
+<ul><li>You can build it from company level 2 (Build → Facilities)</li><li>Up to 6 lab rooms</li></ul>
+<p class="note">Many machines and tools become available as the company level rises, without research.</p></section>
+<section class="topic" id="money"><h2>Money</h2><div class="strip"><img class="pic" src="/guide/img/s/i_goldbar.png" alt="" width="48" height="48" loading="lazy"><img class="pic" src="/guide/img/s/i_gem.png" alt="" width="48" height="48" loading="lazy"></div><p class="lead">You get paid when the truck returns.</p>
+<ul><li>If you are short of money with no sales, the bank lends you some (repaid from sales)</li><li>The small &quot;+...&quot; and &quot;-...&quot; next to your funds show money coming in and going out</li><li>Info shows charts of your business</li><li>The game saves automatically</li></ul></section>
+<section class="topic two" id="oil"><h2>Oil &amp; hot springs</h2><figure class="shot"><img src="/guide/img/oil.jpg" alt="Oil &amp; hot springs" loading="lazy"></figure><div class="strip"><img class="pic" src="/guide/img/s/t_pipe.png" alt="" width="48" height="48" loading="lazy"><img class="pic" src="/guide/img/s/t_spa.png" alt="" width="48" height="48" loading="lazy"><img class="pic" src="/guide/img/s/t_power.png" alt="" width="48" height="48" loading="lazy"><img class="pic" src="/guide/img/s/t_refinery.png" alt="" width="48" height="48" loading="lazy"></div><p class="lead">Digging out deep cells may reveal hot springs or oil.</p>
+<h3>Where</h3>
+<ul><li>Hot springs below bedrock 3, oil also below bedrock 4</li><li>Nothing can be built on a source</li></ul>
+<h3>Pipes</h3>
+<ul><li>Run pipe along cell edges from a corner of the source to a bottom corner of the facility that uses it</li><li>Any edge of a dug cell works, even next to conveyors and machines</li><li>One network carries only hot water or only oil (use a Pipe crossing to cross)</li><li>Pipes unlock with the hot spring, power plant or refinery research</li></ul>
+<h3>Surface facilities</h3>
+<dl class="rows"><dt>Hot spring</dt><dd>uses hot water</dd><dt>Power plant</dt><dd>uses either</dd><dt>Refinery</dt><dd>uses oil</dd></dl>
+<p class="note">Surface facilities run faster with workers. Short of land? The Buy land research makes room.</p></section>
+<section class="topic" id="home"><h2>Home Screen</h2><p class="lead">Put the game on your phone home screen to play full screen like an app (free).</p>
+<dl class="rows"><dt>iPhone</dt><dd>Safari Share button  → &quot;Add to Home Screen&quot; → &quot;Add&quot;</dd><dt>Android</dt><dd>Chrome  at the top right → &quot;Add to Home screen&quot; (or &quot;Install app&quot;)</dd><dt>Computer</dt><dd>the install icon at the right of the Chrome/Edge address bar</dd></dl>
+<p class="note">You can also open the steps from &quot;Add to Home Screen&quot; on the title screen.</p></section>
+<p class="note">See <a href="/en/guide/items.html">Resources & products</a> and <a href="/en/guide/machines.html">Machines</a> for illustrated lists.</p></article>
 <p><a class="play" href="/">▶ Play now (free, in your browser)</a></p>
 </main>
 <footer>
 <p>Made by Kinomeno. <a href="https://www.kinomeno.com/">More games (kinomeno.com)</a><a href="/diary/">Dev diary (Japanese)</a><a href="/privacy/">Privacy policy</a></p>
-<p>v2.98</p>
+<p>v2.99</p>
 </footer>
 <script src="/js/pv.js?v=1" defer></script>
 </body>

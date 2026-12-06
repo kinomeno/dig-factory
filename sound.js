@@ -274,15 +274,15 @@
     knock() { [0, 0.14].forEach(t => { tone(950, t, 0.05, 'triangle', 0.09, 700); tone(380, t, 0.07, 'sine', 0.13); }); },   // こんこん
     out() { noise(0, 0.08, 0.28, 1300); tone(210, 0, 0.09, 'sine', 0.48, 80); },                // だっ
     puha() {   // v2.97：赤ちゃんが「ぷはー」と言ったような声（高い声の「ぷ」→ 息まじりの「はぁー」が下がっていく）
-      noise(0, 0.03, 0.12, 0, { type: 'lowpass', f: 800 }); tone(220, 0, 0.05, 'sine', 0.14, 120);   // ぷ（くちびるが はじける）  v2.98：小さく
+      noise(0, 0.025, 0.05, 0, { type: 'bandpass', f: 1500, q: 2 });   /* v2.99：「ぷ」は軽い くちびるの音だけ（低い ぼっ はおならに聞こえた） */   // ぷ（くちびるが はじける）  v2.98：小さく
       const t = ctx.currentTime + 0.09, d = 0.45, o = ctx.createOscillator(), g = ctx.createGain(), vb = ctx.createOscillator(), vg = ctx.createGain();
       o.type = 'sawtooth'; o.frequency.setValueAtTime(400, t); o.frequency.linearRampToValueAtTime(430, t + 0.06); o.frequency.exponentialRampToValueAtTime(280, t + d);   // v2.98：低めに（前は520〜600で悲鳴のようだった）
       vb.frequency.value = 7; vg.gain.value = 6; vb.connect(vg); vg.connect(o.frequency);   // 声のゆれ
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.12, t + 0.06); g.gain.setValueAtTime(0.12, t + 0.14);   // v2.98：0.5→0.12 g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.06, t + 0.06); g.gain.setValueAtTime(0.06, t + 0.14);   /* v2.99：さらに半分 */   // v2.98：0.5→0.12 g.gain.exponentialRampToValueAtTime(0.0001, t + d);
       o.connect(g);
       for (const [fq, q, v] of [[900, 3, 1], [1400, 4, 0.5], [3000, 4, 0.12]]) { const b = ctx.createBiquadFilter(), bg = ctx.createGain(); b.type = 'bandpass'; b.frequency.value = fq; b.Q.value = q; bg.gain.value = v; g.connect(b); b.connect(bg); bg.connect(seG); }   // あ（赤ちゃんの口の形）
       o.start(t); o.stop(t + d + 0.02); vb.start(t); vb.stop(t + d + 0.02);
-      noise(0.08, 0.5, 0.16, 0, { type: 'bandpass', f: 1300, f2: 700, q: 1, atk: 0.05 });   // はー（息。声より息を多めに）
+      noise(0.08, 0.45, 0.08, 0, { type: 'bandpass', f: 1600, f2: 900, q: 1.2, atk: 0.05 });   /* v2.99：息も半分・低い所を減らす */   // はー（息。声より息を多めに）
     },
     tab() { tone(1250, 0, 0.035, 'sine', 0.12); },                                            // タブ：ぴっ
     remove() { tone(320, 0, 0.12, 'sine', 0.4, 120); noise(0, 0.12, 0.15, 0, { type: 'lowpass', f: 1500, f2: 300 }); },   // 撤去：ぽこっ
