@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const VERSION = '3.06';
+const VERSION = '3.07';
 const NOTE_URL = 'https://note.com/kinomeno/n/n8ecbf906a59a';   // 紹介記事（noteでチップ・ご意見）
 const SITE_URL = 'https://www.kinomeno.com/';   // v2.95：キノメノのサイト（遊び方などの下の作者の行・タイトルの下の名前）
 const X_URL = 'https://x.com/kinome_no';   // キノメノのX（決まったら入れる。空の間はXのボタンを出さない）
@@ -4049,6 +4049,33 @@ const slotsOn = () => true;
 const curSlot = () => { try { const n = +localStorage.getItem(SLOT_KEY); return n >= 2 && n <= SLOT_N ? n : 1; } catch (e) { return 1; } };
 const slotKey = n => (n >= 2 ? 'digfactory.auto' + n : 'digfactory.auto');
 const autoKey = () => slotKey(curSlot());
+/* v3.07：サウンドテスト（管理メニュー）。効果音・機械の作業の音・うなり・環境音を、名前つきで鳴らす */
+const SND_TEST = [
+  ['操作', [['click', 'ボタンを押す：とん'], ['open', 'メニューを開く：しゃー'], ['close', 'メニューを閉じる：しゅー'], ['tab', 'タブを切り替える：ぴっ'], ['detail', '物の詳細を開く：すわっ'], ['deny', 'できない操作'], ['tick', '案内の ▼'], ['place', '物を置く：どしゃ'], ['remove', '撤去：ぽこっ'], ['build', '工事：とんかん・ぎゅいん']]],
+  ['掘る・運ぶ', [['drill', 'ドリルで掘る'], ['rock', '硬い岩'], ['out', '機械から物が出る：だっ'], ['truck', 'トラックが出る：ごー'], ['truckBack', 'トラックが戻る'], ['horn', '車：ぷっぷー'], ['beep', 'フォークリフトのバック：ぴっぴっ'], ['elev', 'エレベーター：うぃーん・ちん']]],
+  ['お金・会社', [['sell', '売れた（収入）'], ['pay', '給料'], ['gift', '会長からのお金'], ['bonus', 'ボーナス'], ['good', 'よい知らせ'], ['bad', 'わるい知らせ'], ['levelup', '会社のレベルアップ'], ['lvup', '機械のレベルアップ'], ['hire', '雇う'], ['quit', '作業員がやめた'], ['research', '研究を始める：ぽこぽこ'], ['rare', '珍しい物が出た'], ['done', '留守の計算が終わった']]],
+  ['人・建物', [['mumble', '作業員の詳細：もごもご'], ['puha', '休憩：ぷはー'], ['talk', '断面図の吹き出し（人）'], ['empty', '断面図の吹き出し（無人）：ひゅう'], ['bossPop', '会長をつつく：ぽん'], ['ouch', '会長をつつきすぎ：いたいいたい'], ['gashan', '自販機：がしゃん'], ['win', '自販機の当たり'], ['shopOpen', '開店：からんころん'], ['zabu', '温泉に入る：ざぶん']]],
+  ['空', [['crow', '鳥：かーかー'], ['whoosh', '飛行機：しゅわー'], ['pop', 'ぷっ']]],
+];
+const SND_TEST_AMB = [['town', '地上の町'], ['belt', 'コンベア'], ['crowd', '人が多い部屋（雑踏）'], ['hum', '機械の部屋（断面図）'], ['chirp', '小鳥'], ['fountain', '噴水'], ['bath', '温泉の中：ちょろちょろ'], ['shop', 'ホームセンターの店内の曲']];
+function sndTestOpen() {
+  const A = window.SND; let box = $('sndTestBox');
+  if (!box) { box = document.createElement('div'); box.id = 'sndTestBox'; box.className = 'modal'; box.hidden = true; box.addEventListener('click', e => { if (e.target === box) box.hidden = true; }); document.body.append(box); }
+  box.replaceChildren(); const b = document.createElement('div'); b.className = 'box sndTestBox'; box.append(b);
+  const hd = document.createElement('div'); hd.className = 'hhead'; const h = document.createElement('b'); h.textContent = 'サウンドテスト'; const x = document.createElement('button'); x.className = 'x'; x.textContent = '✕'; x.addEventListener('click', () => { box.hidden = true; }); hd.append(h, x); b.append(hd);
+  const note = document.createElement('p'); note.className = 'sub'; note.textContent = A && A.on() ? '押すと鳴ります。機械・ドリルの音は、画面のまん中にある時の大きさ（1.5倍）で鳴らします。' : '音がオフです。右上の ♪ で音をオンにしてから押してください。'; b.append(note);
+  const list = document.createElement('div'); list.className = 'sndTestList'; b.append(list);
+  const grp = (title, items) => { const t2 = document.createElement('h4'); t2.textContent = title; const g = document.createElement('div'); g.className = 'sndTestGrid'; for (const [label, play] of items) { const btn = document.createElement('button'); btn.textContent = label; btn.addEventListener('click', e => { e.stopPropagation(); if (!A || !A.on()) { say('音がオフです'); return; } play(); }); g.append(btn); } list.append(t2, g); };
+  const known = new Set();
+  for (const [title, items] of SND_TEST) grp(title, items.map(([k, label]) => { known.add(k); return [label, () => A.se(k, SFX_FAR[k] ? 1.5 : undefined)]; }));
+  const mach = Object.entries(MACH_SND).map(([m, k]) => { known.add(k); return [tx().mach[m] || m, () => A.se(k, 1.5)]; }); known.add('knock'); mach.push(['ほかの機械：こんこん', () => A.se('knock', 1.5)]);
+  grp('機械の作業の音', mach);
+  grp('動いている機械のうなり（3秒）', Object.entries(HUM_F).filter(([m]) => MACHINES[m]).map(([m, f]) => [(tx().mach[m] || m) + '（' + f + 'Hz）', () => A.humTest && A.humTest(f, 3)]));
+  grp('環境音（4秒・ゲームの画面で）', SND_TEST_AMB.map(([k, label]) => [label, () => { if (A.ambTest) A.ambTest(k, 4); box.hidden = true; say(label + '（4秒）', 2500); }]));
+  const rest = A ? A.seList().filter(k => !known.has(k) && !SND_TEST.some(([, it]) => it.some(([k2]) => k2 === k))) : [];
+  if (rest.length) grp('そのほか', rest.map(k => [k, () => A.se(k)]));
+  box.hidden = false;
+}
 function contInfoUI() {   /* v3.04（試作）：「つづきから」の中の2行目に、年月・会社レベル・資金 */
   const el = $('tContInfo'); if (!el) return; let t = '';
   try { const raw = savedJson(); if (raw) { const j = JSON.parse(raw), d = j && j.S ? (typeof j.S === 'string' ? JSON.parse(j.S) : j.S) : j, mo = Math.floor((d.time || 0) / TUNE.month); t = tx().slotSub(Math.floor(mo / 12) + 1, mo % 12 + 1, (d.office && d.office.lv) || 0) + '・' + fmt(Math.floor(d.money || 0)); } } catch (e) { }
@@ -6423,6 +6450,7 @@ function renderPanel(id) {
     add(A.finRes, () => { for (const r of S.researches) r.t = r.total; });
     add(A.tune, () => { togglePanel('tune'); });
     add('釣り合い調整（全部の数字）', () => { closePanels(); openBalance(); });
+    add('サウンドテスト', () => { closePanels(); sndTestOpen(); });   /* v3.07：何が何の音か聞ける（キノメノ「管理メニューの中にサウンドテストの項目をつくり、何が何の音か聞けるようにする」） */
     add(A.stageUp, () => {   // 段階ジャンプ：次の岩盤を突破したことにする（掘削レベルも追いつかせる）
       S.deepest = Math.max(S.deepest, SKY + layerDepth(S.stage)); S.skills.digLv = Math.max(sk('digLv'), S.stage); checkStage();
     });

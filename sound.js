@@ -82,6 +82,9 @@
       if (ctx && bgmG) bgmG.gain.setTargetAtTime(bgmVol(), ctx.currentTime, 0.2);
     },
     mhum,                  // v3.06：動いている機械のうなり
+    seList: () => Object.keys(SE),   // v3.07：サウンドテスト用
+    humTest(f, sec) { if (!ctx || ctx.state !== 'running' || !SND.on()) return false; const v = humMake(f); v.g.gain.setTargetAtTime(0.09, ctx.currentTime, 0.15); setTimeout(() => { v.g.gain.setTargetAtTime(0, ctx.currentTime, 0.3); setTimeout(() => humKill(v), 1500); }, (sec || 2.5) * 1000); return true; },   // v3.07：うなりを1つ、まん中の大きさで数秒
+    ambTest(k, sec) { if (!ctx || ctx.state !== 'running' || !SND.on()) return false; ambForce = { k, until: performance.now() + (sec || 4) * 1000 }; return true; },   // v3.07：環境音を数秒（ゲーム中の画面で鳴らす）
     amb,                   // 環境音の大きさ（0〜1）を、画面の様子から決めて渡す
     dbg: () => ({ menu: menuMul, fade: bgmIn ? +bgmIn.gain.value.toFixed(2) : 0, busy, pos: pos() ? +pos().t.toFixed(1) : null, held, mst: mst ? +mst.gain.value.toFixed(2) : 1, serev: seRevG ? +seRevG.gain.value.toFixed(3) : 0, depth: +depthMul.toFixed(2), deep: +deepT.toFixed(2), rev: revG ? +revG.gain.value.toFixed(3) : 0, room: roomMul, lp: bgmF ? Math.round(bgmF.frequency.value) : 0, ctx: ctx && ctx.state, song: cur && cur.id, playing: !!(cur && (cur.el ? !cur.el.paused : cur.node)), loaded: Object.keys(bufCache), read: Object.keys(abCache), amb: Object.fromEntries(Object.entries(AMB).map(([k, a]) => [k, +(a.lv || 0).toFixed(2)])) }),   // 試験用
   };
@@ -398,7 +401,9 @@
     }
     for (const [k, v] of HUM) if (!keep.has(k)) { if (!v.end) { v.end = t + 1.6; v.g.gain.setTargetAtTime(0, t, 0.3); } else if (t > v.end) { humKill(v); HUM.delete(k); } }
   }
+  let ambForce = null;   // v3.07：サウンドテストで、環境音を数秒だけ鳴らす
   function amb(lv) {
+    if (ambForce && performance.now() < ambForce.until) { lv = Object.assign({}, lv || {}); lv[ambForce.k] = Math.max(lv[ambForce.k] || 0, ambForce.k === 'shop' ? 0.9 : 1.2); } else ambForce = null;
     if (!ctx || ctx.state !== 'running' || !SND.on()) return;
     for (const k of Object.keys(AMB)) {
       const v = Math.max(0, Math.min(2, (lv && lv[k]) || 0)), a = AMB[k]; a.lv = v;   // v2.95：室内の音は 1 より大きくしてよい（2まで）
