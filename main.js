@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const VERSION = '3.07';
+const VERSION = '3.08';
 const NOTE_URL = 'https://note.com/kinomeno/n/n8ecbf906a59a';   // 紹介記事（noteでチップ・ご意見）
 const SITE_URL = 'https://www.kinomeno.com/';   // v2.95：キノメノのサイト（遊び方などの下の作者の行・タイトルの下の名前）
 const X_URL = 'https://x.com/kinome_no';   // キノメノのX（決まったら入れる。空の間はXのボタンを出さない）
@@ -1695,26 +1695,32 @@ const SFX_FAR = { knock: 1, boh: 1, gari: 1, out: 1, drill: 1, pop: 1, puha: 1, 
 /* v3.06：音の距離。画面の端までの距離で測る（上下・左右それぞれの半分を1とする＝拡大率と関係なし）。まん中1.5倍・画面の端で約0.35・画面の外へ半画面ぶんで0（そこから少しずつ聞こえ始める）。キノメノ「画面端までの距離によるように」「画面外のものの音が少しずつ聞こえ始め、最接近で最大音（1.5倍とか）」 */
 const SND_FAR = 2;
 function sndNear(sx, sy) { const e = Math.hypot((sx - cw / 2) / (cw / 2), (sy - ch / 2) / (ch / 2)); return e >= SND_FAR ? 0 : 1.5 * Math.pow(1 - e / SND_FAR, 2.1); }
-function sfx(n, c, r, obj) {
+const SFX_UI = { build: 1, place: 1, remove: 1 };
+const sndTrk = [];   /* v3.08：動く物の長い音（トラック・エレベーター・車）は、鳴っている間も今の位置で大きさと左右を変える */
+function sndTrkTick() { const A = window.SND; if (!A || !A.trk || !sndTrk.length) return; const now = performance.now(); for (let i = sndTrk.length - 1; i >= 0; i--) { const o = sndTrk[i]; if (now > o.end) { sndTrk.splice(i, 1); continue; } let p; try { p = o.pos(); } catch (e) { p = null; } if (!p) continue; const sx = offX + (p[0] - cam.x) * cp, sy = (p[1] - cam.y) * cp; A.trk(o.h, sndNear(sx, sy), Math.max(-1, Math.min(1, (sx - cw / 2) / (cw / 2))) * 0.75); } }
+function sfx(n, c, r, obj, pos) {
   const A = window.SND; if (!A || !A.on() || catchBusy || autoBusy || noDraw || autoLive || inTitle) return;
   let v, pan;
-  if (c !== undefined) { const sx = offX + (c - cam.x) * cp, sy = (r - cam.y) * cp, far = !!SFX_FAR[n]; if (!far && (sx < -cp || sx > cw + cp || sy < -cp || sy > ch + cp)) return;
+  if (pos) { const p = pos(); c = p[0]; r = p[1]; const sx = offX + (c - cam.x) * cp, sy = (r - cam.y) * cp; v = sndNear(sx, sy); pan = Math.max(-1, Math.min(1, (sx - cw / 2) / (cw / 2))) * 0.75; const h = A.se(n, v, pan, true); if (h) sndTrk.push({ h, pos, end: performance.now() + 2200 }); return; }   // 画面の外から入ってくる音もあるので、小さくても鳴らし始める
+  if (c !== undefined) { const sx = offX + (c - cam.x) * cp, sy = (r - cam.y) * cp, far = !SFX_UI[n];   /* v3.08：場所のある音は、操作の音（工事・置く・撤去）のほかは全部、距離で大きさと左右が変わる（キノメノ「鳴っている位置が分かる音は全部距離による音量変化。左右の変化も」） */ if (!far && (sx < -cp || sx > cw + cp || sy < -cp || sy > ch + cp)) return;
     const focus = obj && obj === popTarget && !$('pop').hidden; if (!focus) pan = Math.max(-1, Math.min(1, (sx - cw / 2) / (cw / 2))) * 0.75;   /* v2.98：画面の左にある物の音は左から、右は右から（詳細を開いている物はまん中） */
     if (far && !focus) { v = sndNear(sx, sy); if (v < 0.02) return; } else if (far && (sx < -cp || sx > cw + cp || sy < -cp || sy > ch + cp)) return; }   /* v3.00：変化を大きく。近いほど大きく（まん中で1.6倍・4分の1の距離で約1倍・半分で約5割・いちばん遠くて0.1。前は1〜0.2） */   // 詳細を開いている機械は元の大きさ
   A.se(n, v, pan);
 }
-const HUM_F = { kiln: 82, smelter: 78, glassF: 96, caster: 88, chem: 104, crusher: 74, roller: 92, sieve: 110, adit: 70, cutter: 118, polisher: 124, factory: 86, bagger: 100, washer: 98, drawer: 112, atelier: 106, asm: 116, metalwork: 90, boxer: 94 };   /* v3.06：機械ごとのうなりの高さ（低め・機械で少しずつ違う） */
-const MACH_SND = { kiln: 'boh', smelter: 'mSmelt', glassF: 'mGlass', caster: 'mCast', chem: 'mChem', crusher: 'mCrush', roller: 'mRoll', sieve: 'mSieve', adit: 'gari', cutter: 'mCut', polisher: 'mPolish', factory: 'mPress', bagger: 'mBag', washer: 'mWash', drawer: 'mDraw', atelier: 'mAtelier', assembler: 'mAsm', metalwork: 'mMetal', boxer: 'mBox' };   /* v3.00：機械ごとに別の音（横穴・窯はそのまま） */   /* v2.90：機械ごとの作る音（ほかは こんこん） */
+const MACH_SND = { kiln: 'boh', smelter: 'mSmelt', glassF: 'mGlass', caster: 'mCast', chem: 'mChem', crusher: 'mCrush', roller: 'mRoll', sieve: 'mSieve', adit: 'out', cutter: 'mCut', polisher: 'mPolish', factory: 'mPress', bagger: 'mBag', washer: 'mWash', drawer: 'mDraw', atelier: 'mAtelier', assembler: 'mAsm', metalwork: 'mMetal', boxer: 'mBox' };   /* v3.00：機械ごとに別の音（横穴・窯はそのまま） */   /* v2.90：機械ごとの作る音（ほかは こんこん） */
 const sfxAway = () => sfx('done');   // 留守の計算が終わった
-const sndKnock = new WeakMap(), sndRun = new WeakMap();   // 機械ごとの、前に鳴らした段（保存しない）
+const sndKnock = new WeakMap();   // 機械ごとの、前に鳴らした段（保存しない）
 const sndMute = x => !!(popTarget && popTarget !== x && !$('pop').hidden);   /* v2.95：詳細の窓を開いている間は、ほかの機械・ドリルの音を鳴らさない */
-function sfxMach(m, k, done) { if (sndMute(m)) return; if (done) { sfx('out', cOf(k) + 0.5, rOf(k) + 0.5, m); return; } const def = MACHINES[m.m], ph = Math.floor(m.prog / def.time * 2); if (sndKnock.get(m) !== ph) { sndKnock.set(m, ph); if (ph > 0) sfx(MACH_SND[m.m] || 'knock', cOf(k) + 0.5, rOf(k) + 0.5, m); } }
+function sfxMach(m, k, done) { if (sndMute(m)) return; if (done) { sfx(MACH_SND[m.m] || 'knock', cOf(k) + 0.5, rOf(k) + 0.5, m); } }   /* v3.08：物が出る瞬間に、その機械の作業の音を1回（前は加工の半ばに作業の音、出る時に共通の だっ）。横穴は だっ（キノメノ「物が出る瞬間に、その機械の作業の音を鳴らす形 採用。横穴は機械から出る音で」） */
 /* v2.90：画面の様子から、メニューの開け閉めの音・環境音・地下の曲の大きさを決める（毎こま） */
 let sndSig = null, sndClickT = 0, sndAmbT = 0;
 function sndUiSig() { return [openCat || '', ...PANELS.filter(x => !$(x).hidden), $('info').hidden ? '' : 'info', $('mapPanel').hidden ? '' : 'map'].join(','); }
 function sndTick() {
   const A = window.SND; if (!A) return;
   if (A.hold) A.hold(adBusy);
+  sndTrkTick();
+  if (A.duck) A.duck(!!tutTyping);   /* v3.08：案内の文が1文字ずつ出ている間は、曲を少し小さく */
+  if (A.solo) A.solo(!!$('sndTestBox') && !$('sndTestBox').hidden);   /* v3.08：サウンドテストを開いている間は、押した音だけ */
   if (A.busy) A.busy(catchBusy);   /* v2.98：再開の計算中は曲なし（終わったら頭からフェードイン） */   /* v2.97：CM（取引）の間は、曲も効果音も環境音も止める。ゲームも止まっている */
   { const bar = $('sndTopBar'), show = inTitle && A.on() && !A.ready() && A.loadingNow(); if (bar.hidden !== !show) bar.hidden = !show; if (show) bar.style.width = ((1 - A.progress()) * 100).toFixed(1) + '%'; }   // v2.91：タイトルで曲を読んでいる間、画面の上端に細いバー（100%から減って0で完了）
   const sig = sndUiSig();
@@ -1724,7 +1730,7 @@ function sndTick() {
   if (sndClickT && performance.now() - sndClickT > 30) { sndClickT = 0; if (A.on()) A.se('click'); }   // メニューが開け閉めしなかった時だけ「とん」
   const now = performance.now(); if (now - sndAmbT < 300) return; sndAmbT = now;
   { const h = !sndOpen(); if ($('sndBtn').hidden !== h) { $('sndBtn').hidden = h; if (h && !$('sndPanel').hidden) $('sndPanel').hidden = true; } }   // v2.91：音のボタン（いまは管理モードだけ）
-  if (!A.on() || !S || inTitle || catchBusy || autoBusy || autoLive || noDraw || document.hidden) { A.amb(null); if (A.mhum) A.mhum([]); A.deep(0); if (A.room) A.room(false); if (A.echo) A.echo(0); return; }
+  if (!A.on() || !S || inTitle || catchBusy || autoBusy || autoLive || noDraw || document.hidden) { A.amb(null); A.deep(0); if (A.room) A.room(false); if (A.echo) A.echo(0); return; }
   const lv = {};
   const mid = cam.y + ch / cp / 2 - (YARD_R + 1);   // 画面のまん中が地面から何マス下か
   A.deep((mid - layerDepth(5)) / (layerDepth(11) - layerDepth(5)));   /* v3.06：岩盤4（地面から29マス）までは変化なし、そこから岩盤10（65マス）にかけて こもり・響きが増える（キノメノ「岩盤４くらいまでは変化無し、そこから岩盤１０にかけて変化」） */    /* v2.95：深いほど こもり＋ほんのり残響＋少しだけ小さく。いちばん深い＝岩盤10（地面から65マス）。前は深いほど小さく（最小3割） */
@@ -1753,16 +1759,6 @@ function sndTick() {
     if (cut === 'spa') { lv.bath = 1; if (ppl < 3) lv.chirp = 0.6; }
     if (cut === 'hc') lv.shop = 0.9;   /* v2.98：ホームセンターは店内の曲が流れている */
     for (const k2 of ['crowd', 'hum', 'chirp', 'bath', 'fountain']) if (lv[k2]) lv[k2] *= 1.8;   /* v2.95：室内の音を はっきり聞こえるように（曲は小さくこもらせる） */
-  }
-  if (A.mhum) {   /* v3.06：動いている機械の小さなうなり（近い3台まで・距離で大きさ・左右）。断面図を開いている間は鳴らさない。詳細の窓を開いている機械があれば、その1台だけ */
-    const hs = [], t0 = performance.now();
-    if (!cut) for (const m of typeList('mach')) {
-      const ru = sndRun.get(m); if (!ru || t0 - ru[0] > 900) continue; const k = stationKey(m); if (k < 0) continue;
-      const focus = popTarget === m && !$('pop').hidden; if (sndMute(m)) continue;
-      const sx = offX + (cOf(k) + 0.5 - cam.x) * cp, sy = (rOf(k) + 0.5 - cam.y) * cp, v = focus ? 1 : sndNear(sx, sy); if (v < 0.03) continue;
-      hs.push({ k, v, pan: focus ? 0 : Math.max(-1, Math.min(1, (sx - cw / 2) / (cw / 2))) * 0.75, f: HUM_F[m.m] || 100 });
-    }
-    hs.sort((a, b) => b.v - a.v); A.mhum(hs.slice(0, 3));
   }
   if (A.room) A.room(!!cut);
   if (A.echo) A.echo(cut === 'spa' ? 1 : 0);   /* v2.98：温泉の中はお風呂場のように響く */
@@ -1862,7 +1858,7 @@ function parMachine(m, k, def, dt) {
     j.prog = Math.min(def.time, j.prog + sp);
     if (j.prog >= def.time) {
       const keep = m.cur; m.cur = j.cur; const ok = emitFront(k, m); m.cur = keep;
-      if (ok) { if ((j.cur.n || 1) > 1) j.cur.n--; else { m.jobs[i] = null; return; } }
+      if (ok) { sfxMach(m, k, true); if ((j.cur.n || 1) > 1) j.cur.n--; else { m.jobs[i] = null; return; } }
     }
     if (!first) first = j;
   });
@@ -1892,7 +1888,7 @@ function valveMachine(m, k, def, dt) {
     m.buf.drum--; if (!m.buf.drum) delete m.buf.drum; m.liq = Math.max(0, m.liq - def.valve);
     const out = m.lk === 'oil' ? 'drumOil' : 'drumHot'; m.cur = { k: out, v: ITEMS[out].v }; m.prog = 0;
   }
-  if (m.cur) { m.prog = Math.min(def.time, m.prog + dt); if (m.prog >= def.time && emitFront(k, m)) m.cur = null; }
+  if (m.cur) { m.prog = Math.min(def.time, m.prog + dt); if (m.prog >= def.time && emitFront(k, m)) { sfxMach(m, k, true); m.cur = null; } }
 }
 /* v2.78（34・36・50）監督詰所：左のマスが本体、右のマスは詰所の続き（ほかの物は置けない）。働く監督のレベルで、その階（岩盤と岩盤の間）の機械・コンベアを速く／機械から出る物を高く */
 const isPost = m => !!m && m.type === 'machine' && !!MACHINES[m.m] && !!MACHINES[m.m].post;
@@ -1926,7 +1922,7 @@ const showerUsers = k => S.workers.filter(w => w.shower === k && (w.state === 's
 const showerWater = m => (m.liq || 0) + (m.buf.drumHot || 0) * 20;
 function showerMachine(m, k, def, dt) {
   if (!m.cur && m.emptyN > 0) { m.emptyN--; m.cur = { k: 'drum', v: ITEMS.drum.v }; m.prog = 0; }
-  if (m.cur) { m.prog = Math.min(def.time, m.prog + dt); if (m.prog >= def.time && emitFront(k, m)) m.cur = null; }
+  if (m.cur) { m.prog = Math.min(def.time, m.prog + dt); if (m.prog >= def.time && emitFront(k, m)) { sfxMach(m, k, true); m.cur = null; } }
 }
 function showerTake(m) {   // 1人分のお湯を使う（足りなければ缶を開ける）
   if ((m.liq || 0) < SHOWER_USE - 1e-6 && (m.buf.drumHot || 0) > 0) { m.buf.drumHot--; if (!m.buf.drumHot) delete m.buf.drumHot; m.liq = (m.liq || 0) + 20; m.lk = 'hot'; m.emptyN = (m.emptyN || 0) + 1; }
@@ -1988,7 +1984,6 @@ function updateMachines(dt) {
     }
     if (m.cur) {
       m.prog = Math.min(def.time, m.prog + dt * valOf(m) * workFactor(m) * (def.src ? 1 : 1 + 0.05 * sk('newTech')) * (def.src ? Math.pow(BAL.aditMaxSpeed, (m.lv || 0) / BAL.aditMax) : 1));   // 横穴：最大レベルの速さは、今までの半分（途中のレベルはなめらかに）
-      if (m.prog !== (sndRun.get(m) || [0, -1])[1]) sndRun.set(m, [performance.now(), m.prog]);   // v3.06：うなり用に、進んでいる（動いている）ことを覚える
       sfxMach(m, k);
       if (m.prog >= def.time && emitFront(k, m)) { sfxMach(m, k, true); sndKnock.delete(m); if ((m.cur.n || 1) > 1) m.cur.n--; else m.cur = null; }   // 2つ出る物は、続けてもう1つ
     }
@@ -2417,7 +2412,7 @@ function updateLicBus(dt) {
   else if (b.ph === 'wait') {
     let nb = 0; for (const w of S.workers) if (b.riders.length < 20 && !w.boss && !w.lic && !w.onBus && (w.state === 'rest' || w.state === 'idle')) { w.onBus = 1; if (w.state === 'idle') { w.state = 'rest'; w.path = []; w.target = null; } b.riders.push(w); busWalkAdd(w, true, nb++); }   /* v2.59：待機の人も乗る。待っている間、仕事を探す前にバスへ（機械より先） */
     const walking = busWalk.some(q => S.time < q.t0 + q.d);
-    if (!walking && (b.riders.length >= 20 || (b.t > 45 && b.riders.length))) { b.ph = 'go'; b.t = 0; b.sayT = S.time; sfx('horn', b.x, YARD_R); }   /* v2.59：待ち時間を長く（15→45秒）。乗り込む人が歩いている間は出ない */
+    if (!walking && (b.riders.length >= 20 || (b.t > 45 && b.riders.length))) { b.ph = 'go'; b.t = 0; b.sayT = S.time; sfx('horn', b.x, YARD_R, null, () => [b.x, YARD_R]); }   /* v2.59：待ち時間を長く（15→45秒）。乗り込む人が歩いている間は出ない */
   } else if (b.ph === 'go') { b.x -= spd * dt; if (b.x < -3) { b.ph = 'away'; b.t = 0; } }
   else if (b.ph === 'away') { if (b.t > 20) { b.ph = 'back'; b.t = 0; } }   // v2.49：短く（人が抜ける時間を減らす）
   else if (b.ph === 'back') {
@@ -2792,7 +2787,7 @@ function setTutText(t) {   /* v2.55：同じ文は打ち直さない。続きの
   const shown = el.textContent, from = t.startsWith(shown) ? shown.length : 0;
   if (tutTyping) clearInterval(tutTyping.id);
   const o = { full: t, i: from }; tutTyping = o;
-  const step = () => { o.i = Math.min(t.length, o.i + 1); el.textContent = t.slice(0, o.i); if (o.i >= t.length) { clearInterval(o.id); if (tutTyping === o) tutTyping = null; } };
+  const step = () => { o.i = Math.min(t.length, o.i + 1); el.textContent = t.slice(0, o.i); if (o.i % 3 === 1 && !/[s、。，．！？!?.,…「」『』（）()・ー〜]/.test(t[o.i - 1] || ' ')) sfx('type');   /* v3.08：文字が出る音（3文字に1回・記号や空白では鳴らさない） */ if (o.i >= t.length) { clearInterval(o.id); if (tutTyping === o) tutTyping = null; } };
   o.id = setInterval(step, 20); step();
 }
 function tutTypeSkip() { if (!tutTyping) return false; clearInterval(tutTyping.id); $('tutText').textContent = tutTyping.full; tutTyping = null; return true; }   /* 出ている途中で押したら、まず全文を出す */
@@ -3548,7 +3543,7 @@ function updateTruck(dt) {
       // 満杯で出発。積みかけでも、積む物が15秒来なければ、積んだ分で出発（売上が止まったままにならない）
       const drvComing = !opOf(t) && S.workers.some(o => o.target === t && o.state === 'toWork');   // v2.23：運転手が向かっている途中なら、自動でも5秒まで待つ
       t.drvWait = truckReady(t) && drvComing ? (t.drvWait || 0) + dt : 0;
-      if (truckReady(t) && (opOf(t) || S.tut)) {   /* v2.49：トラックは運転手が乗るまで出発しない（前は研究「自動化」で無人でも出発し、人の50分の1の速さで、往復に数か月かかって詰んでいた） */ t.phase = 'leaving'; t.t = 0; t.wait = 0; t.drvWait = 0; sfx('truck', BED + 0.5, YARD_R); S.destN = ((S.destN || 0) + 1) % 1000; t.dest = S.destN; }   // v2.40：行き先（順番に）   /* v2.54：社長が運転する時は一言 */   // v1.88：基本は満タンで出発   // v1.39：運転手がいないと出発しない
+      if (truckReady(t) && (opOf(t) || S.tut)) {   /* v2.49：トラックは運転手が乗るまで出発しない（前は研究「自動化」で無人でも出発し、人の50分の1の速さで、往復に数か月かかって詰んでいた） */ t.phase = 'leaving'; t.t = 0; t.wait = 0; t.drvWait = 0; sfx('truck', BED + 0.5, YARD_R, null, () => { const p = t.phase === 'leaving' ? ease(t.t / animSec()) : t.phase === 'returning' ? 1 - ease(t.t / animSec()) : t.phase === 'here' ? 0 : 1; return [BED + 0.5 + p * (COLS + 2 - BED), YARD_R]; }); S.destN = ((S.destN || 0) + 1) % 1000; t.dest = S.destN; }   // v2.40：行き先（順番に）   /* v2.54：社長が運転する時は一言 */   // v1.88：基本は満タンで出発   // v1.39：運転手がいないと出発しない
       continue;
     }
     if (t.phase === 'standby') { if (!bayFull()) { t.phase = 'returning'; t.t = 0; } continue; }   // 空きがあれば入る
@@ -3556,7 +3551,7 @@ function updateTruck(dt) {
     if (t.phase === 'leaving' && t.t >= animSec()) { t.phase = 'away'; t.t = 0; }
     else if (t.phase === 'away' && t.t >= awayDur(t)) {   // v2.23：運転手の力の分だけ早く帰る   // 運転手がいない時（自動化）：とてもゆっくり
       t.t = 0;
-      if (bayFull()) { payTruck(t); t.phase = 'standby'; } else { t.phase = 'returning'; sfx('truckBack', BED + 0.5, YARD_R); }
+      if (bayFull()) { payTruck(t); t.phase = 'standby'; } else { t.phase = 'returning'; t.t = 0; sfx('truckBack', BED + 0.5, YARD_R, null, () => { const p = t.phase === 'leaving' ? ease(t.t / animSec()) : t.phase === 'returning' ? 1 - ease(t.t / animSec()) : t.phase === 'here' ? 0 : 1; return [BED + 0.5 + p * (COLS + 2 - BED), YARD_R]; }); }
     } else if (t.phase === 'returning' && t.t >= animSec()) {
       if (t.load) payTruck(t);
       t.phase = 'here'; t.t = 0;
@@ -3577,7 +3572,7 @@ function truckReady(t) {
   if (!t || t.phase !== 'here' || !t.load) return false;
   return t.load >= truckCapOf(t) || (t.wait || 0) >= (S.tut ? 15 : BAL.truckWait);
 }
-function departNow() { let n = 0; for (const t of S.fleet) if (t.phase === 'here' && t.load > 0) { t.phase = 'leaving'; t.t = 0; t.wait = 0; t.drvWait = 0; sfx('truck', BED + 0.5, YARD_R); S.destN = ((S.destN || 0) + 1) % 1000; t.dest = S.destN; n++; } return n; }   // v2.43：ヤードにいて積んでいる車が、一斉に出発
+function departNow() { let n = 0; for (const t of S.fleet) if (t.phase === 'here' && t.load > 0) { t.phase = 'leaving'; t.t = 0; t.wait = 0; t.drvWait = 0; sfx('truck', BED + 0.5, YARD_R, null, () => { const p = t.phase === 'leaving' ? ease(t.t / animSec()) : t.phase === 'returning' ? 1 - ease(t.t / animSec()) : t.phase === 'here' ? 0 : 1; return [BED + 0.5 + p * (COLS + 2 - BED), YARD_R]; }); S.destN = ((S.destN || 0) + 1) % 1000; t.dest = S.destN; n++; } return n; }   // v2.43：ヤードにいて積んでいる車が、一斉に出発
 
 // ---- 研究（研究所で：機械・まとめて強化・スキル） ----
 // 研究の中身：id は 'm:機械' / 'batch' / 'sk:スキル'
@@ -4051,29 +4046,29 @@ const slotKey = n => (n >= 2 ? 'digfactory.auto' + n : 'digfactory.auto');
 const autoKey = () => slotKey(curSlot());
 /* v3.07：サウンドテスト（管理メニュー）。効果音・機械の作業の音・うなり・環境音を、名前つきで鳴らす */
 const SND_TEST = [
-  ['操作', [['click', 'ボタンを押す：とん'], ['open', 'メニューを開く：しゃー'], ['close', 'メニューを閉じる：しゅー'], ['tab', 'タブを切り替える：ぴっ'], ['detail', '物の詳細を開く：すわっ'], ['deny', 'できない操作'], ['tick', '案内の ▼'], ['place', '物を置く：どしゃ'], ['remove', '撤去：ぽこっ'], ['build', '工事：とんかん・ぎゅいん']]],
-  ['掘る・運ぶ', [['drill', 'ドリルで掘る'], ['rock', '硬い岩'], ['out', '機械から物が出る：だっ'], ['truck', 'トラックが出る：ごー'], ['truckBack', 'トラックが戻る'], ['horn', '車：ぷっぷー'], ['beep', 'フォークリフトのバック：ぴっぴっ'], ['elev', 'エレベーター：うぃーん・ちん']]],
+  ['操作', [['click', 'ボタンを押す：とん'], ['open', 'メニューを開く：しゃー'], ['close', 'メニューを閉じる：しゅー'], ['tab', 'タブを切り替える：ぴっ'], ['detail', '物の詳細を開く：すわっ'], ['deny', 'できない操作'], ['tick', '案内の ▼'], ['type', '案内の文字：ぷぷぷ'], ['place', '物を置く：どしゃ'], ['remove', '撤去：ぽこっ'], ['build', '工事：とんかん・ぎゅいん']]],
+  ['掘る・運ぶ', [['drill', 'ドリルで掘る'], ['rock', '硬い岩'],  ['truck', 'トラックが出る：ごー'], ['truckBack', 'トラックが戻る'], ['horn', '車：ぷっぷー'], ['beep', 'フォークリフトのバック：ぴっぴっ'], ['elev', 'エレベーター：うぃーん・ちん']]],
   ['お金・会社', [['sell', '売れた（収入）'], ['pay', '給料'], ['gift', '会長からのお金'], ['bonus', 'ボーナス'], ['good', 'よい知らせ'], ['bad', 'わるい知らせ'], ['levelup', '会社のレベルアップ'], ['lvup', '機械のレベルアップ'], ['hire', '雇う'], ['quit', '作業員がやめた'], ['research', '研究を始める：ぽこぽこ'], ['rare', '珍しい物が出た'], ['done', '留守の計算が終わった']]],
   ['人・建物', [['mumble', '作業員の詳細：もごもご'], ['puha', '休憩：ぷはー'], ['talk', '断面図の吹き出し（人）'], ['empty', '断面図の吹き出し（無人）：ひゅう'], ['bossPop', '会長をつつく：ぽん'], ['ouch', '会長をつつきすぎ：いたいいたい'], ['gashan', '自販機：がしゃん'], ['win', '自販機の当たり'], ['shopOpen', '開店：からんころん'], ['zabu', '温泉に入る：ざぶん']]],
   ['空', [['crow', '鳥：かーかー'], ['whoosh', '飛行機：しゅわー'], ['pop', 'ぷっ']]],
 ];
 const SND_TEST_AMB = [['town', '地上の町'], ['belt', 'コンベア'], ['crowd', '人が多い部屋（雑踏）'], ['hum', '機械の部屋（断面図）'], ['chirp', '小鳥'], ['fountain', '噴水'], ['bath', '温泉の中：ちょろちょろ'], ['shop', 'ホームセンターの店内の曲']];
+function stBarRun(bar, d) { bar.style.transition = 'none'; bar.style.width = '0%'; bar.style.opacity = '1'; void bar.offsetWidth; bar.style.transition = `width ${d.toFixed(2)}s linear`; bar.style.width = '100%'; clearTimeout(bar._t); bar._t = setTimeout(() => { bar.style.transition = 'opacity .4s'; bar.style.opacity = '0'; }, d * 1000 + 150); }
 function sndTestOpen() {
   const A = window.SND; let box = $('sndTestBox');
   if (!box) { box = document.createElement('div'); box.id = 'sndTestBox'; box.className = 'modal'; box.hidden = true; box.addEventListener('click', e => { if (e.target === box) box.hidden = true; }); document.body.append(box); }
   box.replaceChildren(); const b = document.createElement('div'); b.className = 'box sndTestBox'; box.append(b);
   const hd = document.createElement('div'); hd.className = 'hhead'; const h = document.createElement('b'); h.textContent = 'サウンドテスト'; const x = document.createElement('button'); x.className = 'x'; x.textContent = '✕'; x.addEventListener('click', () => { box.hidden = true; }); hd.append(h, x); b.append(hd);
-  const note = document.createElement('p'); note.className = 'sub'; note.textContent = A && A.on() ? '押すと鳴ります。機械・ドリルの音は、画面のまん中にある時の大きさ（1.5倍）で鳴らします。' : '音がオフです。右上の ♪ で音をオンにしてから押してください。'; b.append(note);
+  const note = document.createElement('p'); note.className = 'sub'; note.textContent = A && A.on() ? '押すと鳴ります（この窓を開いている間は、ほかのゲームの音と曲は止まります）。下のバーは音の長さ。機械・ドリルの音は、画面のまん中にある時の大きさ（1.5倍）で鳴らします。' : '音がオフです。右上の ♪ で音をオンにしてから押してください。'; b.append(note);
   const list = document.createElement('div'); list.className = 'sndTestList'; b.append(list);
-  const grp = (title, items) => { const t2 = document.createElement('h4'); t2.textContent = title; const g = document.createElement('div'); g.className = 'sndTestGrid'; for (const [label, play] of items) { const btn = document.createElement('button'); btn.textContent = label; btn.addEventListener('click', e => { e.stopPropagation(); if (!A || !A.on()) { say('音がオフです'); return; } play(); }); g.append(btn); } list.append(t2, g); };
+  const grp = (title, items) => { const t2 = document.createElement('h4'); t2.textContent = title; const g = document.createElement('div'); g.className = 'sndTestGrid'; for (const [label, play] of items) { const btn = document.createElement('button'); const lb = document.createElement('span'); lb.textContent = label; const bar = document.createElement('i'); bar.className = 'stBar'; btn.append(lb, bar); btn.addEventListener('click', e => { e.stopPropagation(); if (!A || !A.on()) { say('音がオフです'); return; } const d = play(); if (d > 0) stBarRun(bar, d); }); g.append(btn); } list.append(t2, g); };   /* v3.08：ボタンの下の色のバーが、その音の長さで伸びる */
   const known = new Set();
-  for (const [title, items] of SND_TEST) grp(title, items.map(([k, label]) => { known.add(k); return [label, () => A.se(k, SFX_FAR[k] ? 1.5 : undefined)]; }));
-  const mach = Object.entries(MACH_SND).map(([m, k]) => { known.add(k); return [tx().mach[m] || m, () => A.se(k, 1.5)]; }); known.add('knock'); mach.push(['ほかの機械：こんこん', () => A.se('knock', 1.5)]);
+  for (const [title, items] of SND_TEST) grp(title, items.map(([k, label]) => { known.add(k); return [label, () => A.seTest(k, SFX_FAR[k] ? 1.5 : undefined)]; }));
+  const mach = Object.entries(MACH_SND).map(([m, k]) => { known.add(k); return [tx().mach[m] || m, () => A.seTest(k, 1.5)]; }); known.add('knock'); mach.push(['ほかの機械：こんこん', () => A.seTest('knock', 1.5)]);
   grp('機械の作業の音', mach);
-  grp('動いている機械のうなり（3秒）', Object.entries(HUM_F).filter(([m]) => MACHINES[m]).map(([m, f]) => [(tx().mach[m] || m) + '（' + f + 'Hz）', () => A.humTest && A.humTest(f, 3)]));
-  grp('環境音（4秒・ゲームの画面で）', SND_TEST_AMB.map(([k, label]) => [label, () => { if (A.ambTest) A.ambTest(k, 4); box.hidden = true; say(label + '（4秒）', 2500); }]));
+  grp('環境音（4秒）', SND_TEST_AMB.map(([k, label]) => [label, () => (A.ambTest && A.ambTest(k, 4) ? 4.5 : 0)]));
   const rest = A ? A.seList().filter(k => !known.has(k) && !SND_TEST.some(([, it]) => it.some(([k2]) => k2 === k))) : [];
-  if (rest.length) grp('そのほか', rest.map(k => [k, () => A.se(k)]));
+  if (rest.length) grp('そのほか', rest.map(k => [k, () => A.seTest(k)]));
   box.hidden = false;
 }
 function contInfoUI() {   /* v3.04（試作）：「つづきから」の中の2行目に、年月・会社レベル・資金 */
@@ -4384,7 +4379,7 @@ function walk(w, dt) {
     const ddx = tx_ - w.x, ddy = ty - w.y;
     if (Math.abs(ddx) < 1e-3 && Math.abs(ddy) < 1e-3) { w.path.shift(); continue; }
     const vert = Math.abs(ddy) > Math.abs(ddx), inElev = vert && (S.elev[k] || S.elev[wKey(w)]);
-    if (inElev) { if (S.time - (w.elevT || -9) > 1) sfx('elev', w.x, w.y); w.elevT = S.time; }   // エレベーターで縦に動いた時刻（箱を出し続けるため）
+    if (inElev) { if (S.time - (w.elevT || -9) > 1) sfx('elev', w.x, w.y, null, () => [w.x, w.y]); w.elevT = S.time; }   // エレベーターで縦に動いた時刻（箱を出し続けるため）
     if (vert && !inElev) w.vT = S.time; else if (!vert && Math.abs(ddx) > 0.02) w.vT = -9;   // 縦に歩いた時刻（絵を境目の線へ寄せる）
     else if (!vert && Math.abs(ddx) > 0.02) w.elevT = -9;   // 横に歩き出したら、箱はもう出さない
     const sp = (vert ? BAL.walkV * (inElev ? BAL.elevSpeed : 1) : BAL.walkH) * TUNE.walk * (w.boss ? 1 : BONUS_WALK[bonusLv()]);   // エレベーターのあるマスは、縦がとても速い（ボーナスで少し速い）

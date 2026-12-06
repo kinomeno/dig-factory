@@ -1,5 +1,11 @@
 [
   {
+    "v": "3.08",
+    "d": "2026-12-06",
+    "ja": "機械は、物が1つ出るたびに、その機械の作業の音が鳴るようにした（これまで鳴っていなかった機械も鳴る）。温泉や機械など、鳴っている場所が分かる音は、画面の中心からの距離で大きさが、左右の位置で聞こえる向きが変わる。走るトラック・エレベーター・車の音は、動きに合わせて大きさと向きが変わる。案内の文字が出る時に小さな音が鳴り、その間は曲が少し小さくなる。機械のうなりはなくした。",
+    "en": "Each machine now plays its own work sound every time an item comes out (some machines were silent before). Sounds with a place, like the hot spring and machines, get quieter with distance from the screen centre and pan left/right. Trucks, the elevator and cars change volume and direction as they move. Guide messages now type out with a small blip and the music dips a little meanwhile. The machine hum is gone."
+  },
+  {
     "v": "3.07",
     "d": "2026-12-06",
     "ja": "制作日誌（その２１）に、今日の後半（タイトルの「読み込む」、セーブスロット、志村ユリカさんの犬、音の距離、温泉の音）を追記した。",
