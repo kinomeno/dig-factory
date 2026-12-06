@@ -1021,3 +1021,12 @@ body:not(.title) .tsnd { display: none; }
 .sndVol::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: var(--selbg); border: 3px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,.35); }
 .sndVol:disabled { opacity: .45; }
 .sndRow .tm { font-size: 11px; font-weight: normal; }
+/* v2.92：志村ユリカさんの SNS の印 */
+.sndBy { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.snsIcons { display: inline-flex; gap: 4px; align-items: center; }
+.snsIcons a { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 6px; color: #2b2b2e; text-decoration: none; }
+.snsIcons a:hover { background: rgba(0,0,0,.08); }
+.snsIcons svg { width: 16px; height: 16px; }
+.snsIcons.big a { width: 36px; height: 36px; border: 1px solid rgba(0,0,0,.25); background: #fff; }
+.snsIcons.big svg { width: 20px; height: 20px; }
+#sndPanel .sndBy { justify-content: flex-end; }

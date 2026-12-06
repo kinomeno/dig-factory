@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const VERSION = '2.91';
+const VERSION = '2.92';
 const NOTE_URL = 'https://note.com/kinomeno/n/n8ecbf906a59a';   // 紹介記事
 const X_URL = 'https://x.com/kinome_no';   // キノメノのX（決まったら入れる。空の間はXのボタンを出さない）
 // テスト用の管理メニュー：実機テストのため、当面は公開版でも出す（キノメノ指示 2026-11-23）。
@@ -1535,7 +1535,17 @@ const tut1On = () => !!(S && (S.tut || (S.t3 && S.t3.p === 1)));   // v2.46：�
 const coCost = lv => (S && S.co0 ? (lv === 0 ? BAL.co0Cost : offCost(lv - 1)) : offCost(lv));   // v2.46：S.co0 は 300・600・2000…（今までのセーブは 600・2000…のまま）
 const facOk = () => coLv() >= 2;   // 施設・研究所が使える（今までのセーブは会社レベル1から）
 const SONG_SK = { song_piko: ['piko', 4], song_honobo: ['honobo', 8], song_inaba: ['inaba', 12], song_iseki: ['iseki', 16] };   /* v2.91：曲の研究（曲の id・出る会社レベル）。4%・へげへげ・人類は最初から */
-const SONG_LINKS = [];   /* v2.91：志村ユリカさんの SNS［[名前, URL]…］（キノメノから受け取ったら入れる。空の間はボタンを出さない） */
+const SONG_LINKS = [['TikTok', 'https://www.tiktok.com/@yurika_shimura'], ['Instagram', 'https://www.instagram.com/yurika_shimura'], ['YouTube', 'https://youtube.com/channel/UC7BzMC0krwQu44rbOWI6t8A']];   /* v2.92：志村ユリカさんの SNS［[名前, URL]…］（空の間はボタンを出さない） */
+const SNS_SVG = {   /* v2.92：SNS の小さな印（絵文字でなく、線と面だけ。色は文字と同じ） */
+  TikTok: '<path d="M8.5 2v8.3a2.3 2.3 0 1 1-2.3-2.3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8.5 2.2c.3 1.9 1.6 3.1 3.6 3.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  Instagram: '<rect x="2" y="2" width="12" height="12" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="8" r="2.8" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="11.6" cy="4.4" r=".9" fill="currentColor"/>',
+  YouTube: '<rect x="1" y="3.2" width="14" height="9.6" rx="3" fill="currentColor"/><path d="M6.6 5.6v4.8L10.6 8z" fill="#fff"/>',
+};
+function snsIcons(cls) {   // 志村ユリカさんの SNS を印だけで並べる（押すと別タブ）
+  const row = document.createElement('span'); row.className = 'snsIcons ' + (cls || '');
+  for (const [nm, url] of SONG_LINKS) { const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.title = nm; a.setAttribute('aria-label', nm); a.innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true">${SNS_SVG[nm] || ''}</svg>`; row.append(a); }
+  return row;
+}
 const songSkOf = id => Object.keys(SONG_SK).find(k => SONG_SK[k][0] === id);
 const songOwned = id => { const k = songSkOf(id); return !k || !!(S && sk(k) > 0); };
 const coNeedOf = id => { if (id.startsWith('sk:song_') && SONG_SK[id.slice(3)]) return SONG_SK[id.slice(3)][1]; if (id.startsWith('sk:') && CO_SK[id.slice(3)]) { const a = CO_SK[id.slice(3)]; return a[Math.min(sk(id.slice(3)), a.length - 1)]; } return CO_UNLOCK[id] || 2; };
@@ -3966,7 +3976,7 @@ function renderSnd() {
     list.append(b);
   }
   box.append(list);
-  const nt = document.createElement('div'); nt.className = 'sub'; nt.textContent = T.sndTitleNote + '　' + T.songBy; box.append(nt);
+  const nt = document.createElement('div'); nt.className = 'sub'; nt.textContent = T.sndTitleNote; const by = document.createElement('div'); by.className = 'sub sndBy'; const bt = document.createElement('span'); bt.textContent = T.songBy; by.append(bt); if (SONG_LINKS.length) by.append(snsIcons()); box.append(nt, by);
 }
 function drawSndNow() {   // 再生中の曲：カセットと、音に合わせて上下する棒（棒の高さだけが動く）
   const cv2 = $('sndNow'), A = window.SND; if (!cv2 || !A) return;
@@ -3983,7 +3993,7 @@ function drawSndNow() {   // 再生中の曲：カセットと、音に合わせ
 }
 function musicHelp(body, text) {   // 遊び方「曲について」
   for (const para of text.split('\n')) { const p = document.createElement('p'); p.textContent = para; body.append(p); }
-  if (SONG_LINKS.length) { const row = document.createElement('div'); row.className = 'pleaseBtns'; for (const [nm, url] of SONG_LINKS) { const a = document.createElement('a'); a.className = 'btnLink'; a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = nm; row.append(a); } const p = document.createElement('p'); p.textContent = tx().musicSns; body.append(p, row); }
+  if (SONG_LINKS.length) { const p = document.createElement('p'); p.className = 'sndBy'; const t = document.createElement('span'); t.textContent = tx().musicSns; p.append(t, snsIcons('big')); body.append(p); }
   const h = document.createElement('h4'); h.textContent = tx().musicList; body.append(h);
   const list = document.createElement('div'); list.className = 'sndSongs help';
   for (const so of (window.SND ? SND.SONGS : [])) { const own = songOwned(so.id); const d = document.createElement('div'); d.className = 'sndSong' + (own ? '' : ' locked'); const nm = document.createElement('span'); nm.className = 'nm'; const t1 = document.createElement('b'); t1.textContent = so[lang] || so.ja; const t2 = document.createElement('small'); t2.textContent = own ? '' : tx().songLocked(resDef('sk:' + songSkOf(so.id)).name); nm.append(t1, t2); d.append(cassette(so.c, !own, 2), nm); list.append(d); }
