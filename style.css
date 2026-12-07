@@ -1188,3 +1188,10 @@ html.nolink a[href^="http"], html.nolink a[target="_blank"], html.nolink a[href^
 .tutMark { outline: 3px solid #e0402a !important; outline-offset: 2px; border-radius: 4px; position: relative; z-index: 6; }
 #tutFf { position: fixed; left: 50%; top: calc(var(--tfh) + 44px); transform: translateX(-50%); z-index: 40; pointer-events: none; font-size: 30px; line-height: 1; letter-spacing: -4px; color: #fff; background: rgba(30, 30, 36, .55); border-radius: 12px; padding: 6px 18px 6px 14px; }
 #popRecipe { white-space: pre-line; font-weight: 600; }
+/* v3.11：道の矢印の意味の札・案内2までの目標の札 */
+#tutLegend { position: fixed; right: 8px; top: calc(var(--tfh) + 8px); z-index: 40; pointer-events: none; background: rgba(255, 255, 255, .92); border: 1px solid #d8d4cc; border-radius: 8px; padding: 5px 9px; font-size: 12px; line-height: 1.5; color: #2b2b2e; }
+#tutLegend div { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+#tutLegend svg { flex: none; }
+#t3Goal { display: block; width: max-content; max-width: 100%; margin-top: 3px; padding: 3px 7px; box-sizing: border-box; border: 1.5px solid #d0661f; border-radius: 7px; background: #fff7ef; font-size: 11px; line-height: 1.45; color: #2b2b2e; white-space: pre-line; cursor: pointer; }
+#t3Goal[hidden] { display: none; }
+#t3Goal.ok { background: #fff0e0; font-weight: 600; }

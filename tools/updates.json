@@ -2,8 +2,8 @@
   {
     "v": "3.11",
     "d": "2026-12-07",
-    "ja": "はじめの案内を作り直した。案内の間は、案内している所だけ押せるようにした（ほかを押すと「案内が終わると使えます」と出る。スキップはいつでもできる）。ドリルから出た土と石を枠で見せ、浅い所の土にも石が少し混ざるようにした。仕分けコンベアの所は、1ページに1つずつ、窓の中の「作れる物」や向きに赤い枠を付けて説明し、「土」は自分で選ぶ形にした。「試してみましょう」では、土が機械を通る道と、石がそのまま上る道を矢印で見せる。待つだけの場面は早送り（▶▶）にした。枠の見出しに「案内 1/7」のように今どこかを出す。",
-    "en": "Reworked the opening guide. During the guide, only the highlighted things can be pressed (anything else says it unlocks after the guide; Skip always works). Dirt and stone coming out of the drill are now pointed out, and shallow dirt has a little stone mixed in. The sorting conveyor step now explains one thing per page with red outlines on the machine's recipe and direction, and you pick Dirt yourself. The test run shows arrows for both routes: dirt through the machine, stone straight up. Waiting scenes are fast-forwarded (shown with a big ▶▶), and the guide header shows where you are, like Guide 1/7."
+    "ja": "はじめの案内を作り直した。案内の間は、案内している所だけ押せるようにした（ほかを押すと「案内が終わると使えます」と出る。スキップはいつでもできる）。ドリルから出た土と石を枠で見せ、浅い所の土にも石が少し混ざるようにした。仕分けコンベアの所は、1ページに1つずつ、窓の中の「作れる物」や向きに赤い枠を付けて説明し、「土」は自分で選ぶ形にした。「試してみましょう」では、土が機械を通る道と、石がそのまま上る道を矢印で見せ、矢印の意味の札も出す。案内のあと会社レベル２までの間は、資金の下に目標（目標資金とあと幾ら）を出す（押すと事務所が開く）。待つだけの場面は早送り（▶▶）にした。枠の見出しに「案内 1/7」のように今どこかを出す。",
+    "en": "Reworked the opening guide. During the guide, only the highlighted things can be pressed (anything else says it unlocks after the guide; Skip always works). Dirt and stone coming out of the drill are now pointed out, and shallow dirt has a little stone mixed in. The sorting conveyor step now explains one thing per page with red outlines on the machine's recipe and direction, and you pick Dirt yourself. The test run shows arrows for both routes: dirt through the machine, stone straight up, with a small key explaining them. Between the guides, a goal card under your money shows how much is left until company Lv2 (tap it to open the office). Waiting scenes are fast-forwarded (shown with a big ▶▶), and the guide header shows where you are, like Guide 1/7."
   },
   {
     "v": "3.10",
