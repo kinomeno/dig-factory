@@ -9125,8 +9125,10 @@ function drawLabAt(c, ghost) {
 function drawYard() {   // ヤード（1マス）：トラックの後ろに山が積もる（荷台からはみ出た分がトラックと重なる）
   const cell = cp, x0 = YARD_C * cell, y = YARD_R * cell, n = S.yard.length;
   ctx.fillStyle = THEME.paved; ctx.fillRect(x0, SKY * cell - 3, cell, 3);
-  ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.setLineDash([4, 3]); ctx.lineWidth = 1;
-  ctx.strokeRect(x0 + 2, y + 2, cell - 4, cell - 4); ctx.setLineDash([]);
+  if (!photoMode) {   // 置き場の点線の枠（全景写真には入れない）
+    ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.setLineDash([4, 3]); ctx.lineWidth = 1;
+    ctx.strokeRect(x0 + 2, y + 2, cell - 4, cell - 4); ctx.setLineDash([]);
+  }
   const h = Math.min(sk('yardPlus') ? 1.5 : 0.85, 0.12 + n * 0.014);   // ヤード拡張で高く積める
   const show = photoMode ? 0 : Math.min(n, sk('yardPlus') ? 120 : 50);
   for (let i = 0; i < show; i++) {
