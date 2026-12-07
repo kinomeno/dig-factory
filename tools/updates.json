@@ -2,8 +2,8 @@
   {
     "v": "3.13",
     "d": "2026-12-07",
-    "ja": "地上に犬が来た。敷地の外まで、わりと自由にうろうろして、歩く・座る・しっぽをふる・走る・ぶるぶるする、たまにくるっと回る。車やフォークリフトが来ると走ってよける。タップすると選べて、プロフィール（「犬」）が見られ、「ついていく」もできる。コレクションにも入る。ガイドと制作日誌に「上へ」ボタンも付けた。",
-    "en": "A dog has arrived on the surface. It wanders freely along the surface, even outside your land: walking, sitting, wagging its tail, running, shaking itself off, and now and then doing a spin. It runs out of the way of cars and forklifts. Tap it to see its profile (\"Dog\") and follow it. It is in the collection too. The guide and dev diary pages also got a back-to-top button."
+    "ja": "地上に犬が来た。敷地の外まで、わりと自由にうろうろして、歩く・座る・しっぽをふる・走る・ぶるぶるする、たまにくるっと回る。車やフォークリフトが来ると走ってよける。タップすると選べて、プロフィール（「犬」）が見られ、「ついていく」もできる。コレクションにも入る。拡大した時に「レベルアップ可能」の吹き出しが、事務所が見えなくなっても画面の端についてきたのを直した。ガイドと制作日誌に「上へ」ボタンも付けた。",
+    "en": "A dog has arrived on the surface. It wanders freely along the surface, even outside your land: walking, sitting, wagging its tail, running, shaking itself off, and now and then doing a spin. It runs out of the way of cars and forklifts. Tap it to see its profile (\"Dog\") and follow it. It is in the collection too. Fixed the \"Level up\" bubble following you to the edge of the screen when zoomed in, even with the office out of view. The guide and dev diary pages also got a back-to-top button."
   },
   {
     "v": "3.12",

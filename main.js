@@ -8121,7 +8121,7 @@ function drawGate(x, y, d) {   /* v2.57：分かれ道の横の出口の遮断�
 function drawBubble(x, y, text, free) {   // free：画面の端に寄せない（バスと一緒に画面の外へ出ていく）   // x,y＝吹き出しのしっぽの先（画面座標）
   const fs = Math.round(clamp(cp * 0.22, 9, 13)); ctx.font = `bold ${fs}px sans-serif`;   // v2.22：少し小さく
   const m = ctx.getTransform(), off = m.a ? m.e / m.a : 0;   /* v2.40：描く場所がずれていても、画面の端で切れないように */
-  const w = ctx.measureText(text).width + fs * 0.9, h = fs * 1.5, bx = free ? x - w / 2 : clamp(x - w / 2, 3 - off, Math.max(3, cw - w - 3) - off), by = y - h - fs * 0.45;   // v2.27：画面の端で切れないように（しっぽは頭のまま）
+  const w = ctx.measureText(text).width + fs * 0.9, h = fs * 1.5, bx = free ? x - w / 2 : clamp(clamp(x - w / 2, 3 - off, Math.max(3, cw - w - 3) - off), x - w + fs * 0.8, x - fs * 0.8), by = y - h - fs * 0.45;   // v2.27：画面の端で切れないように（しっぽは頭のまま）。v3.13：ただし、しっぽの先からは離れない（言っている物が画面の外へ出たら、吹き出しも一緒に出ていく。キノメノ「レベルアップ可能吹き出し、敷地外までついてくる」）
   ctx.fillStyle = '#fff'; ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.lineWidth = 1.2;
   ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx, by, w, h, h * 0.35) : ctx.rect(bx, by, w, h); ctx.fill(); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(x - fs * 0.3, by + h - 0.5); ctx.lineTo(x, y); ctx.lineTo(x + fs * 0.3, by + h - 0.5); ctx.fill();
