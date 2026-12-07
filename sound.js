@@ -15,7 +15,7 @@
   // vol：曲ごとの大きさをそろえる（v2.91：全曲の平均の大きさを測り、−17dB にそろえる。メインテーマ −13.9・ほか −16.7〜−17.2）
   // c：曲のカセットの色（音の窓の絵）
   const SONGS = [
-    { id: 'm4', c: '#e0a33a', src: 'snd/m4loop.flac', alt: 'snd/m4loop.wav', buf: true, vol: 0.7, ja: '4%（メインテーマ）', hira: '4%（メインテーマ）', en: '4% (main theme)' },
+    { id: 'm4', c: '#e0a33a', src: 'snd/m4loop.mp3', n: 4137382, buf: true, vol: 0.7, ja: '4%（メインテーマ）', hira: '4%（メインテーマ）', en: '4% (main theme)' },
     { id: 'piko', c: '#4fa8d8', src: 'snd/piko.mp3', vol: 0.99, ja: 'ぴこぴこ研究室', hira: 'ぴこぴこ けんきゅうしつ', en: 'Piko-piko Lab' },
     { id: 'honobo', c: '#8cc06a', src: 'snd/honobo.mp3', vol: 1.01, ja: 'ほのぼの', hira: 'ほのぼの', en: 'Honobono' },
     { id: 'hege', c: '#c86a9a', src: 'snd/hege.mp3', vol: 0.98, ja: 'へげへげのおうさま', hira: 'へげへげの おうさま', en: 'The Hege-hege King' },
@@ -155,7 +155,7 @@
     try { if (cur.node) cur.node.disconnect(); } catch (e) { /* 何もしない */ }
     cur = null;
   }
-  // 曲のファイルを読む（進み具合も数える）。読めなければ軽い方（alt）を読む
+  // 曲のファイルを読む（進み具合も数える）
   function fetchAB(s) {
     if (abCache[s.id]) return Promise.resolve(abCache[s.id]);
     if (loading[s.id]) return loading[s.id].p;
@@ -190,6 +190,17 @@
     };
     pfT = setTimeout(next, 8000);
   }
+  // v3.12：メインテーマは MP3（軽い）。MP3 は頭と終わりに短い無音が付くので、元の長さ（n＝44.1kHzでの数）ぴったりに切ってから繰り返す
+  // （頭の無音を自分で取るブラウザ（Chrome など）はもう同じ長さなので、そのまま。取らないブラウザは、エンコーダの決まった遅れ 1105 を切る）
+  function fitLoop(buf, s) {
+    if (!s.n) return buf;
+    const sr = buf.sampleRate, want = Math.round(s.n * sr / 44100);
+    if (Math.abs(buf.length - want) <= 2) return buf;
+    const skip = buf.length > want ? Math.min(buf.length - want, Math.round(1105 * sr / 44100)) : 0, len = Math.min(want, buf.length - skip);
+    const out = ctx.createBuffer(buf.numberOfChannels, len, sr);
+    for (let ch = 0; ch < buf.numberOfChannels; ch++) out.getChannelData(ch).set(buf.getChannelData(ch).subarray(skip, skip + len));
+    return out;
+  }
   function decode(ab) { return new Promise((ok, ng) => { const p = ctx.decodeAudioData(ab.slice(0), ok, ng); if (p && p.catch) p.catch(ng); }); }
   function startBuf(me, off) {   // ループ曲を off 秒の所から鳴らす（シーク用に、鳴らし始めた時刻を覚える）
     if (me.node) { try { me.node.stop(); me.node.disconnect(); } catch (e) { /* 何もしない */ } }
@@ -213,8 +224,7 @@
     if (s.buf) {
       const go = buf => { if (cur !== me) return; me.buf = buf; startBuf(me, 0); };
       if (bufCache[s.id]) { go(bufCache[s.id]); return; }
-      fetchAB(s).then(decode)
-        .catch(() => fetch(s.alt).then(r => r.arrayBuffer()).then(decode))   // FLAC を音にできない古いブラウザは、軽い方
+      fetchAB(s).then(decode).then(buf => fitLoop(buf, s))
         .then(buf => { bufCache[s.id] = buf; delete abCache[s.id]; go(buf); }).catch(() => { if (cur === me) cur = null; });
     } else {
       const el = new Audio(); el.src = s.src; el.loop = true; el.preload = 'auto';
