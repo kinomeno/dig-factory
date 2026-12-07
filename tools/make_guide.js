@@ -157,6 +157,7 @@ ${body}
 <p>v${VERSION}</p>
 </footer>
 <script src="/js/pv.js?v=1" defer></script>
+<script src="/js/totop.js?v=1" defer></script>
 </body>
 </html>
 `;
