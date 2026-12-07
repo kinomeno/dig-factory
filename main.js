@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const VERSION = '3.15';
+const VERSION = '3.16';
 const NOTE_URL = 'https://note.com/kinomeno/n/n8ecbf906a59a';   // 紹介記事（noteでチップ・ご意見）
 const SITE_URL = 'https://www.kinomeno.com/';   // v2.95：キノメノのサイト（遊び方などの下の作者の行・タイトルの下の名前）
 const X_URL = 'https://x.com/kinome_no';   // キノメノのX（決まったら入れる。空の間はXのボタンを出さない）
@@ -362,7 +362,7 @@ const TXT = {
     infoRows: { money: '資金', mSale: '今月の売上', mCost: '今月の経費', mNet: '今月の収支', lNet: '先月の収支',
       tSale: '売上の合計', tCost: '経費の合計', ships: '出荷した回数', deepest: 'いちばん深い所', drills: 'ドリル',
       machines: '機械', belts: 'コンベア・仕分け', workers: '作業員（作業中）', yard: 'ヤードの資源', loan: '借入（売上から返す）' },
-    infoGrp: ['お金', '累計', '現場'], rankTab: '売れ筋', rankT: 'よく売れている物・施設（今年）', prevM: v => `去年 ${v}`, rankNone: 'まだありません',
+    infoGrp: ['お金', '累計', '現場'], rankTab: '売れ筋', photoTab: '全景', photoLead: '工場の景色を1枚の画像にします（資源と人は写りません）。', photoSns: 'SNS向け（縦長）', photoAll: '全部', photoSave: '画像を保存', photoShare: '共有', photoRe: '撮り直す', photoMaking: '作っています…', photoNg: 'うまく作れませんでした', photoCut: m => `↓ 地下${m}まで続く`, rankT: 'よく売れている物・施設（今年）', prevM: v => `去年 ${v}`, rankNone: 'まだありません',
     etaD: n => `${n}日`, etaM: n => `${n}分`, etaS: n => `${n}秒`, rockSlow: '岩盤がとても硬い。ドリルをタップして強化すると、速く掘れます', startResNow: '研究する（すぐ終わる）', drillAutoDone: 'ドリル自動：人がいなくても、ドリルが動くようになりました',
     coHud: n => `会社 Lv${n}`, secTrip: '社員旅行', tripBtn: '出発', tripBtnD: '作業員を全員事務所に呼び戻して、宇宙へ出発します', tripMat: (g, n) => `${g} / ${n}`, tripMatNote: '材料は事務所倉庫に集まります（社長が運ぶ・事務所の真下へのコンベアでも）',
     tripReady: '社員旅行の材料がそろいました。研究所で「建造」を研究できます', tripCall: '緊急連絡：従業員は全員事務所に戻ってください。', tripCount: (n, m) => `集合中 ${n}／${m}人`, tripQ: '全員そろいました。出発しますか？', tripGo: '緊急連絡：社員旅行に出発します',
@@ -504,7 +504,7 @@ const TXT = {
     infoRows: { money: 'おかね', mSale: 'こんげつ うれた', mCost: 'こんげつ つかった', mNet: 'こんげつの もうけ', lNet: 'せんげつの もうけ',
       tSale: 'うれた ごうけい', tCost: 'つかった ごうけい', ships: 'トラックで うりに いった かいすう', deepest: 'いちばん ふかい ところ', drills: 'ドリル',
       machines: 'きかい', belts: 'コンベア・しわけ', workers: 'さぎょういん（しごとちゅう）', yard: 'おきばの もの', loan: 'かりている おかね' },
-    infoGrp: ['おかね', 'ぜんぶで', 'げんば'], rankTab: 'うれすじ', rankT: 'よく うれている もの・しせつ（ことし）', prevM: v => `きょねん ${v}`, rankNone: 'まだ ありません',
+    infoGrp: ['おかね', 'ぜんぶで', 'げんば'], rankTab: 'うれすじ', photoTab: 'ぜんけい', photoLead: 'こうじょうの けしきを 1まいの がぞうに します（しげんと ひとは うつりません）。', photoSns: 'SNSむけ（たてなが）', photoAll: 'ぜんぶ', photoSave: 'がぞうを ほぞん', photoShare: 'きょうゆう', photoRe: 'とりなおす', photoMaking: 'つくっています…', photoNg: 'うまく つくれませんでした', photoCut: m => `↓ ちか ${m}まで つづく`, rankT: 'よく うれている もの・しせつ（ことし）', prevM: v => `きょねん ${v}`, rankNone: 'まだ ありません',
     etaD: n => `${n}にち`, etaM: n => `${n}ふん`, etaS: n => `${n}びょう`, rockSlow: 'がんばんが とても かたい。ドリルを タップして つよく すると、はやく ほれます', startResNow: 'けんきゅう する（すぐ おわる）', drillAutoDone: 'ドリル じどう：ひとが いなくても、ドリルが うごくように なったよ',
     coHud: n => `かいしゃ Lv${n}`, secTrip: 'しゃいん りょこう', tripBtn: 'しゅっぱつ', tripBtnD: 'さぎょういんを ぜんいん じむしょに よびもどして、うちゅうへ しゅっぱつ します', tripMat: (g, n) => `${g} / ${n}`, tripMatNote: 'ざいりょうは じむしょ そうこに あつまります',
     tripReady: 'しゃいん りょこうの ざいりょうが そろいました。けんきゅうしょで「ロケットづくり」が できます', tripCall: 'きんきゅう れんらく：さぎょういんは ぜんいん じむしょに もどって ください。', tripCount: (n, m) => `しゅうごう ちゅう ${n}／${m}にん`, tripQ: 'ぜんいん そろいました。しゅっぱつ しますか？', tripGo: 'きんきゅう れんらく：しゃいん りょこうに しゅっぱつ します',
@@ -637,7 +637,7 @@ const TXT = {
     infoRows: { money: 'Money', mSale: 'Sales this month', mCost: 'Costs this month', mNet: 'Net this month', lNet: 'Net last month',
       tSale: 'Total sales', tCost: 'Total costs', ships: 'Shipments', deepest: 'Deepest', drills: 'Drills',
       machines: 'Machines', belts: 'Conveyors & sorters', workers: 'Workers (working)', yard: 'Items in yard', loan: 'Loan (repaid from sales)' },
-    infoGrp: ['Money', 'Totals', 'Site'], rankTab: 'Best sellers', rankT: 'Top sellers & facilities (this year)', prevM: v => `last year ${v}`, rankNone: 'None yet',
+    infoGrp: ['Money', 'Totals', 'Site'], rankTab: 'Best sellers', photoTab: 'Panorama', photoLead: 'Turns your factory scenery into one image (no resources or people).', photoSns: 'For social (tall)', photoAll: 'Whole factory', photoSave: 'Save image', photoShare: 'Share', photoRe: 'Retake', photoMaking: 'Making…', photoNg: 'Could not make the image', photoCut: m => `↓ continues down to ${m}`, rankT: 'Top sellers & facilities (this year)', prevM: v => `last year ${v}`, rankNone: 'None yet',
     etaD: n => `${n}d`, etaM: n => `${n}m`, etaS: n => `${n}s`, rockSlow: 'This bedrock is very hard. Tap the drill and upgrade it to dig faster.', startResNow: 'Research (instant)', drillAutoDone: 'Auto drill: drills now work even with nobody on them',
     coHud: n => `Company Lv${n}`, secTrip: 'Company trip', tripBtn: 'Depart', tripBtnD: 'Calls every worker back to the office and departs for space', tripMat: (g, n) => `${g} / ${n}`, tripMatNote: 'Materials gather in the office storeroom (the boss carries them; a conveyor right under the office also works)',
     tripReady: 'All trip materials are ready. Research "Construction" at the lab', tripCall: 'Emergency notice: all staff, please return to the office.', tripCount: (n, m) => `Gathering ${n}/${m}`, tripQ: 'Everyone is here. Depart?', tripGo: 'Emergency notice: the company trip is departing!',
@@ -5914,7 +5914,7 @@ function renderSub() {
     }
   } else if (openCat === 'infoCat') {
     const list = document.createElement('div'); list.className = 'types ipick';
-    for (const [id, name] of [['fin', T.finance], ['hist', T.history], ['cat', T.catalog], ['rank', T.rankTab]]) {
+    for (const [id, name] of [['fin', T.finance], ['hist', T.history], ['cat', T.catalog], ['rank', T.rankTab], ['photo', T.photoTab]]) {
       const b = document.createElement('button'); b.textContent = name;
       b.addEventListener('click', () => { openInfo(id); });
       list.append(b);
@@ -7082,8 +7082,8 @@ let infoTab = 'fin';
 function showInfoTab(id) {
   infoTab = id;
   document.querySelectorAll('[data-itab]').forEach(x => x.classList.toggle('active', x.dataset.itab === id));
-  $('infoFin').hidden = id !== 'fin'; $('infoHist').hidden = id !== 'hist'; $('infoCatl').hidden = id !== 'cat'; $('infoRank').hidden = id !== 'rank';
-  $('infoCatl').dataset.k = '';
+  $('infoFin').hidden = id !== 'fin'; $('infoHist').hidden = id !== 'hist'; $('infoCatl').hidden = id !== 'cat'; $('infoRank').hidden = id !== 'rank'; $('infoPhoto').hidden = id !== 'photo';
+  $('infoCatl').dataset.k = ''; $('infoPhoto').dataset.k = '';
   renderInfo();
 }
 function openInfo(id) { openCat = null; renderSub(); closePanels(); closePop(); showInfoTab(id); $('info').hidden = false; renderInfo(); updateUI(); }
@@ -7130,6 +7130,7 @@ function renderHist() {
   }
 }
 function renderInfo() {
+  if (infoTab === 'photo') { renderPhoto(); return; }   // v3.16 全景
   if (infoTab === 'hist') { renderHist(); return; }
   if (infoTab === 'cat') { renderCatalog(); return; }
   if (infoTab === 'rank') {   // v2.38：売れ筋（よく売れている物を単独に。絵つき。今年の多い順・下に去年）
@@ -7438,6 +7439,79 @@ function terrainCached(c0, c1, g0, r1, digging, digSet) {
   for (const k of digging.keys()) { const c = cOf(k), r = rOf(k); if (c >= c0 && c <= c1 && r >= g0 && r <= r1) drawCell(c, r, row(r), digging, digSet); }   // 掘っている途中のマスだけ、その場で
   return true;
 }
+// ---- v3.16 全景写真（キノメノ意見「工場の全景を画像にする。資源、人は書かず景色だけ。白枠あり。枠外にほりほり工場（Dig Factory Tycoon）とurl」） ----
+let photoMode = false;   // 写真を描いている間だけ true（資源・人・目印・吹き出しを描かない）
+function photoFork() {   // フォークリフトは会社の機材なので写す。事務所の横に1台だけ（止まっている・空・運転手なし）
+  const f0 = S.forks[0] || S.bossFork; if (!f0) return;
+  const busy = c => c === YARD_C || (S.lab.built && S.lab.c === c) || S.fac.some(f => f.c === c) || c < S.landL || c > S.landR;
+  const x = !busy(OFFICE_C + 2) ? OFFICE_C + 2.45 : !busy(OFFICE_C - 1) ? OFFICE_C - 0.55 : OFFICE_C + 2.45;
+  drawFork({ ...f0, x, load: [], moving: false, op: null, face: x > OFFICE_C ? -1 : 1 });
+}
+function photoRows() {   // 写す段：空（いちばん高い建物の上まで）〜 いちばん深い物の1段下まで
+  const fl = offFloors(S.office.lv), deco = sk('build') && S.opts.rocketDeco !== false ? 0.93 : 0;
+  let top = Math.min(SKY - 2, YARD_R + 1 - 0.72 * fl - 0.2 - deco - 0.7);
+  if (S.lab.built) top = Math.min(top, YARD_R + 1 - 0.95 - 0.42 * (labRooms() - 1) - 0.7);
+  let bot = Math.max(SKY + 3, S.deepest + 1);
+  for (const k of S.st.keys()) bot = Math.max(bot, rOf(k) + 1);
+  for (const k in S.elev) bot = Math.max(bot, rOf(+k) + 1);
+  let maxR = SKY + 3; for (const k of S.rows.keys()) maxR = Math.max(maxR, k);
+  return [Math.floor(top), Math.min(bot, maxR)];   // まだ作っていない地面の段は作らない（セーブを変えない）
+}
+function makePhoto(full) {   // full＝全部（深い工場はマスを小さく）・それ以外＝SNS向け（9:16 まで。はみ出す分は下を切る）
+  const T = tx(), [top, bot] = photoRows(), W = 1080, M = 40, CAP = 120, maxH = full ? 6000 : 1920;
+  let cell = Math.floor((W - 2 * M) / COLS), rows = bot - top + 1, cut = 0;
+  if (rows * cell > maxH - M - CAP) { if (full) cell = Math.max(8, Math.floor((maxH - M - CAP) / rows)); else { const fit = Math.floor((maxH - M - CAP - 40) / cell); cut = rows - fit; rows = fit; } }
+  const sw = COLS * cell, sh = rows * cell, sc = document.createElement('canvas'); sc.width = sw; sc.height = sh;
+  const keep = { ctx, cw, ch, cp, offX, x: cam.x, y: cam.y, low: fpsCtl.lowRes, lite: fpsCtl.lite, bub: bubbles };
+  try { ctx = sc.getContext('2d'); cw = sw; ch = sh; cp = cell; offX = 0; cam.x = 0; cam.y = top; fpsCtl.lowRes = true; fpsCtl.lite = 0; bubbles = []; photoMode = true; draw(); }
+  finally { photoMode = false; ({ ctx, cw, ch, cp, offX } = keep); cam.x = keep.x; cam.y = keep.y; fpsCtl.lowRes = keep.low; fpsCtl.lite = keep.lite; bubbles = keep.bub; }
+  const H = M + sh + (cut ? 40 : 0) + CAP, out = document.createElement('canvas'); out.width = W; out.height = H;
+  const g = out.getContext('2d'), sx = Math.round((W - sw) / 2), F = '"Hiragino Sans","Yu Gothic UI","Meiryo",system-ui,sans-serif';
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H); g.imageSmoothingEnabled = false; g.drawImage(sc, sx, M);
+  g.strokeStyle = 'rgba(0,0,0,.14)'; g.lineWidth = 1; g.strokeRect(sx - 0.5, M - 0.5, sw + 1, sh + 1);   // 景色のふち（白い枠との境目）
+  let y = M + sh;
+  if (cut) { g.fillStyle = '#8a8f98'; g.font = `500 22px ${F}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(T.photoCut(T.depthM(bot - SKY)), W / 2, y + 22); y += 40; }
+  g.fillStyle = '#2b2b2e'; g.font = `700 34px ${F}`; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText('ほりほり工場（Dig Factory Tycoon）', M, y + CAP / 2);
+  g.fillStyle = '#6b707a'; g.font = `500 24px ${F}`; g.textAlign = 'right'; g.fillText('horihori.kinomeno.com', W - M, y + CAP / 2 + 2);
+  return { canvas: out, w: W, h: H, cut };
+}
+let photoNow = null;   // いま見せている写真 { url, blob, full }
+function renderPhoto() {   // 情報 → 全景：開いた時に撮る（何度も作り直さない）
+  const T = tx(), box = $('infoPhoto'); if (box.dataset.k === 'on') return; box.dataset.k = 'on'; box.innerHTML = '';
+  S.opts = S.opts || {};
+  const lead = document.createElement('div'); lead.className = 'sub'; lead.textContent = T.photoLead;
+  const bar = document.createElement('div'); bar.className = 'ptabs';
+  const wrap = document.createElement('div'); wrap.className = 'pwrap'; const img = new Image(); img.alt = T.photoTab; wrap.append(img);
+  const st = document.createElement('div'); st.className = 'sub';
+  const btns = document.createElement('div'); btns.className = 'pbtns';
+  const save = document.createElement('button'); save.textContent = T.photoSave; save.className = 'pbtn main';
+  const share = document.createElement('button'); share.textContent = T.photoShare; share.className = 'pbtn';
+  const again = document.createElement('button'); again.textContent = T.photoRe; again.className = 'pbtn';
+  const name = () => { const d = new Date(), z = n => String(n).padStart(2, '0'); return `horihori_${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}.png`; };
+  const gen = () => {
+    save.disabled = share.disabled = true; st.textContent = T.photoMaking;
+    if (launchT) { st.textContent = T.photoNg; return; }
+    setTimeout(() => {
+      try {
+        const full = !!S.opts.photoFull, r = makePhoto(full);
+        r.canvas.toBlob(b => {
+          if (!b) { st.textContent = T.photoNg; return; }
+          if (photoNow) URL.revokeObjectURL(photoNow.url);
+          photoNow = { url: URL.createObjectURL(b), blob: b, full }; img.src = photoNow.url;
+          st.textContent = `${r.w}×${r.h}`; save.disabled = false; share.disabled = false;
+        }, 'image/png');
+      } catch (e) { console.warn(e); st.textContent = T.photoNg; }
+    }, 30);
+  };
+  for (const [full, lb] of [[false, T.photoSns], [true, T.photoAll]]) { const b = document.createElement('button'); b.textContent = lb; b.className = !!S.opts.photoFull === full ? 'on' : ''; b.addEventListener('click', () => { if (!!S.opts.photoFull === full) return; S.opts.photoFull = full; [...bar.children].forEach(x => x.classList.toggle('on', x === b)); gen(); }); bar.append(b); }
+  save.addEventListener('click', () => { if (!photoNow) return; const a = document.createElement('a'); a.href = photoNow.url; a.download = name(); document.body.append(a); a.click(); a.remove(); });
+  share.addEventListener('click', async () => { if (!photoNow) return; try { const f = new File([photoNow.blob], name(), { type: 'image/png' }); await navigator.share({ files: [f] }); } catch (e) { } });
+  share.hidden = !(navigator.canShare && navigator.canShare({ files: [new File([new Blob(['x'])], 'a.png', { type: 'image/png' })] }));   // 共有できる端末（スマホ）だけ
+  again.addEventListener('click', gen);
+  btns.append(save, share, again);
+  box.append(lead, bar, wrap, st, btns);
+  gen();
+}
 function draw() {
   const dpr = viewDpr();
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -7469,11 +7543,11 @@ function draw() {
     for (let r = g0; r <= r1; r++) { ctx.fillStyle = seamColor(r); ctx.fillRect(0, r * cell, W, cell + 1); }   // 地面の下地：マスのすき間は土より少し暗い色（目立たない線）
     for (let r = g0; r <= r1; r++) { const a = row(r); for (let c = c0; c <= c1; c++) drawCell(c, r, a, digging, digSet); }
   }
-  for (let r = g0; r <= r1; r++) drawRockLabel(r, row(r));
+  if (!photoMode) for (let r = g0; r <= r1; r++) drawRockLabel(r, row(r));
   ctx.fillStyle = THEME.grass; ctx.fillRect(0, SKY * cell - 1, W, 1);
   ctx.fillStyle = THEME.depth; ctx.font = `${Math.max(9, Math.round(cell * 0.3))}px sans-serif`;
   ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-  for (let r = g0; r <= r1; r++) if (r > SKY && (r - SKY) % 5 === 0) ctx.fillText(tx().depthM(r - SKY), S.landL * cell + 2, r * cell + 2);
+  for (let r = g0; r <= r1; r++) if (!photoMode && r > SKY && (r - SKY) % 5 === 0) ctx.fillText(tx().depthM(r - SKY), S.landL * cell + 2, r * cell + 2);
 
   for (const k0 in S.lids) {   // 湧き口のふた（鉄板）。上に物があれば、その下に見える
     const c = cOf(+k0), r = rOf(+k0); if (out(c, r)) continue;
@@ -7498,7 +7572,7 @@ function draw() {
   }
 
   drawDecos(out);   // v1.79：飾りの層
-  if (effLayer() !== 2) drawPipes(out, effLayer() === 1 ? 0.22 : undefined);   /* v2.82：施設へ入る＝も、ここ（橋・施設の奥）で描く。手前に出るのはパイプレイヤーの時だけ */   // v1.72：パイプの層（v2.80：辺の上。機械レイヤーの時は薄く）
+  if (photoMode || effLayer() !== 2) drawPipes(out, effLayer() === 1 && !photoMode ? 0.22 : undefined);   /* v2.82：施設へ入る＝も、ここ（橋・施設の奥）で描く。手前に出るのはパイプレイヤーの時だけ */   // v1.72：パイプの層（v2.80：辺の上。機械レイヤーの時は薄く）
   for (const k0 in S.lids) {   /* v2.57：ふたの上に物を置いた時も分かるように、右下に小さな鉄板の札（中が石油なら黒、お湯なら橙の点）。キノメノ77 */
     if (!S.st.has(+k0)) continue; const c = cOf(+k0), r = rOf(+k0); if (out(c, r)) continue;
     const L = S.lids[k0], z = Math.max(5, cell * 0.28), x = (c + 1) * cell - z - 1, y = (r + 1) * cell - z - 1;
@@ -7527,7 +7601,7 @@ function draw() {
     let km = kinds.get(ck); if (!km) kinds.set(ck, km = new Map()); km.set(it.k, (km.get(it.k) || 0) + 1);
   }
   const drawn = new Map(), over = new Map();
-  for (const it of S.items) {
+  for (const it of photoMode ? [] : S.items) {
     if (it.y < r0 || it.y > r1 + 1 || it.x < c0 || it.x > c1 + 1) continue;
     const ck = key(Math.floor(it.x), Math.floor(it.y)), n = (drawn.get(ck) || 0) + 1;
     drawn.set(ck, n);
@@ -7548,7 +7622,7 @@ function draw() {
     drawItemShape(it, it.x * cell, it.y * cell, 1);   /* v2.54：家はでかい（v2.73：drawItemShape の中で、どこでも） */
     if (it.thru) ctx.globalAlpha = 1;
   }
-  if (hops.length) {   /* v2.52：機械から機械へ、境目をまたいで移る（0.35秒・ゲームの時間なので止めている間は止まる） */
+  if (hops.length && !photoMode) {   /* v2.52：機械から機械へ、境目をまたいで移る（0.35秒・ゲームの時間なので止めている間は止まる） */
     hops = hops.filter(h => S.time - h.t0 < 0.35 && S.time >= h.t0);
     for (const h of hops) { const p = (S.time - h.t0) / 0.35, x = h.x0 + (h.x1 - h.x0) * p, y = h.y0 + (h.y1 - h.y0) * p; if (y < r0 || y > r1 + 1 || x < c0 || x > c1 + 1) continue; drawItemShape(h, x * cell, y * cell, 1); }
   }
@@ -7577,24 +7651,24 @@ function draw() {
     drawDrill(c * cell, r * cell, s);
     drawLevel(c * cell, r * cell, s.lv);
     const [dx, dy] = DIRS[s.dir], tc = c + dx, tr = r + dy, tk = key(tc, tr);   // 掘っているマスに残り時間（同じマスは1回だけ）
-    if (!s.off && inB(tc, tr) && tr >= SKY && blk(tc, tr) && !etaDone.has(tk)) {
+    if (!photoMode && !s.off && inB(tc, tr) && tr >= SKY && blk(tc, tr) && !etaDone.has(tk)) {
       etaDone.add(tk);
       const tt = etaText(drillEta(tc, tr)), fx = tc * cell + cell / 2, fy = tr * cell + cell * 0.5;
       ctx.font = `bold ${Math.max(9, Math.round(cell * 0.2))}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.65)'; ctx.strokeText(tt, fx, fy); ctx.fillStyle = '#ffffff'; ctx.fillText(tt, fx, fy);
     }
   }
-  drawDust();
+  if (!photoMode) drawDust();
   // 作業員がいない持ち場には「z」の印（とても遅い）
   for (const [k, s] of S.st) {
     const c = cOf(k), r = rOf(k);
-    if (out(c, r) || !isStation(s) || isBelt(s) || workFactor(s) > unmannedOf(s)) continue;   // コンベアは人がいなくても普通に動くので「z」は出さない
+    if (photoMode || out(c, r) || !isStation(s) || isBelt(s) || workFactor(s) > unmannedOf(s)) continue;   // コンベアは人がいなくても普通に動くので「z」は出さない
     ctx.fillStyle = THEME.zBg; ctx.beginPath(); ctx.arc(c * cell + cell * 0.84, r * cell + cell * 0.16, cell * 0.12, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = THEME.zText; ctx.font = `bold ${Math.round(cell * 0.18)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(unmannedOf(s) > 0 ? 'A' : 'z', c * cell + cell * 0.84, r * cell + cell * 0.17);   // v1.94：自動で動いている時は A（auto）
   }
   // 作業員（i の形）
-  for (const w of S.workers) {
+  for (const w of photoMode ? [] : S.workers) {
     if (w.boss && w.callUntil && performance.now() < w.callUntil) { drawWorker(w.x * cell, w.y * cell, w); continue; }   /* v2.52：呼ばれた社長は事務所の前に立つ */
     if (w === followObj && w.bub && performance.now() < w.bub.until && w.state !== 'toWork' && w.state !== 'toRest' && w.state !== 'toIdle' && w.state !== 'toVend') { const v = w.state === 'drive' && w.target && w.target.x !== undefined ? w.target : null, k = w.state === 'work' && w.target && isStation(w.target) && stKey.has(w.target) ? stKey.get(w.target) : -1; if (k >= 0) { const c1 = cOf(k), r1 = rOf(k); if (isBelt(w.target)) { const b = beltWorkerBox(c1 * cell, r1 * cell, w.target); bubbles.push([b.px + b.w / 2, b.py - cp * 0.04, w.bub.text]); } else { const st2 = S.st.get(k), [ox, oy] = st2 && st2.type === 'drill' ? drillShift(k, st2) : [0, 0], h = workerHeadBox((c1 + ox) * cell, (r1 + oy) * cell, st2); bubbles.push([h.hx + h.s / 2, h.hy - cp * 0.04, w.bub.text]); } } else bubbles.push([(v ? v.x : w.x) * cell, ((v ? YARD_R + 0.3 : w.y - 0.3)) * cell, w.bub.text]); }   /* v2.58：機械についている時は、端に描いた頭の上から */   /* v2.54：観察中は、歩いていない時も独り言を出す */
     if (w.state === 'idle' || w.state === 'rest' || w.state === 'off' || w.state === 'shower') continue;      // 事務所の中（v2.76：シャワー室の中も）（作業しない社長は事務所の絵で描く）
@@ -7612,6 +7686,7 @@ function draw() {
     if (S.elev[wKey(w)] && S.time - (w.elevT || -9) < 0.5) drawElevCar((Math.floor(w.x) + 0.5) * cell, w.y * cell + cp * 0.48);   // エレベーターで上り下りしている間は、箱に乗っている（消えたり出たりしない）
     drawWorker(w.x * cell, w.y * cell, w);
   }
+  if (photoMode) { ctx.restore(); return; }   // v3.16 全景写真：景色だけ（ここから先の案内の枠・カーソル・空を飛ぶ物・吹き出し・浮き文字は描かない）
   if (effLayer() === 2) { ctx.save(); ctx.globalAlpha = 0.62; ctx.fillStyle = THEME.bg; ctx.fillRect((c0 - 3) * cell, (r0 - 3) * cell, (c1 - c0 + 7) * cell, (r1 - r0 + 7) * cell); ctx.restore(); drawPipes(out); }   /* v2.80：パイプレイヤー：ほかを薄くして、パイプをいちばん上に */
   drawTutPick(); drawTutBoss();   // はじめの手順
   if (S.tut2 && S.tut2.step !== 'wait') {
@@ -7888,11 +7963,11 @@ function drawBeltCell(x, y, s, speed, ghost, c, r) {
   }
   if (s.type === 'cross') { ctx.save(); ctx.globalAlpha = 0.7; drawConvSprite(x, y, CW[s.dir], speed, ph); ctx.restore(); }
   if (!side || side[0] === 't') drawChevron(x, y, s.dir, THEME.arrow);
-  if (s.type === 'sort' && s.filter) {   // v2.23：何も選んでいなければ印は出さない
+  if (s.type === 'sort' && s.filter && !photoMode) {   // v2.23：何も選んでいなければ印は出さない
     const sd = s.side === 'right' ? CW[s.dir] : CCW[s.dir], [sx, sy] = DIRS[sd];
     drawItemShape({ k: s.filter === 'rare' ? 'ammonite' : s.filter }, x + cell / 2 + sx * cell * 0.3, y + cell / 2 + sy * cell * 0.3, 0.8);
   }
-  if (s.type === 'sort2') for (const [ab, sd] of [['a', CCW[s.dir]], ['b', CW[s.dir]]]) {   // v2.23：A口・B口の最初の1つを印に
+  if (s.type === 'sort2' && !photoMode) for (const [ab, sd] of [['a', CCW[s.dir]], ['b', CW[s.dir]]]) {   // v2.23：A口・B口の最初の1つを印に
     const k0 = (s[ab] || [])[0]; if (!k0) continue; const [sx, sy] = DIRS[sd];
     drawItemShape({ k: k0 === 'rare' ? 'ammonite' : k0 }, x + cell / 2 + sx * cell * 0.3, y + cell / 2 + sy * cell * 0.3, 0.8);
   }
@@ -7973,7 +8048,7 @@ function lvMarks(lv) {
   for (let i = 0; i < lv % 10; i++) a.push(THEME.level);
   return a;
 }
-function drawLvPix(x, y, w, lv) {   // x,y＝並べ始め、w＝本体の幅
+function drawLvPix(x, y, w, lv) { if (photoMode) return;   // x,y＝並べ始め、w＝本体の幅
   if (!lv) return;
   const mk = lvMarks(lv), d = Math.max(1 / (window.devicePixelRatio || 1), cp / 48), n = Math.min(mk.length, Math.floor(w / (d * 3)));   // 小さい時はモニターの1ドット、拡大すると車体に合わせて大きく
   for (let i = 0; i < n; i++) { ctx.fillStyle = mk[i]; ctx.fillRect(x + i * d * 3, y, d, d); }
@@ -7994,7 +8069,7 @@ function cachedCell(key, paint) {
   return c;
 }
 const blitCell = (c, x, y) => { ctx.imageSmoothingEnabled = false; ctx.drawImage(c, x, y, cp, cp); ctx.imageSmoothingEnabled = true; };
-function drawBeltLv(x, y, s) {
+function drawBeltLv(x, y, s) { if (photoMode) return;
   if (!s.lv) return;
   const vert = s.dir === 'up' || s.dir === 'down';
   blitCell(cachedCell(`bl${s.lv}${vert ? 'v' : 'h'}`, () => {
@@ -8004,12 +8079,12 @@ function drawBeltLv(x, y, s) {
   }), x, y);
 }
 /* v2.85：監督詰所の効果を受けている機械に緑の●（レベルの丸と同じ大きさ・2列目の左はし） */
-function drawSupDot(x, y, r, s) {
+function drawSupDot(x, y, r, s) { if (photoMode) return;
   if (isPost(s) || !(supZones().size)) return; const e = supZones().get(zoneOf(r)); if (!e) return;
   if (e.mode === 'price' && MACHINES[s.m] && MACHINES[s.m].noOp) return;   // 売値は物を作る機械だけ
   ctx.drawImage(cachedCell('supDot', () => { const cell = cp, rr = Math.max(1.2, cell * 0.042); ctx.strokeStyle = THEME.levelLine; ctx.lineWidth = 1; ctx.fillStyle = '#3fae5a'; ctx.beginPath(); ctx.arc(cell * 0.12, cell * 0.12 + rr * 2.6, rr, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }), x, y, cp, cp);
 }
-function drawLevel(x, y, lv) {
+function drawLevel(x, y, lv) { if (photoMode) return;
   if (!lv) return;
   const mk = lvMarks(lv).slice(0, 9), n = mk.length;
   ctx.drawImage(cachedCell('lv' + lv, () => {
@@ -8047,7 +8122,7 @@ function beltWorkerBox(x, y, s) {   /* v2.58：コンベアの縁の上半身の
   const u = cp * 0.42 / 8, w = 8 * u, h = 5 * u, vert = s && (s.dir === 'up' || s.dir === 'down');
   return { px: vert ? x + cp - w * 0.75 : x + cp / 2 - w / 2, py: vert ? y + cp / 2 - h / 2 : y + cp * 0.14 - h * 0.55, w, h };
 }
-function drawBeltWorker(x, y, s, boss) {
+function drawBeltWorker(x, y, s, boss) { if (photoMode) return;
   const { px, py, w, h } = beltWorkerBox(x, y, s);
   ctx.imageSmoothingEnabled = false; ctx.drawImage(boss === 3 ? BELT_DOG() : boss === 2 ? BELT_SUP() : boss ? BELT_BOSS : BELT_FR, Math.round(px), Math.round(py), w, h); ctx.imageSmoothingEnabled = true;
 }
@@ -8091,7 +8166,7 @@ function bossFatFrame(frame, e) {   // 服（c）だけを左右に e ドット�
   });
   BOSS_FAT_FR.set(id, c2); return c2;
 }
-function drawWorkerSprite(cx, footY, size, frame, alpha, boss) {
+function drawWorkerSprite(cx, footY, size, frame, alpha, boss) { if (photoMode) return;
   ctx.save(); ctx.imageSmoothingEnabled = false; if (alpha < 1) ctx.globalAlpha = alpha;
   if (boss && (S.bossFat || 0) > 0.06) {   // 37：太っても顔と手は太らない
     const e = Math.min(4, Math.round((S.bossFat || 0) * 3.4)), u = size / 8;
@@ -8106,7 +8181,7 @@ function workerHeadBox(x, y, st) {   /* v2.58：ドリル・機械の端の顔�
   if (st && st.type === 'drill') { const a = ANGLE[st.dir] || 0, c = Math.cos(a), n = Math.sin(a); [lx, ly] = [lx * c - ly * n, lx * n + ly * c]; }
   return { hx: Math.round(x + cp * (0.5 + lx) - s / 2), hy: Math.round(y + cp * (0.5 + ly) - s / 2), s };
 }
-function drawWorkerHead(x, y, st, w2) {
+function drawWorkerHead(x, y, st, w2) { if (photoMode) return;
   const s = Math.max(4, Math.round(cp * 0.14));
   // 基本はマスの右上。ドリルは刃の反対側（本体側）に来るよう、向きに合わせて回す（下向き＝右上）
   let lx = 0.42 - s / cp / 2, ly = -0.42 + s / cp / 2;          // マス中心からの位置（マス幅=1）
@@ -8404,7 +8479,7 @@ function drawMachAnim(x, y, m) {
     }
     case 'adit': {      // 横穴：資源が穴の奥から、こちらに向かって大きくなって出てくる
       const t = Math.min(1, Math.max(0, (m.prog / MACHINES.adit.time - 0.5) / 0.5));
-      if (t > 0) drawItemShape({ k: m.cur.k }, cx, cy + cell * 0.02, 0.15 + 1.05 * t * t);
+      if (t > 0 && !photoMode) drawItemShape({ k: m.cur.k }, cx, cy + cell * 0.02, 0.15 + 1.05 * t * t);
       break;
     }
   }
@@ -8701,7 +8776,7 @@ function dogDug() {   /* v3.14：掘り当てる物：土か石 90%・金 9%・�
 }
 function dogUp() { return dog.on === 'roof' || dog.on === 'fork' || !!dog.hop; }   // 屋上・フォークリフトの上・とび移り中は、手前に描く
 function drawDog(front) {
-  if (!S) return;
+  if (!S || photoMode) return;
   if (S.workers.some(w => w.dog)) { dog.wx = undefined; dog.prize = null; return; }   // v3.15：地下で手伝っている間は、地上にいない
   if (!front) dogStep(Math.min(0.1, drawDt || 0.016));
   if (front && dog.prize) {   // v3.14：掘り出した物が、ぽんと飛び出す（明るさは変えず、最後だけ薄くなって消える）
@@ -8845,7 +8920,7 @@ function drawOffice0() {
       drawWorkerSprite(bx, top - cell * 0.07, Math.round(cell * 0.4), Math.floor(S.time / 0.25) % 2, 1, true);
     } else {        // 窓から顔を出す（いちばん上の段・まん中の窓）
       const wy = top + cell * 0.12, wx = x0 + w * (0.1 + 0.27) + w * 0.08, s2 = Math.max(4, Math.round(cell * 0.16));
-      ctx.save(); ctx.imageSmoothingEnabled = false; ctx.drawImage(BOSS_FR[1], 3, 0, 2, 2, Math.round(wx - s2 / 2), Math.round(wy + cell * 0.12 - s2), s2, s2); ctx.restore();
+      if (!photoMode) { ctx.save(); ctx.imageSmoothingEnabled = false; ctx.drawImage(BOSS_FR[1], 3, 0, 2, 2, Math.round(wx - s2 / 2), Math.round(wy + cell * 0.12 - s2), s2, s2); ctx.restore(); }
     }
   }
   // 45：「i×人数」は出さない（中の様子は事務所の断面図で見る）
@@ -9005,12 +9080,12 @@ function drawFacs() {
     const x = f.c * cell, y = YARD_R * cell;
     ctx.save(); ctx.imageSmoothingEnabled = false; ctx.drawImage(sprite(f.f), x, y, cell, cell); ctx.restore();
     if (f.f === 'park' && f.open && !(fpsCtl.lite >= 2)) drawFountain(x, y, cell);   /* v2.68：噴水（水の粒が上がって落ちる。明るさは変えない） */
-    if (f.f !== 'park' && !facWorkers(f).length) { ctx.fillStyle = THEME.zMark || '#2b2b2e'; ctx.font = `bold ${Math.round(cell * 0.22)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('z', x + cell * 0.84, y + cell * 0.17); }
+    if (!photoMode && f.f !== 'park' && !facWorkers(f).length) { ctx.fillStyle = THEME.zMark || '#2b2b2e'; ctx.font = `bold ${Math.round(cell * 0.22)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('z', x + cell * 0.84, y + cell * 0.17); }
     if (!LIQ_FAC[f.f]) continue;   // タンクのある施設だけ（v1.72：施設ごとのタンク）
     ctx.fillStyle = THEME.gaugeBg; ctx.fillRect(x + 3, y + cell - 5, cell - 6, 3);
     ctx.fillStyle = THEME.pipe[f.lk || (f.f === 'refinery' ? 'oil' : 'hot')]; ctx.fillRect(x + 3, y + cell - 5, (cell - 6) * Math.min(1, (f.liq || 0) / BAL.tankCap), 3);
   }
-  for (const car of S.cars) {
+  for (const car of photoMode ? [] : S.cars) {
     const cx = car.x * cell, by = groundY(), w = cell * 0.62, h = cell * 0.26;
     ctx.fillStyle = car.col; ctx.fillRect(cx, by - h, w, h * 0.62); ctx.fillRect(cx + w * 0.18, by - h * 1.45, w * 0.55, h * 0.5);
     ctx.fillStyle = '#cfe6f5'; ctx.fillRect(cx + w * 0.24, by - h * 1.35, w * 0.2, h * 0.35); ctx.fillRect(cx + w * 0.48, by - h * 1.35, w * 0.2, h * 0.35);
@@ -9020,7 +9095,7 @@ function drawFacs() {
       drawGuest(px, groundY(), Math.round(cell * 0.4), Math.floor(S.time * 6) % 2, car);   // お客さん（ヘルメットなし・服と髪はいろいろ）
     }
   }
-  drawLicBus(cell);
+  if (!photoMode) drawLicBus(cell);
 }
 function drawLabAt(c, ghost) {
   const cell = cp, T2 = THEME.lab, x0 = c * cell + cell * 0.06, base = groundY();   /* v2.52：めり込まない */
@@ -9042,7 +9117,7 @@ function drawLabAt(c, ghost) {
     }
     const wx = x0 + w * 0.12, wy = i === 0 ? top + cell * 0.24 : ry + cell * 0.1, ww = w * 0.76, wh = cell * 0.18;
     ctx.fillStyle = r ? (r.on ? THEME.labLit : THEME.labIdle) : T2.win; ctx.fillRect(wx, wy, ww, wh);
-    if (r && staff[i]) { ctx.save(); ctx.imageSmoothingEnabled = false; const s2 = Math.max(3, Math.round(cell * 0.12)); ctx.drawImage(frOf(staff[i])[1], 3, 0, 2, 2, Math.round(wx + ww * 0.3), Math.round(wy + wh - s2), s2, s2); ctx.restore(); }
+    if (r && staff[i] && !photoMode) { ctx.save(); ctx.imageSmoothingEnabled = false; const s2 = Math.max(3, Math.round(cell * 0.12)); ctx.drawImage(frOf(staff[i])[1], 3, 0, 2, 2, Math.round(wx + ww * 0.3), Math.round(wy + wh - s2), s2, s2); ctx.restore(); }
     if (r) { ctx.fillStyle = THEME.gaugeBg; ctx.fillRect(wx, wy + wh + 1, ww, 2); ctx.fillStyle = THEME.labOn; ctx.fillRect(wx, wy + wh + 1, ww * r.t / r.total, 2); }
   }
   if (rooms > 1) { ctx.fillStyle = T2.roof; ctx.fillRect(x0 - cell * 0.03, top - (rooms - 1) * fh - cell * 0.04, w + cell * 0.06, cell * 0.05); }
@@ -9053,7 +9128,7 @@ function drawYard() {   // ヤード（1マス）：トラックの後ろに山�
   ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.setLineDash([4, 3]); ctx.lineWidth = 1;
   ctx.strokeRect(x0 + 2, y + 2, cell - 4, cell - 4); ctx.setLineDash([]);
   const h = Math.min(sk('yardPlus') ? 1.5 : 0.85, 0.12 + n * 0.014);   // ヤード拡張で高く積める
-  const show = Math.min(n, sk('yardPlus') ? 120 : 50);
+  const show = photoMode ? 0 : Math.min(n, sk('yardPlus') ? 120 : 50);
   for (let i = 0; i < show; i++) {
     const it = S.yard[i];
     const px = x0 + cell * (0.14 + it.rx * 0.72);
@@ -9062,7 +9137,7 @@ function drawYard() {   // ヤード（1マス）：トラックの後ろに山�
   }
 }
 function drawYardCount() {   // 山の数（トラックの上に重ねて読めるように、いちばん最後に描く）
-  const n = S.yard.length; if (!n) return;
+  const n = S.yard.length; if (!n || photoMode) return;
   const cell = cp, x0 = YARD_C * cell, y = YARD_R * cell;
   ctx.fillStyle = '#fff'; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.lineWidth = 3;
   ctx.font = `bold ${Math.round(cell * 0.26)}px sans-serif`; ctx.textAlign = 'right'; ctx.textBaseline = 'top';
@@ -9071,7 +9146,7 @@ function drawYardCount() {   // 山の数（トラックの上に重ねて読め
 // 荷おろし場：地上に出た資源の小さな山（フォークリフト待ち）
 function drawDock() {
   const cell = cp, y = YARD_R * cell;
-  for (const c of Object.keys(S.dock)) {
+  for (const c of photoMode ? [] : Object.keys(S.dock)) {
     const pile = S.dock[c]; if (!pile.length) continue;
     const x0 = +c * cell, h = Math.min(0.5, 0.08 + pile.length * 0.02);
     for (let i = 0; i < Math.min(pile.length, 25); i++) {
@@ -9085,6 +9160,7 @@ function drawDock() {
       ctx.strokeText(t, x0 + cell / 2, ty); ctx.fillText(t, x0 + cell / 2, ty);
     }
   }
+  if (photoMode) { photoFork(); return; }   // v3.16 全景写真：フォークリフトは事務所の横に1台だけ
   for (const f of S.forks) drawFork(f);
   if (S.bossFork) drawFork(S.bossFork);   // 社長のフォークリフト（赤）
 }
@@ -9112,7 +9188,8 @@ function drawFork(f) {
   }
 }
 const ease = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
-function drawTruck() {   // ヤードにいるトラックを全部（2台目からは右へ少しずつずらして、後ろに並ぶ）
+function drawTruck() {
+  if (photoMode) { const t0 = S.fleet && S.fleet[0]; if (t0) drawTruck1({ ...t0, phase: 'here', t: 0, load: 0, op: null }); return; }   // v3.16 全景写真：トラックはヤードに1台（空荷）   // ヤードにいるトラックを全部（2台目からは右へ少しずつずらして、後ろに並ぶ）
   const bay = S.fleet.filter(inBay);
   for (let i = bay.length - 1; i >= 0; i--) drawTruck1(bay[i]);   // 35：同じ所に重ねる（いちばん手前の1台が見える）
 }

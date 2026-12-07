@@ -1,5 +1,11 @@
 [
   {
+    "v": "3.16",
+    "d": "2026-12-08",
+    "ja": "工場の全景を1枚の画像にできるようになった。下の「情報」の中の「全景」を開くと、今の工場の景色（建物・機械・坑道・トラックとフォークリフト。資源と人は写らない）が白い枠つきの画像になり、下に「ほりほり工場（Dig Factory Tycoon）」とアドレスが入る。「SNS向け（縦長）」はSNSに載せやすい長さで切り（続きがある時は「地下〇mまで続く」と入る）、「全部」はいちばん深い所まで1枚に入れる。「画像を保存」で保存、スマホなどでは「共有」からそのまま送れる。",
+    "en": "You can now turn your whole factory into one picture. Open Panorama under Info at the bottom to get the current view of your factory (buildings, machines, shafts, trucks and forklift; no resources or people) in a white frame, captioned with Dig Factory Tycoon and the address. SNS (tall) cuts it to a length that fits social media (noting how deep it goes on), and All fits everything down to the deepest point. Save the image, or on phones send it straight away with Share."
+  },
+  {
     "v": "3.15",
     "d": "2026-12-07",
     "ja": "給料が払えずに作業員がやめて、社長ひとりになってしまった時、犬が手伝いに来るようになった。黄色いヘルメットをかぶって地下へ行き、作業員と同じように機械やドリルを動かす（機械に着いた姿は人と同じで、顔が白い）。エレベーターでは座って、縦の坑道は後ろ姿で歩く。フォークリフトやトラックは、屋根に座って運転する。給料はいらず、やめず、疲れない。人を雇うと、犬は地上にもどる。",

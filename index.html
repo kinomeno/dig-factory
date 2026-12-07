@@ -33,7 +33,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=3.13">
+<link rel="stylesheet" href="style.css?v=3.16">
 <!-- 広告（準備だけ。まだ動かしていない）：Google の H5 ゲーム広告を使う時に、下のコメントを外し、ca-pub-XXXX を自分の番号にする。main.js の AD_ON も true に
 <script async data-ad-client="ca-pub-8328461906614341" data-adbreak-test="on" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js" crossorigin="anonymous"></script>
 <script>window.adsbygoogle = window.adsbygoogle || []; var adBreak = adConfig = function (o) { adsbygoogle.push(o); }; adConfig({ preloadAdBreaks: 'on', sound: 'on' });</script>
@@ -179,7 +179,7 @@
 <!-- 情報（経営状況。見出しをドラッグで移動できる） -->
 <div id="info" class="float panel drag" hidden>
   <div class="head handle"><b data-t="info">情報</b><button class="x" data-close="info">✕</button></div>
-  <div class="itabs"><button data-itab="fin" class="active" data-t="finance">財務</button><button data-itab="hist" data-t="history">履歴</button><button data-itab="cat" data-t="catalog">カタログ</button><button data-itab="rank" data-t="rankTab">売れ筋</button></div>
+  <div class="itabs"><button data-itab="fin" class="active" data-t="finance">財務</button><button data-itab="hist" data-t="history">履歴</button><button data-itab="cat" data-t="catalog">カタログ</button><button data-itab="rank" data-t="rankTab">売れ筋</button><button data-itab="photo" data-t="photoTab">全景</button></div>
   <div id="infoFin">
   <div id="infoData" class="igrid"></div>
   <div class="igraphs">
@@ -190,6 +190,7 @@
   <div id="infoHist" class="ihist" hidden></div>
   <div id="infoCatl" class="icat" hidden></div>
   <div id="infoRank" class="irank" hidden></div>
+  <div id="infoPhoto" class="iphoto" hidden></div>
 </div>
 
 <!-- コレクション（見た物が格子に並ぶ） -->
@@ -351,7 +352,7 @@
 <script src="sprites.js?v=3.13"></script>
 <script src="profiles.js?v=3.13"></script>
 <script src="sound.js?v=3.13"></script>
-<script src="main.js?v=3.15"></script>
+<script src="main.js?v=3.16"></script>
 <noscript><p>ほりほり工場（Dig Factory Tycoon）は、ドリルで掘って、コンベアで運び、機械で加工して売る、無料のブラウザ採掘・工場経営ゲームです。遊ぶには JavaScript を有効にしてください。<a href="guide/">遊び方ガイド</a> / <a href="en/guide/">English guide</a></p></noscript>
 <script src="js/pv.js?v=1" defer></script>
 </body>
