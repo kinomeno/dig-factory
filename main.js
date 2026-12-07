@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const VERSION = '3.14';
+const VERSION = '3.15';
 const NOTE_URL = 'https://note.com/kinomeno/n/n8ecbf906a59a';   // 紹介記事（noteでチップ・ご意見）
 const SITE_URL = 'https://www.kinomeno.com/';   // v2.95：キノメノのサイト（遊び方などの下の作者の行・タイトルの下の名前）
 const X_URL = 'https://x.com/kinome_no';   // キノメノのX（決まったら入れる。空の間はXのボタンを出さない）
@@ -248,9 +248,10 @@ const LV_EXP = [360, 1200, 3000, 6000, 10800, 18000, 28000, 42000, 54600, 71000]
 const HIRE_FEE = lv => BAL.hireFee0 + BAL.hireFeeLv * lv;                           // 雇うときの契約金
 const olT = () => (S ? (S.co0 ? Math.max(0, S.office.lv - 1) : S.office.lv) : 0);   // v2.46：給料などの「段階」（S.co0 は会社レベルが1つ多いので、1つ引く）
 const MON_MUL = 2;   /* v2.56：1か月が2倍の長さになったぶん、月の給料も2倍 */
-const wageOf = w => (w.boss ? 0 : MON_MUL * Math.round((BAL.wage0 + BAL.wageLv * w.lv * (1 + w.lv / 2)) * (1 + 0.2 * olT()) * (1 + 1.2 * Math.max(0, olT() + 1 - 2)) * Math.pow(BAL.wageLateG, Math.max(0, olT() + 1 - BAL.wageLateFrom)) * (S && sk('consult') ? 0.995 : 1)));   /* v2.37：会社Lv7から先は、1レベルごとに×1.25（序盤はそのまま。後半は給料がほとんど効いていなかった） */   // v2.23：会社レベル3から上がる（11で約12倍）・コンサルで0.5%減   // v1.06：給料（月）。上級ほど高く・会社が大きいほど高い。社長は0
+const isStaff = w => !w.boss && !w.dog;   /* v3.15：雇った作業員（社長と、手伝いに来た犬は数えない） */
+const wageOf = w => (w.boss || w.dog ? 0 : MON_MUL * Math.round((BAL.wage0 + BAL.wageLv * w.lv * (1 + w.lv / 2)) * (1 + 0.2 * olT()) * (1 + 1.2 * Math.max(0, olT() + 1 - 2)) * Math.pow(BAL.wageLateG, Math.max(0, olT() + 1 - BAL.wageLateFrom)) * (S && sk('consult') ? 0.995 : 1)));   /* v2.37：会社Lv7から先は、1レベルごとに×1.25（序盤はそのまま。後半は給料がほとんど効いていなかった） */   // v2.23：会社レベル3から上がる（11で約12倍）・コンサルで0.5%減   // v1.06：給料（月）。上級ほど高く・会社が大きいほど高い。社長は0
 let staffC = { t: -1, a: null, n: 0, len: -1 };
-const staffN = () => { if (staffC.t !== S.time || staffC.a !== S.workers || staffC.len !== S.workers.length) staffC = { t: S.time, a: S.workers, len: S.workers.length, n: S.workers.filter(w => !w.boss).length }; return staffC.n; };     // 雇っている人数（社長は数えない）   /* v2.54：計算の1刻みに1回だけ数える（前は作業員1人ごとに全員を数え直していた） */
+const staffN = () => { if (staffC.t !== S.time || staffC.a !== S.workers || staffC.len !== S.workers.length) staffC = { t: S.time, a: S.workers, len: S.workers.length, n: S.workers.filter(isStaff).length }; return staffC.n; };     // 雇っている人数（社長は数えない）   /* v2.54：計算の1刻みに1回だけ数える（前は作業員1人ごとに全員を数え直していた） */
 const forkSpeed = lv => Math.min(BAL.forkSpdMax, BAL.forkSpd0) * (S && sk('forkLic') ? 1.05 : 1);   // v2.24：免許で+5%   // v0.98：フォークリフトの速さはレベルで変わらない
 const FORK_BUY = n => BAL.forkBuy0 + BAL.forkBuyStep * (n - 1);                     // n台目のフォークリフトの値段
 // 研究所で研究して使えるようになる機械 [費用, 月数]。レンガ焼成機・クラッシャーは最初から
@@ -750,7 +751,7 @@ const TXT_ADD = {
       r3: ['研究が完了しました。', 'これで、人が乗っていなくても、', 'ドリルが自動で動くようになりました！', 'うれしい！', '便利な研究も施設もたくさんあります。お楽しみに！', '今度こそ説明は終わりです。', 'それでは！'] },
     licGo: '教習所に出発！', licAll: '全員がフォークリフト免許を取得しました', licBack: '教習所から戻りました',
     truckNo: n => `${n}号車`, driverOn: '運転手あり', tsLoad: '積み込み中', tsIdle: '待機中', tsGo: d => `輸送中（${d}へ）`, tsUnload: d => `荷下ろし中（${d}にて）`, tsBack: '帰社中', tsStandby: '車庫で待機', truckDest: ['みなと埠頭', '山田運輸', '中央センター', '北の港', 'ほりほり倉庫', '駅前市場'],
-    profQ: p => `「${p}」`, vendHit: '当たった！', followB: 'ついていく', dogName: '犬', dogProf: '犬', dogDig: n => `犬が${n}を掘り当てた！`, dogMood: ['おなかがすいている', 'なにかをなめている', 'げんき', 'ふてくされている', 'きげんがわるい', 'たのしい', '虫をおいかけている', 'ふくろであそんでいる', 'ありあまっている', 'うれしそう', 'しゅうちゅうしている', 'ねむそう', 'なにかをじっと見ている', 'においをかいでいる', 'しっぽを追いかけたい', 'ほめてほしい', 'ちょっとさびしい', 'あくびをしている', '耳だけこっちを向いている', 'どこかに行きたい', 'そわそわしている'], dogDo: { walk: 'さんぽ中', run: '走っている', sit: 'おすわり', tail: 'しっぽをふっている', shake: 'ぶるぶるしている', jump: 'くるっと回った', yay: 'よろこんでいる', fork: 'フォークリフトの上', roof: '事務所の屋上' }, wkKv: { prof: 'プロフィール', st: '状況', hp: '体力' }, followOn: 'ついていきます（画面をなぞると終わり）', followTag: '観察中', obsMove: '移動', followIn: n => `観察中：${n}の中`, followUp: '観察中：地上に着きました', workerName: '作業員', workerInfo: n => `体力 ${n}%`, statueDesc: '社長像：会社の顔。金色に光っている。……うつくしい', bossPoke1: ['なんかふとったかも', 'うーん', 'ん？', 'おつかれ'], bossPoke2: '連打が好き？', bossPoke3: 'いたいいたい', facOpenOn: '営業中', facOpenWait: '準備中（満タンで開店）',
+    profQ: p => `「${p}」`, vendHit: '当たった！', followB: 'ついていく', dogName: '犬', dogProf: '犬', dogDig: n => `犬が${n}を掘り当てた！`, dogJoin: '社長ひとりになった。犬が手伝いに来た！', dogBack: '人が来たので、犬は地上にもどった', dogHelp: 'てつだっている', dogWan: 'わん', dogMood: ['おなかがすいている', 'なにかをなめている', 'げんき', 'ふてくされている', 'きげんがわるい', 'たのしい', '虫をおいかけている', 'ふくろであそんでいる', 'ありあまっている', 'うれしそう', 'しゅうちゅうしている', 'ねむそう', 'なにかをじっと見ている', 'においをかいでいる', 'しっぽを追いかけたい', 'ほめてほしい', 'ちょっとさびしい', 'あくびをしている', '耳だけこっちを向いている', 'どこかに行きたい', 'そわそわしている'], dogDo: { walk: 'さんぽ中', run: '走っている', sit: 'おすわり', tail: 'しっぽをふっている', shake: 'ぶるぶるしている', jump: 'くるっと回った', yay: 'よろこんでいる', fork: 'フォークリフトの上', roof: '事務所の屋上' }, wkKv: { prof: 'プロフィール', st: '状況', hp: '体力' }, followOn: 'ついていきます（画面をなぞると終わり）', followTag: '観察中', obsMove: '移動', followIn: n => `観察中：${n}の中`, followUp: '観察中：地上に着きました', workerName: '作業員', workerInfo: n => `体力 ${n}%`, statueDesc: '社長像：会社の顔。金色に光っている。……うつくしい', bossPoke1: ['なんかふとったかも', 'うーん', 'ん？', 'おつかれ'], bossPoke2: '連打が好き？', bossPoke3: 'いたいいたい', facOpenOn: '営業中', facOpenWait: '準備中（満タンで開店）',
     wellMix: '別の液体のパイプとつながっているので、流れていません（この湧き口は、別のパイプで施設へ）',
     officeLv: '会社', coMaxTag: '最大', coMaxNote: '新しく解放される物は、もうありません（上げると定員などは増えます）', hOffice: n => `会社をレベル${n}に`, needLab: '研究所が必要です（会社レベル1で建てられます）',
     forkMax: (n, m) => `${n}/${m}台（会社のレベルで増える）`, forkFull: 'これ以上は置けません（会社のレベルで増える）',
@@ -858,7 +859,7 @@ const TXT_ADD = {
       r3: ['けんきゅうが おわりました。', 'これで、ひとが のっていなくても、', 'ドリルが じどうで うごくように なりました！', 'うれしい！', 'べんりな けんきゅうも しせつも たくさん あります。おたのしみに！', 'こんどこそ せつめいは おわりです。', 'それでは！'] },
     licGo: 'きょうしゅうじょに しゅっぱつ！', licAll: 'ぜんいんが フォークリフトの めんきょを とりました', licBack: 'きょうしゅうじょから もどりました',
     truckNo: n => `${n}ごうしゃ`, driverOn: 'うんてんしゅ あり', tsLoad: 'つみこみ ちゅう', tsIdle: 'まち ちゅう', tsGo: d => `はこんでいる（${d}へ）`, tsUnload: d => `おろしている（${d}で）`, tsBack: 'かいしゃへ かえる', tsStandby: 'しゃこで まち', truckDest: ['みなとの ふとう', 'やまだ うんゆ', 'ちゅうおう センター', 'きたの みなと', 'ほりほり そうこ', 'えきまえ いちば'],
-    profQ: p => `「${p}」`, vendHit: 'あたった！', followB: 'ついていく', dogName: 'いぬ', dogProf: 'いぬ', dogDig: n => `いぬが ${n}を ほりあてた！`, dogMood: ['おなかが すいている', 'なにかを なめている', 'げんき', 'ふてくされている', 'きげんが わるい', 'たのしい', 'むしを おいかけている', 'ふくろで あそんでいる', 'ありあまっている', 'うれしそう', 'しゅうちゅう している', 'ねむそう', 'なにかを じっと みている', 'においを かいでいる', 'しっぽを おいかけたい', 'ほめてほしい', 'ちょっと さびしい', 'あくびを している', 'みみだけ こっちを むいている', 'どこかに いきたい', 'そわそわ している'], dogDo: { walk: 'さんぽちゅう', run: 'はしっている', sit: 'おすわり', tail: 'しっぽを ふっている', shake: 'ぶるぶる している', jump: 'くるっと まわった', yay: 'よろこんでいる', fork: 'フォークリフトの うえ', roof: 'じむしょの おくじょう' }, wkKv: { prof: 'プロフィール', st: 'ようす', hp: 'たいりょく' }, followOn: 'ついていきます（がめんを なぞると おわり）', followTag: 'かんさつちゅう', obsMove: 'いどう', followIn: n => `かんさつちゅう：${n}の なか`, followUp: 'かんさつちゅう：ちじょうに つきました', workerName: 'さぎょういん', workerInfo: n => `たいりょく ${n}%`, statueDesc: 'しゃちょうぞう：かいしゃの かお。きんいろに ひかっている。……うつくしい', bossPoke1: ['なんか ふとったかも', 'うーん', 'ん？', 'おつかれ'], bossPoke2: 'れんだが すき？', bossPoke3: 'いたい いたい', facOpenOn: 'えいぎょう ちゅう', facOpenWait: 'じゅんび ちゅう（まんたんで かいてん）',
+    profQ: p => `「${p}」`, vendHit: 'あたった！', followB: 'ついていく', dogName: 'いぬ', dogProf: 'いぬ', dogDig: n => `いぬが ${n}を ほりあてた！`, dogJoin: 'しゃちょう ひとりに なった。いぬが てつだいに きた！', dogBack: 'ひとが きたので、いぬは ちじょうに もどった', dogHelp: 'てつだっている', dogWan: 'わん', dogMood: ['おなかが すいている', 'なにかを なめている', 'げんき', 'ふてくされている', 'きげんが わるい', 'たのしい', 'むしを おいかけている', 'ふくろで あそんでいる', 'ありあまっている', 'うれしそう', 'しゅうちゅう している', 'ねむそう', 'なにかを じっと みている', 'においを かいでいる', 'しっぽを おいかけたい', 'ほめてほしい', 'ちょっと さびしい', 'あくびを している', 'みみだけ こっちを むいている', 'どこかに いきたい', 'そわそわ している'], dogDo: { walk: 'さんぽちゅう', run: 'はしっている', sit: 'おすわり', tail: 'しっぽを ふっている', shake: 'ぶるぶる している', jump: 'くるっと まわった', yay: 'よろこんでいる', fork: 'フォークリフトの うえ', roof: 'じむしょの おくじょう' }, wkKv: { prof: 'プロフィール', st: 'ようす', hp: 'たいりょく' }, followOn: 'ついていきます（がめんを なぞると おわり）', followTag: 'かんさつちゅう', obsMove: 'いどう', followIn: n => `かんさつちゅう：${n}の なか`, followUp: 'かんさつちゅう：ちじょうに つきました', workerName: 'さぎょういん', workerInfo: n => `たいりょく ${n}%`, statueDesc: 'しゃちょうぞう：かいしゃの かお。きんいろに ひかっている。……うつくしい', bossPoke1: ['なんか ふとったかも', 'うーん', 'ん？', 'おつかれ'], bossPoke2: 'れんだが すき？', bossPoke3: 'いたい いたい', facOpenOn: 'えいぎょう ちゅう', facOpenWait: 'じゅんび ちゅう（まんたんで かいてん）',
     wellMix: 'べつの えきたいの パイプと つながっているので、ながれていません（この わきぐちは、べつの パイプで しせつへ）',
     toolDesc: { dc_flag: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_sign: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_plant: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_bench: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_photo: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_ore: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_cart: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_elight: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_ladder: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_fence: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_fan: 'まわり 2マスで はたらく さぎょういんの たいりょくが、ほんの すこし へりにくく なります（せつび）。', drill: 'じめんを ほる ドリル。かたい じめんだと おそく なる。', fdrill: 'ふつうの ドリルより はやい。', adrill: 'ぶつかると じぶんで むきを かえる ドリル。', conv: 'しげんを はこびます。なぞって つづけて おけます。',
       sort: 'えらんだ しげんだけを よこへ だします。', sort2: 'えらんだ ものを Aぐち（ひだり）と Bぐち（みぎ）に ふりわけます。ほかは まっすぐ。', tee: 'まんなかで ひだりと みぎに ふりわけます。', cross: '2つの ながれを こうさ させます。', tri: 'まっすぐ・ひだり・みぎに、じゅんばんに おなじだけ わけます。', branch: 'まっすぐと よこに、じゅんばんに おなじだけ わけます（よこは ひだりか みぎを えらべます）。', pipe: 'わきぐちと ちじょうの しせつを つなぎます（ほってある マスなら なんの うえにも）。', pipex: 'たてと よこの くだを、つながずに こうさ させます。', elev: 'さぎょういん まちにまった いどうの せつび。のっている ときは つかれません。（ほかの ものの うえにも おけます）' },
@@ -961,7 +962,7 @@ const TXT_ADD = {
       r3: ['Research complete.', 'Now, even with nobody on board,', 'drills run on their own!', 'Nice!', 'There are lots of handy research items and facilities. Look forward to them!', 'Now the guide really is over.', 'Good luck!'] },
     licGo: 'Off to driving school!', licAll: 'Everyone now has a forklift license', licBack: 'Back from driving school',
     truckNo: n => `Truck ${n}`, driverOn: 'Driver aboard', tsLoad: 'Loading', tsIdle: 'Waiting', tsGo: d => `On the road (to ${d})`, tsUnload: d => `Unloading (at ${d})`, tsBack: 'Coming back', tsStandby: 'In the garage', truckDest: ['Harbor Pier', 'Yamada Freight', 'Central Depot', 'North Port', 'Horihori Warehouse', 'Station Market'],
-    profQ: p => `"${p}"`, vendHit: 'A winner!', followB: 'Follow', dogName: 'Dog', dogProf: 'Dog', dogDig: n => `The dog dug up: ${n}!`, dogMood: ['Hungry', 'Licking something', 'Full of beans', 'Sulking', 'In a bad mood', 'Having fun', 'Chasing a bug', 'Playing with a bag', 'Bursting with energy', 'Looks happy', 'Concentrating', 'Sleepy', 'Staring at something', 'Sniffing around', 'Wants to chase its tail', 'Wants praise', 'A little lonely', 'Yawning', 'Only its ears are listening', 'Wants to go somewhere', 'Restless'], dogDo: { walk: 'Out for a walk', run: 'Running', sit: 'Sitting', tail: 'Wagging its tail', shake: 'Shaking itself off', jump: 'Did a spin', yay: 'Happy', fork: 'On a forklift', roof: 'On the office roof' }, wkKv: { prof: 'Profile', st: 'Status', hp: 'Stamina' }, followOn: 'Following (drag the screen to stop)', followTag: 'Watching', obsMove: 'Move', followIn: n => `Watching: inside the ${n}`, followUp: 'Watching: reached the surface', workerName: 'Worker', workerInfo: n => `Stamina ${n}%`, statueDesc: 'Boss statue: the face of the company. Shining gold. ...Beautiful.', bossPoke1: ['Did I gain weight?', 'Hmm', 'Hm?', 'Good work'], bossPoke2: 'You like tapping?', bossPoke3: 'Ow, ow', facOpenOn: 'Open', facOpenWait: 'Preparing (opens when full)',
+    profQ: p => `"${p}"`, vendHit: 'A winner!', followB: 'Follow', dogName: 'Dog', dogProf: 'Dog', dogDig: n => `The dog dug up: ${n}!`, dogJoin: 'Only the boss is left. The dog has come to help!', dogBack: 'Someone was hired, so the dog went back up to the surface', dogHelp: 'Helping out', dogWan: 'Woof', dogMood: ['Hungry', 'Licking something', 'Full of beans', 'Sulking', 'In a bad mood', 'Having fun', 'Chasing a bug', 'Playing with a bag', 'Bursting with energy', 'Looks happy', 'Concentrating', 'Sleepy', 'Staring at something', 'Sniffing around', 'Wants to chase its tail', 'Wants praise', 'A little lonely', 'Yawning', 'Only its ears are listening', 'Wants to go somewhere', 'Restless'], dogDo: { walk: 'Out for a walk', run: 'Running', sit: 'Sitting', tail: 'Wagging its tail', shake: 'Shaking itself off', jump: 'Did a spin', yay: 'Happy', fork: 'On a forklift', roof: 'On the office roof' }, wkKv: { prof: 'Profile', st: 'Status', hp: 'Stamina' }, followOn: 'Following (drag the screen to stop)', followTag: 'Watching', obsMove: 'Move', followIn: n => `Watching: inside the ${n}`, followUp: 'Watching: reached the surface', workerName: 'Worker', workerInfo: n => `Stamina ${n}%`, statueDesc: 'Boss statue: the face of the company. Shining gold. ...Beautiful.', bossPoke1: ['Did I gain weight?', 'Hmm', 'Hm?', 'Good work'], bossPoke2: 'You like tapping?', bossPoke3: 'Ow, ow', facOpenOn: 'Open', facOpenWait: 'Preparing (opens when full)',
     wellMix: 'Joined to a pipe carrying the other liquid, so nothing flows from here (give this source its own pipe)',
     officeLv: 'Company', coMaxTag: 'MAX', coMaxNote: 'Nothing new left to unlock (raising it still adds staff slots etc.)', hOffice: n => `Company upgraded to level ${n}`, needLab: 'You need a Lab (available at company level 1)',
     forkMax: (n, m) => `${n}/${m} (more with company level)`, forkFull: 'No more forklifts (raise the company level)',
@@ -1428,6 +1429,7 @@ const HIRE_ODDS = [[0.1, 0], [0.25, 0.05], [0.4, 0.15]];   /* v2.88：人事力�
 const hireOdds = () => HIRE_ODDS[Math.min(2, sk('hr'))];
 const hireRoll = () => { const [p1, p2] = hireOdds(), r = Math.random(); return r < p2 ? 2 : r < p2 + p1 ? 1 : 0; };
 function gainExp(w, dt) {
+  if (w.dog) return;   // v3.15：手伝いの犬は Lv0 のまま
   if (!w.ex) w.ex = 0.7 + Math.random() * 0.6;   // 覚えの速さ（人ごと。レベルがばらける）
   w.exp += w.ex * dt * (sk('veteran') ? 2 : 1) * (1 + 0.25 * sk('treasure'));   // 人間国宝見学：経験がたまる速さ+25%ずつ
   if (w.lv < maxWorkerLv() && w.exp >= expNeed(w.lv)) { w.lv++; w.stamina = Math.min(w.stamina + 10, maxStamina(w)); bubble(w, 'Lv' + w.lv + '!'); }   // v0.97：頭の上に吹き出し
@@ -2418,13 +2420,13 @@ function updateLicBus(dt) {
   if (!sk('forkLic')) return;
   if (!S.lic) S.lic = { n: 0 };
   if (S.lic.done) { licBus = null; return; }
-  const left = () => S.workers.filter(w => !w.boss && !w.lic);
+  const left = () => S.workers.filter(w => isStaff(w) && !w.lic);
   if (!licBus) { if (!left().length) return licDone(); licBus = { ph: 'come', t: 0, x: -3, riders: [], sayT: -99 }; }
   const b = licBus, spd = 2.2; b.t += dt;
   b.riders = b.riders.filter(w => S.workers.includes(w));
   if (b.ph === 'come') { b.x = Math.min(LIC_X(), b.x + spd * dt); if (b.x >= LIC_X()) { b.ph = 'wait'; b.t = 0; } }
   else if (b.ph === 'wait') {
-    let nb = 0; for (const w of S.workers) if (b.riders.length < 20 && !w.boss && !w.lic && !w.onBus && (w.state === 'rest' || w.state === 'idle')) { w.onBus = 1; if (w.state === 'idle') { w.state = 'rest'; w.path = []; w.target = null; } b.riders.push(w); busWalkAdd(w, true, nb++); }   /* v2.59：待機の人も乗る。待っている間、仕事を探す前にバスへ（機械より先） */
+    let nb = 0; for (const w of S.workers) if (b.riders.length < 20 && isStaff(w) && !w.lic && !w.onBus && (w.state === 'rest' || w.state === 'idle')) { w.onBus = 1; if (w.state === 'idle') { w.state = 'rest'; w.path = []; w.target = null; } b.riders.push(w); busWalkAdd(w, true, nb++); }   /* v2.59：待機の人も乗る。待っている間、仕事を探す前にバスへ（機械より先） */
     const walking = busWalk.some(q => S.time < q.t0 + q.d);
     if (!walking && (b.riders.length >= 20 || (b.t > 45 && b.riders.length))) { b.ph = 'go'; b.t = 0; b.sayT = S.time; sfx('horn', b.x, YARD_R, null, () => [b.x, YARD_R]); }   /* v2.59：待ち時間を長く（15→45秒）。乗り込む人が歩いている間は出ない */
   } else if (b.ph === 'go') { b.x -= spd * dt; if (b.x < -3) { b.ph = 'away'; b.t = 0; } }
@@ -2440,7 +2442,7 @@ function updateLicBus(dt) {
   }
 }
 function licDone() {
-  for (const w of S.workers) { if (!w.boss) w.lic = 1; w.onBus = 0; }
+  for (const w of S.workers) { if (isStaff(w)) w.lic = 1; w.onBus = 0; }
   S.lic.done = 1; licBus = null; const m = tx().licAll; say(m, 5000, 'good'); addHist(m);
 }
 function drawLicBus(cell) {
@@ -3201,7 +3203,7 @@ const BONUS_MON = [0, 1, 3];
 // v1.79：ボーナスは無いのが普通。出た時は次の6か月、体力に割り増し（はずむと歩くのも速い）。出すはずが業績不振で出なかった時だけ、少し元気が落ちる
 function payBonus(m) {
   const mo = m % 12 + 1; if (mo !== 6 && mo !== 12) return;
-  const staff = S.workers.filter(w => !w.boss); if (!staff.length) return;
+  const staff = S.workers.filter(isStaff); if (!staff.length) return;
   const T = tx(), opt = (S.opts || {}).bonus === undefined ? 0 : S.opts.bonus;   // v1.99：はじめは「なし」
   if (opt === 0) { S.bonusFx = { lv: 0, until: m + 6 }; return; }   // v1.79：出さないと決めている時は、ふつう（何も変わらない）
   const total = Math.round(staff.reduce((a, w) => a + wageOf(w), 0) * (sk('black') ? 0.8 : 1) * TUNE.wage * BONUS_MON[opt]);
@@ -3225,9 +3227,10 @@ function updateMonth() {
     if (S.money >= total) { spend(total, OFFICE_C + 1, YARD_R, tx().payPop, true); life().wage += total; if (!catchBusy) { say(tx().payMsg(fmt(total)), 2600); sfx('pay'); } }   // 給料は秘書のメッセージで
     else {
       // 払えない月：給料は払わず、いちばん給料の高い作業員が1人やめる（借金が雪だるまにならないように）
-      const staff0 = S.workers.filter(x => !x.boss), staff = staff0.some(x => !x.sup) ? staff0.filter(x => !x.sup) : staff0;   // 社長は辞めない（v2.77：監督は後回し）
+      const staff0 = S.workers.filter(isStaff), staff = staff0.some(x => !x.sup) ? staff0.filter(x => !x.sup) : staff0;   // 社長は辞めない（v2.77：監督は後回し）
       const w = staff.length ? staff.reduce((a, b) => (wageOf(b) > wageOf(a) ? b : a)) : null;
       if (w) fireWorker(w.id);
+      if (w && !S.workers.some(isStaff) && !S.workers.some(o => o.dog)) setTimeout(() => { if (S && !S.workers.some(isStaff) && !S.workers.some(o => o.dog)) dogJoin(); }, 2500);   /* v3.15：社長だけになったら、犬が手伝いに来る（キノメノ「給料が払えず一人辞め、社長だけになった時、犬が地下に歩いていき、作業を手伝う」） */
       say(tx().quit); addHist(tx().quit);
     }
   }
@@ -4480,6 +4483,7 @@ function bossGuard(dt) {
 }
 function updateWorkers(dt) {
   bossGuard(dt);
+  { const dw = S.workers.find(w => w.dog); if (dw && S.workers.some(isStaff)) dogLeave(dw); }   // v3.15：人を雇ったら、犬は地上へ戻る
   let taken = null, facN = null, labN = 0;
   const busyMake = () => {   // 暇な人が持ち場を探す時だけ作る（毎回は作らない）。地上施設は数人まで
     const busyW = S.workers.filter(w => w.target && (w.state === 'toWork' || w.state === 'work' || w.state === 'drive'));
@@ -4492,7 +4496,8 @@ function updateWorkers(dt) {
     const maxS = maxStamina(w);
     if (!(w.stamina <= maxS)) w.stamina = maxS;   /* v2.69：体力は上限まで（セーブカードの読み込みで 1e9 のままになっていた・数でない値も） */
     else if (!(w.stamina >= 0)) w.stamina = 0;
-    if (vks.length && !w.boss && w.stamina < maxS * 0.6 && S.time - (w.vendT || -99) > 60 && (w.state === 'toWork' || w.state === 'work' || w.state === 'toRest')) {   // 43：自販機で一息
+    if (w.dog) w.stamina = maxS;   // v3.15：手伝いの犬は体力が無限（休まない・自販機に寄らない）
+    if (vks.length && isStaff(w) && w.stamina < maxS * 0.6 && S.time - (w.vendT || -99) > 60 && (w.state === 'toWork' || w.state === 'work' || w.state === 'toRest')) {   // 43：自販機で一息
       const wc = Math.floor(w.x), wr = Math.floor(w.y);
       const vk = vks.find(k => Math.abs(cOf(+k) - wc) <= 1 && Math.abs(rOf(+k) - wr) <= 1 && S.workers.filter(o => o.vend && o.vend.k === +k).length < 3), vp = vk !== undefined && pathBetween(wKey(w), +vk);
       if (vp) {   // v2.07：その場で飲まず、自販機まで寄る（持ち場は一度はなれる）
@@ -4724,7 +4729,7 @@ function goRest(w) {
   const op = pathBetween(wKey(w), OFFICE_K);
   w.path = op || [];
   w.state = 'toRest'; delete w.shower;
-  if (!w.boss && !tripGather && w.stamina < maxStamina(w) * 0.5) { const sh = showerFor(w, op ? op.length : 1e9); if (sh) { w.path = sh.p; w.state = 'toShower'; w.shower = sh.k; } }   /* v2.76：事務所より近いシャワー室があれば、そこで休む */
+  if (isStaff(w) && !tripGather && w.stamina < maxStamina(w) * 0.5) { const sh = showerFor(w, op ? op.length : 1e9); if (sh) { w.path = sh.p; w.state = 'toShower'; w.shower = sh.k; } }   /* v2.76：事務所より近いシャワー室があれば、そこで休む */
 }
 // 雇う：選ばずに「Lv0（人事力でLv1・Lv2）を増員」
 function hire() {
@@ -4757,12 +4762,26 @@ function openSupList() {
 }
 function fireLevel(lv) {
   const order = ['rest', 'idle', 'toIdle', 'toRest', 'toWork', 'work', 'drive'];
-  const ws = S.workers.filter(w => w.lv === lv && !w.boss && !w.sup).sort((a, b) => order.indexOf(a.state) - order.indexOf(b.state));
+  const ws = S.workers.filter(w => w.lv === lv && isStaff(w) && !w.sup).sort((a, b) => order.indexOf(a.state) - order.indexOf(b.state));
   if (ws.length) fireWorker(ws[0].id);
+}
+function dogJoin() {   /* v3.15：手伝いの犬。作業員と同じ動き（Lv0・地上の仕事も）。給料なし・辞めない・体力は無限・雇える人数に数えない。セーブに入る（w.dog） */
+  const w = addWorker(0); life().hired--; w.dog = true; delete w.pf; w.stamina = maxStamina(w);
+  if (dog.on === 'ground' && !dog.hop && dog.x > OFFICE_C - 1 && dog.x < OFFICE_C + 3) w.x = clamp(dog.x, OFFICE_C + 0.6, OFFICE_C + 1.9);   // 事務所の前にいたら、そこから
+  if (followObj === dog) followObj = w;
+  const c = S.col || (S.col = {}); if (!c['a:dog']) { c['a:dog'] = 1; colSync(); }
+  const msg = tx().dogJoin; say(msg, 7000, 'good'); addHist(msg); sfx('wan', w.x, w.y);
+}
+function dogLeave(w) {   // 地上へ戻る（事務所から出てきて、いつもの犬に）
+  if (w.target && w.target.op === w.id) w.target.op = null;
+  S.workers = S.workers.filter(x => x !== w);
+  if (followObj === w) followObj = dog;
+  Object.assign(dog, { on: 'in', inTo: 'ground', t: 0, dur: 2, goal: null, hop: null, fork: null, mode: 'walk', stay: 20 });
+  const msg = tx().dogBack; say(msg, 5000); addHist(msg);
 }
 function fireWorker(id) {
   const w = S.workers.find(x => x.id === id);
-  if (!w || w.boss) return;   // 社長はやめない
+  if (!w || w.boss || w.dog) return;   // 社長はやめない（v3.15：犬も）
   life().quit++;   // v2.65：のべ（やめた人）
   sfx('quit');
   if (w.target && w.target.op === w.id) w.target.op = null;
@@ -5324,7 +5343,7 @@ const findKey = s => stationKey(s);
 /* v2.70：雇った時にランダムで決めて w.pf に覚える（今いる人と重ならない物から）。前からいる人（pf の無い人）は、今までの番号の決め方のまま */
 function profPick() {
   const P = window.PROF; if (!P || !P.length) return undefined;
-  for (const o of S.workers) if (!o.boss) profOf(o);   // 前からいる人の番号を先に決めておく（重ならないように）
+  for (const o of S.workers) if (isStaff(o)) profOf(o);   // 前からいる人の番号を先に決めておく（重ならないように）
   const used = new Set(S.workers.map(o => o.pf)), free = []; for (let i = 0; i < P.length; i++) if (!used.has(i)) free.push(i);
   return free.length ? free[Math.floor(Math.random() * free.length)] : Math.floor(Math.random() * P.length);
 }
@@ -5346,7 +5365,7 @@ function popCell() {
 }
 let popAnchor = null;   // メニューを開いた時の位置（中身の行数が変わっても、ボタンが動かないように）
 function tutDirHide() { const t = popTarget; if (t && tutDirLock() && (t.type === 'drill' || (t.type === 'pend' && isDrillTool(t.tid || '')))) $('popDirs').hidden = true; }   // v1.90
-function openPop(t) { if (t && !inTitle) { sfx(t.type === 'worker' ? 'mumble' : t.type === 'dog' ? 'wan' : 'detail'); sndClickT = 0; } $('popSupRow').hidden = true; closePanels(); $('popInfo').dataset.sig = ''; if (cutBub && cutBub.kind === 'fac') { cutBub = null; $('cutBub').hidden = true; } popTarget = t; popAnchor = null; $('popView').hidden = !(isShower(t) || isPost(t)); buildPop(); $('pop').hidden = false; placePop(); }
+function openPop(t) { if (t && !inTitle) { sfx(t.type === 'worker' ? (t.w && t.w.dog ? 'wan' : 'mumble') : t.type === 'dog' ? 'wan' : 'detail'); sndClickT = 0; } $('popSupRow').hidden = true; closePanels(); $('popInfo').dataset.sig = ''; if (cutBub && cutBub.kind === 'fac') { cutBub = null; $('cutBub').hidden = true; } popTarget = t; popAnchor = null; $('popView').hidden = !(isShower(t) || isPost(t)); buildPop(); $('pop').hidden = false; placePop(); }
 function buildPop() {
   $('popInfo').dataset.sig = ''; $('popKeep').hidden = true; $('popRecipeRow').hidden = true;
   if ($('popTrucks')) { $('popTrucks').hidden = true; $('popTrucks').dataset.sig = ''; }   // v2.43：「どちらを選ぶ？」などに前のトラック一覧を残さない
@@ -5394,18 +5413,18 @@ function buildPop() {
   }
   if (t.type === 'worker') {   // v2.38：作業員（ついていく）
     const w = t.w;
-    $('popTitle').textContent = w.boss ? T.bossTitle : `${w.sup ? T.supName : T.workerName}　${T.lv(w.lv)}`;
+    $('popTitle').textContent = w.dog ? T.dogName : w.boss ? T.bossTitle : `${w.sup ? T.supName : T.workerName}　${T.lv(w.lv)}`;
     for (const id of ['popDirs', 'popFilterRow', 'popSideRow', 'popLevel', 'popRemove', 'popPrioRow']) $(id).hidden = true;
     { const box = $('popInfo'), rows = [], K = T.wkKv; box.hidden = false;   /* v2.84：見出しの列をそろえる（プロフィール・状況・体力） */
-      const pf = w.boss ? T.bossProfile : profOf(w) ? T.profQ(profOf(w)) : ''; if (pf) rows.push([K.prof, pf]);
-      rows.push([K.st, workerDoing(w)], [K.hp, Math.round(100 * w.stamina / Math.max(1, maxStamina(w))) + '%']);
+      const pf = w.dog ? T.profQ(T.dogProf) : w.boss ? T.bossProfile : profOf(w) ? T.profQ(profOf(w)) : ''; if (pf) rows.push([K.prof, pf]);
+      if (w.dog) rows.push([K.st, T.dogHelp]); else rows.push([K.st, workerDoing(w)], [K.hp, Math.round(100 * w.stamina / Math.max(1, maxStamina(w))) + '%']);   // v3.15：犬は「てつだっている」（体力は無限なので出さない）
       const sig = 'wk' + JSON.stringify(rows);
       if (box.dataset.sig !== sig) { box.dataset.sig = sig; box.innerHTML = ''; const gr = document.createElement('div'); gr.className = 'kv';
         for (const [k2, v] of rows) { const a = document.createElement('span'); a.className = 'k'; a.textContent = k2; const cn = document.createElement('span'); cn.className = 'c'; cn.textContent = '：'; const b = document.createElement('span'); b.className = 'v'; b.textContent = v; gr.append(a, cn, b); }
         box.append(gr); } }   /* v2.54：社長は「この会社の創業者」。いまの様子も */
     { const mb = $('popLvUp'), away = w.state === 'drive' && w.target && w.target.type === 'truck' && w.target.phase !== 'here'; mb.hidden = false; mb.textContent = T.moveJob; mb.disabled = !w.target || away || (w.boss && !S.bossWork); }   /* v2.54：別の仕事へ（持ち場を離れて、ほかを探す） */
     const a = $('popAction'); a.hidden = false; a.disabled = false; a.classList.remove('active'); a.textContent = T.followB;
-    $('popSupRow').hidden = !!w.boss; if (!w.boss) { $('popSup').textContent = w.sup ? T.supDown : T.supUp; $('popFire').textContent = T.supFireB; $('popFire').disabled = !!(w.lic || w.onBus); }   /* v2.77：抜擢・解雇 */
+    $('popSupRow').hidden = !!w.boss || !!w.dog; if (!w.boss && !w.dog) { $('popSup').textContent = w.sup ? T.supDown : T.supUp; $('popFire').textContent = T.supFireB; $('popFire').disabled = !!(w.lic || w.onBus); }   /* v2.77：抜擢・解雇 */
     return;
   }
   if (t.type === 'fac' || t.type === 'well' || t.type === 'pipe') {   // 施設・湧き口・パイプ：説明と状態
@@ -6167,7 +6186,7 @@ function cutRooms(kind) {
     if (sk('autoPrice')) rooms.push({ key: 'sales', name: T.sk.autoPrice[0], n: (S.opts || {}).autoPrice !== false ? 2 : 0, desk: true, phone: true });   // 83：営業部は電話中
     const exh = [...RARE.map(x => x[0]).filter(k => S.seenIt && S.seenIt[k]), ...ITEM_ORDER.filter(k => S.seenIt && S.seenIt[k] && !RAW_KINDS.has(k) && !isRare(k) && k !== 'bag' && k !== 'crate').sort((a2, b2) => ITEMS[b2].v - ITEMS[a2].v)].slice(0, 6);
     if (exh.length) rooms.push({ key: 'exhibit', name: T.roomExhibit, n: 0, exhibit: exh });   // 23：展示室
-    rooms.push({ key: 'rest', name: T.roomRest, n: S.workers.filter(w => !w.boss && (w.state === 'rest' || w.state === 'idle')).length, sofa: true });   // v1.12：待機の部屋はなくし、休憩室に
+    rooms.push({ key: 'rest', name: T.roomRest, n: S.workers.filter(w => isStaff(w) && (w.state === 'rest' || w.state === 'idle')).length, sofa: true });   // v1.12：待機の部屋はなくし、休憩室に
   } else {
     const staff = labStaff();
     for (let i = 0; i < labRooms(); i++) {
@@ -6198,7 +6217,7 @@ function cutTap(cv2, kind, e) {
   const rm = rooms[i]; if (!rm) return;
   const T0 = tx(), pick = a => a[Math.floor(Math.random() * a.length)];
   let L = rm.sleep ? (lang === 'en' ? ['zzz...', 'Mumble...', '...rocket...'] : ['zzz…', 'むにゃ…', '…ロケット…']) : T0.roomLines[rm.key] || [];
-  if (!rm.sleep && rm.key === 'tech') { const ws = S.workers.filter(w => !w.boss), rest = ws.filter(w => w.state === 'rest').length; if (Math.random() < (ws.length && rest / ws.length > 0.3 ? 0.5 : 0.1)) L = T0.techTired; }   // v2.24：休む人が多い時は体の痛み
+  if (!rm.sleep && rm.key === 'tech') { const ws = S.workers.filter(isStaff), rest = ws.filter(w => w.state === 'rest').length; if (Math.random() < (ws.length && rest / ws.length > 0.3 ? 0.5 : 0.1)) L = T0.techTired; }   // v2.24：休む人が多い時は体の痛み
   if (!rm.sleep && rm.key === 'hr' && S.month % 12 === 11 && Math.random() < 0.4) L = T0.hrDec;   // v2.24：12月は年末調整
   let text = rm.n || rm.exhibit ? (L.length ? pick(L) : '...') : T0.roomEmpty;
   if (!(rm.key === 'boss' && rm.n)) sfx(rm.n || rm.exhibit ? 'talk' : 'empty');   /* v2.96：吹き出しの音（社長室は今までどおり ぽん・いたいいたい） */
@@ -6368,7 +6387,7 @@ function renderPanel(id) {
     {   // v1.78：ボーナス（6月・12月）
       const opt = (S.opts || {}).bonus === undefined ? 0 : S.opts.bonus, grp = document.createElement('span'); grp.className = 'bonusOpt';
       [[0, T.bonusOpt0], [1, T.bonusOpt1], [2, T.bonusOpt2]].forEach(([v, lb]) => { const b = document.createElement('button'); b.textContent = lb; b.classList.toggle('active', opt === v); b.addEventListener('click', () => { S.opts.bonus = v; renderPanel('office'); }); grp.append(b); });
-      const est = Math.round(S.workers.filter(w => !w.boss).reduce((a, w) => a + wageOf(w), 0) * (sk('black') ? 0.8 : 1) * TUNE.wage * BONUS_MON[opt]);
+      const est = Math.round(S.workers.filter(isStaff).reduce((a, w) => a + wageOf(w), 0) * (sk('black') ? 0.8 : 1) * TUNE.wage * BONUS_MON[opt]);
       box.append(rowEl(T.bonusName, `${T.bonusEst(fmt(est))}\n${T.bonusNow[bonusLv() + 1]}`, grp));
     }
     // 会社のレベル（定員・休憩の速さ・フォークリフトの台数）
@@ -6403,9 +6422,9 @@ function renderPanel(id) {
     const wBox = foldSec(box, 'workers', T.workers, 'office');
     const note = document.createElement('div'); note.className = 'sub'; note.textContent = S.lab.built ? T.advNote : T.advNote0; wBox.append(note);
     if (!staffN()) { const n = document.createElement('div'); n.className = 'sub'; n.textContent = T.nobody; wBox.append(n); }
-    const lvs = [...new Set(S.workers.filter(w => !w.boss).map(w => w.lv))].sort((a, b) => a - b);
+    const lvs = [...new Set(S.workers.filter(isStaff).map(w => w.lv))].sort((a, b) => a - b);
     for (const lv of lvs) {
-      const ws = S.workers.filter(w => w.lv === lv && !w.boss);
+      const ws = S.workers.filter(w => w.lv === lv && isStaff(w));
       const cnt = st => ws.filter(w => st.includes(w.state)).length;
       const el = rowEl(T.wCount(lv, ws.length), T.wBreak(cnt(['work', 'drive']), cnt(['toWork', 'toRest', 'toIdle', 'idle']), cnt(['rest'])) + '　' + T.wagePer(fmt(Math.round(wageOf({ lv }) * (sk('black') ? 0.8 : 1) * TUNE.wage))),   /* v2.88：1人分の給料 */
         costBtn(T.fireOne, undefined, () => { fireLevel(lv); renderPanel('office'); }));
@@ -6810,7 +6829,7 @@ async function zipBytes(bytes, inflate) {
   for (;;) { const { done, value } = await rd.read(); if (done) break; n += value.length; if (inflate && n > 30e6) { try { rd.cancel(); } catch (e) { } throw 1; } parts.push(value); }   /* v2.64：解くと巨大になる物は途中でやめる */
   const out = new Uint8Array(n); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; } return out;
 }
-const CARD_WK = ['id', 'lv', 'exp', 'vs', 'vt', 'boss', 'lic', 'pf', 'sup'];   /* v2.77：監督も */   /* v2.70：プロフィールの番号も（前のカードは無いので、今までの決め方） */   // カードに残す作業員の値（ほかは、その場限りの値）
+const CARD_WK = ['id', 'lv', 'exp', 'vs', 'vt', 'boss', 'lic', 'pf', 'sup', 'dog'];   /* v3.15：手伝いの犬 */   /* v2.77：監督も */   /* v2.70：プロフィールの番号も（前のカードは無いので、今までの決め方） */   // カードに残す作業員の値（ほかは、その場限りの値）
 function cardCompact(json, sell) {   // カード用に詰めたセーブ（文字）。sell：コンベアの上の資源を売った扱いにする
   const d = JSON.parse(json), X = d.S; let sold = 0, n = 0; delete d.sum;   // v2.64：中身を詰めるので、ファイルの印は外す（カードには自分の CRC がある）
   if (sell) { for (const it of X.items || []) { try { sold += itemVal(it); } catch (e) { } n++; } X.items = []; sold = Math.round(sold); X.money += sold; if (X.stats) X.stats.saleTotal = (X.stats.saleTotal || 0) + sold; }
@@ -6825,7 +6844,7 @@ function cardCompact(json, sell) {   // カード用に詰めたセーブ（文�
 function cardExpand(text) {   // カードから戻した文字を、ふつうのセーブの形に（資源・作業員を元の形に）
   const d = JSON.parse(text); if (!d || !d.S) return text;
   d.S.items = (d.S.items || []).map(a => Array.isArray(a) ? Object.assign({ k: a[0], x: a[1], y: a[2], vy: 0, lane: rand(-0.22, 0.22), spd: rand(0.8, 1.2), ox: rand(-0.28, 0.28), oy: rand(-0.28, 0.28), tk: -1 }, a[3] ? { of: a[3] } : {}, a[4] ? { v: a[4] } : {}) : a);
-  if (d.card >= 2) d.S.workers = (d.S.workers || []).map(a => { if (!Array.isArray(a)) return a; const w = { stamina: 1e9, state: 'idle', x: OFFICE_C + 1.5, y: YARD_R + 0.5, path: [], target: null }; CARD_WK.forEach((k, i) => { if (a[i] || k === 'lv' || k === 'exp' || k === 'id' || (k === 'pf' && a[i] === 0)) w[k] = a[i]; }); if (!w.boss) delete w.boss; if (!w.lic) delete w.lic; return w; });
+  if (d.card >= 2) d.S.workers = (d.S.workers || []).map(a => { if (!Array.isArray(a)) return a; const w = { stamina: 1e9, state: 'idle', x: OFFICE_C + 1.5, y: YARD_R + 0.5, path: [], target: null }; CARD_WK.forEach((k, i) => { if (a[i] || k === 'lv' || k === 'exp' || k === 'id' || (k === 'pf' && a[i] === 0)) w[k] = a[i]; }); if (!w.boss) delete w.boss; if (!w.lic) delete w.lic; if (!w.dog) delete w.dog; return w; });
   delete d.card; return JSON.stringify(d);
 }
 /* v2.56：リード・ソロモン符号（GF(256)・RS(255,223)：255バイトごとに16バイトまでの誤りを直せる） */
@@ -7583,7 +7602,7 @@ function draw() {
     if (w.state === 'work' && w.target && w.target.type === 'fac') continue;   // 地上の施設の中
     if (w.state === 'work' && w.target && isStation(w.target)) {   // ドリル・機械で作業中は、そのマスの右上に頭だけ
       const k = stKey.has(w.target) ? stKey.get(w.target) : -1;
-      if (k >= 0 && !out(cOf(k), rOf(k)) && isBelt(w.target)) { drawBeltWorker(cOf(k) * cell, rOf(k) * cell, w.target, w.boss ? 1 : w.sup ? 2 : 0); continue; }   // コンベア：上半身
+      if (k >= 0 && !out(cOf(k), rOf(k)) && isBelt(w.target)) { drawBeltWorker(cOf(k) * cell, rOf(k) * cell, w.target, w.dog ? 3 : w.boss ? 1 : w.sup ? 2 : 0); continue; }   // コンベア：上半身
       if (k >= 0 && !out(cOf(k), rOf(k))) { const st2 = S.st.get(k), [ox, oy] = st2 && st2.type === 'drill' ? drillShift(k, st2) : [0, 0]; drawWorkerHead((cOf(k) + ox) * cell, (rOf(k) + oy) * cell, st2, w); }
       continue;
     }
@@ -8029,13 +8048,15 @@ function beltWorkerBox(x, y, s) {   /* v2.58：コンベアの縁の上半身の
 }
 function drawBeltWorker(x, y, s, boss) {
   const { px, py, w, h } = beltWorkerBox(x, y, s);
-  ctx.imageSmoothingEnabled = false; ctx.drawImage(boss === 2 ? BELT_SUP() : boss ? BELT_BOSS : BELT_FR, Math.round(px), Math.round(py), w, h); ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingEnabled = false; ctx.drawImage(boss === 3 ? BELT_DOG() : boss === 2 ? BELT_SUP() : boss ? BELT_BOSS : BELT_FR, Math.round(px), Math.round(py), w, h); ctx.imageSmoothingEnabled = true;
 }
+const BELT_DOG = () => BELT_DOG.c || (BELT_DOG.c = (() => { const col = { ...WORKER_COL, b: '#ffffff' }, c2 = document.createElement('canvas'); c2.width = 8; c2.height = 5; const g = c2.getContext('2d'); BELT_PIX.forEach((rw, y) => [...rw].forEach((ch, x) => { if (col[ch]) { g.fillStyle = col[ch]; g.fillRect(x, y, 1, 1); } })); return c2; })());   /* v3.15：手伝いの犬（肌が白い） */
 const BELT_SUP = () => BELT_SUP.c || (BELT_SUP.c = (() => { const col = { ...WORKER_COL, a: '#4a9cf0' }, c2 = document.createElement('canvas'); c2.width = 8; c2.height = 5; const g = c2.getContext('2d'); BELT_PIX.forEach((rw, y) => [...rw].forEach((ch, x) => { if (col[ch]) { g.fillStyle = col[ch]; g.fillRect(x, y, 1, 1); } })); return c2; })());   /* v2.77 */
 const BELT_BOSS = (() => { const col = { ...WORKER_COL, a: '#d8402c' }, c2 = document.createElement('canvas'); c2.width = 8; c2.height = 5; const g = c2.getContext('2d'); BELT_PIX.forEach((rw, y) => [...rw].forEach((ch, x) => { if (col[ch]) { g.fillStyle = col[ch]; g.fillRect(x, y, 1, 1); } })); return c2; })();   // 38：社長は赤いヘルメット
 const BOSS_FR = workerFrames({ ...WORKER_COL, a: '#d8402c' });
 const SUP_FR = workerFrames({ ...WORKER_COL, a: '#4a9cf0' });   /* v2.77：監督：青いヘルメット（v2.79：白は黄色と見分けにくかったので） */
-const frOf = w => w && w.boss ? BOSS_FR : w && w.sup ? SUP_FR : WORKER_FR;   // 社長：赤いヘルメット
+const DOGW_FR = workerFrames({ ...WORKER_COL, b: '#ffffff' });   // v3.15：手伝いの犬が機械に着いた姿（人と同じ・肌が白い）
+const frOf = w => w && w.dog ? DOGW_FR : w && w.boss ? BOSS_FR : w && w.sup ? SUP_FR : WORKER_FR;   // 社長：赤いヘルメット
 const GOLD_BOSS = workerFrames({ a: '#e8c04a', b: '#d8a830', c: '#c99a28', d: '#8a6a18' })[1];   // 35：金色の社長像
 // お客さん：ヘルメットではなく髪。服と髪の色は人ごとにいろいろ（色の組み合わせごとに1回だけ作る）
 const GUEST_HAIR = ['#2b2420', '#5e4026', '#8a5a2a', '#c9a46e', '#9a9a9a', '#2a2a2a'];
@@ -8074,7 +8095,7 @@ function drawWorkerSprite(cx, footY, size, frame, alpha, boss) {
   if (boss && (S.bossFat || 0) > 0.06) {   // 37：太っても顔と手は太らない
     const e = Math.min(4, Math.round((S.bossFat || 0) * 3.4)), u = size / 8;
     ctx.drawImage(bossFatFrame(frame, e), Math.round(cx - (8 + 2 * e) * u / 2), Math.round(footY - size), (8 + 2 * e) * u, size);
-  } else ctx.drawImage((boss === 2 ? SUP_FR : boss ? BOSS_FR : WORKER_FR)[frame], cx - size / 2, Math.round(footY - size), size, size);
+  } else ctx.drawImage((boss === 3 ? DOGW_FR : boss === 2 ? SUP_FR : boss ? BOSS_FR : WORKER_FR)[frame], cx - size / 2, Math.round(footY - size), size, size);
   ctx.restore();
 }
 // 作業中の印：作業員の頭（ヘルメットと顔）だけを、マスの中の右上に小さく
@@ -8098,7 +8119,7 @@ function drawWorkerHead(x, y, st, w2) {
   ctx.restore();
 }
 // 吹き出し（作業員などの頭の上。数秒で消える）
-function bubble(o, text, sec = 2.2) { o.bub = { text, until: performance.now() + sec * 1000 }; }
+function bubble(o, text, sec = 2.2) { if (o && o.dog) text = tx().dogWan; o.bub = { text, until: performance.now() + sec * 1000 }; }
 let roofBub = null;   /* v2.51：屋上の吹き出しの場所（地図の座標。押すと事務所） */
 let titleHi = -1e9;   /* v2.57：0だと、開いてから1.8秒は押したばかりの扱いになり、読み込みと同時に出ていた */   /* v2.54：タイトルで事務所を押した時刻 */
 function drawRoofBub() {
@@ -8135,6 +8156,7 @@ function drawWorker(x, y, w) {   // x,y＝マスの中心（画面座標）。�
   const lr = BAL.walkH * TUNE.walk * Math.min(0.1, drawDt || 0.016);   // v1.11：寄せる速さは歩く速さと同じ（前は一瞬で半マス動いて「ビュン」となっていた）
   w.lx = (w.lx || 0) + clamp(tgt - (w.lx || 0), -lr, lr); if (Math.abs(w.lx) < 0.01) w.lx = 0;
   x += w.lx * cp;
+  if (w.dog) { drawDogWorker(x, y, w); return; }   // v3.15
   const moving = w.path && w.path.length, working = w.state === 'work' || w.state === 'vend';   // v2.07：自販機の前でも、機械に乗っている時と同じ形
   const f = fpsCtl.lite >= 1 ? 0 : moving || working ? Math.floor(S.time / 0.17) % 2 : 1;   // 重い時は大の字（1枚）のまま動く
   const tired = w.stamina / maxStamina(w) < 0.25;
@@ -8142,6 +8164,20 @@ function drawWorker(x, y, w) {   // x,y＝マスの中心（画面座標）。�
   if (w.bub) { if (performance.now() > w.bub.until) w.bub = null; else bubbles.push([x, y + cp * 0.48 - cp * 0.42 * 1.05, w.bub.text]); }   // 吹き出しは最後にまとめて描く
 }
 let bubbles = [];
+function drawDogPose(m, cx, footY, flip, t, glow) {   /* v3.15：犬の絵（足もとの位置に）。地上の犬と同じ大きさ */
+  const u = cp * 0.045, A = DOG_PIX[m], i = fpsCtl.lite >= 2 ? 0 : Math.floor((t === undefined ? S.time : t) / DOG_M[m].fr) % A.length, img = dogFrame(m, i);
+  ctx.save(); ctx.imageSmoothingEnabled = false; if (glow) { ctx.shadowColor = 'rgba(40,44,52,.32)'; ctx.shadowBlur = u * 2.2 * Math.abs(ctx.getTransform().a || 1); }   // 乗り物の上は、地上の犬と同じうすい影（白い建物の前でも見えるように）
+  ctx.translate(Math.round(cx), Math.round(footY - 9 * u)); if (flip) ctx.scale(-1, 1);
+  ctx.drawImage(img, -5.5 * u, -u, img.width * u, img.height * u); ctx.restore();
+}
+function drawDogWorker(x, y, w) {   /* v3.15：手伝いの犬が歩く（黄色いヘルメット）。縦に歩く時は後ろ姿・エレベーターでは座る。地下では走らない */
+  const L = DOG_LAST.get(w) || {}, dx = w.x - (L.x === undefined ? w.x : L.x); let fd = L.fd || -1; if (Math.abs(dx) > 0.0005) fd = Math.sign(dx);
+  DOG_LAST.set(w, { x: w.x, fd });
+  const lift = S.elev[wKey(w)] && S.time - (w.elevT || -9) < 0.5, vert = S.time - (w.vT || -9) < 0.4, moving = w.path && w.path.length;
+  const m = lift ? 'usit' : vert ? 'uvert' : moving ? 'uwalk' : 'usit', foot = y + cp * 0.48;
+  drawDogPose(m, x, foot, m !== 'uvert' && fd > 0, moving || m === 'usit' ? S.time : 0);
+  if (w.bub) { if (performance.now() > w.bub.until) w.bub = null; else bubbles.push([x, foot - cp * 0.42, w.bub.text]); }
+}
 // 資源・製品のドット絵（16×16）。形ごとの型に、資源の色（ふち・本体・光）を塗る
 const SPR_CACHE = new Map();
 function shade(hex, k) {   // 明るく（k>0）・暗く（k<0）
@@ -8665,6 +8701,7 @@ function dogDug() {   /* v3.14：掘り当てる物：土か石 90%・金 9%・�
 function dogUp() { return dog.on === 'roof' || dog.on === 'fork' || !!dog.hop; }   // 屋上・フォークリフトの上・とび移り中は、手前に描く
 function drawDog(front) {
   if (!S) return;
+  if (S.workers.some(w => w.dog)) { dog.wx = undefined; dog.prize = null; return; }   // v3.15：地下で手伝っている間は、地上にいない
   if (!front) dogStep(Math.min(0.1, drawDt || 0.016));
   if (front && dog.prize) {   // v3.14：掘り出した物が、ぽんと飛び出す（明るさは変えず、最後だけ薄くなって消える）
     const p = dog.prize; p.t += Math.min(0.1, drawDt || 0.016);
@@ -9062,7 +9099,8 @@ function drawFork(f) {
   ctx.strokeRect(-s * 0.45, -s * 0.95, s * 0.45, s * 0.42);                                  // 運転席の枠
   ctx.fillStyle = THEME.fork.mast; ctx.fillRect(s * 0.3, -s * 1.05, s * 0.08, s * 0.95);              // マスト
   ctx.fillRect(s * 0.3, -s * 0.16, s * 0.42, s * 0.06);                                      // フォーク
-  if (opOf(f)) { ctx.scale(dir, 1); drawWorkerSprite(-s * 0.22 * dir, -s * 0.5, s * 0.6, 1, 1, opOf(f).boss); ctx.scale(dir, 1); }   // 運転手（社長は赤いヘルメット）
+  if (opOf(f) && opOf(f).dog) drawDogPose('usit', -s * 0.225, -s * 0.95 - Math.max(1, s * 0.06) / 2, true, undefined, true);   /* v3.15：犬は運転席の屋根に座る（キノメノ「車・フォークリフトには座った姿勢で屋根にのる」） */
+  else if (opOf(f)) { ctx.scale(dir, 1); drawWorkerSprite(-s * 0.22 * dir, -s * 0.5, s * 0.6, 1, 1, opOf(f).boss); ctx.scale(dir, 1); }   // 運転手（社長は赤いヘルメット）
   ctx.fillStyle = THEME.fork.tire;
   for (const wx of [-s * 0.35, s * 0.12]) { ctx.beginPath(); ctx.arc(wx, -s * 0.1, s * 0.12, 0, Math.PI * 2); ctx.fill(); }
   ctx.restore();
@@ -9093,7 +9131,8 @@ function drawTruck1(t) {   // 1マスの小さなトラック。右からヤー�
   const cx = bx + cell * 0.64;
   ctx.fillStyle = THEME.truck.cab; ctx.fillRect(cx, y + cell * 0.34, cell * 0.32, cell * 0.42);   // 運転席
   ctx.fillStyle = THEME.truck.win; ctx.fillRect(cx + cell * 0.14, y + cell * 0.4, cell * 0.14, cell * 0.14);
-  if (opOf(t)) drawWorkerSprite(cx + cell * 0.2, y + cell * 0.6, cell * 0.22, 1, 1, opOf(t).boss);   // 運転手（社長は赤いヘルメット）
+  if (opOf(t) && opOf(t).dog) drawDogPose('usit', cx + cell * 0.16, y + cell * 0.34, true, undefined, true);   // v3.15：トラックも屋根に
+  else if (opOf(t)) drawWorkerSprite(cx + cell * 0.2, y + cell * 0.6, cell * 0.22, 1, 1, opOf(t).boss);   // 運転手（社長は赤いヘルメット）
   ctx.fillStyle = THEME.truck.tire;
   for (const wx of [bx + cell * 0.22, bx + cell * 0.8]) { ctx.beginPath(); ctx.arc(wx, y + cell * 0.82, cell * 0.1, 0, Math.PI * 2); ctx.fill(); }
   drawLvPix(bx + cell * 0.08, y + cell * 0.55, cell * 0.52, t.lv !== undefined ? t.lv : S.truck.lv);   // 荷台の横に1ドットずつ
@@ -9745,7 +9784,7 @@ function tapAt(p) {
     if (p.wx !== undefined) addKinds(S.items.filter(it => Math.hypot(it.x - p.wx, it.y - p.wy) < 0.4), p.c, p.r);   // 資源（動いている物）
     if (p.wx !== undefined) {   /* v2.95：絵の位置で当てる（キノメノ「作業員を選びたいとタップしても、なかなか選択の中に出ない」）。前は足元の点から0.38で、絵は少し下・縦に動く時は半マス右に描くので、絵の半分ほどしか当たらなかった（測定：絵の45%・縦に動く時は7%）。近い順に3人まで */
       const ws = []; for (const w of S.workers) { if (w.state === 'off' || w.state === 'rest' || w.state === 'idle' || (w.state === 'drive' && w.target && w.target.type === 'truck' && w.target.phase !== 'here')) continue; const walk = w.state !== 'drive' && w.state !== 'work'; const cx = w.x + (walk ? (w.lx || 0) : 0), cy = w.y + (walk ? 0.27 : 0), d = Math.hypot(cx - p.wx, cy - p.wy); if (d < (walk ? 0.45 : 0.38)) ws.push([d, w]); }
-      ws.sort((x, y) => x[0] - y[0]); for (const [, w0] of ws.slice(0, 3)) cands.push([w0.boss ? T.bossTitle : `${T.workerName}　${T.lv(w0.lv)}`,   /* v2.54：社長も選べる */ () => openPop({ type: 'worker', w: w0, c: p.c, r: p.r })]);
+      ws.sort((x, y) => x[0] - y[0]); for (const [, w0] of ws.slice(0, 3)) cands.push([w0.dog ? T.dogName : w0.boss ? T.bossTitle : `${T.workerName}　${T.lv(w0.lv)}`,   /* v2.54：社長も選べる */ () => openPop({ type: 'worker', w: w0, c: p.c, r: p.r })]);
     }   // v2.38：作業員
     if (p.wx !== undefined && dogHit(p.wx, p.wy)) cands.push([T.dogName, dogTap]);   // v3.13：犬
     if (p.r === YARD_R && facAt(p.c)) { const f0 = facAt(p.c); cands.push([T.fac[f0.f], () => openPop(f0)]); }
@@ -10686,7 +10725,7 @@ function frame(now) {
     const tag = $('followTag'), T = tx();
     const isW = followObj && followObj.stamina !== undefined && S.workers.includes(followObj);
     if (isW) { obsInside(followObj); obsTalk(followObj); } else if (obsIn) obsShut();
-    const txt0 = isW ? `${T.followTag}：${workerDoing(followObj)}・${T.obs.hp(Math.round(100 * followObj.stamina / maxStamina(followObj)))}` : followObj ? T.followTag : followWait ? (followWait.m ? T.followIn(T.mach[followWait.m.m]) : T.followUp) : '', txt = txt0 ? txt0 + '  ✕' : '';   /* v2.54：押すと終わる印。作業員は、いまの様子と体力も */
+    const txt0 = isW && followObj.dog ? `${T.followTag}：${T.dogName}・${workerDoing(followObj)}` : isW ? `${T.followTag}：${workerDoing(followObj)}・${T.obs.hp(Math.round(100 * followObj.stamina / maxStamina(followObj)))}` :   /* v3.15：犬は体力（無限）を出さない */ followObj ? T.followTag : followWait ? (followWait.m ? T.followIn(T.mach[followWait.m.m]) : T.followUp) : '', txt = txt0 ? txt0 + '  ✕' : '';   /* v2.54：押すと終わる印。作業員は、いまの様子と体力も */
     if (tag && tag.textContent !== txt) { tag.textContent = txt; tag.hidden = !txt; }
     const jb = $('followJob');   /* v3.00：観察中の作業員を別の仕事へ */
     if (jb) { const on = !!isW && followObj.state === 'work' && obsJobOk(followObj); if (jb.hidden === on) jb.hidden = !on; if (on && jb.textContent !== T.obsMove) jb.textContent = T.obsMove; }   /* v3.01：持ち場で作業している時だけ・「移動」 */
@@ -10884,7 +10923,7 @@ window.__game = { oreCnt, aditFree: (c, r) => aditFree(c, r), resList: () => all
   cardExport: () => cardExport(), cardImport: f => cardImport(f), checkSave: t => checkSave(t), cellMixOf: b => cellMixOf(b), itemSprite: (k, of) => itemSprite(k, of), openPop: t => openPop(t), storeAt: k => storeAt(k), addWorker: lv => addWorker(lv), profOf: w => profOf(w), isStation: s => isStation(s), accepts: (m, it) => accepts(m, it), spillMachine: (m, c, r) => spillMachine(m, c, r), setLite: n => { fpsCtl.lite = n; fpsCtl.highT = -1e9; }, revYear: () => revYear(), importSave: t => importSave(t), undoImport: () => undoImport(), kvGet: k => kvDB.get(k), preKey: () => preKey(), cardCompact: (j, sell) => cardCompact(j, sell), exportSave: () => exportSave(),
   jumpTo: (at, i) => jumpTo(at, i),
   roofBub: () => roofBub, bossFind: () => bossFind(), bossCall: () => bossCall(), soonList: g => soonList(g), t3PreUp: () => t3PreUp(), giftN: () => S.giftN,
-  setTool: t => setTool(t), setDir: d => { dir = d; }, dog: () => dog, t3Item: () => t3Item, pause: () => { running = false; }, licBus: () => licBus, tutHold: () => tutHold(), tapPlace: p => tapPlace(p), t3Texts: () => tx().t3, t3Plan: () => S.t3 && S.t3.plan, coCost: lv => coCost(lv), coLv: () => coLv(), togglePanel: id => togglePanel(id), follow: o => { followObj = o; followWait = null; }, followState: () => ({ o: !!followObj, k: followObj && followObj.k, w: followWait && (followWait.m ? followWait.m.m : 'up') }),
+  setTool: t => setTool(t), setDir: d => { dir = d; }, dog: () => dog, dogJoin: () => dogJoin(), t3Item: () => t3Item, pause: () => { running = false; }, licBus: () => licBus, tutHold: () => tutHold(), tapPlace: p => tapPlace(p), t3Texts: () => tx().t3, t3Plan: () => S.t3 && S.t3.plan, coCost: lv => coCost(lv), coLv: () => coLv(), togglePanel: id => togglePanel(id), follow: o => { followObj = o; followWait = null; }, followState: () => ({ o: !!followObj, k: followObj && followObj.k, w: followWait && (followWait.m ? followWait.m.m : 'up') }),
   checkStage, resAvail, buildCost, allResIds, resDef, autoSave, catchUp, showTitle, leaveTitle, autoPlay, autoStep, workNeed,
   deserialize, serialize, newGame: () => newGame(), aiLearn, autoPlan, AUTO_LINES, autoDiagnose, setLive: v => { autoLive = v; showAiLog(); }, autoPipePath, setAutoBuild: v => { autoBuild = v; }, fmt, itemVal, placePend, priceUp, lvVal, lvCost, catalogIds, makeBlock, oreFrom, BR, spawnItem, cellMix, removeFac, storeAt, keepList, keepPick: (id, lv) => { setTool(id); keepSel = { id, lv }; }, keepSel: () => keepSel, tool: () => tool, kcr: k => [cOf(k), rOf(k)], dbgPlace: (c, r) => [canPlaceAt(c, r), tutCellOk(c, r), tool, dir, S.money, inB(c, r), isBuildTool()], applyAt: (c, r) => apply(c, r, false),
 };
