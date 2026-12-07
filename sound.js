@@ -34,14 +34,14 @@
   const last = {};         // 効果音ごとの最後に鳴らした時刻（間引き）
   const GAP = { click: 0.04, type: 0.05, sell: 0.25, drill: 0.16, rock: 0.5, good: 0.6, bad: 0.6, levelup: 1.5, deny: 0.15,
     open: 0.15, close: 0.15, detail: 0.1, mumble: 0.8, place: 0.09, build: 0.6, lvup: 0.12, crow: 0.6, whoosh: 0.8,
-    pop: 0.12, horn: 1, truck: 1, knock: 0.7, out: 0.25, puha: 1.2, zabu: 4,
+    pop: 0.12, horn: 1, truck: 1, knock: 0.7, out: 0.25, puha: 1.2, zabu: 4, wan: 0.6,
     tab: 0.05, remove: 0.09, hire: 0.3, research: 0.5, pay: 1, gift: 1, bonus: 0.8, truckBack: 1, win: 1, rare: 1, ouch: 0.5, bossPop: 0.2,
     quit: 1, tick: 0.05, beep: 1.5, elev: 1.5, shopOpen: 1, boh: 0.12, gari: 0.12, mSmelt: 0.12, mGlass: 0.12, mCast: 0.12, mChem: 0.12, mCrush: 0.12, mRoll: 0.12, mSieve: 0.12, mCut: 0.12, mPolish: 0.12, mPress: 0.12, mBag: 0.12, mWash: 0.12, mDraw: 0.12, mAtelier: 0.12, mAsm: 0.12, mMetal: 0.12, mBox: 0.12, done: 1, gashan: 0.5, talk: 0.35, empty: 0.6 };
 
   const MLOW = { mCrush: [-10, 220], mSmelt: [-10, 220], mPress: [-14, 260], mBox: [-16, 320], boh: [-10, 220], out: [-12, 300] };   // v3.09：低い機械の音の、低音を削る量（dB）と境目（Hz）
   const MVOL = { gari: 4.8, mSmelt: 1.77, mGlass: 1.29, mCast: 0.79, mChem: 0.63, mCrush: 3.09, mRoll: 3.635, mSieve: 1.497, mCut: 2.25, mPolish: 1.12, mPress: 1.52, mBag: 1.92, mWash: 2.849, mDraw: 0.98, mAtelier: 0.92, mAsm: 2.654, mMetal: 0.63, mBox: 3.8, boh: 3.62, out: 1.66 };   /* v3.09：機械の作業の音を、聞こえ方の大きさ（A特性・0.4秒の大きさ）で測って同じにそろえた（ふるいより1dB小さい所。キノメノ「同じくらいに…ふるいをわずかに下げた音量。特に低いものは聞こえづらい」）。横穴の だっ（out）・窯（boh）も。がりっ は v3.06 のまま */
   const MACH_DB = -7.2; for (const k of Object.keys(MVOL)) if (k !== 'gari') MVOL[k] *= Math.pow(10, MACH_DB / 20);   // v3.10：機械の作業の音を、そろえた比率のまま全部 7.2dB 下げる＝測った大きさ23（キノメノ「ちょっとうるさすぎるかも」→15・20・23を比べて「機械23として、他のSEとBGMとのバランスを調整」）
-  const SE_DB = { levelup: -8.7, horn: -6.7, shopOpen: -5.8, rare: -5.1, good: -4.6, gift: -3.4, crow: -2.8, gari: -7.7, detail: -2.3, mumble: -1.6, puha: -1.7, hire: -1.5, done: -1.3, research: -1.1, win: -1.1 };   // v3.10：曲（音楽50で 中ごろ23.5・大きい所26）とくらべて大きすぎた音を下げる（演出の音は30まで・ほかは29まで。横穴の がりっ は機械に合わせて24）
+  const SE_DB = { wan: -2.5, levelup: -8.7, horn: -6.7, shopOpen: -5.8, rare: -5.1, good: -4.6, gift: -3.4, crow: -2.8, gari: -7.7, detail: -2.3, mumble: -1.6, puha: -1.7, hire: -1.5, done: -1.3, research: -1.1, win: -1.1 };   // v3.10：曲（音楽50で 中ごろ23.5・大きい所26）とくらべて大きすぎた音を下げる（演出の音は30まで・ほかは29まで。横穴の がりっ は機械に合わせて24）
   for (const [k, db] of Object.entries(SE_DB)) MVOL[k] = (MVOL[k] || 1) * Math.pow(10, db / 20);
   const SND = {
     SONGS, pref,
@@ -276,6 +276,14 @@
     let t = t0;
     for (let i = 0; i < n; i++) { const d = R(0.06, 0.14) * rate, k = n > 1 ? i / (n - 1) : 0; syll(t, d, f0 * (1 + bend * k) * R(0.9, 1.12), vol, dest); t += d + R(0.01, 0.06) * rate + (Math.random() < 0.12 ? R(0.08, 0.2) : 0); }
   }
+  // v3.13：犬の「わん」：のこぎり波を、上がって下がる音の高さで、口の形の山（帯域）に通す
+  function bark(t0, k) {
+    const t = ctx.currentTime + t0, o = ctx.createOscillator(), bp = ctx.createBiquadFilter(), g = ctx.createGain(), f = R(500, 580) * k;
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(f * 0.8, t); o.frequency.linearRampToValueAtTime(f * 1.15, t + 0.03); o.frequency.exponentialRampToValueAtTime(f * 0.6, t + 0.13);
+    bp.type = 'bandpass'; bp.Q.value = 1.6; bp.frequency.setValueAtTime(900, t); bp.frequency.linearRampToValueAtTime(1700, t + 0.04); bp.frequency.linearRampToValueAtTime(800, t + 0.13);
+    env(g, t, 0.55, 0.01, 0.13); o.connect(bp); bp.connect(g); g.connect(seG); o.start(t); o.stop(t + 0.16);
+    noise(t0, 0.04, 0.05, 0, { type: 'bandpass', f: 2200, q: 1.5 });
+  }
   function chirp(t0, dest, vol) { const f = R(3200, 4300); for (let i = 0; i < 2 + Math.floor(Math.random() * 2); i++) tone(f, t0 + i * 0.11, 0.06, 'sine', vol, f * 1.35, dest, 0.004); }
 
   const SE = {
@@ -360,6 +368,7 @@
     talk() { mumble(0, 3 + Math.floor(Math.random() * 3), 0.34); },   // v2.96：断面図の吹き出し（人がしゃべる）
     empty() { noise(0, 0.9, 0.12, 0, { type: 'bandpass', f: 420, f2: 900, q: 2.5, atk: 0.3 }); tone(196, 0.05, 0.7, 'sine', 0.05, 185, null, 0.2); },   // v2.96：断面図の吹き出し（だれもいない）：ひゅう…
     type() { tone(R(780, 860), 0, 0.035, 'triangle', 0.06, null, null, 0.002); },   // v3.08：案内の文字が出る音：ぷ（小さく短く）
+    wan() { const k = R(0.95, 1.08); bark(0, k); bark(0.21, k * R(0.96, 1.03)); },   // v3.13：犬：わんわん（詳細を開いた時・ときどき地上で）
     zabu() { noise(0, 0.5, 0.12, 0, { type: 'lowpass', f: 1500, f2: 260, atk: 0.04 }); noise(0.04, 0.32, 0.05, 0, { type: 'bandpass', f: 800, f2: 420, q: 1.5, atk: 0.02 }); for (let i = 0; i < 6; i++) bubble(R(0.06, 0.55), R(0.02, 0.045)); },   // v3.06：ざぶん（お湯に入る。こもった水の音＋あわ）。前の かぽーん（こんこんこん）はやめた（テストプレイヤー「温泉のこんこんこんの音が気になりすぎ」・キノメノ「水が流れるちょろちょろ音みたいなのは？ざぶざぶとか」）
   };
   let sellN = 0, sellT = -9;

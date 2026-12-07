@@ -2,8 +2,8 @@
   {
     "v": "3.13",
     "d": "2026-12-07",
-    "ja": "地上に犬が来た。敷地の外まで、わりと自由にうろうろして、歩く・座る・しっぽをふる・走る・ぶるぶるする、たまにくるっと回る。車やフォークリフトが来ると走ってよける。タップすると選べて、プロフィール（「犬」）が見られ、「ついていく」もできる。コレクションにも入る。拡大した時に「レベルアップ可能」の吹き出しが、事務所が見えなくなっても画面の端についてきたのを直した。ガイドと制作日誌に「上へ」ボタンも付けた。",
-    "en": "A dog has arrived on the surface. It wanders freely along the surface, even outside your land: walking, sitting, wagging its tail, running, shaking itself off, and now and then doing a spin. It runs out of the way of cars and forklifts. Tap it to see its profile (\"Dog\") and follow it. It is in the collection too. Fixed the \"Level up\" bubble following you to the edge of the screen when zoomed in, even with the office out of view. The guide and dev diary pages also got a back-to-top button."
+    "ja": "地上に犬が来た。敷地の外まで、わりと自由にうろうろして、歩く・座る・しっぽをふる・走る・ぶるぶるする、たまにくるっと回る。車やフォークリフトが来ると、走ってよけたり、座ってやり過ごしたりする。たまにフォークリフトの屋根に乗って一緒に移動したり、事務所の屋上を歩いていたりする。ときどき「わんわん」と鳴く（近いほど大きく聞こえる）。タップすると選べて（わんわん）、プロフィール（「犬」）と今の様子が見られ、「ついていく」もできる。コレクションにも入る。拡大した時に「レベルアップ可能」の吹き出しが、事務所が見えなくなっても画面の端についてきたのを直した。ガイドと制作日誌に「上へ」ボタンも付けた。",
+    "en": "A dog has arrived on the surface. It wanders freely along the surface, even outside your land: walking, sitting, wagging its tail, running, shaking itself off, and now and then doing a spin. It runs out of the way of cars and forklifts, or sits and lets them pass. Sometimes it rides on a forklift roof or walks around on the office roof, and now and then it barks (louder when nearby). Tap it (woof woof) to see its profile (\"Dog\") and how it is doing, and follow it. It is in the collection too. Fixed the \"Level up\" bubble following you to the edge of the screen when zoomed in, even with the office out of view. The guide and dev diary pages also got a back-to-top button."
   },
   {
     "v": "3.12",

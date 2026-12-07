@@ -750,7 +750,7 @@ const TXT_ADD = {
       r3: ['研究が完了しました。', 'これで、人が乗っていなくても、', 'ドリルが自動で動くようになりました！', 'うれしい！', '便利な研究も施設もたくさんあります。お楽しみに！', '今度こそ説明は終わりです。', 'それでは！'] },
     licGo: '教習所に出発！', licAll: '全員がフォークリフト免許を取得しました', licBack: '教習所から戻りました',
     truckNo: n => `${n}号車`, driverOn: '運転手あり', tsLoad: '積み込み中', tsIdle: '待機中', tsGo: d => `輸送中（${d}へ）`, tsUnload: d => `荷下ろし中（${d}にて）`, tsBack: '帰社中', tsStandby: '車庫で待機', truckDest: ['みなと埠頭', '山田運輸', '中央センター', '北の港', 'ほりほり倉庫', '駅前市場'],
-    profQ: p => `「${p}」`, vendHit: '当たった！', followB: 'ついていく', dogName: '犬', dogProf: '犬', dogDo: { walk: 'さんぽ中', run: '走っている', sit: 'おすわり', tail: 'しっぽをふっている', shake: 'ぶるぶるしている', jump: 'くるっと回った', yay: 'よろこんでいる' }, wkKv: { prof: 'プロフィール', st: '状況', hp: '体力' }, followOn: 'ついていきます（画面をなぞると終わり）', followTag: '観察中', obsMove: '移動', followIn: n => `観察中：${n}の中`, followUp: '観察中：地上に着きました', workerName: '作業員', workerInfo: n => `体力 ${n}%`, statueDesc: '社長像：会社の顔。金色に光っている。……うつくしい', bossPoke1: ['なんかふとったかも', 'うーん', 'ん？', 'おつかれ'], bossPoke2: '連打が好き？', bossPoke3: 'いたいいたい', facOpenOn: '営業中', facOpenWait: '準備中（満タンで開店）',
+    profQ: p => `「${p}」`, vendHit: '当たった！', followB: 'ついていく', dogName: '犬', dogProf: '犬', dogMood: ['おなかがすいている', 'なにかをなめている', 'げんき', 'ふてくされている', 'きげんがわるい', 'たのしい', '虫をおいかけている', 'ふくろであそんでいる', 'ありあまっている', 'うれしそう'], dogDo: { walk: 'さんぽ中', run: '走っている', sit: 'おすわり', tail: 'しっぽをふっている', shake: 'ぶるぶるしている', jump: 'くるっと回った', yay: 'よろこんでいる', fork: 'フォークリフトの上', roof: '事務所の屋上' }, wkKv: { prof: 'プロフィール', st: '状況', hp: '体力' }, followOn: 'ついていきます（画面をなぞると終わり）', followTag: '観察中', obsMove: '移動', followIn: n => `観察中：${n}の中`, followUp: '観察中：地上に着きました', workerName: '作業員', workerInfo: n => `体力 ${n}%`, statueDesc: '社長像：会社の顔。金色に光っている。……うつくしい', bossPoke1: ['なんかふとったかも', 'うーん', 'ん？', 'おつかれ'], bossPoke2: '連打が好き？', bossPoke3: 'いたいいたい', facOpenOn: '営業中', facOpenWait: '準備中（満タンで開店）',
     wellMix: '別の液体のパイプとつながっているので、流れていません（この湧き口は、別のパイプで施設へ）',
     officeLv: '会社', coMaxTag: '最大', coMaxNote: '新しく解放される物は、もうありません（上げると定員などは増えます）', hOffice: n => `会社をレベル${n}に`, needLab: '研究所が必要です（会社レベル1で建てられます）',
     forkMax: (n, m) => `${n}/${m}台（会社のレベルで増える）`, forkFull: 'これ以上は置けません（会社のレベルで増える）',
@@ -858,7 +858,7 @@ const TXT_ADD = {
       r3: ['けんきゅうが おわりました。', 'これで、ひとが のっていなくても、', 'ドリルが じどうで うごくように なりました！', 'うれしい！', 'べんりな けんきゅうも しせつも たくさん あります。おたのしみに！', 'こんどこそ せつめいは おわりです。', 'それでは！'] },
     licGo: 'きょうしゅうじょに しゅっぱつ！', licAll: 'ぜんいんが フォークリフトの めんきょを とりました', licBack: 'きょうしゅうじょから もどりました',
     truckNo: n => `${n}ごうしゃ`, driverOn: 'うんてんしゅ あり', tsLoad: 'つみこみ ちゅう', tsIdle: 'まち ちゅう', tsGo: d => `はこんでいる（${d}へ）`, tsUnload: d => `おろしている（${d}で）`, tsBack: 'かいしゃへ かえる', tsStandby: 'しゃこで まち', truckDest: ['みなとの ふとう', 'やまだ うんゆ', 'ちゅうおう センター', 'きたの みなと', 'ほりほり そうこ', 'えきまえ いちば'],
-    profQ: p => `「${p}」`, vendHit: 'あたった！', followB: 'ついていく', dogName: 'いぬ', dogProf: 'いぬ', dogDo: { walk: 'さんぽちゅう', run: 'はしっている', sit: 'おすわり', tail: 'しっぽを ふっている', shake: 'ぶるぶる している', jump: 'くるっと まわった', yay: 'よろこんでいる' }, wkKv: { prof: 'プロフィール', st: 'ようす', hp: 'たいりょく' }, followOn: 'ついていきます（がめんを なぞると おわり）', followTag: 'かんさつちゅう', obsMove: 'いどう', followIn: n => `かんさつちゅう：${n}の なか`, followUp: 'かんさつちゅう：ちじょうに つきました', workerName: 'さぎょういん', workerInfo: n => `たいりょく ${n}%`, statueDesc: 'しゃちょうぞう：かいしゃの かお。きんいろに ひかっている。……うつくしい', bossPoke1: ['なんか ふとったかも', 'うーん', 'ん？', 'おつかれ'], bossPoke2: 'れんだが すき？', bossPoke3: 'いたい いたい', facOpenOn: 'えいぎょう ちゅう', facOpenWait: 'じゅんび ちゅう（まんたんで かいてん）',
+    profQ: p => `「${p}」`, vendHit: 'あたった！', followB: 'ついていく', dogName: 'いぬ', dogProf: 'いぬ', dogMood: ['おなかが すいている', 'なにかを なめている', 'げんき', 'ふてくされている', 'きげんが わるい', 'たのしい', 'むしを おいかけている', 'ふくろで あそんでいる', 'ありあまっている', 'うれしそう'], dogDo: { walk: 'さんぽちゅう', run: 'はしっている', sit: 'おすわり', tail: 'しっぽを ふっている', shake: 'ぶるぶる している', jump: 'くるっと まわった', yay: 'よろこんでいる', fork: 'フォークリフトの うえ', roof: 'じむしょの おくじょう' }, wkKv: { prof: 'プロフィール', st: 'ようす', hp: 'たいりょく' }, followOn: 'ついていきます（がめんを なぞると おわり）', followTag: 'かんさつちゅう', obsMove: 'いどう', followIn: n => `かんさつちゅう：${n}の なか`, followUp: 'かんさつちゅう：ちじょうに つきました', workerName: 'さぎょういん', workerInfo: n => `たいりょく ${n}%`, statueDesc: 'しゃちょうぞう：かいしゃの かお。きんいろに ひかっている。……うつくしい', bossPoke1: ['なんか ふとったかも', 'うーん', 'ん？', 'おつかれ'], bossPoke2: 'れんだが すき？', bossPoke3: 'いたい いたい', facOpenOn: 'えいぎょう ちゅう', facOpenWait: 'じゅんび ちゅう（まんたんで かいてん）',
     wellMix: 'べつの えきたいの パイプと つながっているので、ながれていません（この わきぐちは、べつの パイプで しせつへ）',
     toolDesc: { dc_flag: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_sign: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_plant: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_bench: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_photo: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_ore: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_cart: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_elight: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_ladder: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_fence: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_fan: 'まわり 2マスで はたらく さぎょういんの たいりょくが、ほんの すこし へりにくく なります（せつび）。', drill: 'じめんを ほる ドリル。かたい じめんだと おそく なる。', fdrill: 'ふつうの ドリルより はやい。', adrill: 'ぶつかると じぶんで むきを かえる ドリル。', conv: 'しげんを はこびます。なぞって つづけて おけます。',
       sort: 'えらんだ しげんだけを よこへ だします。', sort2: 'えらんだ ものを Aぐち（ひだり）と Bぐち（みぎ）に ふりわけます。ほかは まっすぐ。', tee: 'まんなかで ひだりと みぎに ふりわけます。', cross: '2つの ながれを こうさ させます。', tri: 'まっすぐ・ひだり・みぎに、じゅんばんに おなじだけ わけます。', branch: 'まっすぐと よこに、じゅんばんに おなじだけ わけます（よこは ひだりか みぎを えらべます）。', pipe: 'わきぐちと ちじょうの しせつを つなぎます（ほってある マスなら なんの うえにも）。', pipex: 'たてと よこの くだを、つながずに こうさ させます。', elev: 'さぎょういん まちにまった いどうの せつび。のっている ときは つかれません。（ほかの ものの うえにも おけます）' },
@@ -961,7 +961,7 @@ const TXT_ADD = {
       r3: ['Research complete.', 'Now, even with nobody on board,', 'drills run on their own!', 'Nice!', 'There are lots of handy research items and facilities. Look forward to them!', 'Now the guide really is over.', 'Good luck!'] },
     licGo: 'Off to driving school!', licAll: 'Everyone now has a forklift license', licBack: 'Back from driving school',
     truckNo: n => `Truck ${n}`, driverOn: 'Driver aboard', tsLoad: 'Loading', tsIdle: 'Waiting', tsGo: d => `On the road (to ${d})`, tsUnload: d => `Unloading (at ${d})`, tsBack: 'Coming back', tsStandby: 'In the garage', truckDest: ['Harbor Pier', 'Yamada Freight', 'Central Depot', 'North Port', 'Horihori Warehouse', 'Station Market'],
-    profQ: p => `"${p}"`, vendHit: 'A winner!', followB: 'Follow', dogName: 'Dog', dogProf: 'Dog', dogDo: { walk: 'Out for a walk', run: 'Running', sit: 'Sitting', tail: 'Wagging its tail', shake: 'Shaking itself off', jump: 'Did a spin', yay: 'Happy' }, wkKv: { prof: 'Profile', st: 'Status', hp: 'Stamina' }, followOn: 'Following (drag the screen to stop)', followTag: 'Watching', obsMove: 'Move', followIn: n => `Watching: inside the ${n}`, followUp: 'Watching: reached the surface', workerName: 'Worker', workerInfo: n => `Stamina ${n}%`, statueDesc: 'Boss statue: the face of the company. Shining gold. ...Beautiful.', bossPoke1: ['Did I gain weight?', 'Hmm', 'Hm?', 'Good work'], bossPoke2: 'You like tapping?', bossPoke3: 'Ow, ow', facOpenOn: 'Open', facOpenWait: 'Preparing (opens when full)',
+    profQ: p => `"${p}"`, vendHit: 'A winner!', followB: 'Follow', dogName: 'Dog', dogProf: 'Dog', dogMood: ['Hungry', 'Licking something', 'Full of beans', 'Sulking', 'In a bad mood', 'Having fun', 'Chasing a bug', 'Playing with a bag', 'Bursting with energy', 'Looks happy'], dogDo: { walk: 'Out for a walk', run: 'Running', sit: 'Sitting', tail: 'Wagging its tail', shake: 'Shaking itself off', jump: 'Did a spin', yay: 'Happy', fork: 'On a forklift', roof: 'On the office roof' }, wkKv: { prof: 'Profile', st: 'Status', hp: 'Stamina' }, followOn: 'Following (drag the screen to stop)', followTag: 'Watching', obsMove: 'Move', followIn: n => `Watching: inside the ${n}`, followUp: 'Watching: reached the surface', workerName: 'Worker', workerInfo: n => `Stamina ${n}%`, statueDesc: 'Boss statue: the face of the company. Shining gold. ...Beautiful.', bossPoke1: ['Did I gain weight?', 'Hmm', 'Hm?', 'Good work'], bossPoke2: 'You like tapping?', bossPoke3: 'Ow, ow', facOpenOn: 'Open', facOpenWait: 'Preparing (opens when full)',
     wellMix: 'Joined to a pipe carrying the other liquid, so nothing flows from here (give this source its own pipe)',
     officeLv: 'Company', coMaxTag: 'MAX', coMaxNote: 'Nothing new left to unlock (raising it still adds staff slots etc.)', hOffice: n => `Company upgraded to level ${n}`, needLab: 'You need a Lab (available at company level 1)',
     forkMax: (n, m) => `${n}/${m} (more with company level)`, forkFull: 'No more forklifts (raise the company level)',
@@ -4102,7 +4102,7 @@ const SND_TEST = [
   ['操作', [['click', 'ボタンを押す：とん'], ['open', 'メニューを開く：しゃー'], ['close', 'メニューを閉じる：しゅー'], ['tab', 'タブを切り替える：ぴっ'], ['detail', '物の詳細を開く：すわっ'], ['deny', 'できない操作'], ['tick', '案内の ▼'], ['type', '案内の文字：ぷぷぷ'], ['place', '物を置く：どしゃ'], ['remove', '撤去：ぽこっ'], ['build', '工事：とんかん・ぎゅいん']]],
   ['掘る・運ぶ', [['drill', 'ドリルで掘る'], ['rock', '硬い岩'],  ['truck', 'トラックが出る：ごー'], ['truckBack', 'トラックが戻る'], ['horn', '車：ぷっぷー'], ['beep', 'フォークリフトのバック：ぴっぴっ'], ['elev', 'エレベーター：うぃーん・ちん']]],
   ['お金・会社', [['sell', '売れた（収入）'], ['pay', '給料'], ['gift', '会長からのお金'], ['bonus', 'ボーナス'], ['good', 'よい知らせ'], ['bad', 'わるい知らせ'], ['levelup', '会社のレベルアップ'], ['lvup', '機械のレベルアップ'], ['hire', '雇う'], ['quit', '作業員がやめた'], ['research', '研究を始める：ぽこぽこ'], ['rare', '珍しい物が出た'], ['done', '留守の計算が終わった']]],
-  ['人・建物', [['mumble', '作業員の詳細：もごもご'], ['puha', '休憩：ぷはー'], ['talk', '断面図の吹き出し（人）'], ['empty', '断面図の吹き出し（無人）：ひゅう'], ['bossPop', '会長をつつく：ぽん'], ['ouch', '会長をつつきすぎ：いたいいたい'], ['gashan', '自販機：がしゃん'], ['win', '自販機の当たり'], ['shopOpen', '開店：からんころん'], ['zabu', '温泉に入る：ざぶん']]],
+  ['人・建物', [['mumble', '作業員の詳細：もごもご'], ['puha', '休憩：ぷはー'], ['talk', '断面図の吹き出し（人）'], ['empty', '断面図の吹き出し（無人）：ひゅう'], ['bossPop', '会長をつつく：ぽん'], ['ouch', '会長をつつきすぎ：いたいいたい'], ['gashan', '自販機：がしゃん'], ['win', '自販機の当たり'], ['shopOpen', '開店：からんころん'], ['zabu', '温泉に入る：ざぶん'], ['wan', '犬：わんわん']]],
   ['空', [['crow', '鳥：かーかー'], ['whoosh', '飛行機：しゅわー'], ['pop', 'ぷっ']]],
 ];
 const SND_TEST_AMB = [['town', '地上の町'], ['belt', 'コンベア'], ['crowd', '人が多い部屋（雑踏）'], ['hum', '機械の部屋（断面図）'], ['chirp', '小鳥'], ['fountain', '噴水'], ['bath', '温泉の中：ちょろちょろ'], ['shop', 'ホームセンターの店内の曲']];
@@ -5346,7 +5346,7 @@ function popCell() {
 }
 let popAnchor = null;   // メニューを開いた時の位置（中身の行数が変わっても、ボタンが動かないように）
 function tutDirHide() { const t = popTarget; if (t && tutDirLock() && (t.type === 'drill' || (t.type === 'pend' && isDrillTool(t.tid || '')))) $('popDirs').hidden = true; }   // v1.90
-function openPop(t) { if (t && !inTitle) { sfx(t.type === 'worker' ? 'mumble' : 'detail'); sndClickT = 0; } $('popSupRow').hidden = true; closePanels(); $('popInfo').dataset.sig = ''; if (cutBub && cutBub.kind === 'fac') { cutBub = null; $('cutBub').hidden = true; } popTarget = t; popAnchor = null; $('popView').hidden = !(isShower(t) || isPost(t)); buildPop(); $('pop').hidden = false; placePop(); }
+function openPop(t) { if (t && !inTitle) { sfx(t.type === 'worker' ? 'mumble' : t.type === 'dog' ? 'wan' : 'detail'); sndClickT = 0; } $('popSupRow').hidden = true; closePanels(); $('popInfo').dataset.sig = ''; if (cutBub && cutBub.kind === 'fac') { cutBub = null; $('cutBub').hidden = true; } popTarget = t; popAnchor = null; $('popView').hidden = !(isShower(t) || isPost(t)); buildPop(); $('pop').hidden = false; placePop(); }
 function buildPop() {
   $('popInfo').dataset.sig = ''; $('popKeep').hidden = true; $('popRecipeRow').hidden = true;
   if ($('popTrucks')) { $('popTrucks').hidden = true; $('popTrucks').dataset.sig = ''; }   // v2.43：「どちらを選ぶ？」などに前のトラック一覧を残さない
@@ -5387,7 +5387,7 @@ function buildPop() {
     $('popTitle').textContent = T.dogName;
     for (const id of ['popDirs', 'popFilterRow', 'popSideRow', 'popLevel', 'popLvUp', 'popRemove', 'popPrioRow']) $(id).hidden = true;
     { const box = $('popInfo'), K = T.wkKv; box.hidden = false; box.innerHTML = ''; const gr = document.createElement('div'); gr.className = 'kv';
-      for (const [k2, v] of [[K.prof, T.profQ(T.dogProf)], [K.st, T.dogDo[dog.mode] || T.dogDo.sit]]) { const a = document.createElement('span'); a.className = 'k'; a.textContent = k2; const cn = document.createElement('span'); cn.className = 'c'; cn.textContent = '：'; const b = document.createElement('span'); b.className = 'v'; b.textContent = v; gr.append(a, cn, b); }
+      for (const [k2, v] of [[K.prof, T.profQ(T.dogProf)], [K.st, T.dogMood[Math.floor(Math.random() * T.dogMood.length)]]]) { const a = document.createElement('span'); a.className = 'k'; a.textContent = k2; const cn = document.createElement('span'); cn.className = 'c'; cn.textContent = '：'; const b = document.createElement('span'); b.className = 'v'; b.textContent = v; gr.append(a, cn, b); }
       box.append(gr); }
     const a = $('popAction'); a.hidden = false; a.disabled = false; a.classList.remove('active'); a.textContent = T.followB;
     return;
@@ -7496,6 +7496,7 @@ function draw() {
   drawTruck();
   drawDock();
   drawYardCount();
+  drawDog(true);   // v3.13：屋上・フォークリフトの上の犬（手前）
 
   // 資源：マスごとに描く数を fpsCtl.cap までにする（重い時は減らす）。描かなかった分は「×数」で出す
   // FPSが保てない時（cap が減っている時）だけ、あふれたマスは1個ずつ描かず「くっついた山の絵」1枚にする
@@ -8567,66 +8568,109 @@ function drawSkyFliers() {
 const DOG_PIX = { walk: [['...........','...........','...........','...........','...x.......','..xx...x...','...xxxxx...','...x..xx...','...x...x...','...........'], ['...........','...........','...........','...........','...x.......','..xx...x...','...xxxxx...','...x..xx...','..x...x....','...........']], run: [['...........','...........','...........','...........','..x........','.xx....x...','..xxxxx....','..x..xx....','.x...x.....','...........'], ['...........','...........','...........','..x........','.xx........','..xxx......','.xx..xxx...','.....xx....','.....x.....','...........'], ['...........','...........','...........','.x.........','xx.........','.xxx.......','xx..xxxx...','.....xx....','......x....','...........'], ['...........','...........','...........','..x........','.xx........','..x.xxxx...','..xx.xxx...','.xx........','...........','...........'], ['...........','...........','...........','...........','..x........','.xx...x....','..xxxxx....','..x..xxx...','..x........','...........'], ['...........','...........','...........','...........','..x........','.xx...x....','..xxxxx....','...xxxx....','....x......','...........']], sit: [['...........','...........','...........','...........','...x.......','..xxx......','...xxx.....','...xxx.....','..x.xxxx...','...........'], ['...........','...........','...........','...........','...........','...x.......','..xxx......','...xxx.x...','..x.xxx....','...........']], tail: [['...........','...........','...........','...........','..x........','.xx....x...','..xxxxx....','..x..xx....','.x...x.....','...........'], ['...........','...........','...........','...........','..x........','.xx...x....','..xxxxx....','..x..xx....','.x...x.....','...........'], ['...........','...........','...........','...........','..x........','.xx....x...','..xxxxx....','..x..xx....','.x...x.....','...........'], ['...........','...........','...........','...........','..x........','.xx........','..xxxxxx...','..x..xx....','.x...x.....','...........']], shake: [['...........','...........','...........','..x........','.xx........','..x...x....','..xxxxx....','..x..xx....','..x...x....','...........'], ['...........','...........','...........','...........','..x........','.xx...x....','..x..xx....','..xxxxx....','..x..x.....','...........'], ['...........','...........','...........','...........','..x........','.xx...x....','..x..xx....','..xxxxx....','..x..x.....','...........'], ['...........','...........','...........','..x........','.xx........','..x...x....','..xxxxx....','..x..xx....','..x..x.....','...........'], ['...........','...........','...........','.x.x.......','x.x.x......','.x.x...x...','x.xxxxx....','..x...x....','..x....x...','...........'], ['...........','...........','...........','..x........','.x.x.......','x.x...x....','.xxxxxx....','..x...x....','..x....x...','...........'], ['...........','...........','...........','...........','..x........','.xx....x...','..xxxxx....','..x...x....','..x....x...','...........']], yay: [['...........','...........','...........','...........','..x........','.xx....x...','..xxxxx....','..x..xx....','.x...x.....','...........'], ['...........','...........','...........','..x........','.xx........','..xxx......','..x..xxx...','.x...xx....','.....x.....','...........']], jump: [['...........','...........','...........','...........','...x.......','..xx...x...','...xxxxx...','...x..xx...','...x...x...','...........'], ['...........','...........','...........','...........','...........','...x...x...','..xx..xx...','...xxxxx...','...x...x...','...........'], ['...........','...........','...........','...........','...........','...........','...x...x...','..xxx.xx...','...xxxx....','...........'], ['...........','...........','...........','...........','...........','...........','...x...x...','..xxx.xx...','...xxxx....','...........'], ['...........','...........','...x.......','..xx.......','...x.......','.xxxxx.....','....xxx....','......xx...','...........','...........'], ['...........','...x..xx...','...xxxx....','....xx.....','....x......','....xx.....','....xx.....','.....xx....','...........','...........'], ['.......x...','......xxx..','.......xxx.','........xx.','........xxx','........x.x','...........','...........','...........','...........'], ['...........','...........','...........','........x..','.........xx','.....x..xx.','....xxxxx..','.....xxx...','....x......','...........'], ['...........','...........','...........','...........','...........','...........','..x..x.....','.xxxxxx....','..xx.xxx...','...x.......'], ['...........','...........','...........','...........','...x.......','..xx....x..','...xxxxx...','...x..xx...','...x...x...','...........']] };
 const DOG_M = { walk: { fr: 0.2, sp: 0.32 }, run: { fr: 0.08, sp: 1.25 }, sit: { fr: 0.2 }, tail: { fr: 0.09 }, shake: { fr: 0.08 }, jump: { fr: 0.1 }, yay: { fr: 0.13 } };   // fr＝1コマの秒数・sp＝歩く速さ（マス/秒）
 const DOG_FR = new Map();
-const dog = { x: OFFICE_C - 0.9, y: YARD_R + 0.7, dir: -1, mode: 'sit', t: 0, dur: 4, dog: true };
+const dog = { x: OFFICE_C - 0.9, y: YARD_R + 0.7, dir: -1, mode: 'sit', t: 0, dur: 4, dog: true, on: 'ground', stay: 10, goal: null, hop: null, fork: null };
 function dogFrame(mode, i) {   // 白いドット（1ドット＝1px）。左向きの絵
   const id = mode + i; if (DOG_FR.has(id)) return DOG_FR.get(id);
   const rows = DOG_PIX[mode][i], c2 = document.createElement('canvas'); c2.width = rows[0].length + 2; c2.height = rows.length + 2; const g = c2.getContext('2d');   // まわりに1ドットずつ余白
   g.fillStyle = '#ffffff'; rows.forEach((r, y) => { for (let x = 0; x < r.length; x++) if (r[x] === 'x') g.fillRect(x + 1, y + 1, 1, 1); });
   DOG_FR.set(id, c2); return c2;
 }
-function dogRange() { return [0.3, COLS - 0.3]; }   // 地上のはしからはしまで（敷地の外も。キノメノ「わりと自由に敷地の外も歩く」）
+// dog.on：'ground'＝地面／'roof'＝事務所の屋上／'fork'＝フォークリフトの屋根の上／'in'＝事務所の中（階段をのぼり下り中・見えない）
+const DOG_DOOR = () => OFFICE_C + 1.39, DOG_HATCH = () => OFFICE_C + 1.55;   // 事務所の出入り口・屋上の出入り口（マス）
+const dogRoofOk = () => !launchT && !((sk('build') && S.opts.rocketDeco !== false) || tripTestOn);   // 屋上にロケットの飾りがある時は、のぼらない
+function dogRange() { return dog.on === 'roof' ? [OFFICE_C + 0.3, OFFICE_C + 1.7] : [0.3, COLS - 0.3]; }   // 地上のはしからはしまで（敷地の外も。キノメノ「わりと自由に敷地の外も歩く」）・屋上は屋上の上だけ
 const DOG_LAST = new WeakMap();   // 車などの前の位置（セーブに入らないよう、物には書かない）
+const dogVel = obj => (DOG_LAST.get(obj) || {}).v || 0;
 function dogCars(dt) {   // 地上を走っている物の [左端, 右端, 動く向き]（止まっている物はよけない）
-  const o = [], add = (obj, a, b) => { const px = DOG_LAST.get(obj); DOG_LAST.set(obj, obj.x); if (px === undefined || dt <= 0) return; const v = (obj.x - px) / dt; if (Math.abs(v) > 0.05) o.push([a, b, Math.sign(v)]); };
+  const o = [], add = (obj, a, b) => { const L = DOG_LAST.get(obj); const v = L && dt > 0 ? (obj.x - L.x) / dt : 0; DOG_LAST.set(obj, { x: obj.x, v }); if (Math.abs(v) > 0.05) o.push([a, b, Math.sign(v)]); };
   for (const car of S.cars || []) add(car, car.x, car.x + 0.62);
   for (const f of S.forks || []) add(f, f.x - 0.45, f.x + 0.45);
   if (licBus) add(licBus, licBus.x, licBus.x + 1.5);
   return o;
 }
+function dogRoofY() { return groundY() - cp * 0.72 * offFloors(S.office.lv) - cp * 0.07; }   // 屋上の床（画面の y）
+function dogForkTop(f) { const s = cp * 0.42; return { x: f.x - (f.face || 1) * 0.0945, y: groundY() - s * 0.02 - s * 0.95 - Math.max(1, s * 0.06) / 2 }; }   // フォークリフトの運転席の屋根（x はマス・y は画面）
+function dogFoot() {   // いま描く足もとの位置 [x（マス）, y（画面）]
+  if (dog.hop) {   // とび乗る・とび降りる途中（ジャンプ回転の間に、なめらかに移る）
+    const h = dog.hop, k = ease(dog.t / dog.dur), to = h.f ? dogForkTop(h.f) : { x: h.x1, y: groundY() };
+    return [h.x0 + (to.x - h.x0) * k, h.y0 + (to.y - h.y0) * k - Math.sin(Math.PI * k) * cp * 0.25];
+  }
+  if (dog.on === 'fork' && dog.fork) { const p = dogForkTop(dog.fork); dog.x = p.x; return [p.x, p.y]; }
+  if (dog.on === 'roof') return [dog.x, dogRoofY()];
+  return [dog.x, groundY()];
+}
 function dogNext() {   // 次の動き（気まぐれ）
-  const [lo, hi] = dogRange(), r = Math.random();
-  const m = r < 0.36 ? 'walk' : r < 0.6 ? 'sit' : r < 0.8 ? 'tail' : r < 0.89 ? 'run' : r < 0.96 ? 'shake' : 'jump';
+  const [lo, hi] = dogRange(), r = Math.random(), up = dog.on !== 'ground';
+  if (dog.on === 'ground' && dog.stay <= 0 && dogRoofOk() && Math.random() < 0.06) { dog.goal = DOG_DOOR(); dog.mode = 'walk'; dog.t = 0; dog.dur = 99; return; }   // たまに事務所の屋上へ（入口から入って、階段で）
+  if (dog.on === 'roof' && (dog.stay <= 0 || !dogRoofOk())) { dog.goal = DOG_HATCH(); dog.mode = 'walk'; dog.t = 0; dog.dur = 99; return; }   // 屋上から帰る
+  if (dog.on === 'fork') {   // フォークリフトの上：座る・しっぽ・ぶるぶる。止まっている時に、ときどき とび降りる
+    if (dog.stay <= 0 && (Math.abs(dogVel(dog.fork)) < 0.05 || dog.stay < -8)) {   /* 止まった時に降りる（走りっぱなしの時は、8秒待って降りる） */ const p = dogForkTop(dog.fork); dog.hop = { x0: p.x, y0: p.y, x1: clamp(p.x + (Math.random() < 0.5 ? -0.3 : 0.3), 0.3, COLS - 0.3) }; dog.on = 'ground'; dog.fork = null; dog.stay = 10 + Math.random() * 20; dog.mode = 'jump'; dog.t = 0; dog.dur = DOG_PIX.jump.length * DOG_M.jump.fr; return; }   // 降りたら、しばらくは乗らない
+    const m2 = r < 0.6 ? 'sit' : r < 0.9 ? 'tail' : 'shake'; dog.mode = m2; dog.t = 0; dog.dur = m2 === 'shake' ? DOG_PIX.shake.length * DOG_M.shake.fr * 2 : 2 + Math.random() * 4; return;
+  }
+  const m = r < 0.36 ? 'walk' : r < 0.6 ? 'sit' : r < 0.8 ? 'tail' : r < 0.89 ? (up ? 'walk' : 'run') : r < 0.96 ? 'shake' : 'jump';
   dog.mode = m; dog.t = 0;
-  if (m === 'walk' || m === 'run') { dog.dir = dog.x < lo + 0.6 ? 1 : dog.x > hi - 0.6 ? -1 : Math.random() < 0.5 ? -1 : 1; dog.dur = m === 'walk' ? 2 + Math.random() * 6 : 0.8 + Math.random() * 1.4; }
+  const home = dog.on === 'ground' ? (dog.x < S.landL ? 1 : dog.x > S.landR + 1 ? -1 : 0) : 0;   // 敷地の外にいる時は、7割は敷地のほうへ（帰ってこられるように）
+  if (m === 'walk' || m === 'run') { dog.dir = dog.x < lo + 0.3 ? 1 : dog.x > hi - 0.3 ? -1 : home && Math.random() < 0.7 ? home : Math.random() < 0.5 ? -1 : 1; dog.dur = m === 'walk' ? (up ? 1 + Math.random() * 2 : 2 + Math.random() * 6) : 0.8 + Math.random() * 1.4; }
   else if (m === 'sit') dog.dur = 3 + Math.random() * 5;
   else if (m === 'tail') dog.dur = 1.5 + Math.random() * 2;
   else dog.dur = DOG_PIX[m].length * DOG_M[m].fr * (m === 'shake' ? 2 : 1);   // ぶるぶるは2回・ジャンプ回転は1回
 }
 function dogStep(dt) {
-  dog.t += dt;
-  const [lo, hi] = dogRange(), M = DOG_M[dog.mode];
-  if (dog.x < lo - 0.01 || dog.x > hi + 0.01) dog.x = clamp(dog.x, lo, hi);   // 土地が変わった時など
+  dog.t += dt; dog.stay -= dt;
   const cars = dogCars(dt);
-  if (dog.mode !== 'run' && dog.mode !== 'jump' && dog.mode !== 'yay' && performance.now() - (dog.fleeT || -1e9) > 3000) {   // 向かってくる車・フォークリフト・バス → 走ってよける（端なら、座って待つ）。よけた後3秒は、もうよけない（行ったり来たりしない）
-    for (const [a, b, v] of cars) {
-      const gap = v > 0 ? dog.x - b : a - dog.x;   // 進む先にいる時の、前との距離
-      if (gap < -0.3 || gap > 0.9) continue;
-      const d = v;   // 車と同じ向きへ逃げる
-      dog.fleeT = performance.now();
-      if ((d < 0 && dog.x > lo + 0.6) || (d > 0 && dog.x < hi - 0.6)) { dog.mode = 'run'; dog.t = 0; dog.dir = d; dog.dur = 1.1; }
-      else { dog.mode = 'sit'; dog.t = 0; dog.dur = 2.5; }
-      break;
+  if (dog.on === 'in') {   // 事務所の中（階段）：少したったら、屋上か入口に出てくる
+    if (dog.t >= dog.dur) { const toRoof = dog.inTo === 'roof' && dogRoofOk(); dog.on = toRoof ? 'roof' : 'ground'; dog.x = toRoof ? DOG_HATCH() : DOG_DOOR(); dog.stay = toRoof ? 20 + Math.random() * 40 : 15 + Math.random() * 30; dog.dir = toRoof ? -1 : 1; dog.mode = toRoof ? 'shake' : 'walk'; dog.t = 0; dog.dur = toRoof ? DOG_PIX.shake.length * DOG_M.shake.fr * 2 : 1.5; }
+    return;
+  }
+  if (dog.hop) { if (dog.t >= dog.dur) { const h = dog.hop; dog.hop = null; if (h.f) { if (S.forks.includes(h.f)) { dog.on = 'fork'; dog.fork = h.f; dog.stay = 5 + Math.random() * 12; } else dog.on = 'ground'; } else dog.x = h.x1; dogNext(); } return; }
+  if (dog.on === 'fork' && (!dog.fork || !S.forks.includes(dog.fork))) { dog.on = 'ground'; dog.fork = null; dog.x = clamp(dog.x, 0.3, COLS - 0.3); }   // フォークリフトが売られた
+  if (dog.on === 'roof' && !dogRoofOk() && !dog.goal) dogNext();
+  const [lo, hi] = dogRange(), M = DOG_M[dog.mode];
+  if (dog.on !== 'fork' && !dog.goal && (dog.x < lo - 0.01 || dog.x > hi + 0.01)) dog.x = clamp(dog.x, lo, hi);   // 土地が変わった時など
+  if (dog.goal !== undefined && dog.goal !== null) {   // 出入り口まで歩く → 中へ（見えなくなる）
+    dog.mode = 'walk'; const d = dog.goal - dog.x; dog.dir = Math.sign(d) || dog.dir;
+    if (Math.abs(d) < 0.04) { dog.inTo = dog.on === 'roof' ? 'ground' : 'roof'; dog.on = 'in'; dog.goal = null; dog.t = 0; dog.dur = 3 + Math.random() * 3; return; }
+    dog.x += dog.dir * Math.min(Math.abs(d), DOG_M.walk.sp * dt);
+  } else if (dog.on === 'ground') {
+    if (dog.mode !== 'run' && dog.mode !== 'jump' && dog.mode !== 'yay' && performance.now() - (dog.fleeT || -1e9) > 3000) {   // 向かってくる車・フォークリフト・バス → 走ってよけるか、座ってやり過ごす。よけた後3秒は、もうよけない（行ったり来たりしない）
+      for (const [a, b, v] of cars) {
+        const gap = v > 0 ? dog.x - b : a - dog.x;   // 進む先にいる時の、前との距離
+        if (gap < -0.3 || gap > 0.9) continue;
+        const d = v;   // 逃げる時は、車と同じ向きへ
+        dog.fleeT = performance.now();
+        if (Math.random() < 0.35 && ((d < 0 && dog.x > lo + 0.6) || (d > 0 && dog.x < hi - 0.6))) { dog.mode = 'run'; dog.t = 0; dog.dir = d; dog.dur = 1.1; }
+        else if (dog.mode !== 'sit') { dog.mode = 'sit'; dog.t = 0; dog.dur = 2 + Math.random() * 2; }   // 6割5分は、座ってやり過ごす（車は犬の手前を通る。キノメノ「逃げないで座ってやり過ごすパターンもほしい」）
+        break;
+      }
+    }
+    if ((dog.mode === 'sit' || dog.mode === 'tail' || dog.mode === 'walk') && dog.stay <= 0 && Math.random() < dt / 40) {   // 止まっているフォークリフトのそばにいたら、たまに屋根へとび乗る（キノメノ「たまにフォークリフトの天井に座っていることもある」）
+      const f = (S.forks || []).find(o => Math.abs(o.x - dog.x) < 0.45 && Math.abs(dogVel(o)) < 0.05);
+      if (f) { dog.hop = { x0: dog.x, y0: groundY(), f }; dog.mode = 'jump'; dog.t = 0; dog.dur = DOG_PIX.jump.length * DOG_M.jump.fr; return; }
     }
   }
-  if (M.sp) { dog.x += dog.dir * M.sp * dt; if (dog.x <= lo || dog.x >= hi) { dog.x = clamp(dog.x, lo, hi); if (dog.mode === 'walk') dog.dir = -dog.dir; else dog.t = dog.dur; } }
-  if (dog.t >= dog.dur) dogNext();
+  if (M.sp && dog.goal == null && dog.on !== 'fork') { dog.x += dog.dir * M.sp * dt; if (dog.x <= lo || dog.x >= hi) { dog.x = clamp(dog.x, lo, hi); if (dog.mode === 'walk') dog.dir = -dog.dir; else dog.t = dog.dur; } }
+  if (dog.t >= dog.dur && dog.goal == null) dogNext();
+  if (Math.random() < dt / 40) sfx('wan', dog.x, dog.y);   // v3.13：まれに わんわん（平均40秒に1回。場所のある音：画面から遠いと小さく・外なら鳴らない。キノメノ「まれに画面上でもわんわんSE（位置のある音）」）
 }
-function drawDog() {
+function dogUp() { return dog.on === 'roof' || dog.on === 'fork' || !!dog.hop; }   // 屋上・フォークリフトの上・とび移り中は、手前に描く
+function drawDog(front) {
   if (!S) return;
-  dogStep(Math.min(0.1, drawDt || 0.016));
-  const cell = cp, u = cell * 0.045, x = dog.x * cell;
+  if (!front) dogStep(Math.min(0.1, drawDt || 0.016));
+  if (dog.on === 'in' || !!front !== dogUp()) return;
+  const cell = cp, u = cell * 0.045, [fx, fy] = dogFoot(), x = fx * cell;
+  dog.y = fy / cell - 0.15; dog.wx = fx; dog.wy = fy / cell;   // ついていく・タップ・鳴く場所
   if (x < -cell || x > (COLS + 1) * cell) return;
   const A = DOG_PIX[dog.mode], i = fpsCtl.lite >= 2 ? 0 : Math.floor(dog.t / DOG_M[dog.mode].fr) % A.length, img = dogFrame(dog.mode, i);
   ctx.save(); ctx.imageSmoothingEnabled = false;
-  if ((dog.x > OFFICE_C - 0.15 && dog.x < OFFICE_C + 2.15) || (S.lab.built && dog.x > S.lab.c - 0.15 && dog.x < S.lab.c + 1.15)) { ctx.shadowColor = 'rgba(40,44,52,.32)'; ctx.shadowBlur = u * 2.2 * Math.abs(ctx.getTransform().a || 1); }   // 白い事務所・研究所の前だけ、うすい影のぼかし（キノメノ「縁はいらない。白い建物の上だけ、フワッと光彩（の影バージョン、薄く）」）
-  ctx.translate(Math.round(x), Math.round(groundY() - 9 * u));
+  if ((dog.on === 'fork' || (dog.on === 'ground' && !dog.hop && ((fx > OFFICE_C - 0.15 && fx < OFFICE_C + 2.15) || (S.lab.built && fx > S.lab.c - 0.15 && fx < S.lab.c + 1.15))))) { ctx.shadowColor = 'rgba(40,44,52,.32)'; ctx.shadowBlur = u * 2.2 * Math.abs(ctx.getTransform().a || 1); }   // 白い事務所・研究所の前と、フォークリフトの上だけ、うすい影のぼかし（キノメノ「リフトに乗った時もシャドーが出るように」）。（キノメノ「縁はいらない。白い建物の上だけ、フワッと光彩（の影バージョン、薄く）」）
+  ctx.translate(Math.round(x), Math.round(fy - 9 * u));
   if (dog.dir > 0) ctx.scale(-1, 1);
   ctx.drawImage(img, -5.5 * u, -u, img.width * u, img.height * u);
   ctx.restore();
 }
-function dogHit(wx, wy) { const gy = groundY() / cp; return Math.abs(wx - dog.x) < 0.38 && wy > gy - 0.6 && wy < gy + 0.15; }
+function dogHit(wx, wy) { if (dog.on === 'in' || dog.wx === undefined) return false; return Math.abs(wx - dog.wx) < 0.38 && wy > dog.wy - 0.6 && wy < dog.wy + 0.15; }
 function dogTap() {
-  dog.mode = 'yay'; dog.t = 0; dog.dur = 1.8;
+  if (!dog.hop && dog.goal == null) { dog.mode = 'yay'; dog.t = 0; dog.dur = 1.8; }
   const c = S.col || (S.col = {}); if (!c['a:dog']) { c['a:dog'] = 1; colSync(); }
   openPop({ type: 'dog', c: Math.floor(dog.x), r: YARD_R });
 }
@@ -9661,6 +9705,7 @@ function tapAt(p) {
   if (!tutCellOk(p.c, p.r)) { tutShake(); if (tutLockOn() && !tutTarget()) tutLockSay(); return true; }   // v1.90
   if (S.tut && tutTap(p)) return true;   // はじめの手順
   if (tool === 'none' && t3Def() && (t3Def().guide === 'hire' || t3Def().guide === 'coUp') && (isOffice(p.c, p.r) || officeTap(p.c, p.r))) { if ($('office').hidden) togglePanel('office'); return true; }   // v2.47：案内で事務所へ誘導中は、社長・リフト・資源が重なっていても事務所を開く
+  if (p.wx !== undefined && tool === 'none' && dogUp() && dogHit(p.wx, p.wy)) { dogTap(); return true; }   // v3.13：屋上・フォークリフトの上の犬は、吹き出しや事務所より先
   if (p.wx !== undefined && roofBub && tool === 'none' && p.wx >= roofBub.x0 && p.wx <= roofBub.x1 && p.wy >= roofBub.y0 && p.wy <= roofBub.y1) { focusCoUp(); return true; }   /* v2.51：屋上の吹き出し */
   if (p.wx !== undefined && p.wy < YARD_R && skyTap(p.wx, p.wy)) return true;   // 19・20：空の鳥・飛行機
   if (p.wx !== undefined && (tool === 'none' || tool === 'pan') && pokeAt(p.wx, p.wy)) return true;   // v2.38：社長・社長像を押す
