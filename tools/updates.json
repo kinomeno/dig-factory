@@ -1,5 +1,11 @@
 [
   {
+    "v": "3.13",
+    "d": "2026-12-07",
+    "ja": "地上に犬が来た。事務所のまわりをうろうろして、歩く・座る・しっぽをふる・走る・ぶるぶるする、たまにくるっと回る。車やフォークリフトが来ると走ってよける。タップすると選べて、プロフィール（「犬」）が見られ、「ついていく」もできる。コレクションにも入る。ガイドと制作日誌に「上へ」ボタンも付けた。",
+    "en": "A dog has arrived on the surface. It wanders around the office: walking, sitting, wagging its tail, running, shaking itself off, and now and then doing a spin. It runs out of the way of cars and forklifts. Tap it to see its profile (\"Dog\") and follow it. It is in the collection too. The guide and dev diary pages also got a back-to-top button."
+  },
+  {
     "v": "3.12",
     "d": "2026-12-07",
     "ja": "ゲームを軽くした。メインテーマの曲を、音の質をほぼ保ったまま軽い形式（MP3）にし、曲の終わりから頭へ切れ目なく戻るのはそのまま。はじめに読み込む曲が約9MBから約3MBになり、ゲーム全体の音のファイルも約26MBから約16MBになった。",
