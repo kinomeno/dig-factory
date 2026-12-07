@@ -1182,3 +1182,9 @@ body:not(.title) .tload { display: none !important; }
 /* v3.08：サウンドテストのボタンの下に、音の長さのバー（明るさは変えない） */
 .sndTestGrid button { position: relative; overflow: hidden; }
 .sndTestGrid .stBar { position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: #d0661f; opacity: 0; pointer-events: none; }
+/* v3.11：外へのリンクを置けないサイトに載せる版（html.nolink）は、外へのリンクを隠す */
+html.nolink a[href^="http"], html.nolink a[target="_blank"], html.nolink a[href^="privacy"] { display: none !important; }
+/* v3.11：案内の手直し（説明している所の赤い枠・早送りの ▶▶・置く前の「作れる物」） */
+.tutMark { outline: 3px solid #e0402a !important; outline-offset: 2px; border-radius: 4px; position: relative; z-index: 6; }
+#tutFf { position: fixed; left: 50%; top: calc(var(--tfh) + 44px); transform: translateX(-50%); z-index: 40; pointer-events: none; font-size: 30px; line-height: 1; letter-spacing: -4px; color: #fff; background: rgba(30, 30, 36, .55); border-radius: 12px; padding: 6px 18px 6px 14px; }
+#popRecipe { white-space: pre-line; font-weight: 600; }
