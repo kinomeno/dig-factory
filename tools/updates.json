@@ -1,5 +1,11 @@
 [
   {
+    "v": "3.14",
+    "d": "2026-12-07",
+    "ja": "犬が、たまに地面を掘るようになった。数秒ほって、ぽんと何かが出てくる。たいていは土か石だが、まれに金、もっとまれにめがね、ごくまれに化石が出る。出た物は、くわえて置き場の山へ持って帰るので、トラックが売りに行く。犬が鳴く時は、一瞬立ち止まるようにした。",
+    "en": "The dog now digs in the ground now and then. After a few seconds of digging, something pops out: usually soil or stone, sometimes gold, more rarely a pair of glasses, and very rarely a fossil. It carries what it finds back to the yard pile, and the trucks take it to sell. The dog also stops for a moment when it barks."
+  },
+  {
     "v": "3.13",
     "d": "2026-12-07",
     "ja": "地上に犬が来た。敷地の外まで、わりと自由にうろうろして、歩く・座る・しっぽをふる・走る・ぶるぶるする、たまにくるっと回る。車やフォークリフトが来ると、走ってよけたり、座ってやり過ごしたりする。たまにフォークリフトの屋根に乗って一緒に移動したり、事務所の屋上を歩いていたりする。ときどき「わんわん」と鳴く（近いほど大きく聞こえる）。タップすると選べて（わんわん）、プロフィール（「犬」）と今の様子が見られ、「ついていく」もできる。コレクションにも入る。拡大した時に「レベルアップ可能」の吹き出しが、事務所が見えなくなっても画面の端についてきたのを直した。ガイドと制作日誌に「上へ」ボタンも付けた。",
