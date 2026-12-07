@@ -8574,7 +8574,7 @@ function dogFrame(mode, i) {   // 白いドット（1ドット＝1px）。左向
   g.fillStyle = '#ffffff'; rows.forEach((r, y) => { for (let x = 0; x < r.length; x++) if (r[x] === 'x') g.fillRect(x + 1, y + 1, 1, 1); });
   DOG_FR.set(id, c2); return c2;
 }
-function dogRange() { return [Math.max(S.landL, OFFICE_C - 2) + 0.3, Math.min(S.landR, OFFICE_C + 2) + 0.7]; }   // 事務所のまわり（持っている土地の中）
+function dogRange() { return [0.3, COLS - 0.3]; }   // 地上のはしからはしまで（敷地の外も。キノメノ「わりと自由に敷地の外も歩く」）
 const DOG_LAST = new WeakMap();   // 車などの前の位置（セーブに入らないよう、物には書かない）
 function dogCars(dt) {   // 地上を走っている物の [左端, 右端, 動く向き]（止まっている物はよけない）
   const o = [], add = (obj, a, b) => { const px = DOG_LAST.get(obj); DOG_LAST.set(obj, obj.x); if (px === undefined || dt <= 0) return; const v = (obj.x - px) / dt; if (Math.abs(v) > 0.05) o.push([a, b, Math.sign(v)]); };
@@ -8587,7 +8587,7 @@ function dogNext() {   // 次の動き（気まぐれ）
   const [lo, hi] = dogRange(), r = Math.random();
   const m = r < 0.36 ? 'walk' : r < 0.6 ? 'sit' : r < 0.8 ? 'tail' : r < 0.89 ? 'run' : r < 0.96 ? 'shake' : 'jump';
   dog.mode = m; dog.t = 0;
-  if (m === 'walk' || m === 'run') { dog.dir = dog.x < lo + 0.6 ? 1 : dog.x > hi - 0.6 ? -1 : Math.random() < 0.5 ? -1 : 1; dog.dur = m === 'walk' ? 2 + Math.random() * 3 : 0.8 + Math.random() * 0.8; }
+  if (m === 'walk' || m === 'run') { dog.dir = dog.x < lo + 0.6 ? 1 : dog.x > hi - 0.6 ? -1 : Math.random() < 0.5 ? -1 : 1; dog.dur = m === 'walk' ? 2 + Math.random() * 6 : 0.8 + Math.random() * 1.4; }
   else if (m === 'sit') dog.dur = 3 + Math.random() * 5;
   else if (m === 'tail') dog.dur = 1.5 + Math.random() * 2;
   else dog.dur = DOG_PIX[m].length * DOG_M[m].fr * (m === 'shake' ? 2 : 1);   // ぶるぶるは2回・ジャンプ回転は1回
@@ -9669,6 +9669,7 @@ function tapAt(p) {
   if (tool !== 'none') {   // 道具を持っている時：撤去なら、そのまま撤去へ（メニューは開かない）
     if (tool !== 'remove' && tool !== 'keepin') { if (truckT) { openPop('truck'); return true; } if (offT) { togglePanel('office'); return true; } if (labT) { openLab(); return true; } }
   }
+  if (!owned(p.c) && p.r >= YARD_R && tool === 'none' && p.wx !== undefined && dogHit(p.wx, p.wy)) { dogTap(); return true; }   // v3.13：敷地の外の犬
   if (!owned(p.c) && p.r >= YARD_R && tool === 'none') { say(tx().landHint, 3500); return true; }
   const T = tx(), s = inB(p.c, p.r) && (S.st.get(key(p.c, p.r)) || postOf(p.c, p.r)), ev = inB(p.c, p.r) && S.elev[key(p.c, p.r)];
   if (tool === 'none') {   // 重なっている物は、全部どれを選ぶか選べる（1つだけなら、すぐそれ）
