@@ -1,5 +1,11 @@
 [
   {
+    "v": "3.17",
+    "d": "2026-12-08",
+    "ja": "音の標準を「曲50・効果音50」にした（曲は前の60の大きさが、いまの50。前に決めた大きさは、そのまま聞こえるように目盛りを読み替える）。休憩は、Lv0の作業員が体力0から満タンまで10秒（前は8秒）、レベルが上がるほど長くなる（Lv10で15秒）。歩いている間も前より疲れやすくなった。社長ひとりになった時の犬は10秒後に手伝いに来て、人を雇うと3秒後に引き継いで地上へ戻る。全景は「画像を保存」を画像の上に移して見つけやすくし、インスタ向けの「正方形」（1080×1080）を足した。画面を広く使う表示の時に研究所を押すと、研究の窓が画面の外に出ていたので、元の表示に戻してから開くようにした。",
+    "en": "Default sound is now Music 50 / Effects 50 (the old music 60 is the new 50; your saved setting is converted so it sounds the same). Resting now takes 10 seconds from empty to full for a Lv0 worker (was 8), and longer at higher levels (15 seconds at Lv10). Workers also tire faster while walking. When only the boss is left, the dog comes to help after 10 seconds, and hands over 3 seconds after you hire someone. In Panorama, Save image now sits above the picture so it is easier to find, and a Square (1080x1080) option for Instagram was added. Tapping the lab in the hidden-UI view opened the research window off screen; it now returns to the normal view first."
+  },
+  {
     "v": "3.16",
     "d": "2026-12-08",
     "ja": "工場の全景を1枚の画像にできるようになった。下の「情報」の中の「全景」を開くと、今の工場の景色（建物・機械・坑道・トラックとフォークリフト。資源と人は写らない）が白い枠つきの画像になり、下に「ほりほり工場（Dig Factory Tycoon）」とアドレスが入る。「SNS向け（縦長）」はSNSに載せやすい長さで切り（続きがある時は「地下〇mまで続く」と入る）、「全部」はいちばん深い所まで1枚に入れる。「画像を保存」で保存、スマホなどでは「共有」からそのまま送れる。",

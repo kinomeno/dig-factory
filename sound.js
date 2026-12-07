@@ -5,11 +5,12 @@
 (function () {
   'use strict';
   const KEY = 'dfSound';
-  const pref = { on: false, bgm: 0.5, se: 0.6, song: 'm4', asked: 0 };
-  let had = false;
-  try { const raw = localStorage.getItem(KEY); had = !!raw; Object.assign(pref, JSON.parse(raw || '{}')); } catch (e) { /* 読めない時は標準のまま */ }
-  if (had && !pref.asked) pref.asked = 1;   // 前から音を設定していた人には、もう聞かない
+  const pref = { on: false, bgm: 0.5, se: 0.5, song: 'm4', asked: 0, bv: 2 };   // v3.17：標準を 曲50・効果音50 に（曲は前の60の大きさが、いまの50）
+  let had = false, oldBv = 0;
+  try { const raw = localStorage.getItem(KEY); had = !!raw; const o = JSON.parse(raw || '{}'); oldBv = o.bv || 0; Object.assign(pref, o); } catch (e) { /* 読めない時は標準のまま */ }
+  if (had && !pref.asked) pref.asked = 1;
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(pref)); } catch (e) { /* 保存できなくても続ける */ } };
+  if (had && !(oldBv >= 2)) { pref.bv = 2; pref.bgm = Math.round(Math.min(1, pref.bgm / 1.2) * 100) / 100; save(); }   // v3.17：曲の目盛りを変えたので、前に決めた大きさのまま聞こえるように直す   // 前から音を設定していた人には、もう聞かない
 
   // 曲：buf＝全部読んでつなぎ目なしでくり返す（メインテーマのループ版）。ほかは audio 要素でくり返す
   // vol：曲ごとの大きさをそろえる（v2.91：全曲の平均の大きさを測り、−17dB にそろえる。メインテーマ −13.9・ほか −16.7〜−17.2）
@@ -104,7 +105,7 @@
   const song = id => SONGS.find(x => x.id === id) || SONGS[0];
   const wetUpd = tc => { seRevG.gain.setTargetAtTime(Math.max(0.6 * deepT, 0.9 * echoT), ctx.currentTime, tc); ambRevG.gain.setTargetAtTime(0.9 * echoT, ctx.currentTime, tc); };   // 効果音・環境音の響き：深さと温泉の、強い方
   const setF = tc => { if (!bgmF) return; const f = Math.min(20000 * Math.pow(1800 / 20000, deepT), roomMul < 1 ? 700 : 20000); bgmF.frequency.setTargetAtTime(f, ctx.currentTime, tc); };   // こもり：深さ（いちばん深くて1800Hzより上を削る）と室内（700Hz）の、こもる方
-  const bgmVol = () => { const s = cur ? song(cur.id) : song(pref.song); return pref.bgm * pref.bgm * 0.7 * (s.vol || 1) * Math.max(0.15, depthMul * roomMul * menuMul * duckMul) * (solo ? 0 : 1); };   // v3.08：サウンドテストの間は曲なし   // v2.95：地下と室内を掛けても 0.15 より小さくしない   // つまみは2乗（小さい所を細かく）
+  const bgmVol = () => { const s = cur ? song(cur.id) : song(pref.song); return pref.bgm * pref.bgm * 1.008 * (s.vol || 1) * Math.max(0.15, depthMul * roomMul * menuMul * duckMul) * (solo ? 0 : 1); };   // v3.08：サウンドテストの間は曲なし   // v2.95：地下と室内を掛けても 0.15 より小さくしない   // つまみは2乗（小さい所を細かく）
 
   let unlocked = false;
   const aSess = t => { try { if (navigator.audioSession && navigator.audioSession.type !== t) navigator.audioSession.type = t; } catch (e) { /* 古いブラウザ */ } };   // v2.96：iPhone（iOS 17〜）で、マナースイッチがオンでも鳴らす（音オフの時は元に戻す）

@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const VERSION = '3.16';
+const VERSION = '3.17';
 const NOTE_URL = 'https://note.com/kinomeno/n/n8ecbf906a59a';   // 紹介記事（noteでチップ・ご意見）
 const SITE_URL = 'https://www.kinomeno.com/';   // v2.95：キノメノのサイト（遊び方などの下の作者の行・タイトルの下の名前）
 const X_URL = 'https://x.com/kinome_no';   // キノメノのX（決まったら入れる。空の間はXのボタンを出さない）
@@ -30,7 +30,7 @@ let BED = YARD_C, CAB = YARD_C;
 const setYard = c => { YARD_C = BED = CAB = c; if (S) S.yardC = c; };   // ヤードの列（-1＝無い）   // トラックの止まる列（1マス）
 // 釣り合いの数字（その他）：単独の数字や、式の中の数字。管理メニュー「釣り合い調整」で全部変えられる
 const BAL = {
-  tankCap: 100, facSlow: 0.1, drillHit: 0.6, grav: 14, loadRate: 10, walkH: 2.2, walkV: 1.2, restSec: 8,
+  tankCap: 100, facSlow: 0.1, drillHit: 0.6, grav: 14, loadRate: 10, walkH: 2.2, walkV: 1.2, restSec: 10, restLv: 0.05, walkDrain: 0.6,
   valueUp: 1.5, loan: 300, loanMax: 1500, advLv: 2, facSlots: 3, aditMax: 3, aditMaxSpeed: 0.5,
   hireFee0: 40, hireFeeLv: 30, wage0: 22, wageLv: 14, forkSpd0: 1.5, forkSpdG: 1.2, forkSpdMax: 3, forkBuy0: 300, forkBuyStep: 150,
   digCost0: 250, digCostG: 2.8, digMon0: 10, digMonG: 3, landCost0: 225000000,   /* v2.95：5倍（キノメノ「研究土地買収の値段5倍」） */ landCostG: 2,   /* v2.58：1列ずつになったので、伸びは×2（2回で前の×4）・最初は3倍（キノメノ78） */
@@ -362,7 +362,7 @@ const TXT = {
     infoRows: { money: '資金', mSale: '今月の売上', mCost: '今月の経費', mNet: '今月の収支', lNet: '先月の収支',
       tSale: '売上の合計', tCost: '経費の合計', ships: '出荷した回数', deepest: 'いちばん深い所', drills: 'ドリル',
       machines: '機械', belts: 'コンベア・仕分け', workers: '作業員（作業中）', yard: 'ヤードの資源', loan: '借入（売上から返す）' },
-    infoGrp: ['お金', '累計', '現場'], rankTab: '売れ筋', photoTab: '全景', photoLead: '工場の景色を1枚の画像にします（資源と人は写りません）。', photoSns: 'SNS向け（縦長）', photoAll: '全部', photoSave: '画像を保存', photoShare: '共有', photoRe: '撮り直す', photoMaking: '作っています…', photoNg: 'うまく作れませんでした', photoCut: m => `↓ 地下${m}まで続く`, rankT: 'よく売れている物・施設（今年）', prevM: v => `去年 ${v}`, rankNone: 'まだありません',
+    infoGrp: ['お金', '累計', '現場'], rankTab: '売れ筋', photoTab: '全景', photoLead: '工場の景色を1枚の画像にします（資源と人は写りません）。', photoSns: 'SNS向け（縦長）', photoSq: '正方形', photoAll: '全部', photoSave: '画像を保存', photoShare: '共有', photoRe: '撮り直す', photoMaking: '作っています…', photoNg: 'うまく作れませんでした', photoCut: m => `↓ 地下${m}まで続く`, rankT: 'よく売れている物・施設（今年）', prevM: v => `去年 ${v}`, rankNone: 'まだありません',
     etaD: n => `${n}日`, etaM: n => `${n}分`, etaS: n => `${n}秒`, rockSlow: '岩盤がとても硬い。ドリルをタップして強化すると、速く掘れます', startResNow: '研究する（すぐ終わる）', drillAutoDone: 'ドリル自動：人がいなくても、ドリルが動くようになりました',
     coHud: n => `会社 Lv${n}`, secTrip: '社員旅行', tripBtn: '出発', tripBtnD: '作業員を全員事務所に呼び戻して、宇宙へ出発します', tripMat: (g, n) => `${g} / ${n}`, tripMatNote: '材料は事務所倉庫に集まります（社長が運ぶ・事務所の真下へのコンベアでも）',
     tripReady: '社員旅行の材料がそろいました。研究所で「建造」を研究できます', tripCall: '緊急連絡：従業員は全員事務所に戻ってください。', tripCount: (n, m) => `集合中 ${n}／${m}人`, tripQ: '全員そろいました。出発しますか？', tripGo: '緊急連絡：社員旅行に出発します',
@@ -504,7 +504,7 @@ const TXT = {
     infoRows: { money: 'おかね', mSale: 'こんげつ うれた', mCost: 'こんげつ つかった', mNet: 'こんげつの もうけ', lNet: 'せんげつの もうけ',
       tSale: 'うれた ごうけい', tCost: 'つかった ごうけい', ships: 'トラックで うりに いった かいすう', deepest: 'いちばん ふかい ところ', drills: 'ドリル',
       machines: 'きかい', belts: 'コンベア・しわけ', workers: 'さぎょういん（しごとちゅう）', yard: 'おきばの もの', loan: 'かりている おかね' },
-    infoGrp: ['おかね', 'ぜんぶで', 'げんば'], rankTab: 'うれすじ', photoTab: 'ぜんけい', photoLead: 'こうじょうの けしきを 1まいの がぞうに します（しげんと ひとは うつりません）。', photoSns: 'SNSむけ（たてなが）', photoAll: 'ぜんぶ', photoSave: 'がぞうを ほぞん', photoShare: 'きょうゆう', photoRe: 'とりなおす', photoMaking: 'つくっています…', photoNg: 'うまく つくれませんでした', photoCut: m => `↓ ちか ${m}まで つづく`, rankT: 'よく うれている もの・しせつ（ことし）', prevM: v => `きょねん ${v}`, rankNone: 'まだ ありません',
+    infoGrp: ['おかね', 'ぜんぶで', 'げんば'], rankTab: 'うれすじ', photoTab: 'ぜんけい', photoLead: 'こうじょうの けしきを 1まいの がぞうに します（しげんと ひとは うつりません）。', photoSns: 'SNSむけ（たてなが）', photoSq: 'せいほうけい', photoAll: 'ぜんぶ', photoSave: 'がぞうを ほぞん', photoShare: 'きょうゆう', photoRe: 'とりなおす', photoMaking: 'つくっています…', photoNg: 'うまく つくれませんでした', photoCut: m => `↓ ちか ${m}まで つづく`, rankT: 'よく うれている もの・しせつ（ことし）', prevM: v => `きょねん ${v}`, rankNone: 'まだ ありません',
     etaD: n => `${n}にち`, etaM: n => `${n}ふん`, etaS: n => `${n}びょう`, rockSlow: 'がんばんが とても かたい。ドリルを タップして つよく すると、はやく ほれます', startResNow: 'けんきゅう する（すぐ おわる）', drillAutoDone: 'ドリル じどう：ひとが いなくても、ドリルが うごくように なったよ',
     coHud: n => `かいしゃ Lv${n}`, secTrip: 'しゃいん りょこう', tripBtn: 'しゅっぱつ', tripBtnD: 'さぎょういんを ぜんいん じむしょに よびもどして、うちゅうへ しゅっぱつ します', tripMat: (g, n) => `${g} / ${n}`, tripMatNote: 'ざいりょうは じむしょ そうこに あつまります',
     tripReady: 'しゃいん りょこうの ざいりょうが そろいました。けんきゅうしょで「ロケットづくり」が できます', tripCall: 'きんきゅう れんらく：さぎょういんは ぜんいん じむしょに もどって ください。', tripCount: (n, m) => `しゅうごう ちゅう ${n}／${m}にん`, tripQ: 'ぜんいん そろいました。しゅっぱつ しますか？', tripGo: 'きんきゅう れんらく：しゃいん りょこうに しゅっぱつ します',
@@ -637,7 +637,7 @@ const TXT = {
     infoRows: { money: 'Money', mSale: 'Sales this month', mCost: 'Costs this month', mNet: 'Net this month', lNet: 'Net last month',
       tSale: 'Total sales', tCost: 'Total costs', ships: 'Shipments', deepest: 'Deepest', drills: 'Drills',
       machines: 'Machines', belts: 'Conveyors & sorters', workers: 'Workers (working)', yard: 'Items in yard', loan: 'Loan (repaid from sales)' },
-    infoGrp: ['Money', 'Totals', 'Site'], rankTab: 'Best sellers', photoTab: 'Panorama', photoLead: 'Turns your factory scenery into one image (no resources or people).', photoSns: 'For social (tall)', photoAll: 'Whole factory', photoSave: 'Save image', photoShare: 'Share', photoRe: 'Retake', photoMaking: 'Making…', photoNg: 'Could not make the image', photoCut: m => `↓ continues down to ${m}`, rankT: 'Top sellers & facilities (this year)', prevM: v => `last year ${v}`, rankNone: 'None yet',
+    infoGrp: ['Money', 'Totals', 'Site'], rankTab: 'Best sellers', photoTab: 'Panorama', photoLead: 'Turns your factory scenery into one image (no resources or people).', photoSns: 'For social (tall)', photoSq: 'Square', photoAll: 'Whole factory', photoSave: 'Save image', photoShare: 'Share', photoRe: 'Retake', photoMaking: 'Making…', photoNg: 'Could not make the image', photoCut: m => `↓ continues down to ${m}`, rankT: 'Top sellers & facilities (this year)', prevM: v => `last year ${v}`, rankNone: 'None yet',
     etaD: n => `${n}d`, etaM: n => `${n}m`, etaS: n => `${n}s`, rockSlow: 'This bedrock is very hard. Tap the drill and upgrade it to dig faster.', startResNow: 'Research (instant)', drillAutoDone: 'Auto drill: drills now work even with nobody on them',
     coHud: n => `Company Lv${n}`, secTrip: 'Company trip', tripBtn: 'Depart', tripBtnD: 'Calls every worker back to the office and departs for space', tripMat: (g, n) => `${g} / ${n}`, tripMatNote: 'Materials gather in the office storeroom (the boss carries them; a conveyor right under the office also works)',
     tripReady: 'All trip materials are ready. Research "Construction" at the lab', tripCall: 'Emergency notice: all staff, please return to the office.', tripCount: (n, m) => `Gathering ${n}/${m}`, tripQ: 'Everyone is here. Depart?', tripGo: 'Emergency notice: the company trip is departing!',
@@ -1254,6 +1254,7 @@ const brandMul = () => Math.pow(BAL.brandMul, Math.floor((S.office.lv + 1) / 10)
 const BONUS_STAM = { '-1': 0.9, 0: 1, 1: 1.15, 2: 1.3 }, BONUS_WALK = { '-1': 0.95, 0: 1, 1: 1.05, 2: 1.1 };   // v1.79：ボーナスの効き目（無し＝0が普通・ふつう＝1・はずむ＝2で体力に割り増し・業績不振で出なかった＝-1で少し落ちる）
 const bonusLv = () => (S && S.bonusFx && S.month < S.bonusFx.until ? S.bonusFx.lv : 0);
 const restRes = () => [1, 1.25, 1.5][sk('welfare')] * (sk('garden') ? 1.1 : 1);   /* v2.99：休憩が速くなる分を弱めた（前は 1.5・2、庭園1.2） */   /* v2.54：休憩を速くする研究の分だけ（会社レベルでは速くならない） */
+const restTime = w => BAL.restSec * (1 + BAL.restLv * Math.min(w.lv || 0, 10));   /* v3.17：Lv0は10秒で満タン。Lvが上がるほど休憩が長い（Lv10で15秒） */
 const restMul = () => [1, 1.25, 1.5][sk('welfare')] * offRest(S.office.lv) * (sk('garden') ? 1.1 : 1); // 休憩の速さ（屋上庭園で少し速い）
 const newTruck = phase => ({ type: 'truck', op: null, load: 0, value: 0, phase, t: 0, acc: 0, lv: S && S.fleet && S.fleet.length ? Math.min(...S.fleet.map(x => x.lv || 0)) : (S && S.truck ? S.truck.lv : 0) });   // v2.40：1台ずつレベル（新しい車は、いちばん低い車と同じ）
 const truckCapOf = t => lvVal('truck', t && t.lv !== undefined ? t.lv : (S.truck ? S.truck.lv : 0));   // v2.40：その車の積める数
@@ -3231,7 +3232,7 @@ function updateMonth() {
       const staff0 = S.workers.filter(isStaff), staff = staff0.some(x => !x.sup) ? staff0.filter(x => !x.sup) : staff0;   // 社長は辞めない（v2.77：監督は後回し）
       const w = staff.length ? staff.reduce((a, b) => (wageOf(b) > wageOf(a) ? b : a)) : null;
       if (w) fireWorker(w.id);
-      if (w && !S.workers.some(isStaff) && !S.workers.some(o => o.dog)) setTimeout(() => { if (S && !S.workers.some(isStaff) && !S.workers.some(o => o.dog)) dogJoin(); }, 2500);   /* v3.15：社長だけになったら、犬が手伝いに来る（キノメノ「給料が払えず一人辞め、社長だけになった時、犬が地下に歩いていき、作業を手伝う」） */
+      if (w && !S.workers.some(isStaff) && !S.workers.some(o => o.dog)) S.dogAt = S.time + 10;   /* v3.17：10秒後に来る（前は2.5秒） */   /* v3.15：社長だけになったら、犬が手伝いに来る（キノメノ「給料が払えず一人辞め、社長だけになった時、犬が地下に歩いていき、作業を手伝う」） */
       say(tx().quit); addHist(tx().quit);
     }
   }
@@ -4484,7 +4485,9 @@ function bossGuard(dt) {
 }
 function updateWorkers(dt) {
   bossGuard(dt);
-  { const dw = S.workers.find(w => w.dog); if (dw && S.workers.some(isStaff)) dogLeave(dw); }   // v3.15：人を雇ったら、犬は地上へ戻る
+  { const dw = S.workers.find(w => w.dog), hasStaff = S.workers.some(isStaff);   // v3.15：人を雇ったら、犬は地上へ戻る（v3.17：雇って3秒後に引き継ぎ）
+    if (dw) { if (!hasStaff) delete dw.leaveAt; else if (dw.leaveAt === undefined) dw.leaveAt = S.time + 3; else if (S.time >= dw.leaveAt) dogLeave(dw); }
+    if (S.dogAt !== undefined) { if (hasStaff || dw) delete S.dogAt; else if (S.time >= S.dogAt) { delete S.dogAt; dogJoin(); } }   /* v3.17：社長だけになって10秒後に犬が来る */ }
   let taken = null, facN = null, labN = 0;
   const busyMake = () => {   // 暇な人が持ち場を探す時だけ作る（毎回は作らない）。地上施設は数人まで
     const busyW = S.workers.filter(w => w.target && (w.state === 'toWork' || w.state === 'work' || w.state === 'drive'));
@@ -4589,7 +4592,7 @@ function updateWorkers(dt) {
         break;
       }
       case 'toWork': {
-        if (!inLift(w)) w.stamina = Math.max(0, w.stamina - dt * 0.3 * drainMul());   // v2.28：エレベーターに乗っている間は疲れない
+        if (!inLift(w)) w.stamina = Math.max(0, w.stamina - dt * BAL.walkDrain * drainMul());   /* v3.17：歩く間も疲れやすく（前は0.3） */   // v2.28：エレベーターに乗っている間は疲れない
         const stK = postKey(w.target);
         if (isPost(w.target) && !w.sup) { leavePost(w); break; }   /* v2.78：降格した人は詰所へ向かわない */
         if (w.stamina <= 0) { goRest(w); break; }   /* v2.54：向かう途中で体力が尽きたら、その場で休憩へ引き返す */
@@ -4661,7 +4664,7 @@ function updateWorkers(dt) {
       case 'shower': {   // 休憩と同じ速さで回復（休憩の時間は要る）
         const m = S.st.get(w.shower);
         if (!isShower(m)) { delete w.shower; w.state = 'idle'; w.lastLook = -9; break; }
-        w.stamina = Math.min(maxS, w.stamina + dt * maxS * restRes() / BAL.restSec);
+        w.stamina = Math.min(maxS, w.stamina + dt * maxS * restRes() / restTime(w));
         if (w.stamina >= maxS) { delete w.shower; w.state = 'idle'; w.lastLook = -9; if (!catchBusy && !autoBusy) { const L = tx().showerLine; bubble(w, L[Math.floor(Math.random() * L.length)]); } }
         break;
       }
@@ -4669,7 +4672,7 @@ function updateWorkers(dt) {
         if (walk(w, dt)) { w.state = 'idle'; w.lastLook = -9; }
         break;
       case 'rest':
-        w.stamina = Math.min(maxS, w.stamina + dt * maxS * restRes() / BAL.restSec);   /* v2.54：体力0から満タンまで、だれでも・どの会社レベルでも8秒（キノメノ）。研究（福利厚生・屋上庭園）の分だけ速くなる */   // 休みきるまで最低3秒
+        w.stamina = Math.min(maxS, w.stamina + dt * maxS * restRes() / restTime(w));   /* v2.54：体力0から満タンまで、だれでも・どの会社レベルでも8秒（キノメノ）。研究（福利厚生・屋上庭園）の分だけ速くなる */   // 休みきるまで最低3秒
         if (w.stamina >= maxS && !tripGather && !w.onBus) { w.state = 'idle'; w.lastLook = -9; }   // 集合中は休憩室で待つ（ぎゅうぎゅう）
         break;
     }
@@ -5960,6 +5963,7 @@ function closePanels() {
 function togglePanel(id) {
   if ($('cutBub')) $('cutBub').hidden = true;
   const show = $(id).hidden;
+  if (show && $(id).classList.contains('bottom') && document.body.classList.contains('hideUI')) setHideUI(false);   /* v3.17：全画面モードでは下の引き出しが無く、窓が画面の上の外に出ていた（研究所をタップ）。全画面を解いてから開く */
   closePanels(); closePop();
   if (id === 'skillPanel') resShown = new Set();
   $(id).hidden = !show;
@@ -7457,24 +7461,26 @@ function photoRows() {   // 写す段：空（いちばん高い建物の上ま�
   let maxR = SKY + 3; for (const k of S.rows.keys()) maxR = Math.max(maxR, k);
   return [Math.floor(top), Math.min(bot, maxR)];   // まだ作っていない地面の段は作らない（セーブを変えない）
 }
-function makePhoto(full) {   // full＝全部（深い工場はマスを小さく）・それ以外＝SNS向け（9:16 まで。はみ出す分は下を切る）
-  const T = tx(), [top, bot] = photoRows(), W = 1080, M = 40, CAP = 120, maxH = full ? 6000 : 1920;
+function makePhoto(kind) {   // all＝全部（深い工場はマスを小さく）・sns＝SNS向け（9:16 まで。はみ出す分は下を切る）・sq＝正方形（v3.17・インスタ向け。はみ出す分は下を切る）
+  const full = kind === 'all', sq = kind === 'sq';
+  const T = tx(), [top, bot] = photoRows(), W = 1080, M = 40, CAP = 120, maxH = full ? 6000 : sq ? 1080 : 1920;
   let cell = Math.floor((W - 2 * M) / COLS), rows = bot - top + 1, cut = 0;
   if (rows * cell > maxH - M - CAP) { if (full) cell = Math.max(8, Math.floor((maxH - M - CAP) / rows)); else { const fit = Math.floor((maxH - M - CAP - 40) / cell); cut = rows - fit; rows = fit; } }
   const sw = COLS * cell, sh = rows * cell, sc = document.createElement('canvas'); sc.width = sw; sc.height = sh;
   const keep = { ctx, cw, ch, cp, offX, x: cam.x, y: cam.y, low: fpsCtl.lowRes, lite: fpsCtl.lite, bub: bubbles };
   try { ctx = sc.getContext('2d'); cw = sw; ch = sh; cp = cell; offX = 0; cam.x = 0; cam.y = top; fpsCtl.lowRes = true; fpsCtl.lite = 0; bubbles = []; photoMode = true; draw(); }
   finally { photoMode = false; ({ ctx, cw, ch, cp, offX } = keep); cam.x = keep.x; cam.y = keep.y; fpsCtl.lowRes = keep.low; fpsCtl.lite = keep.lite; bubbles = keep.bub; }
-  const H = M + sh + (cut ? 40 : 0) + CAP, out = document.createElement('canvas'); out.width = W; out.height = H;
+  const H0 = M + sh + (cut ? 40 : 0) + CAP, H = sq ? 1080 : H0, top0 = M + (sq ? Math.max(0, Math.floor((H - H0) / 2)) : 0), out = document.createElement('canvas'); out.width = W; out.height = H;
   const g = out.getContext('2d'), sx = Math.round((W - sw) / 2), F = '"Hiragino Sans","Yu Gothic UI","Meiryo",system-ui,sans-serif';
-  g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H); g.imageSmoothingEnabled = false; g.drawImage(sc, sx, M);
-  g.strokeStyle = 'rgba(0,0,0,.14)'; g.lineWidth = 1; g.strokeRect(sx - 0.5, M - 0.5, sw + 1, sh + 1);   // 景色のふち（白い枠との境目）
-  let y = M + sh;
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H); g.imageSmoothingEnabled = false; g.drawImage(sc, sx, top0);
+  g.strokeStyle = 'rgba(0,0,0,.14)'; g.lineWidth = 1; g.strokeRect(sx - 0.5, top0 - 0.5, sw + 1, sh + 1);   // 景色のふち（白い枠との境目）
+  let y = top0 + sh;
   if (cut) { g.fillStyle = '#8a8f98'; g.font = `500 22px ${F}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(T.photoCut(T.depthM(bot - SKY)), W / 2, y + 22); y += 40; }
   g.fillStyle = '#2b2b2e'; g.font = `700 34px ${F}`; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText('ほりほり工場（Dig Factory Tycoon）', M, y + CAP / 2);
   g.fillStyle = '#6b707a'; g.font = `500 24px ${F}`; g.textAlign = 'right'; g.fillText('horihori.kinomeno.com', W - M, y + CAP / 2 + 2);
   return { canvas: out, w: W, h: H, cut };
 }
+const photoKind = () => { const o = S.opts || {}; return o.photoKind || (o.photoFull ? 'all' : 'sns'); };   // v3.17：前の「全部」の選択はそのまま
 let photoNow = null;   // いま見せている写真 { url, blob, full }
 function renderPhoto() {   // 情報 → 全景：開いた時に撮る（何度も作り直さない）
   const T = tx(), box = $('infoPhoto'); if (box.dataset.k === 'on') return; box.dataset.k = 'on'; box.innerHTML = '';
@@ -7493,7 +7499,7 @@ function renderPhoto() {   // 情報 → 全景：開いた時に撮る（何度
     if (launchT) { st.textContent = T.photoNg; return; }
     setTimeout(() => {
       try {
-        const full = !!S.opts.photoFull, r = makePhoto(full);
+        const kind = photoKind(), full = kind === 'all', r = makePhoto(kind);
         r.canvas.toBlob(b => {
           if (!b) { st.textContent = T.photoNg; return; }
           if (photoNow) URL.revokeObjectURL(photoNow.url);
@@ -7503,13 +7509,13 @@ function renderPhoto() {   // 情報 → 全景：開いた時に撮る（何度
       } catch (e) { console.warn(e); st.textContent = T.photoNg; }
     }, 30);
   };
-  for (const [full, lb] of [[false, T.photoSns], [true, T.photoAll]]) { const b = document.createElement('button'); b.textContent = lb; b.className = !!S.opts.photoFull === full ? 'on' : ''; b.addEventListener('click', () => { if (!!S.opts.photoFull === full) return; S.opts.photoFull = full; [...bar.children].forEach(x => x.classList.toggle('on', x === b)); gen(); }); bar.append(b); }
+  for (const [k, lb] of [['sns', T.photoSns], ['sq', T.photoSq], ['all', T.photoAll]]) { const b = document.createElement('button'); b.textContent = lb; b.className = photoKind() === k ? 'on' : ''; b.addEventListener('click', () => { if (photoKind() === k) return; S.opts.photoKind = k; delete S.opts.photoFull; [...bar.children].forEach(x => x.classList.toggle('on', x === b)); gen(); }); bar.append(b); }
   save.addEventListener('click', () => { if (!photoNow) return; const a = document.createElement('a'); a.href = photoNow.url; a.download = name(); document.body.append(a); a.click(); a.remove(); });
   share.addEventListener('click', async () => { if (!photoNow) return; try { const f = new File([photoNow.blob], name(), { type: 'image/png' }); await navigator.share({ files: [f] }); } catch (e) { } });
   share.hidden = !(navigator.canShare && navigator.canShare({ files: [new File([new Blob(['x'])], 'a.png', { type: 'image/png' })] }));   // 共有できる端末（スマホ）だけ
   again.addEventListener('click', gen);
   btns.append(save, share, again);
-  box.append(lead, bar, wrap, st, btns);
+  box.append(lead, bar, btns, st, wrap);   /* v3.17：保存ボタンを画像の上に（キノメノ「見つけづらい」。前は長い画像の下） */
   gen();
 }
 function draw() {
@@ -10899,7 +10905,7 @@ const BAL_GROUP = { ITEMS: '資源・製品', MACHINES: '機械', LV: 'レベル
 const BAL_WORD = { v: '売値', cost: '値段', time: '加工の時間（秒）', n: '使う数', recipes: '作り方', val: '値', v0: '最初の値', vg: '値の伸び（倍）', c0: '最初の値段', cg: '値段の伸び（倍）',
   cap: '上限', rest: '休憩の速さ', forks: 'フォークリフトの台数', months: 'か月', max: '上限', speed: '速さ', rate: '積みおろしの速さ', ins: '材料',
   emitExp: '資源1個ぶんの力の深さでの伸び（硬さの何乗か）', resMonthMul: '研究の期間の倍率（研究室の増室は除く）', wageLateG: '後半の給料の伸び（会社1レベルごと・倍）', wageLateFrom: 'その伸びが始まる会社レベル（この次から）', tankCap: '施設のタンクの容量', facSlow: '作業員なしの施設の速さ', drillHit: 'ドリルが1回削る間隔（秒）', grav: '資源が落ちる強さ', loadRate: 'トラックに積む速さ（個/秒）',
-  walkH: '歩く速さ（横）', walkV: 'はしごの速さ（縦）', restSec: '休みきるまでの秒', valueUp: '機械レベルごとの売値の倍率（付加価値）', loan: '銀行の融資の額', loanMax: '融資の上限',
+  walkH: '歩く速さ（横）', walkV: 'はしごの速さ（縦）', restSec: '休みきるまでの秒（Lv0）', restLv: 'Lv1ごとに休憩が長くなる割合', walkDrain: '歩く間の疲れ（働く時を1として）', valueUp: '機械レベルごとの売値の倍率（付加価値）', loan: '銀行の融資の額', loanMax: '融資の上限',
   advLv: '研究所・運転に要る作業員のレベル', facSlots: '地上施設で働ける人数', aditMax: '横穴のレベルアップ回数', aditMaxSpeed: '横穴の最大レベルの速さ（倍）',
   hireFee0: '契約金（基本）', hireFeeLv: '契約金（レベルごと）', wage0: '給料（基本）', wageLv: '給料（レベルごと）', forkSpd0: 'フォークリフトの速さ（基本）',
   forkSpdG: 'フォークリフトの速さの伸び（倍）', forkSpdMax: 'フォークリフトの速さの上限', forkBuy0: 'フォークリフト2台目の値段', forkBuyStep: 'フォークリフト1台ごとの値上がり',
