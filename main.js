@@ -8959,11 +8959,95 @@ function shapeMask(sh) {
   }
   return m;
 }
+/* v3.20.9：手で描いた資源の絵（テストプレイヤー「宝石が他と同じ見た目で悲しい」→ キノメノ「水晶は結晶・カットダイヤは細かいカット・高級ガラスはガラス細工・宝石は光って」）。形の型（shapeMask）より先に使う */
+const ITEM_PIX = {
+  quartz: {   // 水晶：六角柱の結晶が石から生えている
+    pal: {W: "#ffffff", L: "#eef6fb", M: "#c9dbe8", S: "#8fa8bc", r: "#9a948a", R: "#6e6960"},
+    rows: [
+      '........L.......',
+      '.......LMS......',
+      '......WLMS......',
+      '......WLMS...M..',
+      '......WLMS..LMS.',
+      '...L..LLMS..LMS.',
+      '..LMS.LLMS..WMS.',
+      '..LMS.LLMS..WMS.',
+      '..WMS.LLMS..LMS.',
+      '..WMS.LLMS..LMS.',
+      '..LMS.LLMS..LMS.',
+      '..LMS.LLMS..LMS.',
+      '.rLMSrLLMSrrLMSr',
+      '..rrrrrrrrrrrrr.',
+      '..RRRRRRRRRRRRR.',
+      '................',
+    ] },
+  diaCut: {   // カットダイヤ：横から見た細かいカット
+    pal: {W: "#ffffff", A: "#e9f9ff", B: "#bfe6f8", C: "#8cc8e6", D: "#5a9cc0", E: "#2d6886"},
+    rows: [
+      '................',
+      '................',
+      '................',
+      '....AWWAABBC....',
+      '...AWAAWABBCD...',
+      '..AWAABAABCCDD..',
+      '.AAABBAAABBCDDE.',
+      '.BCCCCBCCDDDDDE.',
+      '..ABBCABCDCDDE..',
+      '...ABCABCDCDE...',
+      '....BCABDCDE....',
+      '.....CBBDDE.....',
+      '......CBDE......',
+      '.......CD.......',
+      '................',
+      '................',
+    ] },
+  luxGlass: {   // 高級ガラス：ガラス細工の白鳥（半分すける）
+    pal: {W: "#ffffffee", A: "#d6f1fbdd", B: "#a3d4e9dd", C: "#5a92b0f0", o: "#f0c870ee"},
+    rows: [
+      '................',
+      '................',
+      '....AA..........',
+      '...oAWA.........',
+      '.....AB.........',
+      '......AB........',
+      '......AB........',
+      '.....AB.........',
+      '.....AB.....BC..',
+      '....AAB....ABC..',
+      '...AWAABBBABBC..',
+      '..AWAAAAABBBBC..',
+      '..AAAAAABBBBCC..',
+      '...BBBBBBBCCC...',
+      '................',
+      '................',
+    ] },
+  gem: {   // 宝石：上から見たカットと、まわりのきらめき
+    pal: {W: "#ffffff", A: "#e6fbff", B: "#9fe4ff", C: "#5cc4f0", D: "#2c8fd0", E: "#1a4f80", s: "#ffffff"},
+    rows: [
+      '.s..............',
+      'sss.............',
+      '.s...ABBBBC.....',
+      '....AWABBACD....',
+      '...AWACCCCACD...',
+      '..ABACWWBBCACD..',
+      '..AACWWBBBBCCD..',
+      '..BACWBBBBBCDD..',
+      '..BACBBBBBBCDE..',
+      '..BCACBBBBCDCE..',
+      '..CBCACCCCDCDE..',
+      '...CBCDDDDCDE...',
+      '....CDCDDCDE..s.',
+      '.....DEEEEE..sss',
+      '..............s.',
+      '................',
+    ] },
+};
 function itemSprite(k, of) {
   if (!ITEMS[k]) { if (!itemSprite.warned) { itemSprite.warned = 1; console.warn('unknown item', k); } k = 'stone'; }   // 知らない資源でも画面が止まらないように
   if (of && !ITEMS[of]) of = undefined;
   const id = k + (of || '');
   if (SPR_CACHE.has(id)) return SPR_CACHE.get(id);
+  if (ITEM_PIX[k]) { const P = ITEM_PIX[k], c3 = document.createElement('canvas'); c3.width = c3.height = 16; const g3 = c3.getContext('2d'); P.rows.forEach((rw, y) => [...rw].forEach((ch, x) => { if (P.pal[ch]) { g3.fillStyle = P.pal[ch]; g3.fillRect(x, y, 1, 1); } })); SPR_CACHE.set(id, c3); return c3; }
   const def = ITEMS[k], sh = def.s;
   const base = k === 'bag' ? '#cdbb8e' : def.c[0], line = k === 'bag' ? '#6d5f3c' : def.c[1];
   const mask = shapeMask(sh), c2 = document.createElement('canvas'); c2.width = c2.height = 16;
