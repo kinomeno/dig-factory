@@ -33,7 +33,8 @@
   let depthMul = 1, roomMul = 1, menuMul = 1, bgmF = null, deepT = 0, revG = null, mst = null, held = false, seRevG = null, bgmIn = null, busy = false, echoT = 0, ambRevG = null, wetIn = null;   // v2.98：echoT＝温泉の響き（0〜1）   // v2.98：bgmIn＝曲のフェードイン。busy＝再開の計算中（曲を止める）   // v2.97：mst＝全部の音の出口（CM中は0）。seRevG＝効果音の響き   // v2.95：deepT＝深さ（0＝地上〜1＝岩盤10あたり）。revG＝残響の大きさ   // v2.95：roomMul＝断面図（室内）を開いている時の曲の大きさ。bgmF＝曲をこもらせる（高い音を削る）        // 地下に行くほど曲を小さく（main.js が決める）
   let endOn = false;   // v3.19：エンディング中（ふだんの音を全部止める）
   let sirK = 1, sir = null;   // v3.19：緊急連絡のサイレン（鳴っている間は、ほかの音を sirK 倍に小さく）
-  let solo = false, soloPass = false, duckMul = 1;   // duckMul：v3.08 案内の文が出ている間、曲を少し小さく   // v3.08：サウンドテストの間は、テストで押した音だけ鳴らす
+  let solo = false, soloPass = false, duckMul = 1, tVol = 1;   /* v3.20.8：tVol＝サウンドテストの音量（サウンドテストの間だけ効果音・環境音に掛ける） */
+    // duckMul：v3.08 案内の文が出ている間、曲を少し小さく   // v3.08：サウンドテストの間は、テストで押した音だけ鳴らす
   const last = {};         // 効果音ごとの最後に鳴らした時刻（間引き）
   const GAP = { click: 0.04, type: 0.05, sell: 0.25, drill: 0.16, rock: 0.5, good: 0.6, bad: 0.6, levelup: 1.5, deny: 0.15,
     open: 0.15, close: 0.15, detail: 0.1, mumble: 0.8, place: 0.09, build: 0.6, lvup: 0.12, crow: 0.6, whoosh: 0.8,
@@ -90,7 +91,9 @@
     trk(h, vol, pan) { if (!ctx || !h || !h.g) return; const t0 = ctx.currentTime; h.g.gain.setTargetAtTime(Math.max(0, Math.min(1.8, vol)) * h.mv, t0, 0.06); if (h.p) h.p.pan.setTargetAtTime(Math.max(-1, Math.min(1, pan || 0)), t0, 0.06); },   // v3.08：鳴っている音の大きさと左右を、今の位置に合わせる
     seList: () => Object.keys(SE),   // v3.07：サウンドテスト用
     duck(on) { const m = on ? 0.6 : 1; if (m === duckMul) return; duckMul = m; if (ctx && bgmG) bgmG.gain.setTargetAtTime(bgmVol(), ctx.currentTime, on ? 0.08 : 0.35); },   // v3.08：下げる時は早く、戻す時はゆっくり
-    solo(on) { on = !!on; if (on === solo) return; solo = on; if (on) ambForce = null; if (ctx && bgmG) bgmG.gain.setTargetAtTime(bgmVol(), ctx.currentTime, 0.15); },   // v3.08：サウンドテストの間は、ゲームの音（タップ音・機械・環境音・曲）を止める
+    solo(on) { on = !!on; if (on === solo) return; solo = on; ambForce = null; tVol = 1; if (ctx && bgmG) duckSet(0.15); },   // v3.20.8：閉じた時はテストの環境音も止める・音量を戻す
+    testVol(v) { tVol = Math.max(0, Math.min(1.5, +v || 0)); if (ctx && seG) duckSet(0.05); },   // v3.20.8：サウンドテストの音量
+    ambTestStop() { ambForce = null; },   // v3.20.8：テストの環境音を止める（くり返しを切った時・ほかの音を押した時）   // v3.08：サウンドテストの間は、ゲームの音（タップ音・機械・環境音・曲）を止める
     seTest(name, vol) {   // v3.08：テストで1つ鳴らし、その音の長さ（秒）を返す（鳴らした音の止まる時刻のいちばん遅いもの）
       if (!ctx || ctx.state !== 'running' || !SND.on() || !SE[name]) return 0;
       const P = window.AudioScheduledSourceNode && AudioScheduledSourceNode.prototype, st0 = P && P.stop, t0 = ctx.currentTime; let end = t0;
@@ -140,8 +143,8 @@
   // 設定と画面の状態に合わせる：音量・曲を鳴らす／止める
   function apply() {
     if (!ctx) return;
-    seG.gain.value = pref.se * 2.7 * sirK;   // v2.95：3倍（キノメノ「SEとBGM 50で、SEがほぼ聞こえない」）
-    ambG.gain.value = pref.se * 0.8 * sirK;
+    seG.gain.value = pref.se * 2.7 * sirK * (solo ? tVol : 1);   // v2.95：3倍（キノメノ「SEとBGM 50で、SEがほぼ聞こえない」）
+    ambG.gain.value = pref.se * 0.8 * sirK * (solo ? tVol : 1);
     bgmG.gain.value = bgmVol();
     const want = SND.on() && !document.hidden && !busy && !endOn ? (SND.title() || !SND.songOk(pref.song) ? 'm4' : pref.song) : null;   // タイトルではいつもメインテーマ
     if (cur && cur.id !== want) stopSong();
@@ -241,7 +244,7 @@
   const END = { id: 'end', src: 'snd/m4song.mp3', vol: 1.6 };   // v3.19：音楽の音量の設定どおり。実測（曲50）：ふだんの4% -29.0dB → これで -24.0dB（約5dB大きく。このファイルは4%のループより2.2dB小さいので 0.7×1.78×1.29）
   const END_SE = new Set(['rBeep', 'rGo', 'rIgnite', 'rBoost', 'rLand', 'wan', 'whoosh', 'good']);
   let endNo = false, endG = null, endNode = null, endT0 = 0, endBuf = null, rr = null, endPrepP = null;
-  function duckSet(tc) { if (!ctx) return; const t = ctx.currentTime; seG.gain.setTargetAtTime(pref.se * 2.7 * sirK, t, tc); ambG.gain.setTargetAtTime(pref.se * 0.8 * sirK, t, tc); bgmG.gain.setTargetAtTime(bgmVol(), t, tc); }
+  function duckSet(tc) { if (!ctx) return; const t = ctx.currentTime; seG.gain.setTargetAtTime(pref.se * 2.7 * sirK * (solo ? tVol : 1), t, tc); ambG.gain.setTargetAtTime(pref.se * 0.8 * sirK * (solo ? tVol : 1), t, tc); bgmG.gain.setTargetAtTime(bgmVol(), t, tc); }
   function sirenStop(fade) { if (!sir) return; const S0 = sir; sir = null; clearTimeout(S0.tm); try { const t = ctx.currentTime; S0.g.gain.cancelScheduledValues(t); S0.g.gain.setValueAtTime(S0.g.gain.value, t); S0.g.gain.linearRampToValueAtTime(0, t + (fade || 0.05)); S0.src.forEach(o => o.stop(t + (fade || 0.05) + 0.05)); } catch (e) { /* もう止まっている */ } }
   const endVol = () => pref.bgm * pref.bgm * 1.008 * END.vol;
   function endStopSong() { if (endNode) { try { endNode.stop(); endNode.disconnect(); } catch (e) { /* もう止まっている */ } } endNode = null; if (endG) { try { endG.disconnect(); } catch (e) { /* 外れている */ } endG = null; } }

@@ -299,7 +299,8 @@ const SKILLS = {
   warehouse: { max: 1, cost: [1e9], months: [4] },   // 事務所倉庫（会社Lv20）。v3.19：ロケットの研究の値段は100倍（Lv20 のころの稼ぎに合わせる。キノメノ）
   trip:     { max: 1, cost: [5e9], months: [6] },     // 最高の社員旅行：材料を集め始める
   build:    { max: 1, cost: [2e10], months: [8] },     // 建造：材料がそろったら
-  depart:   { max: 1, cost: [5e10], months: [3] },     // 出発：事務所に出発ボタン
+  depart:   { max: 1, cost: [5e10], months: [3] },
+  sndTest:  { max: 1, cost: [1e7], months: [1] },      // v3.20.8：サウンドテスト（エンディングを見たあと）。♪の窓にサウンドテストのボタン     // 出発：事務所に出発ボタン
   slot2:    { max: 1, cost: [800000], months: [3] },   /* v2.60（68）：セーブスロット増設。解放したブラウザでは、ずっとセーブ1と2を切り替えられる（研究にもう出さない） */
   conne:    { max: 5, cost: k => Math.round(5000 * Math.pow(4, k) / 100) * 100, months: k => 2 + k },   // コネ採用：雇える人数が増える（1段ごとに+10%・最低+2人。200人は超えない）      // 屋上庭園：休憩が少し速い（見た目も）
   slowLife: { max: 1, cost: [300000], months: [2] },   /* v2.88：スローライフ。再生の速さに×0.5が加わる */
@@ -835,7 +836,7 @@ const TXT_ADD = {
       oilScan: ['油田探索', '今の深さから下を調べて、石油の湧く場所を地図に印します。研究するたびに、調べる深さがのびます。'],
       warehouse: ['事務所倉庫', '事務所に倉庫の部屋ができます。社長の私物（？）を置けるようになります。'],
       trip: ['最高の社員旅行', '社員旅行の計画が始まります。必要な材料を事務所倉庫に集めましょう。社長が自分でヤードから運びます。事務所の真下まで地下からコンベアをつないでも運び込めます。'],
-      build: ['建造', '事務所を、宇宙へ行ける形に作り直します。'], depart: ['出発', '事務所に「出発」ボタンができます。'],
+      build: ['建造', '事務所を、宇宙へ行ける形に作り直します。'], depart: ['出発', '事務所に「出発」ボタンができます。'], sndTest: ['サウンドテスト', 'ゲームの効果音と環境音を、1つずつ聞けます。\n♪ の窓に「サウンドテスト」ボタンができます。'],
       slot2: ['セーブスロット増設', 'タイトル画面で、セーブ1とセーブ2を切り替えられるようになります（このブラウザでは、ずっと使えます）。'],
       conne: ['コネ採用', '雇える人数が増えます（1段ごとに+10%・最低+2人。最大200人）。'],
       song_piko: ['ぴこぴこ研究室', '新しい曲「ぴこぴこ研究室」が加わります（音の窓で選べます。曲：志村ユリカ）。'],
@@ -920,7 +921,7 @@ const TXT_ADD = {
       oilScan: ['せきゆ さがし', 'いまの ふかさから したを しらべて、せきゆの でる ばしょを ちずに しるしします。'],
       warehouse: ['じむしょ そうこ', 'じむしょに そうこの へやが できます。しゃちょうの もちもの（？）を おけます。'],
       trip: ['さいこうの しゃいん りょこう', 'しゃいん りょこうの けいかくが はじまります。ひつような ざいりょうを じむしょ そうこに あつめましょう。しゃちょうが じぶんで はこびます。じむしょの ましたまで コンベアを つないでも はこべます。'],
-      build: ['ロケットづくり', 'じむしょを、うちゅうへ いける かたちに つくりなおします。'], depart: ['しゅっぱつ', 'じむしょに「しゅっぱつ」ボタンが できます。'],
+      build: ['ロケットづくり', 'じむしょを、うちゅうへ いける かたちに つくりなおします。'], depart: ['しゅっぱつ', 'じむしょに「しゅっぱつ」ボタンが できます。'], sndTest: ['サウンドテスト', 'ゲームの こうかおんと まわりの おとを、1つずつ きけます。\n♪ の まどに「サウンドテスト」ボタンが できます。'],
       slot2: ['セーブ ふやし', 'タイトルで、セーブ1と セーブ2を きりかえられるように なるよ（この ブラウザでは ずっと つかえる）。'],
       conne: ['コネ さいよう', 'やとえる にんずうが ふえます（さいだい 200にん）。'],
       song_piko: ['ぴこぴこ けんきゅうしつ', 'あたらしい きょく「ぴこぴこ けんきゅうしつ」が ふえるよ（おとの まどで えらべます。きょく：しむら ゆりか）。'],
@@ -1048,7 +1049,7 @@ const TXT_ADD = {
       oilScan: ['Oil survey', 'Surveys below your current depth and marks where oil will spring on the map. Each level searches deeper.'],
       warehouse: ['Office storeroom', 'Adds a storeroom to the office. The boss can keep personal things (?) there.'],
       trip: ['The best company trip', 'Planning starts. Collect the materials in the office storeroom. The boss carries them from the yard; a conveyor coming up right under the office also delivers.'],
-      build: ['Construction', 'Rebuilds the office into something that can reach space.'], depart: ['Departure', 'Adds a Depart button to the office.'],
+      build: ['Construction', 'Rebuilds the office into something that can reach space.'], depart: ['Departure', 'Adds a Depart button to the office.'], sndTest: ['Sound test', 'Listen to the game’s sound effects and ambience one by one.\nAdds a Sound test button to the ♪ window.'],
       slot2: ['Extra save slot', 'Switch between save 1 and save 2 on the title screen (stays available in this browser).'],
       conne: ['Connections', 'More staff you can hire (+10% per level, at least +2; up to 200).'],
       song_piko: ['Piko-piko Lab', 'Adds the song "Piko-piko Lab" (choose it in the sound window. Music: Yurika Shimura).'],
@@ -1650,6 +1651,7 @@ function resAvail(id) {
   if (id === 'sk:trip') return sk('warehouse') > 0;
   if (id === 'sk:build') return sk('trip') > 0 && tripFull();
   if (id === 'sk:depart') return sk('build') > 0;
+  if (id === 'sk:sndTest') return (S.tripN || 0) > 0;   // v3.20.8：エンディングを見たら（キノメノの意見）
   if (id === 'sk:digLv') return false;   // v0.79：掘削レベルは廃止（岩盤はドリルの強化で破る）   // 次の岩盤のぶんだけ・会社レベルの分だけ研究できる（会社レベルが主な目標）
   if (id.startsWith('sk:song_') && !sndOpen()) return false;   // v2.91：曲の研究は、いまは管理モードだけ
   if (id === 'sk:conne') return false;   // v2.88：コネ採用は廃止（どうせ200人になる）。研究済みの段の効き目はそのまま
@@ -2242,6 +2244,14 @@ function updateForks(dt) {
       return !f.moving;
     };
     f.moving = false;
+    if (tripGather || launchT) {   /* v3.20.8：エンディング（集合〜発射）：全部のフォークリフトが自分で走って事務所の左横（PARK_X）へ。同じ所・同じ向きで止まり、1台に見える（犬の待つ所 DOG_SIDE とは重ならない）。キノメノ「ワープでなく自力で移動」 */
+      if (f.state !== 'endPark') { f.preEnd = f.state; f.state = 'endPark'; }
+      const d = PARK_X - f.x;
+      if (Math.abs(d) > 0.01) { const nf = Math.sign(d); if (f.face && nf !== f.face) sfx('beep', f.x, YARD_R); f.face = nf; f.x += nf * Math.min(Math.abs(d), forkSpeed(f.lv) * TUNE.fork * dt); f.moving = true; }   // 運転手がいなくても、ふつうの速さで（集合の間に着くように）
+      else { f.x = PARK_X; f.face = 1; }   // 着いたら全部、事務所の方を向く
+      continue;
+    }
+    if (f.state === 'endPark') { f.state = f.load.length ? 'toYard' : 'idle'; f.tc = null; f.hcC = null; delete f.preEnd; }   // エンディングが終わったら（やめた時も）仕事に戻る。積んでいた物はヤードへ
     if (f.state === 'idle' || f.state === 'toPark') {
       if (hcYardJob() && !S.forks.some(o => o !== f && (o.state === 'toYardPick' || o.state === 'yardLoad'))) { f.state = 'toYardPick'; continue; }   // v2.19：ヤードの製品を店へ（1台ずつ）
       const c = pickDock(f);
@@ -3746,7 +3756,7 @@ function cappedAllDone() {   // 上限のある研究が全部そろったか
   for (const m of Object.keys(RESEARCH_MACH)) if (!S.unlock[m]) return false;
   for (const f of Object.keys(RESEARCH_FAC)) if (!S.unlock[f]) return false;
   if (!S.unlock.batch) return false;
-  for (const [k, d] of Object.entries(SKILLS)) { if (k.startsWith('song_')) continue; if (TRIP_SK.includes(k) || ['beltMax', 'dragPlus', 'digLv', 'truck2', 'conne'].includes(k) || !(d.max < 99)) continue; if (k === 'slot2') continue; if (sk(k) < d.max) return false; }   /* v2.85：セーブスロットは、このブラウザで解放済みなら研究に出ないので、済み扱い（前はロケットの研究が出なかった） */
+  for (const [k, d] of Object.entries(SKILLS)) { if (k.startsWith('song_')) continue; if (TRIP_SK.includes(k) || k === 'sndTest' || ['beltMax', 'dragPlus', 'digLv', 'truck2', 'conne'].includes(k) || !(d.max < 99)) continue; if (k === 'slot2') continue; if (sk(k) < d.max) return false; }   /* v2.85：セーブスロットは、このブラウザで解放済みなら研究に出ないので、済み扱い（前はロケットの研究が出なかった） */
   return true;
 }
 const tripNeedLeft = k => (S.trip && TRIP_NEED[k] ? Math.max(0, TRIP_NEED[k] - (S.trip.got[k] || 0)) : 0);
@@ -3830,6 +3840,7 @@ function tripEnd() {   // 宇宙から戻る：何事もなかったように続
   $('space').hidden = true; launchT = 0; tripGather = false; rocketSmoke = []; smokeT = 0;
   S.endPhoto = 1;   // v3.19：社長室の壁に記念写真
   setTimeout(() => say(END_TXT[lang].back, 4000, 'normal', null, 'sec'), (1 + END_TL.fadeIn) * 1000);   // v3.20：秘書の顔つき（キノメノ）   // 画面が明るくなって1秒
+  if (!tripTestOn && !S.tripN) setTimeout(() => say(END_TXT[lang].newRes, 5000, 'good', null, 'sec'), (1 + END_TL.fadeIn) * 1000 + 5000);   // v3.20.8：はじめてのエンディングのあと、「さて仕事仕事」が消えて1秒で（キノメノの意見）
   if (tripTestOn) tripTestOn = false; else { S.tripN = (S.tripN || 0) + 1; addHist(tx().tripHist(S.tripN)); }   // テストは数えない
   for (const w of S.workers) if (w.state === 'rest') w.lastLook = -9;
   updateUI();
@@ -3913,7 +3924,7 @@ const END_TXT = {
     cast: '登場人物', things: '集めた物', music: '音楽', composer: '曲', yurika: '志村ユリカ', vocal: '歌', tbd: '〇〇', se: '効果音', seBy: '効果音',
     staffH: '制作', prog: 'プログラム', art: '絵', text: '文', test: 'テストプレイ', beta: 'βテストに参加してくれた皆さん', help: '協力', thanks: 'スペシャルサンクス', you: '遊んでくれた、あなた',
     made: '企画・制作', kinomeno: 'キノメノ', site: 'kinomeno.com', idea: '原案', plan: '企画書', pr: '広報', gpt: 'ChatGPT（GPT-6）', skip: 'とばす', later: '事務所の社員旅行の「出発」ボタンで、いつでも出発できます', memo: '社員旅行記念',
-    back: 'さて、仕事仕事…。', dug: '掘ったマス', cells: n => `${fmt(n)}マス`, belt: 'のべのコンベア', belts: n => `${fmt(n)}本`, hired: 'のべの社員', quit: 'やめた人', wage: '払った給料', topSold: 'たくさん売った物', topMach: 'いちばん多い機械', pcs: n => `${fmt(n)}個`, units: n => `${fmt(n)}台`,
+    back: 'さて、仕事仕事…。', newRes: 'それはそうと、新たな研究が解放されました！', dug: '掘ったマス', cells: n => `${fmt(n)}マス`, belt: 'のべのコンベア', belts: n => `${fmt(n)}本`, hired: 'のべの社員', quit: 'やめた人', wage: '払った給料', topSold: 'たくさん売った物', topMach: 'いちばん多い機械', pcs: n => `${fmt(n)}個`, units: n => `${fmt(n)}台`,
     lyr: '作詞・曲制作', claude: 'Claude（Opus 5.5）', auto: 'Claude（自動プレイ）', testers: ['きゃーちゃん', 'まるちゃん', 'polka'], helpers: ['ChatGPT', 'Gemini', 'Grok', 'ご家族'],
     cd: { 'p:boss': 'この会社の創業者。スコップ一本から始めた。', 'p:worker': '掘って、運んで、休んで、また掘る。', 'p:sec': '社長の予定と、会社の全部を知っている。', 'p:hr': '人を雇う係。', 'p:tech': '機械の強化を任されている。', 'p:sales': '値段を決める係。', 'p:consult': 'ときどき来て、いいことを言って帰る。', 'p:guest': '工場を見に来てくれた人たち。', 'p:bather': '温泉が目当て。', 'a:dog': 'いつのまにか住みついた。宇宙にもついてきた。', 'a:dogBrown': '社長夫人のお気に入り。', 'a:dogBlue': '社長夫人が選んだ。青い。', 'a:dogGreen': '社長夫人いわく「いちばんかわいい」。', 'b:statue': '社長が建てたいと言い出した。', 'v:fork': '置き場とトラックの間を行ったり来たり。', 'v:bossFork': '社長専用。乗り心地はふつう。', 'v:truck': '製品を売りに行く。', 'v:bus': '教習所のバス。', 'v:sedan': '社長の黒い車。', 'v:kei': '社長の軽トラ。', 'v:guestCar': 'お客さんが乗ってきた車。', 'x:birds': '空を横切っていく。', 'x:plane': 'ずっと高い所を飛んでいる。', 'x:stake': 'ここまでが、うちの土地。', 'w:hot': '掘ったら湧いた。', 'w:oil': '掘ったら出た。', 'b:office': 'すべては、ここから。', lab: '研究は、ここで。', 'x:rocket': '事務所。今は宇宙。' },
   },
@@ -3923,7 +3934,7 @@ const END_TXT = {
     cast: 'とうじょう じんぶつ', things: 'あつめた もの', music: 'おんがく', composer: 'きょく', yurika: 'しむら ゆりか', vocal: 'うた', tbd: '〇〇', se: 'こうかおん', seBy: 'こうかおん',
     staffH: 'せいさく', prog: 'プログラム', art: 'え', text: 'ぶん', test: 'テストプレイ', beta: 'βテストに さんか してくれた みなさん', help: 'きょうりょく', thanks: 'スペシャルサンクス', you: 'あそんでくれた、あなた',
     made: 'きかく・せいさく', kinomeno: 'キノメノ', site: 'kinomeno.com', idea: 'げんあん', plan: 'きかくしょ', pr: 'こうほう', gpt: 'ChatGPT（GPT-6）', skip: 'とばす', later: 'じむしょの しゃいん りょこうの「しゅっぱつ」ボタンで、いつでも しゅっぱつ できます', memo: 'しゃいん りょこう きねん',
-    back: 'さて、しごと しごと…。', dug: 'ほった マス', cells: n => `${fmt(n)}マス`, belt: 'のべの コンベア', belts: n => `${fmt(n)}ほん`, hired: 'のべの しゃいん', quit: 'やめた ひと', wage: 'はらった きゅうりょう', topSold: 'たくさん うった もの', topMach: 'いちばん おおい きかい', pcs: n => `${fmt(n)}こ`, units: n => `${fmt(n)}だい`,
+    back: 'さて、しごと しごと…。', newRes: 'それは そうと、あたらしい けんきゅうが できるように なりました！', dug: 'ほった マス', cells: n => `${fmt(n)}マス`, belt: 'のべの コンベア', belts: n => `${fmt(n)}ほん`, hired: 'のべの しゃいん', quit: 'やめた ひと', wage: 'はらった きゅうりょう', topSold: 'たくさん うった もの', topMach: 'いちばん おおい きかい', pcs: n => `${fmt(n)}こ`, units: n => `${fmt(n)}だい`,
     lyr: 'さくし・きょく せいさく', claude: 'Claude（Opus 5.5）', auto: 'Claude（じどう プレイ）', testers: ['きゃーちゃん', 'まるちゃん', 'polka'], helpers: ['ChatGPT', 'Gemini', 'Grok', 'ごかぞく'],
     cd: { 'p:boss': 'この かいしゃを つくった ひと。スコップ 1ぽんから はじめた。', 'p:worker': 'ほって、はこんで、やすんで、また ほる。', 'p:sec': 'しゃちょうの よていと、かいしゃの ぜんぶを しっている。', 'p:hr': 'ひとを やとう かかり。', 'p:tech': 'きかいを つよくする かかり。', 'p:sales': 'ねだんを きめる かかり。', 'p:consult': 'ときどき きて、いいことを いって かえる。', 'p:guest': 'こうじょうを みに きてくれた ひとたち。', 'p:bather': 'おんせんが おめあて。', 'a:dog': 'いつのまにか すみついた。うちゅうにも ついてきた。', 'a:dogBrown': 'しゃちょう ふじんの おきにいり。', 'a:dogBlue': 'しゃちょう ふじんが えらんだ。あおい。', 'a:dogGreen': 'しゃちょう ふじん いわく「いちばん かわいい」。', 'b:statue': 'しゃちょうが たてたいと いいだした。', 'v:fork': 'おきばと トラックの あいだを いったり きたり。', 'v:bossFork': 'しゃちょう せんよう。のりごこちは ふつう。', 'v:truck': 'せいひんを うりに いく。', 'v:bus': 'きょうしゅうじょの バス。', 'v:sedan': 'しゃちょうの くろい くるま。', 'v:kei': 'しゃちょうの けいトラ。', 'v:guestCar': 'おきゃくさんが のってきた くるま。', 'x:birds': 'そらを よこぎって いく。', 'x:plane': 'ずっと たかい ところを とんでいる。', 'x:stake': 'ここまでが、うちの とち。', 'w:hot': 'ほったら わいた。', 'w:oil': 'ほったら でた。', 'b:office': 'すべては、ここから。', lab: 'けんきゅうは、ここで。', 'x:rocket': 'じむしょ。いまは うちゅう。' },
   },
@@ -3933,7 +3944,7 @@ const END_TXT = {
     cast: 'Cast', things: 'Collected', music: 'Music', composer: 'Music', yurika: 'Yurika Shimura', vocal: 'Vocals', tbd: '〇〇', se: 'Sound effects', seBy: 'Sound effects',
     staffH: 'Production', prog: 'Programming', art: 'Art', text: 'Text', test: 'Playtesting', beta: 'Everyone who joined the beta test', help: 'Support', thanks: 'Special thanks', you: 'You, for playing',
     made: 'Created by', kinomeno: 'Kinomeno', site: 'kinomeno.com', idea: 'Original idea', plan: 'Proposal', pr: 'Publicity', gpt: 'ChatGPT (GPT-6)', skip: 'Skip', later: 'You can leave any time with the Depart button in the office (Company trip).', memo: 'Company trip memento',
-    back: 'Well, back to work...', dug: 'Cells dug', cells: n => fmt(n), belt: 'Conveyors placed (total)', belts: n => fmt(n), hired: 'Staff hired (total)', quit: 'Staff who left', wage: 'Wages paid', topSold: 'Best sellers', topMach: 'Most-built machines', pcs: n => '×' + fmt(n), units: n => '×' + fmt(n),
+    back: 'Well, back to work...', newRes: 'Oh, by the way, a new research is now available!', dug: 'Cells dug', cells: n => fmt(n), belt: 'Conveyors placed (total)', belts: n => fmt(n), hired: 'Staff hired (total)', quit: 'Staff who left', wage: 'Wages paid', topSold: 'Best sellers', topMach: 'Most-built machines', pcs: n => '×' + fmt(n), units: n => '×' + fmt(n),
     lyr: 'Lyrics & music', claude: 'Claude (Opus 5.5)', auto: 'Claude (auto play)', testers: ['Kya-chan', 'Maru-chan', 'polka'], helpers: ['ChatGPT', 'Gemini', 'Grok', 'Family'],
     cd: { 'p:boss': 'Founder of this company. Started with one shovel.', 'p:worker': 'Dig, carry, rest, dig again.', 'p:sec': 'Knows the boss\'s schedule, and everything else.', 'p:hr': 'In charge of hiring.', 'p:tech': 'In charge of machine upgrades.', 'p:sales': 'In charge of prices.', 'p:consult': 'Drops by, says something wise, leaves.', 'p:guest': 'People who came to see the factory.', 'p:bather': 'Here for the hot spring.', 'a:dog': 'Moved in at some point. Came along to space, too.', 'a:dogBrown': 'The boss’s wife’s favorite.', 'a:dogBlue': 'Chosen by the boss’s wife. Blue.', 'a:dogGreen': 'The boss’s wife says it’s the cutest.', 'b:statue': 'The boss insisted on it.', 'v:fork': 'Back and forth between the yard and the trucks.', 'v:bossFork': 'The boss\'s own. The ride is so-so.', 'v:truck': 'Takes the products to market.', 'v:bus': 'The driving school bus.', 'v:sedan': 'The boss\'s black car.', 'v:kei': 'The boss\'s little truck.', 'v:guestCar': 'The cars visitors came in.', 'x:birds': 'Crossing the sky.', 'x:plane': 'Flying very high up.', 'x:stake': 'Our land ends here.', 'w:hot': 'We dug, and it came up.', 'w:oil': 'We dug, and it came out.', 'b:office': 'Where it all began.', lab: 'Where research happens.', 'x:rocket': 'The office. Now in space.' },
   },
@@ -4521,32 +4532,68 @@ const slotsOn = () => true;
 const curSlot = () => { try { const n = +localStorage.getItem(SLOT_KEY); return n >= 2 && n <= SLOT_N ? n : 1; } catch (e) { return 1; } };
 const slotKey = n => (n >= 2 ? 'digfactory.auto' + n : 'digfactory.auto');
 const autoKey = () => slotKey(curSlot());
-/* v3.07：サウンドテスト（管理メニュー）。効果音・機械の作業の音・うなり・環境音を、名前つきで鳴らす */
+/* v3.07：サウンドテスト（はじめは管理メニュー）。v3.20.8：研究「サウンドテスト」（エンディングのあと）で、♪の窓からも開ける。3つの言葉・くり返し・音量
+   項目は [音の名前, 漢字, かな, 英語] */
 const SND_TEST = [
-  ['操作', [['click', 'ボタンを押す：とん'], ['open', 'メニューを開く：しゃー'], ['close', 'メニューを閉じる：しゅー'], ['tab', 'タブを切り替える：ぴっ'], ['detail', '物の詳細を開く：すわっ'], ['deny', 'できない操作'], ['tick', '案内の ▼'], ['type', '案内の文字：ぷぷぷ'], ['place', '物を置く：どしゃ'], ['remove', '撤去：ぽこっ'], ['build', '工事：とんかん・ぎゅいん']]],
-  ['掘る・運ぶ', [['drill', 'ドリルで掘る'], ['rock', '硬い岩'],  ['truck', 'トラックが出る：ごー'], ['truckBack', 'トラックが戻る'], ['horn', '車：ぷっぷー'], ['beep', 'フォークリフトのバック：ぴっぴっ'], ['elev', 'エレベーター：うぃーん・ちん']]],
-  ['お金・会社', [['sell', '売れた（収入）'], ['pay', '給料'], ['gift', '会長からのお金'], ['bonus', 'ボーナス'], ['good', 'よい知らせ'], ['bad', 'わるい知らせ'], ['levelup', '会社のレベルアップ'], ['lvup', '機械のレベルアップ'], ['hire', '雇う'], ['quit', '作業員がやめた'], ['research', '研究を始める：ぽこぽこ'], ['rare', '珍しい物が出た'], ['done', '留守の計算が終わった']]],
-  ['人・建物', [['mumble', '作業員の詳細：もごもご'], ['puha', '休憩：ぷはー'], ['talk', '断面図の吹き出し（人）'], ['empty', '断面図の吹き出し（無人）：ひゅう'], ['bossPop', '会長をつつく：ぽん'], ['ouch', '会長をつつきすぎ：いたいいたい'], ['gashan', '自販機：がしゃん'], ['win', '自販機の当たり'], ['shopOpen', '開店：からんころん'], ['zabu', '温泉に入る：ざぶん'], ['wan', '犬：わんわん']]],
-  ['空', [['crow', '鳥：かーかー'], ['whoosh', '飛行機：しゅわー'], ['pop', 'ぷっ']]],
+  [['操作', 'そうさ', 'Controls'], [['click', 'ボタンを押す：とん', 'ボタンを おす：とん', 'Button: tap'], ['open', 'メニューを開く：しゃー', 'メニューを ひらく：しゃー', 'Open a menu'], ['close', 'メニューを閉じる：しゅー', 'メニューを とじる：しゅー', 'Close a menu'], ['tab', 'タブを切り替える：ぴっ', 'タブを かえる：ぴっ', 'Switch tabs'], ['detail', '物の詳細を開く：すわっ', 'くわしく みる：すわっ', 'Open details'], ['deny', 'できない操作', 'できない そうさ', 'Not allowed'], ['tick', '案内の ▼', 'あんないの ▼', 'Guide ▼'], ['type', '案内の文字：ぷぷぷ', 'あんないの もじ：ぷぷぷ', 'Guide text'], ['place', '物を置く：どしゃ', 'ものを おく：どしゃ', 'Place'], ['remove', '撤去：ぽこっ', 'かたづける：ぽこっ', 'Remove'], ['build', '工事：とんかん・ぎゅいん', 'こうじ：とんかん・ぎゅいん', 'Construction']]],
+  [['掘る・運ぶ', 'ほる・はこぶ', 'Digging and hauling'], [['drill', 'ドリルで掘る', 'ドリルで ほる', 'Drill'], ['rock', '硬い岩', 'かたい いわ', 'Hard rock'], ['truck', 'トラックが出る：ごー', 'トラックが でる：ごー', 'Truck leaves'], ['truckBack', 'トラックが戻る', 'トラックが もどる', 'Truck returns'], ['horn', '車：ぷっぷー', 'くるま：ぷっぷー', 'Car horn'], ['beep', 'フォークリフトのバック：ぴっぴっ', 'フォークリフトの バック：ぴっぴっ', 'Forklift reversing'], ['elev', 'エレベーター：うぃーん・ちん', 'エレベーター：うぃーん・ちん', 'Elevator']]],
+  [['お金・会社', 'おかね・かいしゃ', 'Money and company'], [['sell', '売れた（収入）', 'うれた（しゅうにゅう）', 'Sold (income)'], ['pay', '給料', 'きゅうりょう', 'Wages'], ['gift', '会長からのお金', 'かいちょうからの おかね', 'Money from the chairman'], ['bonus', 'ボーナス', 'ボーナス', 'Bonus'], ['good', 'よい知らせ', 'よい しらせ', 'Good news'], ['bad', 'わるい知らせ', 'わるい しらせ', 'Bad news'], ['levelup', '会社のレベルアップ', 'かいしゃの レベルアップ', 'Company level up'], ['lvup', '機械のレベルアップ', 'きかいの レベルアップ', 'Machine level up'], ['hire', '雇う', 'やとう', 'Hire'], ['quit', '作業員がやめた', 'さぎょういんが やめた', 'A worker quit'], ['research', '研究を始める：ぽこぽこ', 'けんきゅうを はじめる：ぽこぽこ', 'Start research'], ['rare', '珍しい物が出た', 'めずらしい ものが でた', 'Rare find'], ['done', '留守の計算が終わった', 'るすの けいさんが おわった', 'Away time done']]],
+  [['人・建物', 'ひと・たてもの', 'People and buildings'], [['mumble', '作業員の詳細：もごもご', 'さぎょういんの しょうさい：もごもご', 'Worker details: mumble'], ['puha', '休憩：ぷはー', 'きゅうけい：ぷはー', 'Break: phew'], ['talk', '断面図の吹き出し（人）', 'だんめんずの ふきだし（ひと）', 'Room speech bubble'], ['empty', '断面図の吹き出し（無人）：ひゅう', 'だんめんずの ふきだし（だれもいない）：ひゅう', 'Empty room: whoosh'], ['bossPop', '会長をつつく：ぽん', 'かいちょうを つつく：ぽん', 'Poke the chairman'], ['ouch', '会長をつつきすぎ：いたいいたい', 'かいちょうを つつきすぎ：いたいいたい', 'Poke too much: ouch'], ['gashan', '自販機：がしゃん', 'じはんき：がしゃん', 'Vending machine'], ['win', '自販機の当たり', 'じはんきの あたり', 'Vending machine win'], ['shopOpen', '開店：からんころん', 'かいてん：からんころん', 'Shop opens'], ['zabu', '温泉に入る：ざぶん', 'おんせんに はいる：ざぶん', 'Into the hot spring'], ['wan', '犬：わんわん', 'いぬ：わんわん', 'Dog: woof']]],
+  [['空', 'そら', 'Sky'], [['crow', '鳥：かーかー', 'とり：かーかー', 'Crow'], ['whoosh', '飛行機：しゅわー', 'ひこうき：しゅわー', 'Airplane'], ['pop', 'ぷっ', 'ぷっ', 'Pop']]],
 ];
-const SND_TEST_AMB = [['town', '地上の町'], ['belt', 'コンベア'], ['crowd', '人が多い部屋（雑踏）'], ['hum', '機械の部屋（断面図）'], ['chirp', '小鳥'], ['fountain', '噴水'], ['bath', '温泉の中：ちょろちょろ'], ['shop', 'ホームセンターの店内の曲']];
+const SND_TEST_AMB = [['town', '地上の町', 'ちじょうの まち', 'Town'], ['belt', 'コンベア', 'コンベア', 'Conveyor'], ['crowd', '人が多い部屋（雑踏）', 'ひとが おおい へや（ざわざわ）', 'Busy room'], ['hum', '機械の部屋（断面図）', 'きかいの へや（だんめんず）', 'Machine room'], ['chirp', '小鳥', 'ことり', 'Little birds'], ['fountain', '噴水', 'ふんすい', 'Fountain'], ['bath', '温泉の中：ちょろちょろ', 'おんせんの なか：ちょろちょろ', 'Hot spring water'], ['shop', 'ホームセンターの店内の曲', 'ホームセンターの おみせの きょく', 'Home center music']];
+const ST_TXT = {
+  kanji: { t: 'サウンドテスト', note: 'ゲームの中の効果音と環境音を、1つずつ聞けます。曲のほかの音は全部、プログラムが数字で音の波を作って鳴らしています（録音した音ではありません）。', note2: 'この窓を開いている間は、ほかのゲームの音と曲は止まります。', off: '音がオフです。♪ で音をオンにしてから押してください。', loop: 'くり返し', vol: '音量', stop: '止める', mach: '機械の作業の音', knock: 'ほかの機械：こんこん', amb: '環境音', rest: 'そのほか' },
+  hira: { t: 'サウンドテスト', note: 'ゲームの なかの こうかおんと まわりの おとを、1つずつ きけます。きょく いがいの おとは ぜんぶ、プログラムが すうじで おとの なみを つくって ならしています（ろくおんした おとでは ありません）。', note2: 'この まどを ひらいている あいだは、ほかの ゲームの おとと きょくは とまります。', off: 'おとが オフです。♪ で おとを オンにしてから おしてください。', loop: 'くりかえし', vol: 'おおきさ', stop: 'とめる', mach: 'きかいの さぎょうの おと', knock: 'ほかの きかい：こんこん', amb: 'まわりの おと', rest: 'そのほか' },
+  en: { t: 'Sound test', note: 'Listen to the game\'s sound effects and ambience one by one. Except for the music, every sound is generated by the program, which builds the sound waves out of numbers (none of them are recordings).', note2: 'While this window is open, other game sounds and music are paused.', off: 'Sound is off. Turn it on with ♪ first.', loop: 'Loop', vol: 'Volume', stop: 'Stop', mach: 'Machines at work', knock: 'Other machines: knock', amb: 'Ambience', rest: 'Other' },
+};
 function stBarRun(bar, d) { bar.style.transition = 'none'; bar.style.width = '0%'; bar.style.opacity = '1'; void bar.offsetWidth; bar.style.transition = `width ${d.toFixed(2)}s linear`; bar.style.width = '100%'; clearTimeout(bar._t); bar._t = setTimeout(() => { bar.style.transition = 'opacity .4s'; bar.style.opacity = '0'; }, d * 1000 + 150); }
-function sndTestOpen() {
-  const A = window.SND; let box = $('sndTestBox');
-  if (!box) { box = document.createElement('div'); box.id = 'sndTestBox'; box.className = 'modal'; box.hidden = true; box.addEventListener('click', e => { if (e.target === box) box.hidden = true; }); document.body.append(box); }
-  box.replaceChildren(); const b = document.createElement('div'); b.className = 'box sndTestBox'; box.append(b);
-  const hd = document.createElement('div'); hd.className = 'hhead'; const h = document.createElement('b'); h.textContent = 'サウンドテスト'; const x = document.createElement('button'); x.className = 'x'; x.textContent = '✕'; x.addEventListener('click', () => { box.hidden = true; }); hd.append(h, x); b.append(hd);
-  const note = document.createElement('p'); note.className = 'sub'; note.textContent = A && A.on() ? '押すと鳴ります（この窓を開いている間は、ほかのゲームの音と曲は止まります）。下のバーは音の長さ。機械・ドリルの音は、画面のまん中にある時の大きさ（1.5倍）で鳴らします。' : '音がオフです。右上の ♪ で音をオンにしてから押してください。'; b.append(note);
+let stLoop = false, stVol = 1, stRep = null;   // くり返し・音量（窓を閉じても覚えておく）・くり返し中の物 { btn, play, t }
+function stStopRep() { if (!stRep) return; clearTimeout(stRep.t); stRep.btn.classList.remove('playing'); stRep = null; if (window.SND && SND.ambTestStop) SND.ambTestStop(); }
+function sndTestOpen(admin) {
+  const A = window.SND, L = ST_TXT[lang] || ST_TXT.kanji, li = lang === 'en' ? 3 : lang === 'hira' ? 2 : 1, ti = li - 1; let box = $('sndTestBox');
+  const close = () => { stStopRep(); box.hidden = true; };
+  if (!box) { box = document.createElement('div'); box.id = 'sndTestBox'; box.className = 'modal'; box.hidden = true; document.body.append(box); }
+  box.onclick = e => { if (e.target === box) close(); };
+  stStopRep(); box.replaceChildren(); const b = document.createElement('div'); b.className = 'box sndTestBox'; box.append(b);
+  const hd = document.createElement('div'); hd.className = 'hhead'; const h = document.createElement('b'); h.textContent = L.t; const x = document.createElement('button'); x.className = 'x'; x.textContent = '✕'; x.setAttribute('aria-label', 'close'); x.addEventListener('click', close); hd.append(h, x); b.append(hd);
+  const on = !!(A && A.on());
+  const note = document.createElement('p'); note.className = 'sub stNote'; note.textContent = L.note; b.append(note);
+  const note2 = document.createElement('p'); note2.className = 'sub'; note2.textContent = on ? L.note2 : L.off; b.append(note2);
+  const ctl = document.createElement('div'); ctl.className = 'stCtl';   // くり返し・音量・止める
+  const lp = document.createElement('button'); lp.className = 'stLoop' + (stLoop ? ' active' : ''); lp.textContent = L.loop + (stLoop ? '　ON' : '　OFF'); lp.setAttribute('aria-pressed', String(stLoop));
+  lp.addEventListener('click', () => { stLoop = !stLoop; lp.classList.toggle('active', stLoop); lp.textContent = L.loop + (stLoop ? '　ON' : '　OFF'); lp.setAttribute('aria-pressed', String(stLoop)); if (!stLoop) stStopRep(); });
+  const vl = document.createElement('label'); vl.className = 'stVol'; const vt = document.createElement('span'); vt.textContent = L.vol; const rg = document.createElement('input'); rg.type = 'range'; rg.min = 0; rg.max = 1.5; rg.step = 0.05; rg.value = stVol; const vv = document.createElement('b'); vv.textContent = Math.round(stVol * 100);
+  rg.addEventListener('input', () => { stVol = +rg.value; vv.textContent = Math.round(stVol * 100); if (A && A.testVol) A.testVol(stVol); });
+  vl.append(vt, rg, vv);
+  const sp = document.createElement('button'); sp.className = 'stStop'; sp.textContent = L.stop; sp.addEventListener('click', stStopRep);
+  ctl.append(lp, vl, sp); b.append(ctl);
   const list = document.createElement('div'); list.className = 'sndTestList'; b.append(list);
-  const grp = (title, items) => { const t2 = document.createElement('h4'); t2.textContent = title; const g = document.createElement('div'); g.className = 'sndTestGrid'; for (const [label, play] of items) { const btn = document.createElement('button'); const lb = document.createElement('span'); lb.textContent = label; const bar = document.createElement('i'); bar.className = 'stBar'; btn.append(lb, bar); btn.addEventListener('click', e => { e.stopPropagation(); if (!A || !A.on()) { say('音がオフです'); return; } const d = play(); if (d > 0) stBarRun(bar, d); }); g.append(btn); } list.append(t2, g); };   /* v3.08：ボタンの下の色のバーが、その音の長さで伸びる */
+  const grp = (title, items) => {
+    const sec = document.createElement('section'); sec.className = 'stCard'; const t2 = document.createElement('h4'); t2.textContent = title; const g = document.createElement('div'); g.className = 'sndTestGrid';
+    for (const [label, play] of items) {
+      const btn = document.createElement('button'); const lb = document.createElement('span'); lb.textContent = label; const bar = document.createElement('i'); bar.className = 'stBar'; btn.append(lb, bar);
+      btn.addEventListener('click', e => {
+        e.stopPropagation(); if (!A || !A.on()) { say(L.off); return; }
+        const same = stRep && stRep.btn === btn; stStopRep(); if (same && stLoop) return;   // くり返し中の物をもう一度押すと止める
+        const go = () => { const d = play(); if (d > 0) stBarRun(bar, d); return d; };
+        const d = go(); if (!(d > 0) || !stLoop) return;
+        btn.classList.add('playing'); stRep = { btn, t: 0 };
+        const next = dd => { stRep.t = setTimeout(() => { if (!stRep || stRep.btn !== btn || box.hidden) return; next(go() || dd); }, (dd + 0.35) * 1000); };
+        next(d);
+      });
+      g.append(btn);
+    }
+    sec.append(t2, g); list.append(sec);
+  };
   const known = new Set();
-  for (const [title, items] of SND_TEST) grp(title, items.map(([k, label]) => { known.add(k); return [label, () => A.seTest(k, SFX_FAR[k] ? 1.5 : undefined)]; }));
-  const mach = Object.entries(MACH_SND).map(([m, k]) => { known.add(k); return [tx().mach[m] || m, () => A.seTest(k, 1.5)]; }); known.add('knock'); mach.push(['ほかの機械：こんこん', () => A.seTest('knock', 1.5)]);
-  grp('機械の作業の音', mach);
-  grp('環境音（4秒）', SND_TEST_AMB.map(([k, label]) => [label, () => (A.ambTest && A.ambTest(k, 4) ? 4.5 : 0)]));
-  const rest = A ? A.seList().filter(k => !known.has(k) && !SND_TEST.some(([, it]) => it.some(([k2]) => k2 === k))) : [];
-  if (rest.length) grp('そのほか', rest.map(k => [k, () => A.seTest(k)]));
+  for (const [title, items] of SND_TEST) grp(title[ti], items.map(it => { known.add(it[0]); return [it[li], () => A.seTest(it[0], SFX_FAR[it[0]] ? 1.5 : undefined)]; }));
+  const mach = Object.entries(MACH_SND).map(([m, k]) => { known.add(k); return [tx().mach[m] || m, () => A.seTest(k, 1.5)]; }); known.add('knock'); mach.push([L.knock, () => A.seTest('knock', 1.5)]);
+  grp(L.mach, mach);
+  grp(L.amb, SND_TEST_AMB.map(it => [it[li], () => (A.ambTest && A.ambTest(it[0], stLoop ? 3600 : 4) ? (stLoop ? 3600 : 4.5) : 0)]));   // くり返しの時は、止めるまで鳴らし続ける
+  if (admin) { const rest = A ? A.seList().filter(k => !known.has(k)) : []; if (rest.length) grp(L.rest, rest.map(k => [k, () => A.seTest(k)])); }   // 名前の無い音は管理モードだけ
   box.hidden = false;
+  if (A && A.testVol) setTimeout(() => A.testVol(stVol), 50);   // 開いた後（solo が入ってから）音量を合わせる
 }
 function contInfoUI() {   /* v3.04（試作）：「つづきから」の中の2行目に、年月・会社レベル・資金 */
   const el = $('tContInfo'); if (!el) return; let t = '';
@@ -4621,6 +4668,7 @@ function renderSnd() {
     list.append(b);
   }
   box.append(list);
+  if (S && sk('sndTest')) { const sb = document.createElement('button'); sb.className = 'sndTestBtn'; sb.textContent = (ST_TXT[lang] || ST_TXT.kanji).t; sb.addEventListener('click', () => { closePanels(); sndTestOpen(); }); box.append(sb); }   /* v3.20.8：研究「サウンドテスト」 */
   const nt = document.createElement('div'); nt.className = 'sub'; nt.textContent = T.sndTitleNote; const by = document.createElement('div'); by.className = 'sub sndBy'; const bt = document.createElement('span'); bt.textContent = T.songBy; by.append(bt); if (SONG_LINKS.length) by.append(snsIcons()); box.append(nt, by);
 }
 function drawSndNow() {   // 再生中の曲：カセットと、音に合わせて上下する棒（棒の高さだけが動く）
@@ -6546,7 +6594,17 @@ function foldSec(box, key, title, pid, defOpen) {
   const h = secEl(title); h.classList.add('fold'); h.classList.toggle('open', open); h.dataset.fold = key;
   h.addEventListener('click', () => { S.opts.fold[key] = !open; renderPanel(pid); });   // 開閉を覚える
   const body = document.createElement('div'); body.className = 'foldBody'; body.hidden = !open;
+  body._h = h; body._open = open;
   box.append(h, body); return body;
+}
+// v3.20.8：事務所メニューの畳める見出しに new（中に増えた物がある時。開いて見ると消える）。S.seenSec[見出し] ＝ 見た物の名前の並び
+//   前からのセーブ（S.seenSec が無い）は、最初に事務所を開いた時に今ある物を全部「見た」にする（いきなり new だらけにしない）
+let seenSecInit = false;
+function foldNew(body, key, items) {
+  if (!body || !body._h) return;
+  const it = ['sec', ...items.filter(Boolean)], seen = S.seenSec[key] || [];
+  if (seenSecInit || body._open) { S.seenSec[key] = [...new Set([...seen, ...it])]; return; }
+  if (it.some(k => !seen.includes(k))) { const nt = document.createElement('small'); nt.className = 'newtag'; nt.textContent = 'new'; body._h.append(nt); }
 }
 const secEl = t => { const h = document.createElement('div'); h.className = 'secT'; h.textContent = t; return h; };   // 見出し（下に線）
 function rowEl(nameText, specText, btn) {
@@ -6950,8 +7008,10 @@ function renderPanel(id) {
     const hl = hireLv();   // 雇う：いつもいちばん上（押しているうちに、解雇のボタンと入れかわらないように）
     box.append(rowEl(T.hireAdd, T.hireOdds(Math.round(hireOdds()[0] * 100), Math.round(hireOdds()[1] * 100)),
       (b0 => { b0.dataset.tut = 'hire'; return b0; })(costBtn(T.hire, HIRE_FEE(hl), () => { hire(); renderPanel('office'); updateUI(); }))));
+    seenSecInit = !S.seenSec; if (!S.seenSec) S.seenSec = {};
     if (S.trip) {   // 社員旅行：集めた材料／出発
       const tBox = foldSec(box, 'trip', T.secTrip, 'office');
+      foldNew(tBox, 'trip', [sk('depart') && 'depart']);
       if (sk('depart')) { const b = document.createElement('button'); b.textContent = T.tripBtn; b.className = 'active'; b.disabled = tripGather || !!launchT; b.addEventListener('click', () => tripStart()); tBox.append(rowEl(T.tripBtn, T.tripBtnD, b)); }
       const nt = document.createElement('div'); nt.className = 'sub'; nt.textContent = T.tripMatNote; tBox.append(nt);
       for (const k of Object.keys(TRIP_NEED)) {
@@ -6978,6 +7038,7 @@ function renderPanel(id) {
     coBox.append(coRow);
     if (sk('autoHire') || sk('autoUpg') || sk('autoPrice')) {   // 自動の部署（研究したもの）
       const dBox = foldSec(box, 'dept', T.secDept, 'office');
+      foldNew(dBox, 'dept', ['autoHire', 'autoUpg', 'autoPrice'].filter(k => sk(k)));
       for (const [sid, key2] of [['autoHire', 'autoHire'], ['autoUpg', 'autoUpg'], ['autoPrice', 'autoPrice']]) {
         if (!sk(sid)) continue;
         const on = (S.opts || {})[key2] !== false;
@@ -6989,6 +7050,7 @@ function renderPanel(id) {
     const bs = bossOf();
     if (bs) {   // 社長（自分）：会社レベル1から、作業するかどうかを選べる
       const bBox = foldSec(box, 'boss', T.secBoss, 'office');
+      foldNew(bBox, 'boss', [S.office.lv >= 1 && 'work']);
       let bb;
       if (S.office.lv >= 1) { bb = document.createElement('button'); bb.textContent = S.bossWork ? T.bossOn : T.bossOff; bb.classList.toggle('active', !!S.bossWork); bb.addEventListener('click', () => { S.bossWork = !S.bossWork; renderPanel('office'); updateUI(); }); }
       else { bb = document.createElement('button'); bb.textContent = T.bossLock; bb.disabled = true; }
@@ -6998,6 +7060,8 @@ function renderPanel(id) {
     }
     // 作業員：レベルごとの人数
     const wBox = foldSec(box, 'workers', T.workers, 'office');
+    foldNew(wBox, 'workers', [staffN() && 'sup']);
+    seenSecInit = false;
     const note = document.createElement('div'); note.className = 'sub'; note.textContent = S.lab.built ? T.advNote : T.advNote0; wBox.append(note);
     if (!staffN()) { const n = document.createElement('div'); n.className = 'sub'; n.textContent = T.nobody; wBox.append(n); }
     const lvs = [...new Set(S.workers.filter(isStaff).map(w => w.lv))].sort((a, b) => a - b);
@@ -7107,7 +7171,7 @@ function renderPanel(id) {
     add(A.finRes, () => { for (const r of S.researches) r.t = r.total; });
     add(A.tune, () => { togglePanel('tune'); });
     add('釣り合い調整（全部の数字）', () => { closePanels(); openBalance(); });
-    add('サウンドテスト', () => { closePanels(); sndTestOpen(); });   /* v3.07：何が何の音か聞ける（キノメノ「管理メニューの中にサウンドテストの項目をつくり、何が何の音か聞けるようにする」） */
+    add('サウンドテスト', () => { closePanels(); sndTestOpen(true); });   /* v3.07：何が何の音か聞ける（キノメノ「管理メニューの中にサウンドテストの項目をつくり、何が何の音か聞けるようにする」） */
     add(A.stageUp, () => {   // 段階ジャンプ：次の岩盤を突破したことにする（掘削レベルも追いつかせる）
       S.deepest = Math.max(S.deepest, SKY + layerDepth(S.stage)); S.skills.digLv = Math.max(sk('digLv'), S.stage); checkStage();
     });
@@ -8165,8 +8229,8 @@ function draw() {
   drawBridges();
   drawOffice();
   drawLab();
-  drawDog();   // v3.13：犬（車・フォークリフトより奥）
   drawFacs();
+  drawDog();   // v3.13：犬（車・フォークリフトより奥）。v3.20.8：建物（施設）より手前に（キノメノ「犬たち、全ての建物の前に」）
   drawYard();
   drawTruck();
   drawDock();
