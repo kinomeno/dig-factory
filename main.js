@@ -7538,7 +7538,7 @@ async function cardImport(file) {   // 画像からセーブを読む
       const at = (x, y) => { const h = b * inner / 2, x0 = Math.max(0, Math.min(W - 1, Math.floor(x - h))), y0 = Math.max(0, Math.min(H - 1, Math.floor(y - h))), x1 = Math.max(x0 + 1, Math.min(W, Math.ceil(x + h))), y1 = Math.max(y0 + 1, Math.min(H, Math.ceil(y + h))); let r = 0, gg = 0, bb = 0, n = 0; for (let yi = y0; yi < y1; yi++) for (let xi = x0; xi < x1; xi++) { const o = (yi * W + xi) * 4; r += px[o]; gg += px[o + 1]; bb += px[o + 2]; n++; } return [r / n, gg / n, bb / n]; };   /* v3.10：マスのまん中の四角の平均（縮められた画像でも、となりのマスの色が混ざりにくい） */
       const lum = p => p[0] * 0.3 + p[1] * 0.59 + p[2] * 0.11;
       let y0 = -1;   // 目印の行（白黒が交互）を探す
-      for (let y = Math.floor(H * 0.2); y < H - b * 3 && y0 < 0; y++) { let ok = true; for (let i = 0; i < 24 && ok; i++) { const L = lum(at((i + 0.5) * b, y)); ok = i % 2 ? L > 170 : L < 85; } if (ok) y0 = y; }
+      for (let y = Math.floor(Math.min(H * 0.2, CARD_TOP * sy * 0.8)); y < H - b * 3 && y0 < 0; y++) {   /* 2026-12-09：縦に長いカード（大きなセーブ・高さ3600より上）は、上から20%が目印（上から720）より下になり、目印が見つからず読めなかった（キノメノ「読み込めないカード」1080×5976） */ let ok = true; for (let i = 0; i < 24 && ok; i++) { const L = lum(at((i + 0.5) * b, y)); ok = i % 2 ? L > 170 : L < 85; } if (ok) y0 = y; }
       if (y0 < 0) throw 0;
       // 目印の行のまん中へ（上の端から b/2 下）
       let top = y0; while (top > 0) { const L = lum(at(0.5 * b, top - 1)); if (L > 85) break; top--; }
