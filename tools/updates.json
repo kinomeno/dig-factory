@@ -1,5 +1,11 @@
 [
   {
+    "v": "3.18",
+    "d": "2026-12-08",
+    "ja": "会社レベルを上げる値段を見直した。Lv4〜8 は段差をならして安く（Lv4は14,000→7,000）、Lv9〜15 は今までどおり、Lv16 から先は1段ごとに2.5倍（前は3倍。Lv25は571T→92.3T）。案内が終わったあとも、資金の下（たためる側）に「次の Lv まで あと〇〇」を出す。事務所の会社の欄に「次のレベルで：〜」と、次に増える物を出す。ふるい・溶鉱炉をはじめて置いた時、秘書が使い方を一言だけ言う。セーブを切り替えてすぐ「読み込む」を開くと、前のセーブの中身が出ていたのを直した。",
+    "en": "Reworked the cost of company levels. Levels 4-8 are smoother and cheaper (Lv4 14,000 to 7,000), Levels 9-15 are unchanged, and from Lv16 each level costs 2.5x the previous one (was 3x; Lv25 571T to 92.3T). After the tutorial, the line under your money (the foldable part) shows how much more you need for the next level. The office's company section now lists what the next level unlocks. The secretary gives a one-time tip the first time you place a sieve or smelter. Fixed the Load window showing the previous slot's info right after switching slots."
+  },
+  {
     "v": "3.17",
     "d": "2026-12-08",
     "ja": "音の標準を「曲50・効果音50」にした（曲は前の60の大きさが、いまの50。前に決めた大きさは、そのまま聞こえるように目盛りを読み替える）。休憩は、Lv0の作業員が体力0から満タンまで10秒（前は8秒）、レベルが上がるほど長くなる（Lv10で15秒）。歩いている間も前より疲れやすくなった。社長ひとりになった時の犬は10秒後に手伝いに来て、人を雇うと3秒後に引き継いで地上へ戻る。全景は「画像を保存」を画像の上に移して見つけやすくし、インスタ向けの「正方形」（1080×1080）を足した。画面を広く使う表示の時に研究所を押すと、研究の窓が画面の外に出ていたので、元の表示に戻してから開くようにした。資金の下（たためる所）に「平均（24ヶ月）　+〇〇/月」を出すようにした。売上から給料・ボーナスを引いた、ほっておくとひと月にこのくらい増える、という目安（建設・研究・強化などの買い物は入れない。遊び始めは、遊んだ月数の平均）。中断から戻った時の計算で、直近の3か月と計算した数分が赤字になる時は、この平均と比べて良いほうで進めるようにした（人をたくさん雇った直後でも、赤字に見積もりすぎない）。",

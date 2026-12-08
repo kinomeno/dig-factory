@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const VERSION = '3.17';
+const VERSION = '3.18';
 const NOTE_URL = 'https://note.com/kinomeno/n/n8ecbf906a59a';   // 紹介記事（noteでチップ・ご意見）
 const SITE_URL = 'https://www.kinomeno.com/';   // v2.95：キノメノのサイト（遊び方などの下の作者の行・タイトルの下の名前）
 const X_URL = 'https://x.com/kinome_no';   // キノメノのX（決まったら入れる。空の間はXのボタンを出さない）
@@ -37,7 +37,7 @@ const BAL = {
   awayCost0: 300, awayCostG: 1.25,
   priceUpMul: 1.15, priceCostG: 1.6,
   ironP5: 0.17, ironP10: 0.33, goldP10: 0.035, goldP30: 0.08, diaP30: 0.045, diaP50: 0.11, oilP: 0.012, hotP: 0.03,   // v0.72：鉄・金・ダイヤを出やすく（×1.4）
-  offCostG: 3, offCapG: 1.18, capMax: 200, brandMul: 1.1, labAlone: 0.25, beltManned: 1.5, elevSpeed: 6, rareP: 0.006, museumFee: 1000, truckAdd0: 8000, truckAddG: 2.5, truck2nd: 3000,
+  offCostG: 3, offCostG2: 2.5, offCostFrom: 14, offCapG: 1.18, capMax: 200, brandMul: 1.1, labAlone: 0.25, beltManned: 1.5, elevSpeed: 6, rareP: 0.006, museumFee: 1000, truckAdd0: 8000, truckAddG: 2.5, truck2nd: 3000,
   resGrow: 1.04, conneP: 0.1, lampMul: 1.15, awayExact: 120, awayStep: 0.05, awayRatio: 0.02, awayMax: 300, itemHp: 2, emitExp: 0.81, multi10: 10, multi100: 100, breakBurst: 10, resMonthMul: 1.5, wageLateG: 1.25, wageLateFrom: 6, itemMax: 110, zoneHard: 0.35, restMin: 8, clayP: 0.14, copperP: 0.1, coalP: 0.09, quartzP: 0.05, silverP: 0.06,
   bossFatPer: 0.13, bossFatRate: 0.0001, beltSlowPow: 3, beltSlowMin: 0.02, truckWait: 180, gift: 1000, co0Cost: 300, awayCushion: 5000,
 };
@@ -243,7 +243,7 @@ const BR = k => 5 + 6 * k;                                               // 岩�
 const rockLv = layer => layer - 1;                                      // 画面に出す岩盤レベル
 const stageOf = deepest => { let n = 1; while (deepest - SKY >= layerDepth(n)) n++; return n; };
 // 事務所のレベル：休憩の速さ・定員
-const OFFICE_LV = { rest: [1, 1.5, 2, 3, 4], cap: [3, 5, 8, 12, 16], forks: [2, 3, 4, 6, 8], cost: [600, 2000, 14000, 80000, 492000] };   // v1.98：レベル2は2000・3と4はなめらかに。5から先は前と同じ（492000から3倍ずつ）   // レベル2＝岩盤0を破れる・研究所。その先は4倍ずつ（会社レベルが大きな目標。インフレ）
+const OFFICE_LV = { rest: [1, 1.5, 2, 3, 4], cap: [3, 5, 8, 12, 16], forks: [2, 3, 4, 6, 8], cost: [600, 2000, 7000, 32000, 140000, 640000, 2900000, 13284000] };   /* v3.18：会社Lv4〜8 の段差をならす（前は 14000・80000・492000 と7倍・5.7倍・6.2倍）。Lv9 で前と同じ値段に戻る */   // v1.98：レベル2は2000・3と4はなめらかに。5から先は前と同じ（492000から3倍ずつ）   // レベル2＝岩盤0を破れる・研究所。その先は4倍ずつ（会社レベルが大きな目標。インフレ）
 const LV_EXP = [360, 1200, 3000, 6000, 10800, 18000, 28000, 42000, 54600, 71000];   /* v2.88：上がりにくく（約2倍）・最大Lv10 */   // v0.72：上がりやすすぎたので3倍くらいに   // 働いた時間（秒）の合計でレベルアップ
 const HIRE_FEE = lv => BAL.hireFee0 + BAL.hireFeeLv * lv;                           // 雇うときの契約金
 const olT = () => (S ? (S.co0 ? Math.max(0, S.office.lv - 1) : S.office.lv) : 0);   // v2.46：給料などの「段階」（S.co0 は会社レベルが1つ多いので、1つ引く）
@@ -364,7 +364,7 @@ const TXT = {
       machines: '機械', belts: 'コンベア・仕分け', workers: '作業員（作業中）', yard: 'ヤードの資源', loan: '借入（売上から返す）' },
     infoGrp: ['お金', '累計', '現場'], rankTab: '売れ筋', photoTab: '全景', photoLead: '工場の景色を1枚の画像にします（資源と人は写りません）。', photoSns: 'SNS向け（縦長）', photoSq: '正方形', photoAll: '全部', photoSave: '画像を保存', photoShare: '共有', photoRe: '撮り直す', photoMaking: '作っています…', photoNg: 'うまく作れませんでした', photoCut: m => `↓ 地下${m}まで続く`, rankT: 'よく売れている物・施設（今年）', prevM: v => `去年 ${v}`, rankNone: 'まだありません',
     etaD: n => `${n}日`, etaM: n => `${n}分`, etaS: n => `${n}秒`, rockSlow: '岩盤がとても硬い。ドリルをタップして強化すると、速く掘れます', startResNow: '研究する（すぐ終わる）', drillAutoDone: 'ドリル自動：人がいなくても、ドリルが動くようになりました',
-    coHud: n => `会社 Lv${n}`, secTrip: '社員旅行', tripBtn: '出発', tripBtnD: '作業員を全員事務所に呼び戻して、宇宙へ出発します', tripMat: (g, n) => `${g} / ${n}`, tripMatNote: '材料は事務所倉庫に集まります（社長が運ぶ・事務所の真下へのコンベアでも）',
+    coHud: n => `会社 Lv${n}`, coNext: (n, r) => `次の Lv${n} まで あと ${r}`, coNextOk: n => `Lv${n} に上げられます（事務所）`, secTrip: '社員旅行', tripBtn: '出発', tripBtnD: '作業員を全員事務所に呼び戻して、宇宙へ出発します', tripMat: (g, n) => `${g} / ${n}`, tripMatNote: '材料は事務所倉庫に集まります（社長が運ぶ・事務所の真下へのコンベアでも）',
     tripReady: '社員旅行の材料がそろいました。研究所で「建造」を研究できます', tripCall: '緊急連絡：従業員は全員事務所に戻ってください。', tripCount: (n, m) => `集合中 ${n}／${m}人`, tripQ: '全員そろいました。出発しますか？', tripGo: '緊急連絡：社員旅行に出発します',
     tripHist: n => `社員旅行で宇宙へ（${n}回目）`, spaceSub: n => `ほりほり工場　社員旅行 ${n}回目`, coNeed: n => `会社Lv${n}で解放`,
     roomBoss: '社長室', roomExhibit: '展示室', roomSec: '秘書', roomRest: '休憩室', roomLab: n => `研究室${n}`, roomFree: '（空き）',
@@ -506,7 +506,7 @@ const TXT = {
       machines: 'きかい', belts: 'コンベア・しわけ', workers: 'さぎょういん（しごとちゅう）', yard: 'おきばの もの', loan: 'かりている おかね' },
     infoGrp: ['おかね', 'ぜんぶで', 'げんば'], rankTab: 'うれすじ', photoTab: 'ぜんけい', photoLead: 'こうじょうの けしきを 1まいの がぞうに します（しげんと ひとは うつりません）。', photoSns: 'SNSむけ（たてなが）', photoSq: 'せいほうけい', photoAll: 'ぜんぶ', photoSave: 'がぞうを ほぞん', photoShare: 'きょうゆう', photoRe: 'とりなおす', photoMaking: 'つくっています…', photoNg: 'うまく つくれませんでした', photoCut: m => `↓ ちか ${m}まで つづく`, rankT: 'よく うれている もの・しせつ（ことし）', prevM: v => `きょねん ${v}`, rankNone: 'まだ ありません',
     etaD: n => `${n}にち`, etaM: n => `${n}ふん`, etaS: n => `${n}びょう`, rockSlow: 'がんばんが とても かたい。ドリルを タップして つよく すると、はやく ほれます', startResNow: 'けんきゅう する（すぐ おわる）', drillAutoDone: 'ドリル じどう：ひとが いなくても、ドリルが うごくように なったよ',
-    coHud: n => `かいしゃ Lv${n}`, secTrip: 'しゃいん りょこう', tripBtn: 'しゅっぱつ', tripBtnD: 'さぎょういんを ぜんいん じむしょに よびもどして、うちゅうへ しゅっぱつ します', tripMat: (g, n) => `${g} / ${n}`, tripMatNote: 'ざいりょうは じむしょ そうこに あつまります',
+    coHud: n => `かいしゃ Lv${n}`, coNext: (n, r) => `つぎの Lv${n} まで あと ${r}`, coNextOk: n => `Lv${n} に あげられます（じむしょ）`, secTrip: 'しゃいん りょこう', tripBtn: 'しゅっぱつ', tripBtnD: 'さぎょういんを ぜんいん じむしょに よびもどして、うちゅうへ しゅっぱつ します', tripMat: (g, n) => `${g} / ${n}`, tripMatNote: 'ざいりょうは じむしょ そうこに あつまります',
     tripReady: 'しゃいん りょこうの ざいりょうが そろいました。けんきゅうしょで「ロケットづくり」が できます', tripCall: 'きんきゅう れんらく：さぎょういんは ぜんいん じむしょに もどって ください。', tripCount: (n, m) => `しゅうごう ちゅう ${n}／${m}にん`, tripQ: 'ぜんいん そろいました。しゅっぱつ しますか？', tripGo: 'きんきゅう れんらく：しゃいん りょこうに しゅっぱつ します',
     tripHist: n => `しゃいん りょこうで うちゅうへ（${n}かいめ）`, spaceSub: n => `ほりほり こうじょう　しゃいん りょこう ${n}かいめ`, coNeed: n => `かいしゃLv${n}で かいほう`,
     roomBoss: 'しゃちょうしつ', roomExhibit: 'てんじしつ', roomSec: 'ひしょ', roomRest: 'きゅうけいしつ', roomLab: n => `けんきゅうしつ${n}`, roomFree: '（あき）',
@@ -639,7 +639,7 @@ const TXT = {
       machines: 'Machines', belts: 'Conveyors & sorters', workers: 'Workers (working)', yard: 'Items in yard', loan: 'Loan (repaid from sales)' },
     infoGrp: ['Money', 'Totals', 'Site'], rankTab: 'Best sellers', photoTab: 'Panorama', photoLead: 'Turns your factory scenery into one image (no resources or people).', photoSns: 'For social (tall)', photoSq: 'Square', photoAll: 'Whole factory', photoSave: 'Save image', photoShare: 'Share', photoRe: 'Retake', photoMaking: 'Making…', photoNg: 'Could not make the image', photoCut: m => `↓ continues down to ${m}`, rankT: 'Top sellers & facilities (this year)', prevM: v => `last year ${v}`, rankNone: 'None yet',
     etaD: n => `${n}d`, etaM: n => `${n}m`, etaS: n => `${n}s`, rockSlow: 'This bedrock is very hard. Tap the drill and upgrade it to dig faster.', startResNow: 'Research (instant)', drillAutoDone: 'Auto drill: drills now work even with nobody on them',
-    coHud: n => `Company Lv${n}`, secTrip: 'Company trip', tripBtn: 'Depart', tripBtnD: 'Calls every worker back to the office and departs for space', tripMat: (g, n) => `${g} / ${n}`, tripMatNote: 'Materials gather in the office storeroom (the boss carries them; a conveyor right under the office also works)',
+    coHud: n => `Company Lv${n}`, coNext: (n, r) => `${r} more to Lv${n}`, coNextOk: n => `Lv${n} is ready (office)`, secTrip: 'Company trip', tripBtn: 'Depart', tripBtnD: 'Calls every worker back to the office and departs for space', tripMat: (g, n) => `${g} / ${n}`, tripMatNote: 'Materials gather in the office storeroom (the boss carries them; a conveyor right under the office also works)',
     tripReady: 'All trip materials are ready. Research "Construction" at the lab', tripCall: 'Emergency notice: all staff, please return to the office.', tripCount: (n, m) => `Gathering ${n}/${m}`, tripQ: 'Everyone is here. Depart?', tripGo: 'Emergency notice: the company trip is departing!',
     tripHist: n => `Company trip to space (#${n})`, spaceSub: n => `Dig Factory Tycoon - company trip #${n}`, coNeed: n => `Company Lv${n} needed`,
     roomBoss: 'Boss', roomExhibit: 'Showroom', roomSec: 'Secretary', roomRest: 'Break room', roomLab: n => `Lab ${n}`, roomFree: '(free)',
@@ -753,7 +753,7 @@ const TXT_ADD = {
     truckNo: n => `${n}号車`, driverOn: '運転手あり', tsLoad: '積み込み中', tsIdle: '待機中', tsGo: d => `輸送中（${d}へ）`, tsUnload: d => `荷下ろし中（${d}にて）`, tsBack: '帰社中', tsStandby: '車庫で待機', truckDest: ['みなと埠頭', '山田運輸', '中央センター', '北の港', 'ほりほり倉庫', '駅前市場'],
     profQ: p => `「${p}」`, vendHit: '当たった！', followB: 'ついていく', dogName: '犬', dogProf: '犬', dogDig: n => `犬が${n}を掘り当てた！`, dogJoin: '社長ひとりになった。犬が手伝いに来た！', dogBack: '人が来たので、犬は地上にもどった', dogHelp: 'てつだっている', dogMood: ['おなかがすいている', 'なにかをなめている', 'げんき', 'ふてくされている', 'きげんがわるい', 'たのしい', '虫をおいかけている', 'ふくろであそんでいる', 'ありあまっている', 'うれしそう', 'しゅうちゅうしている', 'ねむそう', 'なにかをじっと見ている', 'においをかいでいる', 'しっぽを追いかけたい', 'ほめてほしい', 'ちょっとさびしい', 'あくびをしている', '耳だけこっちを向いている', 'どこかに行きたい', 'そわそわしている'], dogDo: { walk: 'さんぽ中', run: '走っている', sit: 'おすわり', tail: 'しっぽをふっている', shake: 'ぶるぶるしている', jump: 'くるっと回った', yay: 'よろこんでいる', fork: 'フォークリフトの上', roof: '事務所の屋上' }, wkKv: { prof: 'プロフィール', st: '状況', hp: '体力' }, followOn: 'ついていきます（画面をなぞると終わり）', followTag: '観察中', obsMove: '移動', followIn: n => `観察中：${n}の中`, followUp: '観察中：地上に着きました', workerName: '作業員', workerInfo: n => `体力 ${n}%`, statueDesc: '社長像：会社の顔。金色に光っている。……うつくしい', bossPoke1: ['なんかふとったかも', 'うーん', 'ん？', 'おつかれ'], bossPoke2: '連打が好き？', bossPoke3: 'いたいいたい', facOpenOn: '営業中', facOpenWait: '準備中（満タンで開店）',
     wellMix: '別の液体のパイプとつながっているので、流れていません（この湧き口は、別のパイプで施設へ）',
-    officeLv: '会社', coMaxTag: '最大', coMaxNote: '新しく解放される物は、もうありません（上げると定員などは増えます）', hOffice: n => `会社をレベル${n}に`, needLab: '研究所が必要です（会社レベル1で建てられます）',
+    officeLv: '会社', coMaxTag: '最大', machHint: { sieve: 'ふるいは、土6つから鉄を、砂利（クラッシャーで石を砕いた物）5つから銅を拾います', smelter: '溶鉱炉は、鉄や銅を2つで延べ棒にします。ふるいで拾った鉄を回すと、高く売れます' }, coNextUnl: t => `次のレベルで：${t}`, coMaxNote: '新しく解放される物は、もうありません（上げると定員などは増えます）', hOffice: n => `会社をレベル${n}に`, needLab: '研究所が必要です（会社レベル1で建てられます）',
     forkMax: (n, m) => `${n}/${m}台（会社のレベルで増える）`, forkFull: 'これ以上は置けません（会社のレベルで増える）',
     landBought: '土地を買収した（1列広がった）', landHint: 'よその土地です。研究「土地買収」で、1列ずつ（左→右→左…）広げられます',
     companyLv: '会社レベル', placeDo: '設置する', pendNote: '掘る向きを選んで「設置する」', pendNote2: '向き（仕分けは選ぶ資源・出す側も）を選んで「設置する」',
@@ -868,7 +868,7 @@ const TXT_ADD = {
     permitBtn: n => `やくしょの きょか まち（かいしゃ レベル${n}）`, permitMsg: n => `この ふかさを ほるには、やくしょの きょかが いります（かいしゃ レベル${n}）`,
     facEmpty: 'ちじょうの しせつ：けんきゅうじょで「おんせん」「はつでんしょ」（だんかい5）・「せいゆじょ」（だんかい7）を けんきゅう すると、ここから たてられます。',
     durDHM: (d, h, m) => (d ? `${d}にち` : '') + (d || h ? `${h}じかん` : '') + `${m}ふん`,
-    officeLv: 'かいしゃ', coMaxTag: 'さいだい', coMaxNote: 'あたらしく つかえる ものは、もう ありません（あげると ていいん などは ふえます）', hOffice: n => `かいしゃを レベル${n}に`, needLab: 'けんきゅうじょが ひつよう です（かいしゃ レベル1で たてられます）',
+    officeLv: 'かいしゃ', coMaxTag: 'さいだい', machHint: { sieve: 'ふるいは、つち 6こから てつを、じゃり（クラッシャーで いしを くだいた もの）5こから どうを ひろいます', smelter: 'ようこうろは、てつや どうを 2こで のべぼうに します。ふるいで ひろった てつを まわすと、たかく うれます' }, coNextUnl: t => `つぎの レベルで：${t}`, coMaxNote: 'あたらしく つかえる ものは、もう ありません（あげると ていいん などは ふえます）', hOffice: n => `かいしゃを レベル${n}に`, needLab: 'けんきゅうじょが ひつよう です（かいしゃ レベル1で たてられます）',
     forkMax: (n, m) => `${n}/${m}だい（かいしゃの レベルで ふえる）`, forkFull: 'これいじょう おけません（かいしゃの レベルで ふえる）',
     landBought: 'とちを かった（1れつ ひろがった）', landHint: 'よその とち です。けんきゅう「とちを かう」で ひろげられます',
     companyLv: 'かいしゃ レベル', placeDo: 'おく', pendNote: 'ほる むきを えらんで「おく」', pendNote2: 'むき（しわけは えらぶ もの・だす ほうも）を えらんで「おく」',
@@ -964,7 +964,7 @@ const TXT_ADD = {
     truckNo: n => `Truck ${n}`, driverOn: 'Driver aboard', tsLoad: 'Loading', tsIdle: 'Waiting', tsGo: d => `On the road (to ${d})`, tsUnload: d => `Unloading (at ${d})`, tsBack: 'Coming back', tsStandby: 'In the garage', truckDest: ['Harbor Pier', 'Yamada Freight', 'Central Depot', 'North Port', 'Horihori Warehouse', 'Station Market'],
     profQ: p => `"${p}"`, vendHit: 'A winner!', followB: 'Follow', dogName: 'Dog', dogProf: 'Dog', dogDig: n => `The dog dug up: ${n}!`, dogJoin: 'Only the boss is left. The dog has come to help!', dogBack: 'Someone was hired, so the dog went back up to the surface', dogHelp: 'Helping out', dogMood: ['Hungry', 'Licking something', 'Full of beans', 'Sulking', 'In a bad mood', 'Having fun', 'Chasing a bug', 'Playing with a bag', 'Bursting with energy', 'Looks happy', 'Concentrating', 'Sleepy', 'Staring at something', 'Sniffing around', 'Wants to chase its tail', 'Wants praise', 'A little lonely', 'Yawning', 'Only its ears are listening', 'Wants to go somewhere', 'Restless'], dogDo: { walk: 'Out for a walk', run: 'Running', sit: 'Sitting', tail: 'Wagging its tail', shake: 'Shaking itself off', jump: 'Did a spin', yay: 'Happy', fork: 'On a forklift', roof: 'On the office roof' }, wkKv: { prof: 'Profile', st: 'Status', hp: 'Stamina' }, followOn: 'Following (drag the screen to stop)', followTag: 'Watching', obsMove: 'Move', followIn: n => `Watching: inside the ${n}`, followUp: 'Watching: reached the surface', workerName: 'Worker', workerInfo: n => `Stamina ${n}%`, statueDesc: 'Boss statue: the face of the company. Shining gold. ...Beautiful.', bossPoke1: ['Did I gain weight?', 'Hmm', 'Hm?', 'Good work'], bossPoke2: 'You like tapping?', bossPoke3: 'Ow, ow', facOpenOn: 'Open', facOpenWait: 'Preparing (opens when full)',
     wellMix: 'Joined to a pipe carrying the other liquid, so nothing flows from here (give this source its own pipe)',
-    officeLv: 'Company', coMaxTag: 'MAX', coMaxNote: 'Nothing new left to unlock (raising it still adds staff slots etc.)', hOffice: n => `Company upgraded to level ${n}`, needLab: 'You need a Lab (available at company level 1)',
+    officeLv: 'Company', coMaxTag: 'MAX', machHint: { sieve: 'The sieve picks iron from 6 soil, and copper from 5 gravel (stone crushed by the crusher)', smelter: 'The smelter turns 2 iron or copper into a bar. Send it the iron from the sieve to sell for more' }, coNextUnl: t => `Next level: ${t}`, coMaxNote: 'Nothing new left to unlock (raising it still adds staff slots etc.)', hOffice: n => `Company upgraded to level ${n}`, needLab: 'You need a Lab (available at company level 1)',
     forkMax: (n, m) => `${n}/${m} (more with company level)`, forkFull: 'No more forklifts (raise the company level)',
     landBought: 'Bought land (one more column)', landHint: "Someone else's land. Research Land purchase to widen your land",
     companyLv: 'Company level', placeDo: 'Place', pendNote: 'Pick a direction, then Place', pendNote2: 'Pick the direction (and item/side for a sorter), then Place',
@@ -1245,7 +1245,7 @@ function speeds() { const a = autoLive ? [1, 2, 4, 8] : [1, 1.5, 2, 2.5].slice(0
 const drainMul = () => [1, 0.88, 0.78][sk('welfare')];   /* v2.99：後半も疲れて休むように弱めた（前は 0.75・0.5） */                         // 福利厚生：疲れにくい
 // 会社レベル：表の先も上限なし。値段はインフレ（3倍ずつ）、定員は1.3倍ずつ、フォークリフトは1台ずつ、休憩は0.25ずつ
 const offLast = a => a[a.length - 1];
-const offCost = lv => (lv < OFFICE_LV.cost.length ? OFFICE_LV.cost[lv] : Math.round(offLast(OFFICE_LV.cost) * Math.pow(BAL.offCostG, lv - OFFICE_LV.cost.length + 1) / 1000) * 1000);
+const offCost = lv => { if (lv < OFFICE_LV.cost.length) return OFFICE_LV.cost[lv]; const n = lv - OFFICE_LV.cost.length + 1, n2 = Math.max(0, lv - BAL.offCostFrom + 1); return Math.round(offLast(OFFICE_LV.cost) * Math.pow(BAL.offCostG, n - n2) * Math.pow(BAL.offCostG2, n2) / 1000) * 1000; };   /* v3.18：会社Lv16 から先は ×2.5（前はずっと ×3。Lv25 が 571T → 92.3T） */
 const offCap0 = lv => (lv < OFFICE_LV.cap.length ? OFFICE_LV.cap[lv] : Math.round(offLast(OFFICE_LV.cap) * Math.pow(BAL.offCapG, lv - OFFICE_LV.cap.length + 1)));
 const offCap = lv => { const b = offCap0(lv), n = S ? sk('conne') : 0; return Math.min(BAL.capMax, b + n * Math.max(2, Math.round(b * BAL.conneP))); };   // コネ採用で増える   // 定員は200人まで（重くならないように）
 const offForks = lv => (lv < OFFICE_LV.forks.length ? OFFICE_LV.forks[lv] : offLast(OFFICE_LV.forks) + (lv - OFFICE_LV.forks.length + 1));   // v2.24：5から先は1台ずつ（会社レベル11で14台）   // v0.98：1台で運べる数が減ったので、台数を多く
@@ -3228,6 +3228,21 @@ function payBonus(m) {
 }
 // v3.17：24か月平均の粗利（売上 − 給料・ボーナス。建設・研究・強化などの買い物は入れない）。v3.17 より前の月は run が無いので、今の給料で埋める
 const monthWage = () => (S.co0 && coLv() < 2) ? 0 : Math.round(S.workers.reduce((a, w) => a + wageOf(w), 0) * (sk('black') ? 0.8 : 1) * TUNE.wage);
+function coNextNames() {   /* v3.18：次の会社レベルで増える物の名前（事務所の窓。キノメノ「C良い」）。解放項目.txt と同じ表から */
+  const T = tx(), L = coLv() + 1, ids = [];
+  if (L === 1) ids.push('m:kiln', 'sort'); if (L === 2) ids.push('lab'); if (L === 3) ids.push('f:shop');
+  for (const [id, lv] of Object.entries(CO_UNLOCK)) if (lv === L && !(id.startsWith('sk:') && CO_SK[id.slice(3)])) ids.push(id);
+  for (const [x, lvs] of Object.entries(CO_SK)) if (lvs.includes(L)) ids.push('sk:' + x);
+  for (const [d, lv] of Object.entries(DECO_LV)) if (lv === L) ids.push(d);
+  if (FAN_LV === L) ids.push('dc_fan'); if (BOARD_LV === L) ids.push('dc_board');
+  const nm = id => { if (id === 'sort') return T.sort; if (id === 'lab') return T.labName; if (id.startsWith('m:')) return T.mach[id.slice(2)]; if (id.startsWith('dc_')) return T[id]; if (id.startsWith('f:') && !RESEARCH_FAC[id.slice(2)]) return T.fac[id.slice(2)]; try { return resDef(id).name; } catch (e) { return ''; } };
+  return [...new Set(ids.map(nm).filter(Boolean))];
+}
+function coNextLine() {   /* v3.18：案内のあと、次の会社レベルまであと幾ら（資金の下・たためる側。キノメノ「必ず畳めるように」）。最後の解放のレベルまで */
+  if (S.tut || S.t3 || coLv() >= coMaxLv()) return '';
+  const T = tx(), c = coCost(S.office.lv), r = Math.ceil(c - S.money), n = S.office.lv + 1;
+  return '　' + (r > 0 ? T.coNext(n, fmt(r)) : T.coNextOk(n));
+}
 function avgGross() { const ms = (S.stats && S.stats.months) || []; if (!ms.length) return null; const wm = monthWage(); return ms.reduce((a, m) => a + (m.sale || 0) - (m.run !== undefined ? m.run : wm), 0) / ms.length; }
 // 月が変わったら：給料を払う・その月の収支を記録・雇える人を入れかえ
 function updateMonth() {
@@ -4152,7 +4167,7 @@ function tLoadOpen() {   /* v3.04（試作）：タイトルからセーブを�
   if (!box) { box = document.createElement('div'); box.id = 'tLoadBox'; box.className = 'modal'; box.hidden = true; box.addEventListener('click', e => { if (e.target === box) box.hidden = true; }); document.body.append(box); }
   box.replaceChildren(); const b = document.createElement('div'); b.className = 'box tLoadBox'; box.append(b);
   const hd = document.createElement('div'); hd.className = 'hhead'; const h = document.createElement('b'); h.textContent = T.tLoadT; const x = document.createElement('button'); x.className = 'x'; x.textContent = '✕'; x.setAttribute('aria-label', 'close'); x.addEventListener('click', () => { box.hidden = true; }); hd.append(h, x); b.append(hd);
-  const to = document.createElement('div'); to.className = 'tLoadTo'; to.textContent = T.tLoadTo(curSlot(), $('tContInfo') && !$('tCont').disabled ? $('tContInfo').textContent : ''); b.append(to);   /* v3.05（試作）：どのセーブに入るか（キノメノ「どのスロットに読み込まれるか分かるように」） */
+  const to = document.createElement('div'); to.className = 'tLoadTo'; to.textContent = T.tLoadTo(curSlot(), $('tContInfo') && savedJson() ? (contInfoUI(), $('tContInfo').textContent) : '')   /* v3.18：セーブを切り替えた直後（切り替えの動きの途中）に開くと、前のセーブの中身を出していた */; b.append(to);   /* v3.05（試作）：どのセーブに入るか（キノメノ「どのスロットに読み込まれるか分かるように」） */
   const p = document.createElement('p'); p.className = 'sub'; p.textContent = T.card.imNote; b.append(p);
   const file = document.createElement('input'); file.type = 'file'; file.accept = '.horihori,application/json,text/plain,image/png,image/jpeg,image/webp'; file.hidden = true;
   file.addEventListener('change', () => { const f = file.files && file.files[0]; if (!f) return; if (f.size > 30e6) { say(T.badSave); return; } box.hidden = true; if (/^image\//.test(f.type) || /\.(png|jpe?g|webp)$/i.test(f.name)) cardImport(f); else f.text().then(importSave, () => say(T.badSave)); });
@@ -5007,7 +5022,7 @@ function placePend2(pd) {
   if (S.st.has(k)) removeAt(k);
   spend(cost, pd.c + 0.5, pd.r + 0.3); S.stVer++;
   if (blk(pd.c, pd.r)) { row(pd.r)[pd.c] = null; S.digVer++; }   // 土を上書きして置く
-  if (pd.tid.startsWith('m:')) { S.st.set(k, { type: 'machine', m: pd.tid.slice(2), dir: pd.dir, lv: 0, buf: {}, bags: {}, cur: null, prog: 0, op: null }); if (tool === 'machine') tool = 'none'; if (pd.tid === 'm:post' && blk(pd.c + 1, pd.r)) { row(pd.r)[pd.c + 1] = null; S.digVer++; } }   // 機械は1つ置いたら選択を外す
+  if (pd.tid.startsWith('m:')) { S.st.set(k, { type: 'machine', m: pd.tid.slice(2), dir: pd.dir, lv: 0, buf: {}, bags: {}, cur: null, prog: 0, op: null }); machHint(pd.tid.slice(2)); if (tool === 'machine') tool = 'none'; if (pd.tid === 'm:post' && blk(pd.c + 1, pd.r)) { row(pd.r)[pd.c + 1] = null; S.digVer++; } }   // 機械は1つ置いたら選択を外す
   else if (pd.tid === 'sort') S.st.set(k, { type: 'sort', dir: pd.dir, lv: 0, filter: pd.filter, filters: pd.filters || [], side: pd.side, inv: !!pd.inv });
   else if (pd.tid === 'sort2') S.st.set(k, { type: 'sort2', dir: pd.dir, lv: 0, a: [...(pd.a || [])], b: [...(pd.b || [])] });   // v2.23 両側振り分け
   else S.st.set(k, pd.tid === 'branch' ? { type: 'branch', dir: pd.dir, lv: 0, side: pd.side || 'right' } : { type: pd.tid, dir: pd.dir, lv: 0 });
@@ -5027,7 +5042,7 @@ function placeAt(c, r, cost, pdir = dir) {
   if (isDrillTool(tool)) S.st.set(k, { type: 'drill', tid: tool, dir: 'down', lv: 0, t: 0, hit: -99, op: null, no: (S.drillNo = (S.drillNo || 1) + 1) });
   else if (tool === 'sort') S.st.set(k, { type: 'sort', dir: pdir, lv: 0, filter: 'iron', side: 'left' });
   else if (tool === 'sort2') S.st.set(k, { type: 'sort2', dir: pdir, lv: 0, a: [], b: [] });
-  else if (tool === 'machine') { S.st.set(k, { type: 'machine', m: machSel, dir: pdir, lv: 0, buf: {}, bags: {}, cur: null, prog: 0, op: null }); if (machSel === 'post' && blk(c + 1, r)) { row(r)[c + 1] = null; S.digVer++; } tool = 'none'; }   // 機械は1つ置いたら選択を外す
+  else if (tool === 'machine') { S.st.set(k, { type: 'machine', m: machSel, dir: pdir, lv: 0, buf: {}, bags: {}, cur: null, prog: 0, op: null }); machHint(machSel); if (machSel === 'post' && blk(c + 1, r)) { row(r)[c + 1] = null; S.digVer++; } tool = 'none'; }   // 機械は1つ置いたら選択を外す
   else S.st.set(k, { type: tool, dir: pdir, lv: 0 });   // conv / tee / cross
   if (cost > 0 && isBelt(S.st.get(k))) life().belt++;   // v2.65：のべのコンベア（消した物も数えたまま）
   keepTake(k);
@@ -6414,7 +6429,9 @@ function renderPanel(id) {
     const olBtn = costBtn(T.levelUp, coCost(ol), () => { officeUp(); renderPanel('office'); updateUI(); }); olBtn.dataset.tut = 'coUp';
     const nx = ` → ${T.capP(offCap(ol + 1))}・${T.forksMax(offForks(ol + 1))}`;
     const coMx = coLv() >= coMaxLv();   /* v2.58：新しい解放が全部済んだら「最大」と見せる（その先も、定員などのために上げられる。キノメノ54） */
+    const nn = coMx ? [] : coNextNames();   // v3.18：次のレベルで増える物
     const coRow = rowEl(`${T.officeLv}　${T.lv(ol)}${coMx ? '　' + T.coMaxTag : ''}`, `${T.capP(cap)}・${T.forksMax(offForks(ol))}・${T.restSp} ×${offRest(ol)}${nx}${coMx ? '\n' + T.coMaxNote : ''}`, olBtn);
+    if (nn.length) { const d = document.createElement('div'); d.className = 'coNext'; d.textContent = T.coNextUnl(nn.join('・')); coRow.querySelector('.spec').append(d); }   // 別の行に
     if (performance.now() < coFocusUntil) coRow.classList.add('focusRow');   // 知らせから来た時は枠
     coBox.append(coRow);
     if (sk('autoHire') || sk('autoUpg') || sk('autoPrice')) {   // 自動の部署（研究したもの）
@@ -9670,7 +9687,7 @@ function updateUI() {
   advTick(); xAvoidMsg(); tutGoalShow();
   const T = tx(), m = $('money');
   moneyShow(m);
-  $('goalHud').textContent = S && !inTitle ? tx().coHud(S.office.lv) : '';
+  $('goalHud').textContent = S && !inTitle ? tx().coHud(S.office.lv) + coNextLine() : '';
   { let open = false; try { open = localStorage.getItem('dfMoneyOpen') === '1'; } catch (e) { } document.body.classList.toggle('moneyFold', !open); }   // 会社レベル（主な目標）
   const mn = S.stats.cur.sale - S.stats.cur.cost, mh = $('monthHud');   // 今月の収支（リアルタイム）
   mh.textContent = `${T.monthNet} ${mn > 0 ? '+' : ''}${fmt(mn)}`; mh.className = mn > 0 ? 'pos' : mn < 0 ? 'neg' : '';
@@ -9789,6 +9806,11 @@ function moodOf(t) {
 }
 function secIcon(mood, cls, who) { const c = document.createElement('canvas'); c.width = c.height = 16; c.className = cls || 'secIcon'; const g = c.getContext('2d'); g.drawImage(secFace(mood, who), 0, 0); return c; }
 let msgAt = null, tutSayOk = false;   // メッセージに関係する所・案内中でも出す知らせ（大事な物だけ）（タップでそこへ飛ぶ）
+function machHint(m) {   /* v3.18：ふるい・溶鉱炉を、はじめて自分で置いた時に1回だけ秘書が使い方を言う（キノメノ「やってみるか」。Lv3 で止まる人が多い） */
+  const h = (tx().machHint || {})[m]; if (!h || !S) return;
+  const o = S.hintM || (S.hintM = {}); if (o[m]) return; o[m] = 1;
+  setTimeout(() => say(h, 9000, 'good'), 400);
+}
 function say(t, ms, mood, at, who) {
   const el = $('msg');
   if (t && S && (S.tut || S.tut2) && t !== tx().tutDone && !tutSayOk) return;   // v1.40：案内が全部終わるまで、ふつうのメッセージは出さない   // 案内の間は、ふつうのメッセージは出さない
@@ -10904,7 +10926,7 @@ function balSet(path, v) {
   o[last] = v;
 }
 // キノメノが「釣り合い調整」で決めた数字（2026-11-24）。標準として先に入れる
-const BAL_PRESET = {"ITEMS.iron.v": 15, "ITEMS.gold.v": 50, "ITEMS.dia.v": 100, "ITEMS.gravel.v": 5, "ITEMS.brick.v": 7, "ITEMS.ironbar.v": 200, "ITEMS.goldbar.v": 800, "ITEMS.tool.v": 700, "ITEMS.jewel.v": 2200, "ITEMS.diaClean.v": 800, "ITEMS.diaCut.v": 1200, "ITEMS.gem.v": 1800, "ITEMS.tile.v": 8, "ITEMS.glossTile.v": 16, "ITEMS.wire.v": 300, "ITEMS.goldleaf.v": 950, "ITEMS.decoIron.v": 3200, "ITEMS.decoGold.v": 7000, "COST.fdrill": 1200, "COST.adrill": 1500, "OFFICE_LV.cap.0": 8, "OFFICE_LV.cap.1": 14, "OFFICE_LV.cap.2": 22, "OFFICE_LV.cap.3": 32, "OFFICE_LV.cap.4": 44, "RESEARCH_TOOL.pipe.0": 200, "RESEARCH_TOOL.pipe.1": 1, "RESEARCH_BATCH.0": 10000, "RESEARCH_BATCH.1": 6, "SKILLS.speed.cost.2": 10000, "SKILLS.dragPlus.months.0": 1, "SKILLS.welfare.cost.0": 4000, "SKILLS.welfare.cost.1": 8000, "SKILLS.black.cost.0": 5000, "SKILLS.labRoom.cost.0": 1000, "SKILLS.labRoom.cost.1": 4000, "SKILLS.labRoom.cost.2": 8000, "RES_STAGE.m:bagger": 2, "RES_STAGE.sk:yardPlus": 3, "RES_STAGE.t:cross": 4, "RES_STAGE.t:pipe": 4, "RES_STAGE.sk:truck2": 4, "SK_STAGE.speed.0": 2, "SK_STAGE.labRoom.0": 2, "LV.truck.cap": 10, "OFFICE_LV.cost.0": 600, "OFFICE_LV.cost.1": 2000, "OFFICE_LV.cost.2": 14000, "OFFICE_LV.cost.3": 80000, "OFFICE_LV.cost.4": 492000, "RES_STAGE.sk:land": 4, "RES_STAGE.batch": 3, "RES_STAGE.sk:veteran": 3, "RES_STAGE.f:refinery": 5, "SK_STAGE.labRoom.1": 3, "SK_STAGE.labRoom.2": 4, "BAL.priceUpMul": 1.2, "BAL.priceCostG": 2, "BAL.hotP": 0.033, "BAL.beltSlowMin": 0.03};
+const BAL_PRESET = {"ITEMS.iron.v": 15, "ITEMS.gold.v": 50, "ITEMS.dia.v": 100, "ITEMS.gravel.v": 5, "ITEMS.brick.v": 7, "ITEMS.ironbar.v": 200, "ITEMS.goldbar.v": 800, "ITEMS.tool.v": 700, "ITEMS.jewel.v": 2200, "ITEMS.diaClean.v": 800, "ITEMS.diaCut.v": 1200, "ITEMS.gem.v": 1800, "ITEMS.tile.v": 8, "ITEMS.glossTile.v": 16, "ITEMS.wire.v": 300, "ITEMS.goldleaf.v": 950, "ITEMS.decoIron.v": 3200, "ITEMS.decoGold.v": 7000, "COST.fdrill": 1200, "COST.adrill": 1500, "OFFICE_LV.cap.0": 8, "OFFICE_LV.cap.1": 14, "OFFICE_LV.cap.2": 22, "OFFICE_LV.cap.3": 32, "OFFICE_LV.cap.4": 44, "RESEARCH_TOOL.pipe.0": 200, "RESEARCH_TOOL.pipe.1": 1, "RESEARCH_BATCH.0": 10000, "RESEARCH_BATCH.1": 6, "SKILLS.speed.cost.2": 10000, "SKILLS.dragPlus.months.0": 1, "SKILLS.welfare.cost.0": 4000, "SKILLS.welfare.cost.1": 8000, "SKILLS.black.cost.0": 5000, "SKILLS.labRoom.cost.0": 1000, "SKILLS.labRoom.cost.1": 4000, "SKILLS.labRoom.cost.2": 8000, "RES_STAGE.m:bagger": 2, "RES_STAGE.sk:yardPlus": 3, "RES_STAGE.t:cross": 4, "RES_STAGE.t:pipe": 4, "RES_STAGE.sk:truck2": 4, "SK_STAGE.speed.0": 2, "SK_STAGE.labRoom.0": 2, "LV.truck.cap": 10, "OFFICE_LV.cost.0": 600, "OFFICE_LV.cost.1": 2000, "OFFICE_LV.cost.2": 7000, "OFFICE_LV.cost.3": 32000, "OFFICE_LV.cost.4": 140000, "RES_STAGE.sk:land": 4, "RES_STAGE.batch": 3, "RES_STAGE.sk:veteran": 3, "RES_STAGE.f:refinery": 5, "SK_STAGE.labRoom.1": 3, "SK_STAGE.labRoom.2": 4, "BAL.priceUpMul": 1.2, "BAL.priceCostG": 2, "BAL.hotP": 0.033, "BAL.beltSlowMin": 0.03};
 for (const [p2, v] of Object.entries(BAL_PRESET)) balSet(p2, v);
 const BAL_DEF = new Map(balLeaves().map(p2 => [p2, balGet(p2)]));   // 標準の数字（変えた所を見分ける）
 for (const d of TUNE_DEF) if (BAL_DEF.has('TUNE.' + d.k)) BAL_DEF.set('TUNE.' + d.k, d.def);   // 「調整」は保存済みの値が先に入っているので、標準は表の値
