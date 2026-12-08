@@ -2601,7 +2601,7 @@ function startTutorial() {
   S.co0 = true; S.goalOff = true; S.unlock.kiln = false;   // v2.46：新しい案内（会社レベル0から・目標の行は出さない。焼成機は会社レベル1から）
   tutShow();
 }
-function tutSet(step) { S.tut.step = step; S.tut.t = 0; tutShow(); try { ura.tu(step); } catch (e) { } }   // うらがわ：短い段も取りこぼさない
+function tutSet(step) { S.tut.step = step; S.tut.t = 0; tutShow(); }   // うらがわ：tutShow の中で記録する（2026-12-08：セリフごと）
 // 画面：吹き出し（社長）・メッセージ（秘書ではない）・メニューの隠しと光らせ
 function tutDotsShow() {   // v1.94：スキップの横に、残りの案内の数だけ灰色の小さな●（1つ終わるごとに1つ消える）
   const el = $('tutDots'), sk2 = $('tutSkip'); if (!el) return;
@@ -2675,7 +2675,18 @@ function tutShow() {
   $('tutSkip').hidden = !!S.tutDone || inTitle;   // v1.90：案内が終わるまで、ずっと出す
   if (!st) $('tutArrow').setAttribute('hidden', '');
   t3Render();
+  uraTutMark();
 }
+// 2026-12-08 うらがわ：案内のどのセリフ（段とページ）が出たかを、出た時に1回だけ記録（a.＝はじめの手順・b.＝案内1・2。名前の一覧は ura/src/admin.js の TUT）
+function uraTutKey() {
+  if (!S || inTitle) return '';
+  if (S.tut) return S.co0 ? 'a.' + S.tut.step : '';
+  const t = S.t3; if (!t) return '';
+  const d = T3[t.step]; if (!d && !['w600', 'wMsg', 'wLv'].includes(t.step)) return '';
+  if (t.step === 'm1') { const q = t3MP(); return 'b.m1.' + t3Phase() + (q ? '.' + q.i : ''); }
+  return 'b.' + t.step + (d && d.pages ? '.' + Math.min(t.pg || 0, 9) : '');
+}
+function uraTutMark() { try { const k = uraTutKey(); if (k) ura.tu(k); } catch (e) { } }
 // 「ドリルを買ってみましょう」：今押すべき所（設置 → ドリル → ドリル50）まで、メッセージから矢印を伸ばす
 // 工場の中の物（マス）の、画面での四角
 function cellRect(c, r, w = 1, h = 1) {
@@ -2916,7 +2927,6 @@ const t3FfOn = () => !!(S && S.t3 && !S.tut && !inTitle && !S.t3.hold && (['soil
 const tutLockOn = () => !!(S && !inTitle && ((S.co0 && S.tut) || (S.t3 && !S.tut && (S.t3.p === 1 || ['r1', 'r2', 'r3'].includes(S.t3.step)))));   /* v3.11：案内1・案内2の間は、案内している物しか押せない */
 let tutLockSayT = 0;
 function tutLockSay() { const n = performance.now(); if (n - tutLockSayT < 1800) return; tutLockSayT = n; setTimeout(() => { tutSayOk = true; try { say(tx().t3.lock); } finally { tutSayOk = false; } }, 0); }   /* 押した瞬間の「ほかを押したらメッセージを消す」の後に出す */
-const T3_URA = { hire1: 'hire', sell1: 'sell', co2: 'office', m1: 'kiln', m2: 'test', r1: 'research' };   // うらがわに送る段の名前
 const tutFrameOn = () => !!(S && !inTitle && ((S.co0 && S.tut && !['hello', 'walk', 'dig', 'carry', 'load', 'away', 'tired'].includes(S.tut.step)) ||   // v2.47：掘る所を選んでから「ですよね」までは、書くことが無いので枠を出さない（スキップは残す）
  (S.t3 && (S.t3.p === 1 || ['r1', 'r2', 'r3'].includes(S.t3.step)))));
 function sndOpen() { return true; }   /* v3.00：音と曲をみんなに公開（前は管理モードだけ。曲の使用許可をいただいた） */
@@ -2935,7 +2945,6 @@ function t3Go(step) {
   if (step === 'm2') { const pl = t.plan; t.brick = pl ? spawnItem('brick', pl.rc + 0.5, pl.rr + 0.5, pl.rc, pl.rr) : null; }   // レンガが1個出て、戻り道を流れていくところを見せる
   if (step === 'sellW') t.ships0 = S.stats.ships || 0;
   if (step === 'r3') { const k = firstDrillKey(); if (k >= 0) jumpTo({ c: cOf(k), r: rOf(k) }); }   // 研究が終わったら、ドリルの所へ
-  if (T3_URA[step]) { try { ura.tu(T3_URA[step]); } catch (e) { } }
   closePop(); tutShow(); updateUI();
 }
 function t3Tap() {   // ▼・OK
@@ -2954,6 +2963,7 @@ function t3Poll() {   // 毎フレーム（時間を止めていても）：で�
   if (S && S.tut && S.co0 && S.tut.step === 'buy' && !inTitle && [...S.st.values()].some(x => x.type === 'drill')) { closePop(); tool = 'none'; openCat = null; renderSub(); tutSet('easy'); }   // ドリルを置いた（時間を止めているので、ここで見る）
   { const ff = $('tutFf'); if (ff) { const on = t3FfOn(); if (ff.hidden === on) ff.hidden = !on; } }   /* v3.11：早送り中は ▶▶ */
   t3LegendTick(); t3GoalTick();
+  if (S && S.t3 && S.t3.step === 'm1') uraTutMark();   /* 2026-12-08：機械を置く段は、置いた物で文が替わる（tutShow を通らない時も記録） */
   const t = S && S.t3; if (!t || S.tut || inTitle) return;
   const now = performance.now(), age = now - (t.at || 0);
   const st = t.step;
@@ -10726,7 +10736,7 @@ const ura = (() => {
   }
   const resDone = () => new Set(allResIds().filter(id => !id.startsWith('sk:') && resDef0(id).done));
   const skillLv = () => { const o = {}; for (const x of SKILL_ORDER) o[x] = sk(x); return o; };
-  const tuStep = () => S.tut ? S.tut.step : S.tut2 && S.tut2.step !== 'wait' ? S.tut2.step : '';
+  const tuStep = () => !S.tut && S.tut2 && S.tut2.step !== 'wait' ? S.tut2.step : '';   // 前の案内（古いセーブ）だけ。今の案内は tutShow で記録（2026-12-08）
   function snap() { return { lv: S.office.lv | 0, br: S.stage | 0, built: builtSet(), res: resDone(), sk: skillLv() }; }
   function markTu(tu) { if (tu && tu !== lastTu) { add('tu', tu); lastTu = tu; } }
   function start(kind) { base = null; lastTu = ''; add('st', kind); }
@@ -10734,7 +10744,7 @@ const ura = (() => {
     if (autoBusy || autoLive) { autoTainted = true; q2 = []; return; }
     if (!S || inTitle || document.hidden) return;
     playSec += sec;
-    if (playSec - sentSec >= 300) { add('hb', 'p', playSec - sentSec); sentSec = playSec; }   /* 2026-12-08：5分ごと（前は1分。書き込みをほぼ半分に・やめた時の端数は今までどおり送る） */
+    if (playSec - sentSec >= (playSec <= 600 ? 60 : 300)) { add('hb', 'p', playSec - sentSec); sentSec = playSec; }   /* 2026-12-08：開いてから10分までは1分ごと、そのあとは5分ごと（前はずっと1分。やめた時の端数は今までどおり送る） */
     markTu(tuStep());
     const now = snap();
     if (base) {
