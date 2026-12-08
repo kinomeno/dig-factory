@@ -1242,6 +1242,7 @@ body.endMode #cv { height: 100%; }   /* v3.19：下のタブを隠した分も�
 #endRoll .endSkip { z-index: 2; }
 #endRoll .endLast span { display: block; font-size: 13px; letter-spacing: .2em; opacity: .85; }
 #endRoll .endLast b { display: block; font-size: 24px; letter-spacing: .14em; }
+#endRoll .endLast i { display: block; font-style: normal; font-size: 13px; letter-spacing: .12em; opacity: .85; margin-top: 6px; }   /* v3.20：kinomeno.com */
 #endRoll .endSkip { position: absolute; right: 12px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); font-size: 11px; padding: 3px 12px; color: #fff; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.45); border-radius: 999px; }
 #endRoll .endSkip[hidden] { display: none; }
 
@@ -1256,3 +1257,16 @@ body.endMode #cv { height: 100%; }   /* v3.19：下のタブを隠した分も�
 #endPhoto .epX { position: absolute; right: -12px; top: -12px; width: 32px; height: 32px; border-radius: 50%; border: none; background: #333; color: #fff; font-size: 18px; line-height: 32px; padding: 0; }
 /* v3.19 エンディングモード（「はい」から旅が終わるまで）：ゲーム画面だけにして、上のボタン・メニュー・秘書・資金などを全部隠す */
 body.endMode > :not(#cv):not(#endRoll):not(#space):not(.fadeCover):not(#endPhoto):not(script) { visibility: hidden !important; }
+
+/* v3.20 構内配置図 */
+#zoneBar { position: fixed; left: calc(var(--edge) + 4px); bottom: calc(var(--edge) + 48px); z-index: 6; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; max-width: calc(100vw - 2 * var(--edge) - 8px); padding: 6px 8px; background: rgba(255,255,255,.95); border: 1px solid var(--line2); border-radius: 6px; box-sizing: border-box; }
+#zoneBar[hidden] { display: none; }
+body.hideUI #zoneBar, body.title #zoneBar, body.endMode #zoneBar { display: none !important; }
+body.dash #zoneBar { bottom: calc(var(--dash) + var(--edge) + 48px); }
+#zoneBar .zsw { width: 26px; height: 26px; padding: 0; border-radius: 50%; border: 2px solid rgba(0,0,0,.22); cursor: pointer; flex: none; }
+#zoneBar .zsw.active { border-color: #fff; box-shadow: 0 0 0 2px #2b2b2e; }
+#zoneBar .zbtn { padding: 5px 10px; font-size: 13px; color: var(--text); background: #fff; border: 1px solid var(--line2); border-radius: 4px; cursor: pointer; }
+#zoneBar .zbtn.active { color: #fff; background: #2b2b2e; border-color: #2b2b2e; }
+.izone .zlead { margin: 6px 0 8px; line-height: 1.6; }
+.izone .zrow { align-items: center; }
+.izone .zlab { margin-right: 4px; }
