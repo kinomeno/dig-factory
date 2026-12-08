@@ -5232,6 +5232,7 @@ function openSupList() {
     const b2 = document.createElement('button'); b2.textContent = T.supDemote;
     b2.addEventListener('click', () => { delete w.sup; openSupList(); });
     row.append(cv, nm, b1, b2); list.append(row);
+    row.classList.add('tap'); row.addEventListener('click', e => { if (e.target.closest('button')) return; $('supBox').hidden = true; closePanels(); closePop(); openPop({ type: 'worker', w, c: Math.floor(w.x), r: Math.floor(w.y) }); updateUI(); });   /* 2026-12-09 キノメノ「監督リストを選択でその人の詳細メニュー開くように」：行（絵・名前）を押すと詳細 */
   }
   $('supBox').hidden = false;
 }
@@ -7014,6 +7015,7 @@ function renderPanel(id) {
     seenSecInit = !S.seenSec; if (!S.seenSec) S.seenSec = {};
     if (S.trip) {   // 社員旅行：集めた材料／出発
       const tBox = foldSec(box, 'trip', T.secTrip, 'office');
+      tBox._h.classList.add('special'); tBox.classList.add('special');   /* 2026-12-09 キノメノ「社員旅行、枠の色変える（new）もつける。（特別感）」：金色の枠（光らせない） */
       foldNew(tBox, 'trip', [sk('depart') && 'depart']);
       if (sk('depart')) { const b = document.createElement('button'); b.textContent = T.tripBtn; b.className = 'active'; b.disabled = tripGather || !!launchT; b.addEventListener('click', () => tripStart()); tBox.append(rowEl(T.tripBtn, T.tripBtnD, b)); }
       const nt = document.createElement('div'); nt.className = 'sub'; nt.textContent = T.tripMatNote; tBox.append(nt);
@@ -7022,12 +7024,6 @@ function renderPanel(id) {
         const bar = document.createElement('div'); bar.className = 'bar'; const fl = document.createElement('i'); fl.style.width = (100 * g / TRIP_NEED[k]) + '%'; bar.append(fl); el.querySelector('.spec').append(bar);
         tBox.append(el);
       }
-    }
-    {   // v1.78：ボーナス（6月・12月）
-      const opt = (S.opts || {}).bonus === undefined ? 0 : S.opts.bonus, grp = document.createElement('span'); grp.className = 'bonusOpt';
-      [[0, T.bonusOpt0], [1, T.bonusOpt1], [2, T.bonusOpt2]].forEach(([v, lb]) => { const b = document.createElement('button'); b.textContent = lb; b.classList.toggle('active', opt === v); b.addEventListener('click', () => { S.opts.bonus = v; renderPanel('office'); }); grp.append(b); });
-      const est = Math.round(S.workers.filter(isStaff).reduce((a, w) => a + wageOf(w), 0) * (sk('black') ? 0.8 : 1) * TUNE.wage * BONUS_MON[opt]);
-      box.append(rowEl(T.bonusName, `${T.bonusEst(fmt(est))}\n${T.bonusNow[bonusLv() + 1]}`, grp));
     }
     // 会社のレベル（定員・フォークリフトの台数・事務所の増築）。休憩の速さは v2.54 から会社レベルでは変わらないので出さない（2026-12-08 キノメノ）
     const coBox = foldSec(box, 'co', T.secCo, 'office');
@@ -7039,6 +7035,12 @@ function renderPanel(id) {
     if (nn.length) { const d = document.createElement('div'); d.className = 'coNext'; d.textContent = T.coNextUnl(nn.join('・')); coRow.querySelector('.spec').append(d); }   // 別の行に
     if (performance.now() < coFocusUntil) coRow.classList.add('focusRow');   // 知らせから来た時は枠
     coBox.append(coRow);
+    {   // v1.78：ボーナス（6月・12月）。2026-12-09 キノメノ「ボーナスを「会社」の中へ」
+      const opt = (S.opts || {}).bonus === undefined ? 0 : S.opts.bonus, grp = document.createElement('span'); grp.className = 'bonusOpt';
+      [[0, T.bonusOpt0], [1, T.bonusOpt1], [2, T.bonusOpt2]].forEach(([v, lb]) => { const b = document.createElement('button'); b.textContent = lb; b.classList.toggle('active', opt === v); b.addEventListener('click', () => { S.opts.bonus = v; renderPanel('office'); }); grp.append(b); });
+      const est = Math.round(S.workers.filter(isStaff).reduce((a, w) => a + wageOf(w), 0) * (sk('black') ? 0.8 : 1) * TUNE.wage * BONUS_MON[opt]);
+      coBox.append(rowEl(T.bonusName, `${T.bonusEst(fmt(est))}\n${T.bonusNow[bonusLv() + 1]}`, grp));
+    }
     if (sk('autoHire') || sk('autoUpg') || sk('autoPrice')) {   // 自動の部署（研究したもの）
       const dBox = foldSec(box, 'dept', T.secDept, 'office');
       foldNew(dBox, 'dept', ['autoHire', 'autoUpg', 'autoPrice'].filter(k => sk(k)));
