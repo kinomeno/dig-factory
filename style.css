@@ -1227,7 +1227,10 @@ html.nolink a[href^="http"], html.nolink a[target="_blank"], html.nolink a[href^
 #endRoll .endGrid { display: grid; grid-template-columns: repeat(4, 76px); gap: 16px 8px; justify-content: center; }
 #endRoll .endGrid div { font-size: 10px; line-height: 1.3; }
 #endRoll .endGrid canvas { display: block; margin: 0 auto 3px; image-rendering: pixelated; }
-#endRoll .endLast { margin-top: 32vh; }
+#endRoll .endLast { position: absolute; left: 0; right: 0; top: 0; transform: translateY(100vh); text-align: center; color: #f6f4ee; text-shadow: 0 1px 3px rgba(0,0,0,.4); line-height: 2.1; will-change: transform; pointer-events: none; transition: opacity .5s linear; }
+#endRoll .endLast.gone { opacity: 0; }
+#endRoll .endBlack { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; }
+#endRoll .endSkip { z-index: 2; }
 #endRoll .endLast span { display: block; font-size: 13px; letter-spacing: .2em; opacity: .85; }
 #endRoll .endLast b { display: block; font-size: 24px; letter-spacing: .14em; }
 #endRoll .endSkip { position: absolute; right: 12px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); font-size: 11px; padding: 3px 12px; color: #fff; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.45); border-radius: 999px; }
@@ -1237,6 +1240,10 @@ html.nolink a[href^="http"], html.nolink a[target="_blank"], html.nolink a[href^
 .fadeCover { position: fixed; inset: 0; background: #000; opacity: 0; z-index: 9999; }
 #endPhoto { z-index: 70; background: rgba(0,0,0,.55); }
 #endPhoto[hidden] { display: none; }
+#endPhoto .epWrap { text-align: center; }
+#endPhoto .epCap { margin: 12px 0 0; color: #fff; font-size: 15px; letter-spacing: .2em; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
 #endPhoto .epBox { position: relative; background: #fff; padding: 10px 10px 26px; border-radius: 2px; box-shadow: 0 6px 24px rgba(0,0,0,.45); }
 #endPhoto canvas { display: block; image-rendering: pixelated; }
 #endPhoto .epX { position: absolute; right: -12px; top: -12px; width: 32px; height: 32px; border-radius: 50%; border: none; background: #333; color: #fff; font-size: 18px; line-height: 32px; padding: 0; }
+/* v3.19 エンディングモード（「はい」から旅が終わるまで）：ゲーム画面だけにして、上のボタン・メニュー・秘書・資金などを全部隠す */
+body.endMode > :not(#cv):not(#endRoll):not(#space):not(.fadeCover):not(#endPhoto):not(script) { visibility: hidden !important; }

@@ -3790,20 +3790,22 @@ function tripTick() {   // 画面の更新ごと（実時間）
   if (n >= m && !tripAsked) {
     tripAsked = true;
     askConfirm(T.tripQ, () => {   // 29：開いている画面は全部閉じ、倍率・倍速を戻して、事務所に画面を合わせる
-      closePanels(); closePop(); openCat = null; renderSub(); speedIdx = 0; cam.z = START_ZOOM; jumpTo({ c: OFFICE_C + 0.5, r: YARD_R - 1 }, true); updateUI();
+      closePanels(); closePop(); openCat = null; renderSub(); speedIdx = 0; cam.z = START_ZOOM; jumpTo({ c: OFFICE_C + 0.5, r: YARD_R - 1 }); updateUI();   // v3.19：事務所へ、なめらかに
+      document.body.classList.add('endMode');   // v3.19：エンディングモード：画面の部品（上のボタン・メニュー・秘書など）を全部隠す
       say(T.tripGo, 4000, 'normal');
       if (followObj === dog) followObj = null;
       tripDogSide();   // v3.19：犬は事務所の横で待つ
       const TL = END_TL, q = (TL.yesFade + TL.quiet) * 1000;   /* v3.19：全部の音（サイレンも）を消す → 何も起きない3秒 → 秒読み（ぴっ・ぴっ・ぴっ）→ 点火 */
       if (window.SND) { SND.endMode(true, TL.yesFade); SND.endPrep(); TL.beeps.forEach(b => setTimeout(() => SND.se('rBeep'), q + b * 1000)); }
       setTimeout(() => { launchT = performance.now(); if (window.SND) { SND.se('rGo'); SND.se('rIgnite'); } }, q + TL.ignite * 1000); },
-      () => { tripGather = false; tripTestOn = false; tripDogBack(); if (window.SND) SND.siren(false); for (const w of S.workers) if (w.state === 'rest') w.lastLook = -9; say(''); });   // やめる：みんな持ち場へ戻る（犬も戻ってくる）
+      () => { tripGather = false; tripTestOn = false; tripDogBack(); if (window.SND) SND.siren(false); setTimeout(() => say(END_TXT[lang].later, 5000), 50); for (const w of S.workers) if (w.state === 'rest') w.lastLook = -9; say(''); });   // やめる：みんな持ち場へ戻る（犬も戻ってくる）
   }
 }
 function tripEnd() {   // 宇宙から戻る：何事もなかったように続く
   if (endRoll) { endRoll.done = true; endRoll.el.remove(); endRoll = null; }   // v3.19：エンディングの画面を片づける
   tripDog = null; ascT = null; boostDone = false; dog.on = 'ground'; dog.hop = null; dog.goal = null; dog.fork = null; dog.x = OFFICE_C - 0.9; dog.dir = -1; dog.mode = 'sit'; dog.t = 0; dog.dur = 4;   // 犬も一緒に戻ってくる
   if (window.SND) SND.endMode(false);   // ふだんの音に戻す
+  document.body.classList.remove('endMode');
   launchT = 0; jumpTo({ c: OFFICE_C + 0.5, r: YARD_R - 1 }, true);   // 画面は事務所に戻す（発射の間は空の上まで行っていた）
   $('space').hidden = true; launchT = 0; tripGather = false; rocketSmoke = []; smokeT = 0;
   S.endPhoto = 1;   // v3.19：社長室の壁に記念写真
@@ -3845,13 +3847,13 @@ function showEndPhoto() {
   let box = $('endPhoto');
   if (!box) {
     box = document.createElement('div'); box.id = 'endPhoto'; box.className = 'modal';
-    box.innerHTML = '<div class="epBox"><button class="epX" aria-label="close">×</button><canvas></canvas></div>';
+    box.innerHTML = '<div class="epWrap"><div class="epBox"><button class="epX" aria-label="close">×</button><canvas></canvas></div><p class="epCap"></p></div>';
     document.body.append(box);
     box.querySelector('.epX').addEventListener('click', () => { box.hidden = true; endPhotoOn = false; });
   }
   const c = box.querySelector('canvas'), W = Math.min(window.innerWidth - 60, 400), H = Math.round(W * 0.62), dpr = window.devicePixelRatio || 1;
   c.width = W * dpr; c.height = H * dpr; c.style.width = W + 'px'; c.style.height = H + 'px';
-  drawSpacePic(c.getContext('2d'), W, H, 0, true, dpr);
+  drawSpacePic(c.getContext('2d'), W, H, 0, true, dpr); box.querySelector('.epCap').textContent = END_TXT[lang].memo;
   box.hidden = false; endPhotoOn = true; sfx('detail');
 }
 // 宇宙の絵（動かない絵。光らせない）
@@ -3885,7 +3887,7 @@ const END_TXT = {
     sale: '売上の合計', ships: 'トラックの出荷', times: n => `${n}回`, staff: '社員', people: n => `${n}人`, trip: '社員旅行', nth: n => `${n}回目`,
     cast: '登場人物', things: '集めた物', music: '音楽', composer: '曲', yurika: '志村ユリカ', vocal: '歌', tbd: '〇〇', se: '効果音', seBy: '効果音',
     staffH: '制作', prog: 'プログラム', art: '絵', text: '文', test: 'テストプレイ', beta: 'βテストに参加してくれた皆さん', help: '協力', thanks: 'スペシャルサンクス', you: '遊んでくれた、あなた',
-    made: '企画・制作', kinomeno: 'キノメノ', skip: 'とばす',
+    made: '企画・制作', kinomeno: 'キノメノ', skip: 'とばす', later: '事務所の社員旅行の「出発」ボタンで、いつでも出発できます', memo: '社員旅行記念',
     lyr: '作詞・曲制作', claude: 'Claude', auto: 'Claude（自動プレイ）', testers: ['きゃーちゃん', 'まるちゃん', 'polka'], helpers: ['社長夫人', 'ほりほり温泉組合', '教習所の教官'],
     cd: { 'p:boss': 'この会社の創業者。スコップ一本から始めた。', 'p:worker': '掘って、運んで、休んで、また掘る。', 'p:sec': '社長の予定と、会社の全部を知っている。', 'p:hr': '人を雇う係。', 'p:tech': '機械の強化を任されている。', 'p:sales': '値段を決める係。', 'p:consult': 'ときどき来て、いいことを言って帰る。', 'p:guest': '工場を見に来てくれた人たち。', 'p:bather': '温泉が目当て。', 'a:dog': 'いつのまにか住みついた。宇宙にもついてきた。', 'a:dogBrown': '社長夫人のお気に入り。', 'a:dogBlue': '社長夫人が選んだ。青い。', 'a:dogGreen': '社長夫人いわく「いちばんかわいい」。', 'b:statue': '社長が建てたいと言い出した。', 'v:fork': '置き場とトラックの間を行ったり来たり。', 'v:bossFork': '社長専用。乗り心地はふつう。', 'v:truck': '製品を売りに行く。', 'v:bus': '教習所のバス。', 'v:sedan': '社長の黒い車。', 'v:kei': '社長の軽トラ。', 'v:guestCar': 'お客さんが乗ってきた車。', 'x:birds': '空を横切っていく。', 'x:plane': 'ずっと高い所を飛んでいる。', 'x:stake': 'ここまでが、うちの土地。', 'w:hot': '掘ったら湧いた。', 'w:oil': '掘ったら出た。', 'b:office': 'すべては、ここから。', lab: '研究は、ここで。', 'x:rocket': '事務所。今は宇宙。' },
   },
@@ -3894,7 +3896,7 @@ const END_TXT = {
     sale: 'うりあげの ごうけい', ships: 'トラックの しゅっか', times: n => `${n}かい`, staff: 'しゃいん', people: n => `${n}にん`, trip: 'しゃいん りょこう', nth: n => `${n}かいめ`,
     cast: 'とうじょう じんぶつ', things: 'あつめた もの', music: 'おんがく', composer: 'きょく', yurika: 'しむら ゆりか', vocal: 'うた', tbd: '〇〇', se: 'こうかおん', seBy: 'こうかおん',
     staffH: 'せいさく', prog: 'プログラム', art: 'え', text: 'ぶん', test: 'テストプレイ', beta: 'βテストに さんか してくれた みなさん', help: 'きょうりょく', thanks: 'スペシャルサンクス', you: 'あそんでくれた、あなた',
-    made: 'きかく・せいさく', kinomeno: 'キノメノ', skip: 'とばす',
+    made: 'きかく・せいさく', kinomeno: 'キノメノ', skip: 'とばす', later: 'じむしょの しゃいん りょこうの「しゅっぱつ」ボタンで、いつでも しゅっぱつ できます', memo: 'しゃいん りょこう きねん',
     lyr: 'さくし・きょく せいさく', claude: 'Claude', auto: 'Claude（じどう プレイ）', testers: ['きゃーちゃん', 'まるちゃん', 'polka'], helpers: ['しゃちょう ふじん', 'ほりほり おんせん くみあい', 'きょうしゅうじょの きょうかん'],
     cd: { 'p:boss': 'この かいしゃを つくった ひと。スコップ 1ぽんから はじめた。', 'p:worker': 'ほって、はこんで、やすんで、また ほる。', 'p:sec': 'しゃちょうの よていと、かいしゃの ぜんぶを しっている。', 'p:hr': 'ひとを やとう かかり。', 'p:tech': 'きかいを つよくする かかり。', 'p:sales': 'ねだんを きめる かかり。', 'p:consult': 'ときどき きて、いいことを いって かえる。', 'p:guest': 'こうじょうを みに きてくれた ひとたち。', 'p:bather': 'おんせんが おめあて。', 'a:dog': 'いつのまにか すみついた。うちゅうにも ついてきた。', 'a:dogBrown': 'しゃちょう ふじんの おきにいり。', 'a:dogBlue': 'しゃちょう ふじんが えらんだ。あおい。', 'a:dogGreen': 'しゃちょう ふじん いわく「いちばん かわいい」。', 'b:statue': 'しゃちょうが たてたいと いいだした。', 'v:fork': 'おきばと トラックの あいだを いったり きたり。', 'v:bossFork': 'しゃちょう せんよう。のりごこちは ふつう。', 'v:truck': 'せいひんを うりに いく。', 'v:bus': 'きょうしゅうじょの バス。', 'v:sedan': 'しゃちょうの くろい くるま。', 'v:kei': 'しゃちょうの けいトラ。', 'v:guestCar': 'おきゃくさんが のってきた くるま。', 'x:birds': 'そらを よこぎって いく。', 'x:plane': 'ずっと たかい ところを とんでいる。', 'x:stake': 'ここまでが、うちの とち。', 'w:hot': 'ほったら わいた。', 'w:oil': 'ほったら でた。', 'b:office': 'すべては、ここから。', lab: 'けんきゅうは、ここで。', 'x:rocket': 'じむしょ。いまは うちゅう。' },
   },
@@ -3903,26 +3905,28 @@ const END_TXT = {
     sale: 'Total sales', ships: 'Truck shipments', times: n => `${n}`, staff: 'Staff', people: n => `${n}`, trip: 'Company trip', nth: n => `#${n}`,
     cast: 'Cast', things: 'Collected', music: 'Music', composer: 'Music', yurika: 'Yurika Shimura', vocal: 'Vocals', tbd: '〇〇', se: 'Sound effects', seBy: 'Sound effects',
     staffH: 'Production', prog: 'Programming', art: 'Art', text: 'Text', test: 'Playtesting', beta: 'Everyone who joined the beta test', help: 'Support', thanks: 'Special thanks', you: 'You, for playing',
-    made: 'Created by', kinomeno: 'Kinomeno', skip: 'Skip',
+    made: 'Created by', kinomeno: 'Kinomeno', skip: 'Skip', later: 'You can leave any time with the Depart button in the office (Company trip).', memo: 'Company trip memento',
     lyr: 'Lyrics & music', claude: 'Claude', auto: 'Claude (auto play)', testers: ['Kya-chan', 'Maru-chan', 'polka'], helpers: ['The boss’s wife', 'Hori-hori Hot Spring Association', 'The driving school instructor'],
     cd: { 'p:boss': 'Founder of this company. Started with one shovel.', 'p:worker': 'Dig, carry, rest, dig again.', 'p:sec': 'Knows the boss\'s schedule, and everything else.', 'p:hr': 'In charge of hiring.', 'p:tech': 'In charge of machine upgrades.', 'p:sales': 'In charge of prices.', 'p:consult': 'Drops by, says something wise, leaves.', 'p:guest': 'People who came to see the factory.', 'p:bather': 'Here for the hot spring.', 'a:dog': 'Moved in at some point. Came along to space, too.', 'a:dogBrown': 'The boss’s wife’s favorite.', 'a:dogBlue': 'Chosen by the boss’s wife. Blue.', 'a:dogGreen': 'The boss’s wife says it’s the cutest.', 'b:statue': 'The boss insisted on it.', 'v:fork': 'Back and forth between the yard and the trucks.', 'v:bossFork': 'The boss\'s own. The ride is so-so.', 'v:truck': 'Takes the products to market.', 'v:bus': 'The driving school bus.', 'v:sedan': 'The boss\'s black car.', 'v:kei': 'The boss\'s little truck.', 'v:guestCar': 'The cars visitors came in.', 'x:birds': 'Crossing the sky.', 'x:plane': 'Flying very high up.', 'x:stake': 'Our land ends here.', 'w:hot': 'We dug, and it came up.', 'w:oil': 'We dug, and it came out.', 'b:office': 'Where it all began.', lab: 'Where research happens.', 'x:rocket': 'The office. Now in space.' },
   },
 };
 // v3.19：エンディングの時間表（キノメノ「タイムテーブルは今後調整するので、内部で変えやすいようにしておいて」）。単位は秒。ここの数字を変えるだけで流れの時間が変わる
 const END_TL = {
-  siren: { period: 2.4, loudN: 3, loud: 1, quiet: 0.3, duck: 0.3 },   // 緊急連絡のサイレン：「うー」1回の秒・大きく鳴らす回数・大きさ（はじめ／そのあと）・ほかの音の大きさ（倍）
+  siren: { beep: 0.42, gap: 0.18, n: 3, rest: 1.0, freq: 620, loudN: 1, loud: 0.22, quiet: 0.11, duck: 0.3 },   // 緊急連絡のサイレン：「ビー」の秒・すき間・何回で1組・組の間・高さ（Hz）・少し大きく鳴らす組の数・大きさ（はじめ／そのあと）・ほかの音の大きさ（倍）
   yesFade: 0.8,                // 「はい」：全部の音を消すのにかける秒
   quiet: 3,                    // 音が消えてから、何も起きない秒
   beeps: [0, 0.5, 1],          // 秒読み「ぴっ」（quiet の後からの秒）
   ignite: 1.5,                 // 最初の「ぴっ」から点火（発射）まで
-  dog: { flee: 0.5, fleeDist: 4.5, fleeV: 3.2, flips: 4, flipT: 0.17, shakes: 2, runV: 3.8, jumpT: 0.32, armL: 0.55, pullT: 0.45, ascAfter: 0.5, giveUp: 10 },
-  //   犬（秒は発射から）：煙から逃げ始める・逃げる距離（マス）・速さ・止まって右左を見る回数・1回の秒・ぶるぶるの回数・走って戻る速さ・ジャンプして手に届くまでの秒・作業員の腕の長さ（マス）・窓に引き込む秒・入ってから上がり始めるまで・犬が来なくても上がる秒
+  dog: { flee: 0.5, fleeDist: 4.5, fleeV: 3.2, flips: 4, flipT: 0.17, shakes: 2, runV: 3.8, jumpT: 0.5, ascAfter: 0.45, rescue: 10, reach: 0.35, pullT: 0.5, giveUp: 10 },
+  //   犬（秒は発射から）：煙から逃げ始める・逃げる距離（マス）・速さ・止まって右左を見る回数・1回の秒・ぶるぶるの回数・走って戻る速さ・棒へのジャンプの秒・乗ってから上がり始めるまで・上がり始めてから窓の作業員に助けられるまで・手が伸びる秒・窓に引き込む秒・犬が来なくても上がる秒
   songDelay: 5,                // かぶせた画面（空）が出てから曲が始まるまで
   songWait: 15,                // 曲が読み終わらない時、ここまで待ったら絵だけ進む
   exitFrom: 12, exitTo: 16,    // ロケット（曲の秒）：exitFrom までは真ん中で空気とたたかう → 加速して → exitTo で画面の上へ消える
-  rollAt: 19,                  // スタッフロールの始まり（曲の秒）
-  lastBefore: 8,               // 最後の「企画・制作　キノメノ」が真ん中に来るのは、曲の終わりの何秒前
-  spaceBefore: 3,              // 宇宙の絵が出るのは、曲の終わりの何秒前
+  rollAt: 19.5,                // スタッフロールの始まり（曲の秒）
+  lastBefore: 6,               // 最後の「企画・制作　キノメノ」が真ん中に来て止まるのは、曲の終わりの何秒前（ほかの文字が全部はけてから出てくる）
+  lastPause: 3,                // ほかの文字が全部はけてから「企画・制作」が下から出てくるまで
+  afterEnd: 5,                 // 曲が終わってから待つ秒 → 暗くなって（rollFade 秒）→ 宇宙の絵がゆっくり出る
+  rollFade: 1.5,
   consultAt: 58, consultFall: 16,          // コンサル（パラシュート）：出てくる曲の秒・画面を降りる秒
   dogsAt: [96, 100, 104], dogsRise: 13,    // 色の犬（リフトの屋根）：出てくる曲の秒（持っている犬の順）・画面を上がる秒。コンサルと重なる時は後ろへずらす
   fadeOut: 0.9, fadeIn: 0.9,   // 最後の OK：暗くなる秒・明るくなる秒
@@ -3938,16 +3942,21 @@ function endSky(s, c0) {   // その秒の空の色 [r, g, b]（c0＝はじめ�
 const rgbS = c => `rgb(${c[0]},${c[1]},${c[2]})`;
 // 発射の時の、事務所ロケットの左：窓のふち（謎の棒）と、窓から手を伸ばす作業員（ロケットと一緒に動く。x0＝事務所の左のかべ・base＝事務所の床）
 function drawRideArm(x0, base, cell, e) {
-  const j = tripDog, D = END_TL.dog;
-  let L = cell * 0.38; if (j && j.inE !== undefined) L *= Math.max(0, 1 - (e - j.inE - 0.15) / 0.3);   // 犬が入ったら、すっとしまう
-  if (L > 0.5) { ctx.fillStyle = '#8a8f98'; ctx.fillRect(x0 + cell * 0.04 - L, base - cell * 0.45, L, Math.max(2, cell * 0.06)); }
-  const arm = j ? j.arm || 0 : 0; if (arm <= 0) return;
-  const wy = base - cell * 0.95, wh = cell * 0.3;
-  ctx.fillStyle = '#2b2f38'; ctx.fillRect(x0, wy - wh * 0.6, cell * 0.2, wh);   // 開いた窓
-  ctx.fillStyle = '#f2c94c'; ctx.fillRect(x0 + cell * 0.03, wy - wh * 0.58, cell * 0.13, cell * 0.06);   // のぞく作業員のヘルメット
-  const len = D.armL * cell * arm;
-  ctx.fillStyle = '#3f6fb4'; ctx.fillRect(x0 - len, wy - cell * 0.045, len + cell * 0.06, cell * 0.09);   // 腕（そで）
-  ctx.fillStyle = '#f0c8a0'; ctx.fillRect(x0 - len - cell * 0.07, wy - cell * 0.06, cell * 0.09, cell * 0.12);   // 手
+  const j = tripDog, D = END_TL.dog, ride = !!(j && j.ph === 'ride'), tr = ride && ascT !== null ? e - (ascT + D.rescue) : -1e9, tp = D.reach + D.pullT;   // tr＝助ける時からの秒
+  const gone = ride ? tr - tp : ascT !== null ? e - ascT : -1;   // 棒をしまい始めてからの秒（犬が来なかった時は、上がり始めに）
+  const L = cell * 0.38 * Math.min(1, Math.max(0, 1 - gone / 0.3));
+  if (L > 0.5) { ctx.fillStyle = '#8a8f98'; ctx.fillRect(x0 + cell * 0.04 - L, base - cell * 0.45, L, Math.max(2, cell * 0.06)); }   // 窓のふち（謎の棒）
+  if (!ride || tr > tp + 0.3) return;
+  const ext = tr < 0 ? 0 : tr < D.reach ? tr / D.reach : Math.max(0, 1 - (tr - D.reach) / D.pullT), wy = base - cell * 0.68, hx = x0 - cell * 0.3 * ext;   // 手の先
+  if (tr > -0.25) { ctx.fillStyle = '#2b2f38'; ctx.fillRect(x0, wy - cell * 0.16, cell * 0.2, cell * 0.3); ctx.fillStyle = '#f2c94c'; ctx.fillRect(x0 + cell * 0.03, wy - cell * 0.15, cell * 0.13, cell * 0.06); }   // 開いた窓と、のぞく作業員のヘルメット
+  if (tr < tp) {   // 犬（棒の上でしっぽ → 手に引っぱられて窓の中へ。かべの所で見えなくなる）
+    const u = cell * 0.045, pull = tr >= D.reach, A = DOG_PIX.tail, img = dogFrame(pull ? 'run' : 'tail', pull ? 2 : Math.floor(e / DOG_M.tail.fr) % A.length);
+    const dx = pull ? hx + cell * 0.1 + (1 - ext) * cell * 0.3 : x0 - cell * 0.16;
+    ctx.save(); ctx.imageSmoothingEnabled = false; if (pull) { ctx.beginPath(); ctx.rect(x0 - cell * 3, base - cell * 3, cell * 3, cell * 4); ctx.clip(); }
+    ctx.translate(Math.round(dx), Math.round(base - cell * 0.45 - 9 * u)); if (pull) ctx.scale(-1, 1); ctx.drawImage(img, -5.5 * u, -u, img.width * u, img.height * u); ctx.restore();
+  }
+  if (ext > 0) { ctx.fillStyle = '#3f6fb4'; ctx.fillRect(hx, wy - cell * 0.04, x0 - hx + cell * 0.06, cell * 0.08); ctx.fillStyle = '#f0c8a0'; ctx.fillRect(hx - cell * 0.07, wy - cell * 0.055, cell * 0.09, cell * 0.11); }   // 腕と手
+  if (tr >= tp && !j.saved) { j.saved = true; if (window.SND) { SND.se('wan', 0.7); SND.se('good', 0.8); } }
 }
 function endExtras() {   // ロールの途中に出てくる物（コンサルと色の犬は、同じ時に画面にいない）
   const TL = END_TL, out = [], con = !!sk('consult');
@@ -3957,7 +3966,7 @@ function endExtras() {   // ロールの途中に出てくる物（コンサル�
   return out;
 }
 function drawEndForkDog(g, o, p, s, W, H, cell) {   // フォークリフトの屋根に座った色の犬。リフトの下から、なぜか炎
-  const sc = cell * 0.9, m = sc * 2.2, q = p + 0.05 * Math.sin(p * Math.PI * 3 + o.ph);   // 上がる速さが、ゆっくり変わる
+  const sc = cell * 0.42, m = sc * 2.2, q = p + 0.05 * Math.sin(p * Math.PI * 3 + o.ph);   // 大きさはゲームの中のリフトと同じ   // 上がる速さが、ゆっくり変わる
   const y = H + m - (H + 2 * m) * q, cx = W * o.x + Math.sin(s * 0.7 + o.ph) * W * 0.07, tilt = Math.cos(s * 0.7 + o.ph) * 0.06;   // 左右にゆっくりゆれる
   g.save(); g.translate(cx, y); g.rotate(tilt); g.imageSmoothingEnabled = false;
   const fl = sc * (0.55 + 0.12 * Math.sin(s * 9 + o.ph));   // 炎は長さだけ変わる（明るさは変えない）
@@ -3973,12 +3982,13 @@ function drawEndForkDog(g, o, p, s, W, H, cell) {   // フォークリフトの�
   g.restore();
 }
 function drawEndConsult(g, o, p, s, W, H, cell) {   // パラシュートで、ふわふわ降りてくるコンサル
-  const sc = cell * 1.1, can = sc * 1.25, y = -can * 1.2 + (H + can * 3.4) * p, cx = W * o.x + Math.sin(s * 0.5) * W * 0.06, sw = Math.sin(s * 1.3) * 0.16;
+  const sc = cell * 0.42, can = sc * 1.3, y = -can * 2 + (H + can * 4) * p;   // 大きさはゲームの中の人と同じ
+  const cx = W * (0.5 + 0.38 * Math.sin(s * 0.33 + 1) + 0.22 * Math.sin(s * 0.71) + 0.1 * Math.sin(s * 1.9)), sw = 0.3 * Math.sin(s * 0.9) + 0.18 * Math.sin(s * 2.3);   // 風にふりまわされて、左右に大きく（画面の外にも出る）
   g.save(); g.translate(cx, y); g.rotate(sw); g.imageSmoothingEnabled = false;
-  const cy = -sc * 1.6;
+  const cy = -sc * 1.5;
   for (let i = 0; i < 6; i++) { g.fillStyle = i % 2 ? '#f4f1ea' : '#d8553f'; g.beginPath(); g.moveTo(0, cy); g.arc(0, cy, can, Math.PI + i * Math.PI / 6, Math.PI + (i + 1) * Math.PI / 6); g.closePath(); g.fill(); }   // かさ（赤と白）
   g.strokeStyle = 'rgba(225,228,238,.75)'; g.lineWidth = Math.max(1, sc * 0.03); g.beginPath(); for (const k of [-1, -0.4, 0.4, 1]) { g.moveTo(k * can, cy); g.lineTo(k * sc * 0.18, -sc * 0.42); } g.stroke();   // ひも
-  g.drawImage(CONSULT_FR()[1], -sc / 2, -sc * 0.62, sc, sc);
+  g.drawImage(CONSULT_FR()[1], -sc / 2, -sc * 0.62, sc, sc);   // ひもの先にぶら下がる
   g.restore();
 }
 function endStart() {
@@ -3997,7 +4007,7 @@ function endStart() {
     rx: offX + (OFFICE_C + 1 + P.sx + sxR - cam.x) * cell, ry: (YARD_R + 1 - lift - cam.y) * cell, tilt0,
     gv: Math.max(0.5, 0.12 + 0.64 * (e - (ascT ?? e))) * cell,   // その時の上がる速さ（煙が下へ流れる速さ）
     smoke: rocketSmoke.map(q => ({ x: offX + (q.x - cam.x) * cell, y: (q.y - cam.y) * cell, t0: q.t0, s: q.s })),   // 発射の煙も、ゲーム画面から引きつぐ
-    songAt: null, clouds: [], nextB: 0, nextF: 0.8, stars: [], extras: endExtras(), lastC: null, cy: null, cover: false, fin: false, done: false };
+    songAt: null, clouds: [], nextB: 0, nextF: 0.8, stars: [], extras: endExtras(), mainH: null, cy: null, ly: null, cover: false, fin: false, done: false };
   const rnd = seeded(4040); for (let i = 0; i < 150; i++) R.stars.push([rnd() * W, rnd() * H, rnd() < 0.15 ? 2 : 1, 0.4 + rnd() * 0.6]);
   endCredits(R);
   const sk2 = el.querySelector('.endSkip'); sk2.textContent = END_TXT[lang].skip;
@@ -4010,9 +4020,10 @@ function endStart() {
 function endFinish(skip) {   // 宇宙の絵へ（エンディングの画面は、その後ろに残す）
   const R = endRoll; if (!R || R.fin) return;
   R.fin = true; clearTimeout(R.skT); R.el.querySelector('.endSkip').hidden = true;
-  if (skip && R.cred) { R.skip = true; R.cred.classList.add('gone'); }   // とばした時は、ロールも途中で消える
-  if (window.SND) { SND.endFade(2.5); SND.roar(0, 0); }
-  showSpace();
+  if (window.SND) SND.roar(0, 0);
+  if (skip) { R.skip = true; R.cred.classList.add('gone'); R.lastEl.classList.add('gone'); if (window.SND) SND.endFade(2.5); showSpace(); return; }   // とばした時は、ロールも途中で消える（曲は小さくして止める）
+  const bk = document.createElement('div'); bk.className = 'endBlack'; bk.style.transition = `opacity ${END_TL.rollFade}s linear`; R.el.append(bk); void bk.offsetWidth; bk.style.opacity = '1';   // 曲はフェードアウトしない（最後まで流れて終わっている）。画面が暗くなってから、宇宙の絵がゆっくり出る
+  setTimeout(() => { if (endRoll === R) showSpace(); }, END_TL.rollFade * 1000);
 }
 const END_CAST = ['p:boss', 'p:worker', 'p:sec', 'p:hr', 'p:tech', 'p:sales', 'p:consult', 'p:guest', 'p:bather', 'a:dog', 'a:dogBrown', 'a:dogBlue', 'a:dogGreen', 'b:statue', 'v:fork', 'v:bossFork', 'v:truck', 'v:bus', 'v:sedan', 'v:kei', 'v:guestCar', 'x:birds', 'x:plane', 'x:stake', 'w:hot', 'w:oil', 'b:office', 'lab', 'x:rocket'];
 function endCredits(R) {
@@ -4049,7 +4060,7 @@ function endCredits(R) {
   add('div', 'gap'); add('div', 'line', E.beta);
   add('h3', '', E.help); for (const n of E.helpers) add('div', 'line', n);
   add('h3', '', E.thanks); add('div', 'line', E.you);
-  const last = add('div', 'endLast'); const a = document.createElement('span'); a.textContent = E.made; const b = document.createElement('b'); b.textContent = E.kinomeno; last.append(a, b);
+  const last = document.createElement('div'); last.className = 'endLast'; R.el.insertBefore(last, R.el.querySelector('.endSkip')); const a = document.createElement('span'); a.textContent = E.made; const b = document.createElement('b'); b.textContent = E.kinomeno; last.append(a, b);   // 最後の1つは別に（ほかの文字が全部はけてから出る）
   R.cred = box; R.lastEl = last;
 }
 function endCloud(front, W, H) {   // 雲：いくつかの丸を合わせた形（1回で塗る＝重なっても濃くならない）。大きさはいろいろ、手前は思い切り大きく
@@ -4106,23 +4117,25 @@ function endFrame() {
     const w = cell * 1.92, x0 = -w / 2;
     g.fillStyle = '#f0a040'; g.beginPath(); g.moveTo(x0 + w * 0.15, 0); g.lineTo(0, fl); g.lineTo(x0 + w * 0.85, 0); g.closePath(); g.fill();
     g.fillStyle = '#ffd36a'; g.beginPath(); g.moveTo(x0 + w * 0.32, 0); g.lineTo(0, fl * 0.6); g.lineTo(x0 + w * 0.68, 0); g.closePath(); g.fill();
+    { const saved = ctx; ctx = g; try { drawRideArm(x0, 0, cell, R.e0 + oT); } finally { ctx = saved; } }   // 棒の上の犬（まだ助けられていなければ）
     g.restore();
   }
   // ロールの途中：コンサル（パラシュート）・色の犬（リフトの屋根）
   if (s !== null && !R.skip) for (const o of R.extras) { const p = (s - o.at) / o.dur; if (p < 0 || p > 1) continue; if (o.kind === 'dog') drawEndForkDog(g, o, p, s, W, H, cell); else drawEndConsult(g, o, p, s, W, H, cell); }
   R.clouds.filter(c => c.front).forEach(drawCloud);
   if (snd) for (const c of R.clouds) if (c.front && !c.said && c.y > ry - cell * 2 && ry > 0) { c.said = true; SND.se('whoosh', 0.55); }   // 雲を通り抜ける：しゅわー
-  // スタッフロール：rollAt から。最後の「企画・制作　キノメノ」が、曲の終わりの lastBefore 秒前に画面の真ん中に来る
-  if (R.cred) {
-    if (R.lastC === null && s !== null && s > TL.rollAt - 2) R.lastC = R.lastEl.offsetTop + R.lastEl.offsetHeight / 2;   // 位置は1回だけ測る
-    if (R.lastC !== null) {
-      const endY = H / 2 - R.lastC, sp = (H - endY) / Math.max(20, dur - TL.lastBefore - TL.rollAt);
-      const y = Math.round(s < TL.rollAt ? H : Math.max(endY, H - (s - TL.rollAt) * sp));
+  // スタッフロール：rollAt から一定の速さで上へ。全部はけてから lastPause 秒おいて「企画・制作　キノメノ」が下から出て、曲の終わりの lastBefore 秒前に真ん中で止まる
+  if (R.cred && s !== null) {
+    if (R.mainH === null && s > TL.rollAt - 2) { R.mainH = R.cred.offsetHeight; R.lastH = R.lastEl.offsetHeight; R.sp = (1.5 * H + R.mainH) / Math.max(20, dur - TL.lastBefore - TL.lastPause - TL.rollAt); }   // 高さは1回だけ測る
+    if (R.mainH !== null) {
+      const y = Math.round(s < TL.rollAt ? H : Math.max(-R.mainH - 20, H - (s - TL.rollAt) * R.sp));
       if (y !== R.cy) { R.cy = y; R.cred.style.transform = `translateY(${y}px)`; }
+      const tIn = TL.rollAt + (H + R.mainH) / R.sp + TL.lastPause, yl = Math.round(s < tIn ? H : Math.max(H / 2 - R.lastH / 2, H - (s - tIn) * R.sp));
+      if (yl !== R.ly) { R.ly = yl; R.lastEl.style.transform = `translateY(${yl}px)`; }
     }
   }
   if (!R.cover && oT > 0.05) R.cover = true;   // かぶせたら、下のゲーム画面は描かない
-  if (s !== null && s >= dur - TL.spaceBefore) endFinish();
+  if (s !== null && s >= dur + TL.afterEnd) endFinish();   // 曲が終わって afterEnd 秒たったら、暗くなって宇宙の絵へ
   requestAnimationFrame(endFrame);   // 宇宙の絵の後ろでも、空と星はそのまま
 }
 function finishResearch(id) {
@@ -8944,7 +8957,7 @@ const launchShake = e => { if (e > 0.45 && e < 1.3) return 1; if (e < 1.7) retur
 function drawOffice() {
   const e = launchT ? (performance.now() - launchT) / 1000 : -1;
   if (e < 0) { drawOffice0(); return; }
-  if (ascT === null && e > END_TL.dog.giveUp) { ascT = e; if (tripDog) { tripDog.ph = 'in'; tripDog.arm = 0; tripDog.inE = e; } }   // 念のため：犬が来なくても上がる
+  if (ascT === null && e > END_TL.dog.giveUp) { ascT = e; if (tripDog) tripDog.ph = 'in'; }   // 念のため：犬が来なくても上がる
   const P = launchPose(e), lift = P.lift;
   const cell = cp, x0 = OFFICE_C * cell + cell * 0.04, w = cell * 1.92, base = (YARD_R + 1) * cell;
   if (window.SND && !endRoll) {   // v3.19：ごおお（浮いて待つ間も鳴り続ける）と、上がり始めの どおおん
@@ -9055,7 +9068,7 @@ function dogCars(dt) {   // 地上を走っている物の [左端, 右端, 動�
 function dogRoofY() { return groundY() - cp * 0.72 * offFloors(S.office.lv) - cp * 0.07; }   // 屋上の床（画面の y）
 function dogForkTop(f) { const s = cp * 0.42; return { x: f.x - (f.face || 1) * 0.0945, y: groundY() - s * 0.02 - s * 0.95 - Math.max(1, s * 0.06) / 2 }; }   // フォークリフトの運転席の屋根（x はマス・y は画面）
 function dogFoot() {   // いま描く足もとの位置 [x（マス）, y（画面）]
-  if (dog === dog0 && tripDog && (tripDog.ph === 'jump' || tripDog.ph === 'pull') && tripDog.fp) return tripDog.fp;   // v3.19：ジャンプ → 窓から伸びた手に引っぱられる
+  if (dog === dog0 && tripDog && tripDog.ph === 'jump' && tripDog.fp) return tripDog.fp;   // v3.19：窓のふち（棒）へ飛び乗る
   if (dog.hop) {   // とび乗る・とび降りる途中（ジャンプ回転の間に、なめらかに移る）
     const h = dog.hop, k = ease(dog.t / dog.dur), to = h.f ? dogForkTop(h.f) : { x: h.x1, y: groundY() };
     return [h.x0 + (to.x - h.x0) * k, h.y0 + (to.y - h.y0) * k - Math.sin(Math.PI * k) * cp * 0.25];
@@ -9127,7 +9140,7 @@ function dogDug() {   /* v3.14：掘り当てる物：土か石 90%・金 9%・�
   sfx('pop', dog.x, dog.y);
   if (k !== 'soil' && k !== 'stone') { const msg = tx().dogDig(tx().items[k]); say(msg, 5000, 'good'); addHist(msg); }
 }
-function dogUp(d = dog) { return d.on === 'roof' || d.on === 'fork' || !!d.hop || !!(d === dog0 && tripDog && (tripDog.ph === 'jump' || tripDog.ph === 'pull')); }
+function dogUp(d = dog) { return d.on === 'roof' || d.on === 'fork' || !!d.hop || !!(d === dog0 && tripDog && tripDog.ph === 'jump'); }
 // v3.19：社員旅行の犬（キノメノ「犬の移動は事務所横まで、まず煙から逃げる…止まって素早く右向き左向き、ぶるぶるして、走ってくる。で飛び乗る。飛んでいる途中で窓から手を伸ばした作業員に引っ張られ窓に入り消える」）
 // ph：under＝地下で手伝い中 → toSide＝事務所の横へ → side＝座って待つ → flee＝発射の煙から逃げる → look＝止まって右・左 → shake＝ぶるぶる → run＝走ってくる → jump → pull＝手に引っぱられて窓へ → in＝ロケットの中（見えない）
 let tripDog = null;
@@ -9162,19 +9175,13 @@ function tripDogStep() {
   if (j.ph === 'look') { dog.mode = 'tail'; dog.t = 0; j.t += dt; if (j.t >= D.flipT) { j.t = 0; j.n++; dog.dir = -dog.dir; if (j.n >= D.flips) { j.ph = 'shake'; dog.mode = 'shake'; dog.t = 0; } } return; }   // 素早く右・左
   if (j.ph === 'shake') { if (dog.t >= DOG_PIX.shake.length * DOG_M.shake.fr * D.shakes) { j.ph = 'run'; dog.mode = 'run'; dog.dir = 1; dog.t = 0; j.jx = OFFICE_C - 1.25; if (window.SND) SND.se('wan'); } return; }
   if (j.ph === 'run') { dog.mode = 'run'; dog.dir = 1; dog.x += D.runV * dt; if (dog.x >= j.jx) { dog.x = j.jx; j.ph = 'jump'; j.jt = 0; j.x0 = dog.x; } return; }
-  if (j.ph === 'jump' || j.ph === 'pull') {
-    const R = rocketRide; dog.mode = 'run'; dog.dir = 1; dog.t = 0.17;   // 跳んでいる形のまま
-    if (!R) { j.ph = 'in'; j.arm = 0; j.inE = e; return; }
-    const gy = groundY(), ty = R.by - 0.95 * cell + 0.3 * cell;   // 手が犬の背中をつかむ高さ（足もとの y）
-    if (j.ph === 'jump') {
-      j.jt += dt; const k = Math.min(1, j.jt / D.jumpT), tx = R.wx - D.armL - 0.05; j.arm = k;   // 跳ぶのと同時に、窓から手が伸びてくる
-      j.fp = [j.x0 + (tx - j.x0) * ease(k), gy + (ty - gy) * k - Math.sin(Math.PI * k) * cell * 0.45];
-      if (k >= 1) { j.ph = 'pull'; j.pt = 0; if (window.SND) SND.se('wan', 0.8); }
-      return;
-    }
-    j.pt += dt; const p = Math.min(1, j.pt / D.pullT); j.arm = 1 - p;   // 手が引っこむ → 犬は窓の中へ
-    j.fp = [R.wx - D.armL * j.arm - 0.05, ty];
-    if (p >= 1) { j.ph = 'in'; j.arm = 0; j.inE = e; if (ascT === null) ascT = Math.max(e + D.ascAfter, 2.15); if (window.SND) { SND.se('rLand'); SND.se('good', 0.8); } }
+  if (j.ph === 'jump') {   // 窓のふち（棒）へ飛び乗る
+    const R = rocketRide; dog.mode = 'jump'; dog.dir = 1;
+    if (!R) { j.ph = 'ride'; return; }
+    j.jt += dt; const k = Math.min(1, j.jt / D.jumpT), tx = R.wx - 0.16, ty = R.by - 0.45 * cell, gy = groundY();
+    dog.t = k * DOG_PIX.jump.length * DOG_M.jump.fr * 0.999;
+    j.fp = [j.x0 + (tx - j.x0) * ease(k), gy + (ty - gy) * k - Math.sin(Math.PI * k) * cell * 0.6];
+    if (k >= 1) { j.ph = 'ride'; if (ascT === null) ascT = Math.max(e + D.ascAfter, 2.15); if (window.SND) SND.se('rLand'); }
     return;
   }
 }   // 屋上・フォークリフトの上・とび移り中は、手前に描く
@@ -9183,7 +9190,7 @@ function drawDog(front) {   // v3.19：地上の犬を全部（色の犬は、�
   for (const d of dogList()) { if (d !== dog0 && launchT) { d.wx = undefined; continue; } dog = d; try { drawDog1(front); } finally { dog = dog0; } }
 }
 function drawDog1(front) {
-  if (dog === dog0 && tripDog) { if (!front) tripDogStep(); if (tripDog && (tripDog.ph === 'under' || tripDog.ph === 'in')) { dog.wx = undefined; return; } }   // v3.19：社員旅行の間（ロケットの中に入ったら、ここでは描かない）
+  if (dog === dog0 && tripDog) { if (!front) tripDogStep(); if (tripDog && (tripDog.ph === 'under' || tripDog.ph === 'ride' || tripDog.ph === 'in')) { dog.wx = undefined; return; } }   // v3.19：社員旅行の間（棒に乗ったらロケットと一緒に描く）
   else if (dog === dog0 && S.workers.some(w => w.dog)) { dog.wx = undefined; dog.prize = null; return; }   // v3.15：地下で手伝っている間は、地上にいない
   if (!front && !(dog === dog0 && tripDog)) dogStep(Math.min(0.1, drawDt || 0.016));
   if (front && dog.prize) {   // v3.14：掘り出した物が、ぽんと飛び出す（明るさは変えず、最後だけ薄くなって消える）
@@ -9197,7 +9204,6 @@ function drawDog1(front) {
   if (x < -cell || x > (COLS + 1) * cell) return;
   const A = DOG_PIX[dog.mode], i = fpsCtl.lite >= 2 ? 0 : Math.floor(dog.t / DOG_M[dog.mode].fr) % A.length, img = dogFrame(dog.mode, i, dog.col);
   ctx.save(); ctx.imageSmoothingEnabled = false;
-  if (dog === dog0 && tripDog && tripDog.ph === 'pull' && rocketRide) { ctx.beginPath(); ctx.rect(-1e5, -1e5, rocketRide.wx * cell + 1e5, 2e5); ctx.clip(); }   // v3.19：窓に入った所から見えなくなる
   if ((dog.on === 'fork' || (dog.on === 'ground' && !dog.hop && ((fx > OFFICE_C - 0.15 && fx < OFFICE_C + 2.15) || (S.lab.built && fx > S.lab.c - 0.15 && fx < S.lab.c + 1.15))))) { ctx.shadowColor = 'rgba(40,44,52,.32)'; ctx.shadowBlur = u * 2.2 * Math.abs(ctx.getTransform().a || 1); }   // 白い事務所・研究所の前と、フォークリフトの上だけ、うすい影のぼかし（キノメノ「リフトに乗った時もシャドーが出るように」）。（キノメノ「縁はいらない。白い建物の上だけ、フワッと光彩（の影バージョン、薄く）」）
   ctx.translate(Math.round(x), Math.round(fy - 9 * u));
   if (dog.dir > 0) ctx.scale(-1, 1);

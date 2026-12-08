@@ -238,11 +238,11 @@
 
   // ---- v3.19 エンディング：歌入りの「4%」（snd/m4song.mp3・約184秒）と、発射の音 ----
   // 出発の「はい」で、ふだんの曲・効果音・環境音を全部止める（endOn）。鳴るのは END_SE の音と、ロケットのごおお（roar）と、歌入りの曲だけ
-  const END = { id: 'end', src: 'snd/m4song.mp3', vol: 0.7 };
+  const END = { id: 'end', src: 'snd/m4song.mp3', vol: 1.25 };   // v3.19：音楽の音量の設定どおり。ふだんの曲（4% は 0.7）より約5dB大きく
   const END_SE = new Set(['rBeep', 'rGo', 'rIgnite', 'rBoost', 'rLand', 'wan', 'whoosh', 'good']);
   let endNo = false, endG = null, endNode = null, endT0 = 0, endBuf = null, rr = null, endPrepP = null;
   function duckSet(tc) { if (!ctx) return; const t = ctx.currentTime; seG.gain.setTargetAtTime(pref.se * 2.7 * sirK, t, tc); ambG.gain.setTargetAtTime(pref.se * 0.8 * sirK, t, tc); bgmG.gain.setTargetAtTime(bgmVol(), t, tc); }
-  function sirenStop(fade) { if (!sir) return; const S0 = sir; sir = null; try { const t = ctx.currentTime; S0.g.gain.cancelScheduledValues(t); S0.g.gain.setValueAtTime(S0.g.gain.value, t); S0.g.gain.linearRampToValueAtTime(0, t + (fade || 0.05)); S0.src.forEach(o => o.stop(t + (fade || 0.05) + 0.05)); } catch (e) { /* もう止まっている */ } }
+  function sirenStop(fade) { if (!sir) return; const S0 = sir; sir = null; clearTimeout(S0.tm); try { const t = ctx.currentTime; S0.g.gain.cancelScheduledValues(t); S0.g.gain.setValueAtTime(S0.g.gain.value, t); S0.g.gain.linearRampToValueAtTime(0, t + (fade || 0.05)); S0.src.forEach(o => o.stop(t + (fade || 0.05) + 0.05)); } catch (e) { /* もう止まっている */ } }
   const endVol = () => pref.bgm * pref.bgm * 1.008 * END.vol;
   function endStopSong() { if (endNode) { try { endNode.stop(); endNode.disconnect(); } catch (e) { /* もう止まっている */ } } endNode = null; if (endG) { try { endG.disconnect(); } catch (e) { /* 外れている */ } endG = null; } }
   function roarStop() { if (!rr) return; try { rr.src.forEach(s => s.stop()); rr.g.disconnect(); } catch (e) { /* 何もしない */ } rr = null; }
@@ -260,16 +260,21 @@
     rr = { g, ng, og, wg, lp, src: [n, n2, o], lv: -1, wd: -1 };
   }
   Object.assign(SND, {
-    siren(on, o) {   // 緊急連絡のサイレン「うーうー」：ずっと鳴る。はじめの loudN 回だけ大きく、あとは小さく。鳴っている間は、ほかの音を duck 倍に
+    siren(on, o) {   // 緊急連絡のサイレン「ビー・ビー・ビー、（間）」をくり返す。はじめの loudN 回だけ少し大きく。鳴っている間は、ほかの音を duck 倍に
       o = o || {}; on = !!on;
-      if (!on) { if (!sir && sirK === 1) return; sirenStop(0.4); sirK = 1; duckSet(0.3); return; }
+      if (!on) { if (!sir && sirK === 1) return; sirenStop(0.15); sirK = 1; duckSet(0.3); return; }
       if (!ctx || sir || !SND.on() || endOn) return;
-      const P = o.period || 2.4, n = o.loudN || 3, v = pref.se * 0.55, t = ctx.currentTime;
-      const g = ctx.createGain(); g.connect(mst);
-      const os = ctx.createOscillator(); os.type = 'sawtooth'; os.frequency.value = 600; const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1300; os.connect(lp); lp.connect(g);
-      const lfo = ctx.createOscillator(); lfo.type = 'sine'; lfo.frequency.value = 1 / P; const lg = ctx.createGain(); lg.gain.value = 220; lfo.connect(lg); lg.connect(os.frequency);   // 高さがゆっくり上がって下がる（うー）
-      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * (o.loud ?? 1), t + 0.4); g.gain.setValueAtTime(v * (o.loud ?? 1), t + P * n - 0.4); g.gain.linearRampToValueAtTime(v * (o.quiet ?? 0.3), t + P * n + 0.8);
-      os.start(t); lfo.start(t); sir = { g, src: [os, lfo] };
+      const g = ctx.createGain(); g.gain.value = 0; g.connect(mst);
+      const os = ctx.createOscillator(); os.type = 'square'; os.frequency.value = o.freq || 620; const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1800; os.connect(lp); lp.connect(g);
+      os.start(); sir = { g, src: [os], n: 0, tm: 0 };
+      const on1 = o.beep || 0.42, off1 = o.gap || 0.18, N = o.n || 3, per = N * (on1 + off1) + (o.rest || 1);
+      const cyc = () => {
+        if (!sir || sir.g !== g) return;
+        const t = ctx.currentTime + 0.05, v = pref.se * (sir.n++ < (o.loudN ?? 1) ? o.loud ?? 0.22 : o.quiet ?? 0.11);
+        for (let i = 0; i < N; i++) { const a2 = t + i * (on1 + off1); g.gain.setValueAtTime(0, a2); g.gain.linearRampToValueAtTime(v, a2 + 0.015); g.gain.setValueAtTime(v, a2 + on1 - 0.03); g.gain.linearRampToValueAtTime(0, a2 + on1); }
+        sir.tm = setTimeout(cyc, per * 1000);
+      };
+      cyc();
       sirK = o.duck ?? 0.3; duckSet(0.25);
     },
     endLoad() { fetchAB(END).catch(() => { /* 鳴らす時にもう一度 */ }); },   // 出発ボタンを押した時に読み始める（画面をさわる前でも読める）
