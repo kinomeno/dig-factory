@@ -3936,6 +3936,7 @@ const END_TL = {
   consultAt: 58, consultFall: 16,          // コンサル（パラシュート）：出てくる曲の秒・画面を降りる秒
   dogsAt: [96, 100, 104], dogsRise: 13,    // 色の犬（リフトの屋根）：出てくる曲の秒（持っている犬の順）・画面を上がる秒。コンサルと重なる時は後ろへずらす
   fadeOut: 0.9, fadeIn: 0.9,   // 最後の OK：暗くなる秒・明るくなる秒
+  statueAt: 134, statueFall: 12,   // 社長像（研究した時）：落ちてくる曲の秒・画面を落ちる秒（コンサル・色の犬と重なる時は後ろへ）
   door: { at: 3, show: 1.2, close: 0.7 },   // 秘書が玄関の扉を閉める：曲の何秒・扉の所にいる秒・閉める秒
 };
 const END_SKY = [[0, '#6fa9d6'], [32, '#4f86c6'], [78, '#2c5592'], [122, '#17295a'], [160, '#0b1230'], [190, '#05071a']];   // 曲の秒と空の色（宇宙の色になるのは曲の終わり近く）
@@ -3981,7 +3982,15 @@ function endExtras() {   // ロールの途中に出てくる物（コンサル�
   if (con) out.push({ kind: 'consult', at: TL.consultAt, dur: TL.consultFall, x: 0.7 });
   const shift = con ? Math.max(0, TL.consultAt + TL.consultFall + 0.5 - TL.dogsAt[0]) : 0;
   DOG_KEYS.filter(k => sk(k)).forEach((k, i) => out.push({ kind: 'dog', key: k, at: (TL.dogsAt[i] ?? TL.dogsAt[TL.dogsAt.length - 1] + 4 * i) + shift, dur: TL.dogsRise, x: [0.26, 0.66, 0.44][i % 3], ph: i * 2.1 }));
+  if (sk('statue')) { const end = out.reduce((m, o) => Math.max(m, o.at + o.dur), 0); out.push({ kind: 'statue', at: Math.max(TL.statueAt, end + 0.5), dur: TL.statueFall, x: 0.6 }); }   // 社長像：コンサル・色の犬が終わってから
   return out;
+}
+function drawEndStatue(g, o, p, s, W, H, cell) {   // 社長像が、くるくる回りながら落ちていく（大きさはゲームの中と同じ）
+  const gw = cell * 0.26 * (1 + (S.bossFat || 0)), hh = cell * 0.38, m = cell * 0.5, y = -m + (H + 2 * m) * p, cx = W * o.x + Math.sin(s * 0.5) * W * 0.12;
+  g.save(); g.translate(cx, y); g.rotate(s * 2.4); g.imageSmoothingEnabled = false;
+  g.fillStyle = '#9a958d'; g.fillRect(-cell * 0.1, hh / 2 - cell * 0.12, cell * 0.2, cell * 0.12);   // 台
+  g.drawImage(GOLD_BOSS, -gw / 2, hh / 2 - cell * 0.12 - cell * 0.26, gw, cell * 0.26);   // 金色の社長
+  g.restore();
 }
 function drawEndForkDog(g, o, p, s, W, H, cell) {   // フォークリフトの屋根に座った色の犬。リフトの下から、なぜか炎
   const sc = cell * 0.42, m = sc * 2.2, q = p + 0.05 * Math.sin(p * Math.PI * 3 + o.ph);   // 大きさはゲームの中のリフトと同じ   // 上がる速さが、ゆっくり変わる
@@ -4173,7 +4182,7 @@ function endFrame() {
   // ロールの途中：コンサル（パラシュート）・色の犬（リフトの屋根）
   if (s !== null && !R.skip) for (const o of R.extras) { const p = (s - o.at) / o.dur; if (p < 0 || p > 1) continue;
     g.save(); g.shadowColor = `rgba(235,240,255,${(0.5 + 0.45 * dark).toFixed(2)})`; g.shadowBlur = (o.kind === 'dog' ? 8 : 5) * R.dpr;   // 暗い空でも見えるよう、まわりをうっすら光らせる（明るさは変えない）
-    if (o.kind === 'dog') { drawEndForkDog(g, o, p, s, W, H, cell); drawEndForkDog(g, o, p, s, W, H, cell); } else drawEndConsult(g, o, p, s, W, H, cell); g.restore(); }   // リフトは色が暗いので、光を2回重ねる
+    if (o.kind === 'dog') { drawEndForkDog(g, o, p, s, W, H, cell); drawEndForkDog(g, o, p, s, W, H, cell); } else if (o.kind === 'statue') drawEndStatue(g, o, p, s, W, H, cell); else drawEndConsult(g, o, p, s, W, H, cell); g.restore(); }   // リフトは色が暗いので、光を2回重ねる
   R.clouds.filter(c => c.front).forEach(drawCloud);
   if (snd) for (const c of R.clouds) if (c.front && !c.said && c.y > ry - cell * 2 && ry > 0) { c.said = true; SND.se('whoosh', 0.55); }   // 雲を通り抜ける：しゅわー
   // スタッフロール：rollAt から一定の速さで上へ。全部はけてから lastPause 秒おいて「企画・制作　キノメノ」が下から出て、曲の終わりの lastBefore 秒前に真ん中で止まる
