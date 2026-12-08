@@ -496,8 +496,8 @@
     const a = AMB[k]; a.g = ctx.createGain(); a.g.gain.value = 0; a.g.connect(ambG); a.src = [];
     if (k === 'crowd') {   // v2.97：雑踏（前は一定の雑音だけで、映らないテレビの音に聞こえた）
       const n = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), fl2 = ctx.createBiquadFilter(), g = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain(), lfo2 = ctx.createOscillator(), lg2 = ctx.createGain();
-      n.buffer = noiseBuf; n.loop = true; fl.type = 'lowpass'; fl.frequency.value = 520; fl2.type = 'highpass'; fl2.frequency.value = 140; g.gain.value = 0.035;
-      lfo.frequency.value = 0.13; lg.gain.value = 0.02; lfo.connect(lg); lg.connect(g.gain);   // 大きさがゆっくり波打つ
+      n.buffer = noiseBuf; n.loop = true; fl.type = 'lowpass'; fl.frequency.value = 520; fl2.type = 'highpass'; fl2.frequency.value = 140; g.gain.value = 0.056;   /* 2026-12-08 キノメノ「事務所の環境音（ざわざわ音）もう少し大きくていいかも。他の施設ももしかしたら」：0.035 → 0.056（約+4dB）。人の多い施設の雑踏も同じ音 */
+      lfo.frequency.value = 0.13; lg.gain.value = 0.032; lfo.connect(lg); lg.connect(g.gain);   // 大きさがゆっくり波打つ
       lfo2.frequency.value = 0.07; lg2.gain.value = 160; lfo2.connect(lg2); lg2.connect(fl.frequency);   // こもり具合もゆっくり変わる
       n.connect(fl); fl.connect(fl2); fl2.connect(g); g.connect(a.g); n.start(0, Math.random() * 1.5); lfo.start(); lfo2.start(); a.src.push(n, lfo, lfo2);
       a.swell = 1; a.mus = 0;
