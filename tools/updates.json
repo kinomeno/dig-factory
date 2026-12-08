@@ -2,8 +2,8 @@
   {
     "v": "3.19",
     "d": "2026-12-08",
-    "ja": "ロケットを会社 Lv20 から目指せるようにした。入口の研究「事務所倉庫」は、上限のある研究を全部終えなくても、会社 Lv20 で研究できる。合わせて Lv19〜25 で解放される物の順番を入れ替えた（研磨機は Lv19、装飾工房は Lv20 に早めた）。そのかわり、ロケットの4つの研究の値段は100倍（事務所倉庫 1B・最高の社員旅行 5B・建造 20B・出発 50B）。設置のメニューで、背の高い一覧を開くと、資金・平均の文字が上に透けて見えていたのを直した。",
-    "en": "The rocket can now be aimed for from company Lv20. The first rocket research, Office storeroom, opens at Lv20 without finishing every capped research. The unlock order for Lv19-25 was rearranged (Polisher moved to Lv19, Ornament workshop to Lv20). In exchange, the four rocket researches cost 100x more (Office storeroom 1B, The best company trip 5B, Construction 20B, Departure 50B). Fixed the money and average lines showing through a tall Build list."
+    "ja": "ロケットを会社 Lv20 から目指せるようにした。入口の研究「事務所倉庫」は、上限のある研究を全部終えなくても、会社 Lv20 で研究できる。合わせて Lv19〜25 で解放される物の順番を入れ替えた（研磨機は Lv19、装飾工房は Lv20 に早めた）。そのかわり、ロケットの4つの研究の値段は100倍（事務所倉庫 1B・最高の社員旅行 5B・建造 20B・出発 50B）。設置のメニューで、背の高い一覧を開くと、資金・平均の文字が上に透けて見えていたのを直した。エンディングを作った：出発の「はい」で音が止まり、秒読みのあと事務所ロケットが少し浮いて、画面の外から犬が走ってきて飛び乗る。青空になるまで上がったら、歌入りの「4%」が流れ、雲を抜けて空が暗くなり、スタッフロール（会社の記録・登場人物・集めた物）のあと宇宙の絵へ。2回目からは「とばす」で飛ばせる。",
+    "en": "The rocket can now be aimed for from company Lv20. The first rocket research, Office storeroom, opens at Lv20 without finishing every capped research. The unlock order for Lv19-25 was rearranged (Polisher moved to Lv19, Ornament workshop to Lv20). In exchange, the four rocket researches cost 100x more (Office storeroom 1B, The best company trip 5B, Construction 20B, Departure 50B). Fixed the money and average lines showing through a tall Build list. Added an ending: after you confirm the departure, all sound stops, a countdown plays, the office rocket hovers, and the dog runs in from off-screen and jumps aboard. Once it climbs into clear sky, the vocal version of the main theme 4% plays, the rocket passes through clouds as the sky darkens, and the credits (company record, cast, collected items) roll before the space picture. From the second trip on, you can skip it."
   },
   {
     "v": "3.18",

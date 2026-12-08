@@ -1208,3 +1208,25 @@ html.nolink a[href^="http"], html.nolink a[target="_blank"], html.nolink a[href^
 .iphoto .pbtn{padding:7px 12px;border-radius:6px;border:1px solid rgba(0,0,0,.2);background:#fff;font:inherit;cursor:pointer}
 .iphoto .pbtn.main{background:#2b2b2e;color:#fff;border-color:#2b2b2e}
 .iphoto .pbtn:disabled{opacity:.45;cursor:default}
+/* v3.19 エンディング（空を上がっていく所とスタッフロール。宇宙の絵 .modal.space（60）の後ろ） */
+#endRoll { position: fixed; inset: 0; z-index: 55; overflow: hidden; background: #6fa9d6; user-select: none; -webkit-user-select: none; }
+#endRoll > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#endRoll .endCred { position: absolute; left: 0; right: 0; top: 0; transform: translateY(100vh); text-align: center; color: #f6f4ee; text-shadow: 0 1px 3px rgba(0,0,0,.4); font-size: 14px; line-height: 1.7; will-change: transform; pointer-events: none; }
+#endRoll .endCred h1 { margin: 0 0 30vh; font-size: 28px; letter-spacing: .14em; font-weight: 700; }
+#endRoll .endCred h3 { margin: 16vh 0 3vh; font-size: 12px; letter-spacing: .24em; font-weight: 600; opacity: .85; }
+#endRoll .endCred .row { display: flex; justify-content: center; gap: 16px; }
+#endRoll .endCred .row .k { width: 10em; text-align: right; opacity: .8; }
+#endRoll .endCred .row .v { width: 10em; text-align: left; }
+#endRoll .endCred .song, #endRoll .endCred .line { margin: 2px 0; }
+#endRoll .endCast { display: flex; align-items: center; gap: 14px; width: min(340px, 86vw); margin: 0 auto 6vh; text-align: left; }
+#endRoll .endCast canvas { flex: none; image-rendering: pixelated; }
+#endRoll .endCast b { display: block; font-size: 15px; }
+#endRoll .endCast span { display: block; font-size: 12px; opacity: .88; }
+#endRoll .endGrid { display: grid; grid-template-columns: repeat(4, 76px); gap: 16px 8px; justify-content: center; }
+#endRoll .endGrid div { font-size: 10px; line-height: 1.3; }
+#endRoll .endGrid canvas { display: block; margin: 0 auto 3px; image-rendering: pixelated; }
+#endRoll .endLast { margin-top: 26vh; }
+#endRoll .endLast span { display: block; font-size: 13px; letter-spacing: .2em; opacity: .85; }
+#endRoll .endLast b { display: block; font-size: 24px; letter-spacing: .14em; }
+#endRoll .endSkip { position: absolute; right: 12px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); font-size: 11px; padding: 3px 12px; color: #fff; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.45); border-radius: 999px; }
+#endRoll .endSkip[hidden] { display: none; }

@@ -31,6 +31,7 @@
   const abCache = {};      // 読んだだけの曲（まだ音にしていない。画面をさわる前でも読める）
   const loading = {};      // 読んでいる途中 { p: Promise, got, total }
   let depthMul = 1, roomMul = 1, menuMul = 1, bgmF = null, deepT = 0, revG = null, mst = null, held = false, seRevG = null, bgmIn = null, busy = false, echoT = 0, ambRevG = null, wetIn = null;   // v2.98：echoT＝温泉の響き（0〜1）   // v2.98：bgmIn＝曲のフェードイン。busy＝再開の計算中（曲を止める）   // v2.97：mst＝全部の音の出口（CM中は0）。seRevG＝効果音の響き   // v2.95：deepT＝深さ（0＝地上〜1＝岩盤10あたり）。revG＝残響の大きさ   // v2.95：roomMul＝断面図（室内）を開いている時の曲の大きさ。bgmF＝曲をこもらせる（高い音を削る）        // 地下に行くほど曲を小さく（main.js が決める）
+  let endOn = false;   // v3.19：エンディング中（ふだんの音を全部止める）
   let solo = false, soloPass = false, duckMul = 1;   // duckMul：v3.08 案内の文が出ている間、曲を少し小さく   // v3.08：サウンドテストの間は、テストで押した音だけ鳴らす
   const last = {};         // 効果音ごとの最後に鳴らした時刻（間引き）
   const GAP = { click: 0.04, type: 0.05, sell: 0.25, drill: 0.16, rock: 0.5, good: 0.6, bad: 0.6, levelup: 1.5, deny: 0.15,
@@ -141,7 +142,7 @@
     seG.gain.value = pref.se * 2.7;   // v2.95：3倍（キノメノ「SEとBGM 50で、SEがほぼ聞こえない」）
     ambG.gain.value = pref.se * 0.8;
     bgmG.gain.value = bgmVol();
-    const want = SND.on() && !document.hidden && !busy ? (SND.title() || !SND.songOk(pref.song) ? 'm4' : pref.song) : null;   // タイトルではいつもメインテーマ
+    const want = SND.on() && !document.hidden && !busy && !endOn ? (SND.title() || !SND.songOk(pref.song) ? 'm4' : pref.song) : null;   // タイトルではいつもメインテーマ
     if (cur && cur.id !== want) stopSong();
     if (want && !cur) playSong(want);
     if (!SND.on()) { ambStop(); aSess('auto'); }
@@ -233,6 +234,62 @@
       me.el = el; const p = el.play(); if (p && p.catch) p.catch(() => { /* さわる前は鳴らない。次にさわった時に鳴る */ if (cur === me) cur = null; });
     }
   }
+
+  // ---- v3.19 エンディング：歌入りの「4%」（snd/m4song.mp3・約184秒）と、発射の音 ----
+  // 出発の「はい」で、ふだんの曲・効果音・環境音を全部止める（endOn）。鳴るのは END_SE の音と、ロケットのごおお（roar）と、歌入りの曲だけ
+  const END = { id: 'end', src: 'snd/m4song.mp3', vol: 0.7 };
+  const END_SE = new Set(['rBeep', 'rGo', 'rIgnite', 'rBoost', 'rLand', 'wan', 'whoosh', 'good']);
+  let endNo = false, endG = null, endNode = null, endT0 = 0, endBuf = null, rr = null;
+  const endVol = () => pref.bgm * pref.bgm * 1.008 * END.vol;
+  function endStopSong() { if (endNode) { try { endNode.stop(); endNode.disconnect(); } catch (e) { /* もう止まっている */ } } endNode = null; if (endG) { try { endG.disconnect(); } catch (e) { /* 外れている */ } endG = null; } }
+  function roarStop() { if (!rr) return; try { rr.src.forEach(s => s.stop()); rr.g.disconnect(); } catch (e) { /* 何もしない */ } rr = null; }
+  function roarMake() {   // ごおお（低い雑音＋うなり）と、風（しゅー）。大きさは roar() で変える
+    const g = ctx.createGain(); g.gain.value = 0; g.connect(mst);
+    const n = ctx.createBufferSource(); n.buffer = noiseBuf; n.loop = true;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 260; const ng = ctx.createGain(); ng.gain.value = 0;
+    n.connect(lp); lp.connect(ng); ng.connect(g);
+    const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 38; const olp = ctx.createBiquadFilter(); olp.type = 'lowpass'; olp.frequency.value = 120; const og = ctx.createGain(); og.gain.value = 0;
+    o.connect(olp); olp.connect(og); og.connect(g);
+    const n2 = ctx.createBufferSource(); n2.buffer = noiseBuf; n2.loop = true; const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 900; bp.Q.value = 0.7; const wg = ctx.createGain(); wg.gain.value = 0;
+    n2.connect(bp); bp.connect(wg); wg.connect(g);
+    n.start(0, Math.random()); n2.start(0, Math.random()); o.start();
+    g.gain.value = pref.se * 1.6;
+    rr = { g, ng, og, wg, lp, src: [n, n2, o], lv: -1, wd: -1 };
+  }
+  Object.assign(SND, {
+    endLoad() { fetchAB(END).catch(() => { /* 鳴らす時にもう一度 */ }); },   // 出発ボタンを押した時に読み始める（画面をさわる前でも読める）
+    endReady: () => !!(endBuf || abCache.end),
+    endMode(on) {   // 「はい」で true：全部の音を止める。旅から戻ったら false：ふだんに戻す
+      on = !!on; if (on === endOn) return; endOn = on; if (on) endNo = false;
+      if (!ctx) return;
+      if (on) { endNo = false; stopSong(); ambStop(); } else { endStopSong(); roarStop(); apply(); }
+    },
+    endPlay() {   // 歌入りの曲を頭から（3秒でフェードイン）。鳴らせたら true（読み終わっていなければ、読み終わった所で鳴る）
+      if (!ctx || !SND.on() || ctx.state !== 'running' || endNode) return !!endNode;
+      const go = buf => {
+        if (!endOn || endNode || endNo) return;
+        endBuf = buf; endG = ctx.createGain(); endG.connect(mst);
+        const t = ctx.currentTime; endG.gain.setValueAtTime(0, t); endG.gain.linearRampToValueAtTime(endVol(), t + 3);
+        const n = ctx.createBufferSource(); n.buffer = buf; n.connect(endG); n.start(t); endNode = n; endT0 = t;
+      };
+      if (endBuf) { go(endBuf); return true; }
+      fetchAB(END).then(decode).then(buf => { delete abCache.end; go(buf); }).catch(() => { /* 鳴らせない時は、絵だけ進む */ });
+      return false;
+    },
+    endGiveUp() { endNo = true; },   // 読むのが間に合わなかった：もう鳴らさない（絵とずれないように）
+    endPos: () => (endNode && ctx ? ctx.currentTime - endT0 : null),   // 曲の何秒目か（鳴っていなければ null）
+    endDur: () => (endBuf ? endBuf.duration : 183.9),
+    endFade(sec) { if (!endG || !ctx) return; const t = ctx.currentTime; endG.gain.cancelScheduledValues(t); endG.gain.setValueAtTime(endG.gain.value, t); endG.gain.linearRampToValueAtTime(0, t + (sec || 1)); },
+    roar(lv, wind) {   // ロケットの音：lv＝ごおおの大きさ（0〜1）・wind＝風（0〜1）
+      if (!ctx || !SND.on() || ctx.state !== 'running') return;
+      lv = Math.max(0, Math.min(1, lv || 0)); wind = Math.max(0, Math.min(1, wind || 0));
+      if (!rr) { if (lv < 0.01 && wind < 0.01) return; roarMake(); }
+      if (Math.abs(lv - rr.lv) < 0.02 && Math.abs(wind - rr.wd) < 0.02) return;
+      rr.lv = lv; rr.wd = wind; const t = ctx.currentTime;
+      rr.ng.gain.setTargetAtTime(0.55 * lv, t, 0.15); rr.og.gain.setTargetAtTime(0.32 * lv, t, 0.15); rr.lp.frequency.setTargetAtTime(220 + 900 * lv, t, 0.3); rr.wg.gain.setTargetAtTime(0.12 * wind, t, 0.4);
+    },
+  });
+  SND.endOn = () => endOn;
 
   document.addEventListener('visibilitychange', () => {   // 画面が隠れたら止める
     if (!ctx) return;
@@ -370,12 +427,18 @@
     empty() { noise(0, 0.9, 0.12, 0, { type: 'bandpass', f: 420, f2: 900, q: 2.5, atk: 0.3 }); tone(196, 0.05, 0.7, 'sine', 0.05, 185, null, 0.2); },   // v2.96：断面図の吹き出し（だれもいない）：ひゅう…
     type() { tone(R(780, 860), 0, 0.035, 'triangle', 0.06, null, null, 0.002); },   // v3.08：案内の文字が出る音：ぷ（小さく短く）
     wan() { const k = R(0.95, 1.08); bark(0, k); bark(0.21, k * R(0.96, 1.03)); },   // v3.13：犬：わんわん（詳細を開いた時・ときどき地上で）
+    rBeep() { tone(1320, 0, 0.12, 'square', 0.07); tone(2640, 0, 0.1, 'sine', 0.025); },   // v3.19：発射の秒読み：ぴっ
+    rGo() { tone(1760, 0, 0.55, 'square', 0.07); tone(3520, 0, 0.4, 'sine', 0.025); },   // 秒読みの最後：ぴーっ
+    rIgnite() { noise(0, 1.3, 0.55, 0, { type: 'lowpass', f: 180, f2: 1500, atk: 0.04 }); tone(55, 0, 1, 'sine', 0.6, 32); for (let i = 0; i < 6; i++) noise(R(0, 0.5), 0.04, 0.12, 0, { type: 'bandpass', f: R(1800, 3500), q: 2 }); },   // 火が入る：ごぉっ（ぱちぱち）
+    rBoost() { tone(72, 0, 1.6, 'sine', 0.7, 30); noise(0, 2.4, 0.6, 0, { type: 'lowpass', f: 260, f2: 2400, atk: 0.06 }); noise(0.1, 1.8, 0.18, 0, { type: 'highpass', f: 2500, f2: 6000, atk: 0.35 }); tone(36, 0.05, 2, 'sawtooth', 0.12, 60, null, 0.2); },   // 上がる：どおおん
+    rLand() { tone(330, 0, 0.07, 'triangle', 0.22, 190); noise(0, 0.05, 0.12, 0, { type: 'bandpass', f: 1800, q: 2 }); },   // 犬が乗る：とすっ
     zabu() { noise(0, 0.5, 0.12, 0, { type: 'lowpass', f: 1500, f2: 260, atk: 0.04 }); noise(0.04, 0.32, 0.05, 0, { type: 'bandpass', f: 800, f2: 420, q: 1.5, atk: 0.02 }); for (let i = 0; i < 6; i++) bubble(R(0.06, 0.55), R(0.02, 0.045)); },   // v3.06：ざぶん（お湯に入る。こもった水の音＋あわ）。前の かぽーん（こんこんこん）はやめた（テストプレイヤー「温泉のこんこんこんの音が気になりすぎ」・キノメノ「水が流れるちょろちょろ音みたいなのは？ざぶざぶとか」）
   };
   let sellN = 0, sellT = -9;
   function se(name, vol, pan, track) {   // v3.08：track＝鳴っている間も大きさと左右を変えられるように、つまみを返す   // v2.97：vol＝大きさ（0〜1。画面のまん中から遠い機械は小さく）。v2.98：pan＝左右（-1＝左〜1＝右）
     if (!ctx || !SND.on() || held || document.hidden || ctx.state !== 'running' || !SE[name]) return;
     if (solo && !soloPass) return;
+    if (endOn && !END_SE.has(name)) return;   // v3.19：エンディング中は、発射の音と犬だけ
     const now = ctx.currentTime; if (now - (last[name] || -9) < (GAP[name] || 0.05)) return; last[name] = now;
     let v = vol === undefined ? 1 : Math.max(0, Math.min(1.8, vol));   /* v3.00：近い物は1より大きく（1.8まで） */
     v *= MVOL[name] || 1;   /* v3.00：機械の音は、横穴の がりっ に近い大きさにそろえる（測って決めた） */
@@ -419,7 +482,7 @@
   function ambStop() { for (const a of Object.values(AMB)) { if (a.g) { try { a.src.forEach(s => s.stop()); a.g.disconnect(); } catch (e) { /* 何もしない */ } } a.g = null; a.lv = 0; } }
   let ambForce = null;   // v3.07：サウンドテストで、環境音を数秒だけ鳴らす
   function amb(lv) {
-    if (solo) lv = {};   // v3.08：サウンドテストの間は、ゲームの環境音を止める（テストの環境音だけ）
+    if (solo || endOn) lv = {};   // v3.19：エンディング中も止める   // v3.08：サウンドテストの間は、ゲームの環境音を止める（テストの環境音だけ）
     if (ambForce && performance.now() < ambForce.until) { lv = Object.assign({}, lv || {}); lv[ambForce.k] = Math.max(lv[ambForce.k] || 0, ambForce.k === 'shop' ? 0.9 : 1.2); } else ambForce = null;
     if (!ctx || ctx.state !== 'running' || !SND.on()) return;
     for (const k of Object.keys(AMB)) {
