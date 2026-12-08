@@ -8981,8 +8981,8 @@ const ITEM_PIX = {
       '....RRRRRRRRR...',
       '................',
     ] },
-  diaCut: {   // カットダイヤ：横から見た細かいカット。ふちがいちばん明るく、中の面は少し暗くすける（キノメノ「カットダイヤも透明感（縁が明るい。）」）。A＝光を返す面（面ごと明るい。キノメノ「反射の面も明るい。面で。」）
-    pal: {W: "#ffffff", F: "#e6f8ffee", A: "#f6fdffee", B: "#8fcbe6bb", C: "#5fa3c8bb", D: "#3f80a8bb", E: "#2d6886cc"},
+  diaCut: {   // カットダイヤ：横から見た細かいカット。ふちがいちばん明るく、中の面は少し暗くすける（キノメノ「カットダイヤも透明感（縁が明るい。）」）。A＝光を返す面（面ごと明るい。キノメノ「反射の面も明るい。面で。」）。R＝右下の反射光の面（キノメノ「右下に反射光、面で書く」）
+    pal: {W: "#ffffff", F: "#e6f8ffee", A: "#f6fdffee", B: "#8fcbe6bb", C: "#5fa3c8bb", D: "#3f80a8bb", E: "#2d6886cc", R: "#d6f3ffee"},
     rows: [
       '................',
       '................',
@@ -8992,9 +8992,9 @@ const ITEM_PIX = {
       '..WWAABAABCCDF..',
       '.WAABBAAABBCDDF.',
       '.WCCCCBCCDDDDDF.',
-      '..FBBCABCDCDDF..',
-      '...FBCABCDCDF...',
-      '....FCABDCDF....',
+      '..FBBCABCDCRRF..',
+      '...FBCABCDRRF...',
+      '....FCABDRRF....',
       '.....FBBDDF.....',
       '......FBDF......',
       '.......FF.......',
@@ -9021,17 +9021,17 @@ const ITEM_PIX = {
       '.....EEEEEEE....',
       '................',
     ] },
-  gem: {   // 宝石：斜め上から見たカット（上の平らな面が見え、下がとがる）。ふちが明るく中はすける・光る面・白い反射・光の色（桃・黄）・まわりのきらめき（キノメノ「宝石、メダルに見える」→ 上から見た丸い形をやめた）
-    pal: {W: "#ffffff", F: "#e8f9ffee", A: "#f2fcffee", B: "#a8e0f8dd", C: "#6cc0ead6", D: "#3f97d0d6", E: "#2a6fa8d6", T: "#9adaf4b0", p: "#ffb0d8", y: "#fff0a0", s: "#ffffff"},
+  gem: {   // 宝石：斜め上から見たカット（上の平らな面が見え、下がとがる）。ふちが明るく中はすける・光る面・白い反射・光の色（桃・黄）・明るい水色の面 q（キノメノ「ピンク入ってるのいい。明るい水色も入れる」）・まわりのきらめき（キノメノ「宝石、メダルに見える」→ 上から見た丸い形をやめた）
+    pal: {W: "#ffffff", F: "#e8f9ffee", A: "#f2fcffee", B: "#a8e0f8dd", C: "#6cc0ead6", D: "#3f97d0d6", E: "#2a6fa8d6", T: "#9adaf4b0", p: "#ffb0d8", y: "#fff0a0", s: "#ffffff", q: "#7ff0ffee"},
     rows: [
       '..............s.',
       '.............sss',
       '......WWWW....s.',
       '...WWWAAAAFFF...',
-      '..WABTWWTTTCDF..',
-      '.WAAATWTTTTDDDF.',
-      '..FBBBBCCDDDyF..',
-      '...WBBCCCCDDF...',
+      '..WABTWWTTTqDF..',
+      '.WAAATWTTTTDqDF.',
+      '..FBqqBCCDDDyF..',
+      '...WBqCCCCDDF...',
       '....WBACCADF....',
       '..s..WACCpF.....',
       '.sss..WAAF......',
