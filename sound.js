@@ -17,7 +17,7 @@
   // c：曲のカセットの色（音の窓の絵）
   const SONGS = [
     { id: 'm4', c: '#e0a33a', src: 'snd/m4loop.mp3', n: 4137382, buf: true, vol: 0.7, ja: '4%（メインテーマ）', hira: '4%（メインテーマ）', en: '4% (main theme)' },
-    { id: 'piko', c: '#4fa8d8', src: 'snd/piko.mp3', vol: 0.99, ja: 'ぴこぴこ研究室', hira: 'ぴこぴこ けんきゅうしつ', en: 'Piko-piko Lab' },
+    { id: 'piko', c: '#4fa8d8', src: 'snd/piko.mp3', vol: 1.18,   /* 2026-12-08 キノメノ「ピコピコも＋１．５」：0.99 → 1.18 */ ja: 'ぴこぴこ研究室', hira: 'ぴこぴこ けんきゅうしつ', en: 'Piko-piko Lab' },
     { id: 'honobo', c: '#8cc06a', src: 'snd/honobo.mp3', vol: 1.01, ja: 'ほのぼの', hira: 'ほのぼの', en: 'Honobono' },
     { id: 'hege', c: '#c86a9a', src: 'snd/hege.mp3', vol: 0.98, ja: 'へげへげのおうさま', hira: 'へげへげの おうさま', en: 'The Hege-hege King' },
     { id: 'inaba', c: '#d8784a', src: 'snd/inaba.mp3', vol: 1.02, ja: '因幡のごっこ遊び', hira: 'いなばの ごっこあそび', en: 'Make-believe in Inaba' },
