@@ -3805,6 +3805,7 @@ function tripTick() {   // 画面の更新ごと（実時間）
 function tripEnd() {   // 宇宙から戻る：何事もなかったように続く
   endPre = null;
   if (endRoll) { endRoll.done = true; endRoll.el.remove(); endRoll = null; }   // v3.19：エンディングの画面を片づける
+  for (const d of Object.values(dogX)) { delete d.trip; d.mode = 'walk'; d.t = 0; d.dur = 3; }   // 色の犬も、いつもどおりに
   tripDog = null; ascT = null; boostDone = false; dog.on = 'ground'; dog.hop = null; dog.goal = null; dog.fork = null; dog.x = OFFICE_C - 0.9; dog.dir = -1; dog.mode = 'sit'; dog.t = 0; dog.dur = 4;   // 犬も一緒に戻ってくる
   if (window.SND) SND.endMode(false);   // ふだんの音に戻す
   document.body.classList.remove('endMode');
@@ -3928,7 +3929,7 @@ const END_TL = {
   songDelay: 5,                // かぶせた画面（空）が出てから曲が始まるまで
   songWait: 15,                // 曲が読み終わらない時、ここまで待ったら絵だけ進む
   exitFrom: 12, exitTo: 16,    // ロケット（曲の秒）：exitFrom までは真ん中で空気とたたかう → 加速して → exitTo で画面の上へ消える
-  rollAt: 18,                  // スタッフロールの始まり（曲の秒）
+  rollAt: 18.2,                // スタッフロールの始まり（曲の秒）
   lastBefore: 6,               // 最後の「企画・制作　キノメノ」が真ん中に来て止まるのは、曲の終わりの何秒前（ほかの文字が全部はけてから出てくる）
   lastPause: 3,                // ほかの文字が全部はけてから「企画・制作」が下から出てくるまで
   afterEnd: 5,                 // 曲が終わってから待つ秒 → 暗くなって（rollFade 秒）→ 宇宙の絵がゆっくり出る
@@ -4077,7 +4078,7 @@ function endCredits(R) {
   const mo = Math.floor(S.time / TUNE.month);
   recRow(E.since, E.ym(Math.floor(mo / 12), mo % 12)); recRow(E.co, 'Lv' + S.office.lv); recRow(E.deep, E.deepV(Math.max(0, Math.floor(S.deepest - SKY))));
   const L = life(); recRow(E.dug, E.cells(L.dug || 0)); recRow(E.belt, E.belts(L.belt || 0));
-  recRow(E.sale, fmt(Math.round(S.stats.saleTotal || 0))); recRow(E.ships, E.times(S.stats.ships || 0));
+  recRow(E.sale, fmt(Math.round(S.stats.saleTotal || 0))); recRow(E.ships, E.times(fmt(S.stats.ships || 0)));
   recRow(E.staff, E.people(staffN())); recRow(E.hired, E.people(L.hired || 0)); recRow(E.quit, E.people(L.quit || 0)); recRow(E.wage, fmt(Math.round(L.wage || 0)));   // v2.65 から貯めている、のべの数
   const rank = list => { const box2 = document.createElement('div'); box2.className = 'recRank'; for (const [c, nm, n] of list) { const r2 = document.createElement('div'), b2 = document.createElement('span'); b2.textContent = nm + '  ' + n; r2.append(c, b2); box2.append(r2); } return box2; };   // 絵つきの順位（3つまで）
   const pic2 = src => { const c2 = document.createElement('canvas'); c2.width = c2.height = 48; c2.style.width = c2.style.height = '32px'; const g2 = c2.getContext('2d'); g2.imageSmoothingEnabled = false; try { const t2 = document.createElement('canvas'); t2.width = t2.height = 48; const tg = t2.getContext('2d'); tg.imageSmoothingEnabled = false; tg.drawImage(src, 0, 0, 48, 48); endOutline(g2, t2, 48); } catch (er) { } return c2; };
@@ -9202,7 +9203,7 @@ function dogDug() {   /* v3.14：掘り当てる物：土か石 90%・金 9%・�
   sfx('pop', dog.x, dog.y);
   if (k !== 'soil' && k !== 'stone') { const msg = tx().dogDig(tx().items[k]); say(msg, 5000, 'good'); addHist(msg); }
 }
-function dogUp(d = dog) { return d.on === 'roof' || d.on === 'fork' || !!d.hop || !!(d === dog0 && tripDog && tripDog.ph === 'jump'); }
+function dogUp(d = dog) { return !!d.trip || d.on === 'roof' || d.on === 'fork' || !!d.hop || !!(d === dog0 && tripDog && tripDog.ph === 'jump'); }
 // v3.19：社員旅行の犬（キノメノ「犬の移動は事務所横まで、まず煙から逃げる…止まって素早く右向き左向き、ぶるぶるして、走ってくる。で飛び乗る。飛んでいる途中で窓から手を伸ばした作業員に引っ張られ窓に入り消える」）
 // ph：under＝地下で手伝い中 → toSide＝事務所の横へ → side＝座って待つ → flee＝発射の煙から逃げる → look＝止まって右・左 → shake＝ぶるぶる → run＝走ってくる → jump → pull＝手に引っぱられて窓へ → in＝ロケットの中（見えない）
 let tripDog = null;
@@ -9217,9 +9218,20 @@ function tripDogSide() {   // 「はい」：まだ事務所の横に着いて�
   const j = tripDog; if (!j) return;
   if (j.ph === 'under' || j.ph === 'toSide') { dog0.on = 'ground'; dog0.x = DOG_SIDE(); }
   j.ph = 'side'; dog0.dir = 1; dog0.mode = 'sit'; dog0.t = 0;
+  dogList().slice(1).forEach((d, i) => { Object.assign(d, { on: 'ground', hop: null, goal: null, fork: null, hold: 0, prize: null, x: OFFICE_C + 2.5 + i * 0.6, dir: -1, mode: 'sit', t: 0, trip: { ph: 'side', i } }); });   // 色の犬：事務所の右で待つ（煙から逃げるだけ。飛び乗らない）
+}
+function tripCDogStep() {   // 色の犬：発射の煙から右へ逃げる → 止まって右・左 → ぶるぶる → 座ってロケットを見送る
+  const j = dog.trip, D = END_TL.dog, now = performance.now(), dt = Math.min(0.3, (now - (j.last || now)) / 1000); j.last = now; dog.t += dt;
+  const e = launchT ? (now - launchT) / 1000 : -1, vr = cam.x - offX / cp + cw / cp;   // vr＝画面の右の端（マス）
+  if (j.ph === 'side') { if (e >= D.flee + j.i * 0.2) { j.ph = 'flee'; j.fx = Math.max(dog.x + 1.2, Math.min(dog.x + 1.8 + j.i * 0.45, vr - 1 - (2 - j.i) * 0.45)); dog.mode = 'run'; dog.dir = 1; dog.t = 0; return; } if (dog.t > 2.4 + j.i * 0.3) { dog.mode = dog.mode === 'sit' ? 'tail' : 'sit'; dog.t = 0; dog.dir = -1; } return; }
+  if (j.ph === 'flee') { dog.mode = 'run'; dog.dir = 1; dog.x += D.fleeV * (1 + j.i * 0.1) * dt; if (dog.x >= j.fx) { dog.x = j.fx; j.ph = 'look'; j.t = 0; j.n = 0; dog.mode = 'tail'; dog.t = 0; } return; }
+  if (j.ph === 'look') { dog.mode = 'tail'; dog.t = 0; j.t += dt; if (j.t >= D.flipT) { j.t = 0; j.n++; dog.dir = -dog.dir; if (j.n >= D.flips + j.i) { j.ph = 'shake'; dog.mode = 'shake'; dog.t = 0; } } return; }
+  if (j.ph === 'shake') { if (dog.t >= DOG_PIX.shake.length * DOG_M.shake.fr * D.shakes) { j.ph = 'watch'; dog.mode = 'sit'; dog.dir = -1; dog.t = 0; } return; }
+  if (j.ph === 'watch' && dog.t > 2.5) { dog.mode = dog.mode === 'sit' ? 'tail' : 'sit'; dog.t = 0; dog.dir = -1; }   // 座って見送る
 }
 function tripDogBack() {   // 出発をやめた：犬も、いつもどおりに
   if (!tripDog) return;
+  for (const d of Object.values(dogX)) delete d.trip;
   if (tripDog.ph !== 'under') { dog0.on = 'ground'; dog0.x = clamp(dog0.x, 0.3, COLS - 0.3); dog0.mode = 'walk'; dog0.dir = 1; dog0.t = 0; dog0.dur = 3; dog0.goal = null; }
   tripDog = null;
 }
@@ -9249,12 +9261,12 @@ function tripDogStep() {
 }   // 屋上・フォークリフトの上・とび移り中は、手前に描く
 function drawDog(front) {   // v3.19：地上の犬を全部（色の犬は、発射からは出ない）
   if (!S || photoMode) return;
-  for (const d of dogList()) { if (d !== dog0 && launchT) { d.wx = undefined; continue; } dog = d; try { drawDog1(front); } finally { dog = dog0; } }
+  for (const d of dogList()) { if (d !== dog0 && launchT && !d.trip) { d.wx = undefined; continue; } dog = d; try { if (d !== dog0 && d.trip && !front) tripCDogStep(); drawDog1(front); } finally { dog = dog0; } }
 }
 function drawDog1(front) {
   if (dog === dog0 && tripDog) { if (!front) tripDogStep(); if (tripDog && (tripDog.ph === 'under' || tripDog.ph === 'ride' || tripDog.ph === 'in')) { dog.wx = undefined; return; } }   // v3.19：社員旅行の間（棒に乗ったらロケットと一緒に描く）
   else if (dog === dog0 && S.workers.some(w => w.dog)) { dog.wx = undefined; dog.prize = null; return; }   // v3.15：地下で手伝っている間は、地上にいない
-  if (!front && !(dog === dog0 && tripDog)) dogStep(Math.min(0.1, drawDt || 0.016));
+  if (!front && !(dog === dog0 && tripDog) && !dog.trip) dogStep(Math.min(0.1, drawDt || 0.016));
   if (front && dog.prize) {   // v3.14：掘り出した物が、ぽんと飛び出す（明るさは変えず、最後だけ薄くなって消える）
     const p = dog.prize; p.t += Math.min(0.1, drawDt || 0.016);
     if (p.t > 1.1) dog.prize = null;
