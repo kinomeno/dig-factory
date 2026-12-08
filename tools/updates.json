@@ -1,4 +1,5 @@
 [
+  {"v": "3.20", "d": "2026-12-08", "ja": "保管庫（セット）を作った。設置 → 掘削・撤去の「セットでしまう」で範囲を囲むと（なぞる・指は長押ししてから。2つの角を順に押してもよい）、中の物を並び・向き・レベル・設定（仕分けの資源など）のまま1つのセットにしてしまえる（お金は戻らない・湧き口は入らない・パイプ・照明・飾りはその場に残る）。しまったセットは 設置 → 保管庫（セット）に、縮小した絵つきで「セット1」「セット2」…と並ぶ（12個まで）。選んで地図を押すと、押した所を真ん中に同じ並びで置ける（無料）。置けないマスは赤く出る", "en": "Added Storage (sets). Use Build > Works > Store as set and draw a box (drag; on touch, long-press first; or tap two corners) to store everything inside as one set, keeping layout, direction, level and settings such as sorter filters (no refund; hot springs and oil wells are skipped; pipes, lamps and decorations stay). Sets appear under Build > Storage (sets) with a small picture, as Set 1, Set 2 and so on (up to 12). Pick one and tap the map to place the same layout centered there, for free. Blocked cells show in red"},
   {
     "v": "3.19",
     "d": "2026-12-08",
