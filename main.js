@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const VERSION = '3.18';
+const VERSION = '3.19';
 const NOTE_URL = 'https://note.com/kinomeno/n/n8ecbf906a59a';   // 紹介記事（noteでチップ・ご意見）
 const SITE_URL = 'https://www.kinomeno.com/';   // v2.95：キノメノのサイト（遊び方などの下の作者の行・タイトルの下の名前）
 const X_URL = 'https://x.com/kinome_no';   // キノメノのX（決まったら入れる。空の間はXのボタンを出さない）
@@ -292,10 +292,10 @@ const SKILLS = {
   sortPlus2: { max: 1, cost: [60000], months: [3] },   // v1.20：仕分けコンベア改良2（のみ／以外）   // 仕分けコンベア改良：選ぶ資源を複数にできる
   secAdv:   { max: 1, cost: [3000], months: [2] },   // v0.99：秘書の提案（右下の顔）
   oilScan:  { max: 5, cost: k => Math.round(30000 * Math.pow(3, k) / 100) * 100, months: k => 3 + k },   // 油田探索：今の深さから下を調べて、油田の場所を地図に印
-  warehouse: { max: 1, cost: [1e7], months: [4] },   // 事務所倉庫（上限のある研究が全部そろったら）
-  trip:     { max: 1, cost: [5e7], months: [6] },     // 最高の社員旅行：材料を集め始める
-  build:    { max: 1, cost: [2e8], months: [8] },     // 建造：材料がそろったら
-  depart:   { max: 1, cost: [5e8], months: [3] },     // 出発：事務所に出発ボタン
+  warehouse: { max: 1, cost: [1e9], months: [4] },   // 事務所倉庫（会社Lv20）。v3.19：ロケットの研究の値段は100倍（Lv20 のころの稼ぎに合わせる。キノメノ）
+  trip:     { max: 1, cost: [5e9], months: [6] },     // 最高の社員旅行：材料を集め始める
+  build:    { max: 1, cost: [2e10], months: [8] },     // 建造：材料がそろったら
+  depart:   { max: 1, cost: [5e10], months: [3] },     // 出発：事務所に出発ボタン
   slot2:    { max: 1, cost: [800000], months: [3] },   /* v2.60（68）：セーブスロット増設。解放したブラウザでは、ずっとセーブ1と2を切り替えられる（研究にもう出さない） */
   conne:    { max: 5, cost: k => Math.round(5000 * Math.pow(4, k) / 100) * 100, months: k => 2 + k },   // コネ採用：雇える人数が増える（1段ごとに+10%・最低+2人。200人は超えない）      // 屋上庭園：休憩が少し速い（見た目も）
   slowLife: { max: 1, cost: [300000], months: [2] },   /* v2.88：スローライフ。再生の速さに×0.5が加わる */
@@ -1602,16 +1602,16 @@ const CO_UNLOCK = { 'sk:drillAuto': 0,   // v2.37：1レベルで「すぐ置け
   'm:cutter': 16, 't:adrill': 16, 'sk:sortPlus': 16, 'sk:techPlus': 16,
   'm:assembler': 17, 'f:refinery': 17,
   'sk:newTech': 15, 'sk:yardPlus': 18, 'm:boxer': 18,   /* v2.66：箱詰め機 */
-  'sk:sortPlus2': 19,
-  'sk:treasure': 20, 'f:museum': 20,
-  'm:polisher': 21, 'sk:veteran': 21,
-  'sk:black': 22, 'sk:aditPlus': 22,
-  'sk:diaUp': 23, 'sk:garden': 23,
-  'sk:speeding': 24, 'm:atelier': 24,
-  'sk:oilScan': 25,
+  'm:polisher': 19,   /* v3.19：ロケットの材料（レンズ・望遠鏡・金タイル）が会社Lv20でそろうように、研磨機 21→19・装飾工房 24→20。押し出された物は1段ずつ後ろへ（キノメノ） */
+  'm:atelier': 20, 'sk:warehouse': 20,   /* v3.19：事務所倉庫（ロケットの入口）は会社Lv20で（前は上限のある研究が全部そろった時） */
+  'sk:sortPlus2': 21, 'sk:veteran': 21,
+  'sk:treasure': 22, 'f:museum': 22,
+  'sk:black': 23, 'sk:aditPlus': 23,
+  'sk:diaUp': 24, 'sk:garden': 24,
+  'sk:speeding': 25, 'sk:oilScan': 25,
 };
 const CO_OLD84 = { 'm:hopper': 10, 'm:post': 11, 'm:valve': 12, 'm:shower': 12, 'm:chem': 13, 'm:washer': 13, 'm:cutter': 14, 't:adrill': 14, 'm:assembler': 15, 'm:boxer': 16, 'm:polisher': 19, 'm:atelier': 22 };   // v2.84 の前の解放レベル（読み込みの引っ込めに使う）
-const CO_SK = { auto: [4, 11, 22], speed: [2, 8, 19], hr: [3, 10], welfare: [6, 17], labRoom: [2, 7, 12] };   /* v2.84：13以上は2つ後ろ */   // v2.37：解放をばらした表に合わせる   // 何段もある研究：段ごとの会社レベル
+const CO_SK = { auto: [4, 11, 23], speed: [2, 8, 19], hr: [3, 10], welfare: [6, 17], labRoom: [2, 7, 12] };   /* v2.84：13以上は2つ後ろ */   // v2.37：解放をばらした表に合わせる   // 何段もある研究：段ごとの会社レベル
 const coMaxLv = () => Math.max(...Object.values(CO_UNLOCK), ...Object.values(CO_SK).flat(), ...Object.values(DECO_LV), FAN_LV, BOARD_LV);   // v2.58：新しい解放がある最後の会社レベル
 const coLv = () => S.office.lv + (S.co0 ? 0 : 1);   // v2.46：新しい案内で始めたゲーム（S.co0）は、解放が1段うしろ（レベル0は掘るだけ・1で焼成機と仕分け・2で研究所など）
 const tut1On = () => !!(S && (S.tut || (S.t3 && S.t3.p === 1)));   // v2.46：案内1の間（会長のお金・融資・余計な知らせは出さない）
@@ -1636,7 +1636,7 @@ function resAvail(id) {
   if (isGrant(id)) return false;   // 付与される物は研究に出さない
   if (id === 'sk:truck2') return false;   // v0.61：トラック増車は「強化」へ
   if (id === 'sk:slot2') return false;   // v3.05（試作）：セーブは最初から3つなので、研究には出さない
-  if (id === 'sk:warehouse') return cappedAllDone();   // 最後の目標：上限のある研究が全部そろったら
+  if (id === 'sk:warehouse') return coLv() >= coNeedOf(id);   // v3.19：会社Lv20で（前は「上限のある研究が全部そろったら」＝実際は Lv25 以降）
   if (id === 'sk:trip') return sk('warehouse') > 0;
   if (id === 'sk:build') return sk('trip') > 0 && tripFull();
   if (id === 'sk:depart') return sk('build') > 0;

@@ -1,5 +1,11 @@
 [
   {
+    "v": "3.19",
+    "d": "2026-12-08",
+    "ja": "ロケットを会社 Lv20 から目指せるようにした。入口の研究「事務所倉庫」は、上限のある研究を全部終えなくても、会社 Lv20 で研究できる。合わせて Lv19〜25 で解放される物の順番を入れ替えた（研磨機は Lv19、装飾工房は Lv20 に早めた）。そのかわり、ロケットの4つの研究の値段は100倍（事務所倉庫 1B・最高の社員旅行 5B・建造 20B・出発 50B）。",
+    "en": "The rocket can now be aimed for from company Lv20. The first rocket research, Office storeroom, opens at Lv20 without finishing every capped research. The unlock order for Lv19-25 was rearranged (Polisher moved to Lv19, Ornament workshop to Lv20). In exchange, the four rocket researches cost 100x more (Office storeroom 1B, The best company trip 5B, Construction 20B, Departure 50B)."
+  },
+  {
     "v": "3.18",
     "d": "2026-12-08",
     "ja": "会社レベルを上げる値段を見直した。Lv4〜8 は段差をならして安く（Lv4は14,000→7,000）、Lv9〜15 は今までどおり、Lv16 から先は1段ごとに2.5倍（前は3倍。Lv25は571T→92.3T）。案内が終わったあとも、資金の下（たためる側）に「次の Lv まで あと〇〇」を出す。事務所の会社の欄に「次のレベルで：〜」と、次に増える物を出す。ふるい・溶鉱炉をはじめて置いた時、秘書が使い方を一言だけ言う。セーブを切り替えてすぐ「読み込む」を開くと、前のセーブの中身が出ていたのを直した。",
