@@ -374,6 +374,9 @@ body.dash #info .itabs { display: none; }
 #monthHud { display: block; width: 100%; font-size: 11px; font-weight: 600; letter-spacing: .03em; }
 #monthHud.pos { color: var(--good); } #monthHud.neg { color: var(--bad); }
 #monthHud:empty { display: none; }
+#avgHud { display: block; width: 100%; font-size: 11px; font-weight: 600; letter-spacing: .03em; }   /* v3.17：24ヶ月平均の粗利 */
+#avgHud.pos { color: var(--good); } #avgHud.neg { color: var(--bad); }
+#avgHud:empty { display: none; }
 #dClose.go { animation: handleUp .24s ease-out; }
 /* お知らせ：秘書の顔＋文（改行あり） */
 .msg { display: flex; align-items: center; gap: 8px; white-space: pre-line; text-align: left; padding: 6px 12px 6px 8px; }
@@ -656,7 +659,7 @@ body.hideUI #hdr, body.hideUI #dash, body.hideUI #catBar, body.hideUI #menuBtn, 
 #moneyHud { pointer-events: auto; cursor: pointer; flex-wrap: wrap; }
 #moneyHud .mfold { font-style: normal; font-size: 9px; color: #8a8a90; margin-right: -2px; transition: transform .15s; }
 body:not(.moneyFold) #moneyHud .mfold { transform: rotate(180deg); }
-body.moneyFold #goalHud, body.moneyFold #monthHud, body.moneyFold #aiHud, body.moneyFold #aiTime { display: none !important; }
+body.moneyFold #goalHud, body.moneyFold #monthHud, body.moneyFold #avgHud, body.moneyFold #aiHud, body.moneyFold #aiTime { display: none !important; }
 #hdr .title, #hdr.c3 .title { font-family: 'Shippori Mincho B1', serif; font-weight: 600; letter-spacing: -.03em; color: #5d6470; }   /* v1.84：タイトルに合わせる・v1.85：字間を詰めて、色を少し薄く */
 #tutGoal { top: calc(var(--hdr) + 36px) !important; }   /* 資金の行の下（重ならない） */
 .modal.space { transition: opacity 3s ease !important; }   /* 26：最後の絵はもっとゆっくり出てくる */

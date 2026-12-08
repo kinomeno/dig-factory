@@ -757,7 +757,7 @@ const TXT_ADD = {
     forkMax: (n, m) => `${n}/${m}台（会社のレベルで増える）`, forkFull: 'これ以上は置けません（会社のレベルで増える）',
     landBought: '土地を買収した（1列広がった）', landHint: 'よその土地です。研究「土地買収」で、1列ずつ（左→右→左…）広げられます',
     companyLv: '会社レベル', placeDo: '設置する', pendNote: '掘る向きを選んで「設置する」', pendNote2: '向き（仕分けは選ぶ資源・出す側も）を選んで「設置する」',
-    drillStop: n => `ドリル${n}が停止しています`, drillNoConv: n => `ドリル${n}：コンベア代が足りず、止まっています`, convFixed: n => `途切れていたコンベアを${n}マス、つなぎ直しました`, monthNet: '今月',
+    drillStop: n => `ドリル${n}が停止しています`, drillNoConv: n => `ドリル${n}：コンベア代が足りず、止まっています`, convFixed: n => `途切れていたコンベアを${n}マス、つなぎ直しました`, monthNet: '今月', avgHud: (n, v) => `${n}ヶ月平均　${v}/月`,
     matSoil: '土のマス：土が出る', matStone: '石のマス：石が多く出る（少し硬い）', matRock: '岩盤',
     catalog: 'カタログ', catNote: '今つくれる・売れる物の一覧（売値は今の値段）。', 
     priceSec: '売値アップ', priceName: n => `${n}の売値`, priceSpec: (m, list) => `売値 ×${m}` + (list ? `（${list}にも掛かる）` : ''),
@@ -872,7 +872,7 @@ const TXT_ADD = {
     forkMax: (n, m) => `${n}/${m}だい（かいしゃの レベルで ふえる）`, forkFull: 'これいじょう おけません（かいしゃの レベルで ふえる）',
     landBought: 'とちを かった（1れつ ひろがった）', landHint: 'よその とち です。けんきゅう「とちを かう」で ひろげられます',
     companyLv: 'かいしゃ レベル', placeDo: 'おく', pendNote: 'ほる むきを えらんで「おく」', pendNote2: 'むき（しわけは えらぶ もの・だす ほうも）を えらんで「おく」',
-    drillStop: n => `ドリル${n}が とまっています`, drillNoConv: n => `ドリル${n}：コンベアの おかねが たりなくて とまっています`, convFixed: n => `とぎれていた コンベアを ${n}マス つなぎなおしました`, monthNet: 'こんげつ',
+    drillStop: n => `ドリル${n}が とまっています`, drillNoConv: n => `ドリル${n}：コンベアの おかねが たりなくて とまっています`, convFixed: n => `とぎれていた コンベアを ${n}マス つなぎなおしました`, monthNet: 'こんげつ', avgHud: (n, v) => `${n}かげつ へいきん　${v}/つき`,
     matSoil: 'つちの マス：つちが でる', matStone: 'いしの マス：いしが おおく でる（すこし かたい）', matRock: 'がんばん',
     catalog: 'カタログ', catNote: 'いま つくれる・うれる ものの いちらん（ねだんは いまの ねだん）。', 
     priceSec: 'ねだん アップ', priceName: n => `${n}の ねだん`, priceSpec: (m, list) => `ねだん ×${m}` + (list ? `（${list}にも かかる）` : ''),
@@ -968,7 +968,7 @@ const TXT_ADD = {
     forkMax: (n, m) => `${n}/${m} (more with company level)`, forkFull: 'No more forklifts (raise the company level)',
     landBought: 'Bought land (one more column)', landHint: "Someone else's land. Research Land purchase to widen your land",
     companyLv: 'Company level', placeDo: 'Place', pendNote: 'Pick a direction, then Place', pendNote2: 'Pick the direction (and item/side for a sorter), then Place',
-    drillStop: n => `Drill ${n} has stopped`, drillNoConv: n => `Drill ${n}: stopped, not enough money for conveyors`, convFixed: n => `Reconnected ${n} missing conveyor tiles`, monthNet: 'This month',
+    drillStop: n => `Drill ${n} has stopped`, drillNoConv: n => `Drill ${n}: stopped, not enough money for conveyors`, convFixed: n => `Reconnected ${n} missing conveyor tiles`, monthNet: 'This month', avgHud: (n, v) => `${n}-month avg　${v}/mo`,
     matSoil: 'Soil cell: gives soil', matStone: 'Stone cell: gives mostly stone (a bit harder)', matRock: 'Bedrock',
     catalog: 'Catalog', catNote: 'Everything you can make and sell now (current prices).', 
     priceSec: 'Price up', priceName: n => `${n} price`, priceSpec: (m, list) => `Price ×${m}` + (list ? ` (also ${list})` : ''),
@@ -3211,11 +3211,14 @@ function payBonus(m) {
   const total = Math.round(staff.reduce((a, w) => a + wageOf(w), 0) * (sk('black') ? 0.8 : 1) * TUNE.wage * BONUS_MON[opt]);
   if (total <= 0) return;
   if (S.money - total < 0) { S.bonusFx = { lv: sk('black') ? 0 : -1, until: m + 6 }; if (!catchBusy) say(T.bonusShort, 3500); addHist(T.bonusShort); return; }   // v1.79：業績不振で出ない時は、元気が少し落ちる（ブラック企業なら落ちない）
-  spend(total, OFFICE_C + 1, YARD_R, T.bonusPop, true); life().wage += total;   // v2.65：ボーナスも給料に
+  spend(total, OFFICE_C + 1, YARD_R, T.bonusPop, true); life().wage += total; S.stats.cur.run = (S.stats.cur.run || 0) + total;   /* v3.17：毎月かかる分（粗利の計算用） */   // v2.65：ボーナスも給料に
   S.bonusFx = { lv: opt, until: m + 6 };
   if (!catchBusy) { say(T.bonusPaid(fmt(total)), 3500, 'good'); sfx('bonus'); const until = performance.now() + 2600; for (const w of staff.slice().sort(() => Math.random() - 0.5).slice(0, 6)) w.bub = { text: T.bonusBub, until }; }
   addHist(T.bonusPaid(fmt(total)));
 }
+// v3.17：24か月平均の粗利（売上 − 給料・ボーナス。建設・研究・強化などの買い物は入れない）。v3.17 より前の月は run が無いので、今の給料で埋める
+const monthWage = () => (S.co0 && coLv() < 2) ? 0 : Math.round(S.workers.reduce((a, w) => a + wageOf(w), 0) * (sk('black') ? 0.8 : 1) * TUNE.wage);
+function avgGross() { const ms = (S.stats && S.stats.months) || []; if (!ms.length) return null; const wm = monthWage(); return ms.reduce((a, m) => a + (m.sale || 0) - (m.run !== undefined ? m.run : wm), 0) / ms.length; }
 // 月が変わったら：給料を払う・その月の収支を記録・雇える人を入れかえ
 function updateMonth() {
   const m = Math.floor(S.time / TUNE.month);
@@ -3226,7 +3229,7 @@ function updateMonth() {
   const total = cut || free ? 0 : Math.round(S.workers.reduce((a, w) => a + wageOf(w), 0) * (sk('black') ? 0.8 : 1) * TUNE.wage);
   if (total > 0 && giftOk() && S.money < total + 30) giftFirst();   // 最初は、給料が払えない時も融資
   if (total > 0) {
-    if (S.money >= total) { spend(total, OFFICE_C + 1, YARD_R, tx().payPop, true); life().wage += total; if (!catchBusy) { say(tx().payMsg(fmt(total)), 2600); sfx('pay'); } }   // 給料は秘書のメッセージで
+    if (S.money >= total) { spend(total, OFFICE_C + 1, YARD_R, tx().payPop, true); life().wage += total; S.stats.cur.run = (S.stats.cur.run || 0) + total; if (!catchBusy) { say(tx().payMsg(fmt(total)), 2600); sfx('pay'); } }   // 給料は秘書のメッセージで
     else {
       // 払えない月：給料は払わず、いちばん給料の高い作業員が1人やめる（借金が雪だるまにならないように）
       const staff0 = S.workers.filter(isStaff), staff = staff0.some(x => !x.sup) ? staff0.filter(x => !x.sup) : staff0;   // 社長は辞めない（v2.77：監督は後回し）
@@ -3247,7 +3250,7 @@ function updateMonth() {
   while (S.money >= Math.pow(10, 3 + S.moneyMark)) { addHist(tx().hMoney(Math.pow(10, 3 + S.moneyMark))); S.moneyMark++; }
   S.stats.months.push(S.stats.cur); if (S.stats.months.length > 24) S.stats.months.shift();
   revYear();   // v2.23：品物ごとの売上は年をまたぐ時に去年へ
-  S.stats.cur = { sale: 0, cost: 0 };
+  S.stats.cur = { sale: 0, cost: 0, run: 0 };
 }
 
 function approach(v, target, d) { return Math.abs(target - v) <= d ? target : v + Math.sign(target - v) * d; }
@@ -4323,6 +4326,7 @@ async function catchUp(sec) {
       const free = S.co0 && coLv() < 2, wage = free ? 0 : S.workers.reduce((a, w) => a + wageOf(w), 0) * (sk('black') ? 0.8 : 1) * TUNE.wage / TUNE.month;
       ds = 0.8 * dsM + 0.2 * ds; fixed = wage;
     }
+    { const ag = avgGross(); if (ag !== null && ds - fixed < 0 && ag / TUNE.month > ds - fixed) { ds = ag / TUNE.month + fixed; window.__awayAvg = ag; } }   /* v3.17：直近3か月＋計算した数分が赤字なら、24ヶ月平均の粗利と比べて良いほうを使う（キノメノ：大量に雇った直後でも大丈夫。これがマイナスなら赤字でも納得） */
     const roots = ROOT_ORDER.filter(r2 => S.sold['@' + r2]), lvSum = () => roots.reduce((a, r2) => a + priceLv(r2), 0);
     let left = rest, lv0 = lvSum(), short = false;
     let tick = performance.now();
@@ -9660,6 +9664,7 @@ function updateUI() {
   { let open = false; try { open = localStorage.getItem('dfMoneyOpen') === '1'; } catch (e) { } document.body.classList.toggle('moneyFold', !open); }   // 会社レベル（主な目標）
   const mn = S.stats.cur.sale - S.stats.cur.cost, mh = $('monthHud');   // 今月の収支（リアルタイム）
   mh.textContent = `${T.monthNet} ${mn > 0 ? '+' : ''}${fmt(mn)}`; mh.className = mn > 0 ? 'pos' : mn < 0 ? 'neg' : '';
+  { const ag = avgGross(), ah = $('avgHud'), n = ((S.stats && S.stats.months) || []).length, txt = ag === null ? '' : T.avgHud(Math.min(24, n), (ag > 0 ? '+' : ag < 0 ? '-' : '±') + fmt(Math.abs(Math.round(ag)))); if (ah.textContent !== txt) ah.textContent = txt; ah.className = ag > 0 ? 'pos' : ag < 0 ? 'neg' : ''; }   /* v3.17：24か月平均の粗利（キノメノ「ほっておくとこのくらいは増える会社」） */
   const month = Math.floor(S.time / TUNE.month);
   { const dt = T.date(Math.floor(month / 12) + 1, month % 12 + 1), de = $('date'); if (de.textContent !== dt) { const grow = dt.length !== de.textContent.length; de.textContent = dt; if (grow) fitHeader(); } }
   { const mb = $('monthFill'); if (mb && S) { const h = Math.round(100 * ((S.time % TUNE.month) / TUNE.month)); if (mb.dataset.h !== String(h)) { mb.dataset.h = h; mb.style.height = h + '%'; } } }   /* v2.54：月の進み具合（給料日までどれくらいか） */   // v2.27：日付の字数が変わったら、ヘッダーのはみ出しを測り直す
