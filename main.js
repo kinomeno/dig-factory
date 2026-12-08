@@ -9824,8 +9824,18 @@ function zonePaint(c, r) {
 function drawZone(cell) {
   const Z = S.zone; if (!Z || photoMode || endOn()) return;
   const dm = tool === 'zone'; if (!dm && (effLayer() === 2 || (S.opts && S.opts.zoneOn === false))) return;
-  ctx.save(); ctx.globalAlpha = dm ? 0.36 : 0.16;   // ふだんは邪魔にならない程度。光らせない（ずっと同じ濃さ）
+  ctx.save(); ctx.globalAlpha = dm ? 0.36 : 0.2;   // ふだんは邪魔にならない程度。光らせない（ずっと同じ濃さ）   /* 2026-12-08：0.16 → 0.2 */
   for (let v = 1; v < ZONE_COL.length; v++) { ctx.fillStyle = ZONE_COL[v]; for (const k in Z) if (Z[k] === v) ctx.fillRect(cOf(+k) * cell, rOf(+k) * cell, cell, cell); }
+  /* 2026-12-08 キノメノ「同じ色のマス全体を枠で囲う」：となりが同じ色でない辺にだけ線（まとまりの外側を囲む）。違う色どうしの境目は、それぞれ内側に線 */
+  const lw = Math.max(2, Math.round(cell * 0.09)); ctx.globalAlpha = dm ? 0.95 : 0.8;
+  for (const k in Z) {
+    const v = Z[k], c = cOf(+k), r = rOf(+k), x = c * cell, y = r * cell, same = (c2, r2) => c2 >= 0 && c2 < COLS && Z[key(c2, r2)] === v;
+    ctx.fillStyle = ZONE_COL[v];
+    if (!same(c, r - 1)) ctx.fillRect(x, y, cell, lw);
+    if (!same(c, r + 1)) ctx.fillRect(x, y + cell - lw, cell, lw);
+    if (!same(c - 1, r)) ctx.fillRect(x, y, lw, cell);
+    if (!same(c + 1, r)) ctx.fillRect(x + cell - lw, y, lw, cell);
+  }
   ctx.restore();
 }
 function zoneTabUI() { const b = document.querySelector('[data-itab="zone"]'); if (b) b.hidden = !(S && sk('zone')); }
