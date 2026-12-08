@@ -22,7 +22,7 @@
     { id: 'hege', c: '#c86a9a', src: 'snd/hege.mp3', vol: 0.98, ja: 'へげへげのおうさま', hira: 'へげへげの おうさま', en: 'The Hege-hege King' },
     { id: 'inaba', c: '#d8784a', src: 'snd/inaba.mp3', vol: 1.02, ja: '因幡のごっこ遊び', hira: 'いなばの ごっこあそび', en: 'Make-believe in Inaba' },
     { id: 'iseki', c: '#9a8a6a', src: 'snd/iseki.mp3', vol: 1.02, ja: '僕らはいつか遺跡になる', hira: 'ぼくらは いつか いせきに なる', en: 'Someday We Will Be Ruins' },
-    { id: 'kurage', c: '#7a8ad8', src: 'snd/kurage.mp3', vol: 0.97, ja: '人類は好んでクラゲになった', hira: 'じんるいは このんで クラゲに なった', en: 'Humanity Chose to Be Jellyfish' },
+    { id: 'kurage', c: '#7a8ad8', src: 'snd/kurage.mp3', vol: 1.15,   /* 2026-12-08 キノメノ「人類は好んでクラゲになった を +1.5dB」：0.97 → 1.15 */ ja: '人類は好んでクラゲになった', hira: 'じんるいは このんで クラゲに なった', en: 'Humanity Chose to Be Jellyfish' },
   ];
 
   let ctx = null, seG = null, bgmG = null, ambG = null, noiseBuf = null;
