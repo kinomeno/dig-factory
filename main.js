@@ -8961,24 +8961,24 @@ function shapeMask(sh) {
 }
 /* v3.20.9：手で描いた資源の絵（テストプレイヤー「宝石が他と同じ見た目で悲しい」→ キノメノ「水晶は結晶・カットダイヤは細かいカット・高級ガラスはガラス細工・宝石は光って」）。形の型（shapeMask）より先に使う */
 const ITEM_PIX = {
-  quartz: {   // 水晶：六角柱の結晶が石から生えている
-    pal: {W: "#ffffff", L: "#eef6fb", M: "#c9dbe8", S: "#8fa8bc", r: "#9a948a", R: "#6e6960"},
+  quartz: {   // 水晶：根元から太さ・長さ・向きのちがう六角柱がいろんな方向へ（キノメノ「山じゃなくて色んな方向に色んなサイズの柱」・本物の水晶の写真を参考に）
+    pal: {W: "#ffffff", T: "#f7fbfe", L: "#e6f1f8", M: "#c4d7e5", S: "#93abbf", D: "#71889c", r: "#a8a096", R: "#7a7268"},
     rows: [
-      '........L.......',
-      '.......LMS......',
-      '......WLMS......',
-      '......WLMS...M..',
-      '......WLMS..LMS.',
-      '...L..LLMS..LMS.',
-      '..LMS.LLMS..WMS.',
-      '..LMS.LLMS..WMS.',
-      '..WMS.LLMS..LMS.',
-      '..WMS.LLMS..LMS.',
-      '..LMS.LLMS..LMS.',
-      '..LMS.LLMS..LMS.',
-      '.rLMSrLLMSrrLMSr',
-      '..rrrrrrrrrrrrr.',
-      '..RRRRRRRRRRRRR.',
+      '................',
+      '.......T........',
+      '.......TM.......',
+      '.......WMS......',
+      '.T.....WMS......',
+      '.LT....WMS...T..',
+      '..LMS..WMS..TM..',
+      '...LMS.WMS..LS..',
+      '....LMSWMS.LS...',
+      '.....LMWMS.LS.T.',
+      '.T....LWMSLS.TM.',
+      '.TLM...WMSLS.LS.',
+      '...LMS.WMSLSLS..',
+      '...rrrrrrrrrrr..',
+      '....RRRRRRRRR...',
       '................',
     ] },
   diaCut: {   // カットダイヤ：横から見た細かいカット
