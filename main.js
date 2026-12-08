@@ -10734,7 +10734,7 @@ const ura = (() => {
     if (autoBusy || autoLive) { autoTainted = true; q2 = []; return; }
     if (!S || inTitle || document.hidden) return;
     playSec += sec;
-    if (playSec - sentSec >= 60) { add('hb', 'p', playSec - sentSec); sentSec = playSec; }
+    if (playSec - sentSec >= 300) { add('hb', 'p', playSec - sentSec); sentSec = playSec; }   /* 2026-12-08：5分ごと（前は1分。書き込みをほぼ半分に・やめた時の端数は今までどおり送る） */
     markTu(tuStep());
     const now = snap();
     if (base) {
