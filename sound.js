@@ -502,10 +502,10 @@
       n.connect(fl); fl.connect(fl2); fl2.connect(g); g.connect(a.g); n.start(0, Math.random() * 1.5); lfo.start(); lfo2.start(); a.src.push(n, lfo, lfo2);
       a.swell = 1; a.mus = 0;
     }
-    else if (k === 'hum') { for (const [f, v] of [[60, 0.05], [120, 0.03], [181, 0.012]]) { const o = ctx.createOscillator(), lp = ctx.createBiquadFilter(), g = ctx.createGain(); o.type = 'sawtooth'; o.frequency.value = f; lp.type = 'lowpass'; lp.frequency.value = 320; g.gain.value = v; o.connect(lp); lp.connect(g); g.connect(a.g); o.start(); a.src.push(o); } }
+    else if (k === 'hum') { for (const [f, v] of [[60, 0.04], [120, 0.03], [181, 0.015]]) { const o = ctx.createOscillator(), lp = ctx.createBiquadFilter(), g = ctx.createGain(); o.type = 'sawtooth'; o.frequency.value = f; lp.type = 'lowpass'; lp.frequency.value = 900; g.gain.value = v;   /* 2026-12-09：機械の部屋は 60Hz 中心でスマホではほぼ出ない。320Hz→900Hz まで通して倍音を出す（スマホ -45→-43dB・部屋の曲 -41dB） */ o.connect(lp); lp.connect(g); g.connect(a.g); o.start(); a.src.push(o); } }
     else if (k === 'fountain') { loopNoise(a, 0.045, 'highpass', 1800); loopNoise(a, 0.02, 'bandpass', 4500, 0.7);   /* v3.10：曲と同じくらいの大きさだったので半分（-6dB） */ }
-    else if (k === 'town') loopNoise(a, 0.12, 'lowpass', 380);
-    else if (k === 'belt') { loopNoise(a, 0.05, 'bandpass', 220, 2); const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'square'; o.frequency.value = 7; g.gain.value = 0.01; o.connect(g); g.connect(a.g); o.start(); a.src.push(o); }   // コンベア：ごく小さな ごろごろ
+    else if (k === 'town') loopNoise(a, 0.5, 'lowpass', 700);   /* 2026-12-09 キノメノ「ほぼ聞こえていない…dB調べて周りの音に負けないように」：地上の曲 -28dB に対し町は -54dB（スマホのスピーカーは低い音が出ない）。380Hz→700Hz まで通し、0.12→0.5 で約 -38dB */
+    else if (k === 'belt') { loopNoise(a, 0.55, 'bandpass', 340, 1.4); const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'square'; o.frequency.value = 7; g.gain.value = 0.04;   /* 2026-12-09 キノメノ「ほぼ聞こえていない…dB調べて周りの音に負けないように」：コンベアは -66dB（曲より38dB下）。220Hz→340Hz・0.05→0.55・ことこと 0.01→0.04 で、いっぱいの時 約 -40dB */ o.connect(g); g.connect(a.g); o.start(); a.src.push(o); }   // コンベア：ごく小さな ごろごろ
     else if (k === 'shop') { const hp = ctx.createBiquadFilter(), lp = ctx.createBiquadFilter(); a.in = ctx.createGain(); a.in.gain.value = 0.5; hp.type = 'highpass'; hp.frequency.value = 220; lp.type = 'lowpass'; lp.frequency.value = 3800; a.in.connect(hp); hp.connect(lp); lp.connect(a.g); a.next = 0; a.step = 0; }   // v2.98：店内の曲（天井のスピーカー）
     // chirp・bath は、ときどき鳴る音だけ
   }
@@ -567,12 +567,12 @@
     if (!ctx || ctx.state !== 'running' || !SND.on() || held || document.hidden) return;
     const A = AMB;
     if (A.crowd.g && A.crowd.lv > 0.05) crowdTick(A.crowd);
-    if (A.chirp.lv > 0.05) { if (!A.chirp.g) ambMake('chirp'); if (Math.random() < 0.12) chirp(0, A.chirp.g, 0.07); }
+    if (A.chirp.lv > 0.05) { if (!A.chirp.g) ambMake('chirp'); if (Math.random() < 0.14) chirp(0, A.chirp.g, 0.11); }   /* 2026-12-09 キノメノ「ほぼ聞こえていない…dB調べて周りの音に負けないように」：小鳥 0.07→0.11・鳴る確率 0.12→0.14（鳴った瞬間は曲より10dBほど上、平均は曲と同じくらい） */
     if (A.town.g && A.town.lv > 0.05) {
       if (Math.random() < 0.06) noise(0, R(2, 3.5), 0.12, 0, { type: 'bandpass', f: R(250, 400), f2: R(600, 900), q: 1, atk: R(0.8, 1.4), dest: A.town.g });   // 車が通る
       if (Math.random() < 0.05) mumble(0, 2 + Math.floor(Math.random() * 3), 0.035, A.town.g);   // 遠くの人の声
     }
     if (A.shop.lv > 0.05) { if (!A.shop.g) ambMake('shop'); shopTick(A.shop); } else if (A.shop.g) { A.shop.next = 0; A.shop.step = 0; }   // 止まったら次は頭から
-    if (A.bath.lv > 0.05) { if (!A.bath.g) ambMake('bath'); const n = 1 + Math.floor(Math.random() * 3); for (let i = 0; i < n; i++) bubble(R(0, 0.25), R(0.006, 0.016), A.bath.g); if (Math.random() < 0.02) { const g0 = seG; seG = A.bath.g; try { SE.zabu(); } finally { seG = g0; } } }   // v3.06：温泉の中は、お湯の ちょろちょろ（あわの音を続けて）＋ときどき ざぶん
+    if (A.bath.lv > 0.05) { if (!A.bath.g) ambMake('bath'); const n = 1 + Math.floor(Math.random() * 3); for (let i = 0; i < n; i++) bubble(R(0, 0.25), R(0.03, 0.08), A.bath.g);   /* 2026-12-09：ちょろちょろ -57dB（部屋の曲 -41dB より16dB下）→ 約5倍で -44dB */ if (Math.random() < 0.02) { const g0 = seG; seG = A.bath.g; try { SE.zabu(); } finally { seG = g0; } } }   // v3.06：温泉の中は、お湯の ちょろちょろ（あわの音を続けて）＋ときどき ざぶん
   }
 })();
