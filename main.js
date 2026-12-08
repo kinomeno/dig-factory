@@ -3793,6 +3793,7 @@ function tripTick() {   // 画面の更新ごと（実時間）
   if (!tripAsked && performance.now() - tripMsgT > 900) { tripMsgT = performance.now(); say(`${T.tripCall}\n${T.tripCount(n, m)}`, 1500, 'normal'); }
   if (n >= m && !tripAsked) {
     tripAsked = true;
+    if (window.SND) SND.siren(false);   /* 2026-12-08 キノメノ「はいいいえ選択時はサイレン消す」 */
     askConfirm(T.tripQ, () => {   // 29：開いている画面は全部閉じ、倍率・倍速を戻して、事務所に画面を合わせる
       closePanels(); closePop(); openCat = null; renderSub(); speedIdx = 0; cam.z = START_ZOOM; document.body.classList.add('endMode'); resize(); jumpTo({ c: OFFICE_C + 0.5, r: YARD_R - 1 }); updateUI();   // v3.19：事務所へ、なめらかに
       try { endPre = endBuild(); } catch (er) { endPre = null; }   // ロールの中身は今のうちに作る
@@ -3803,8 +3804,14 @@ function tripTick() {   // 画面の更新ごと（実時間）
       const TL = END_TL, q = (TL.yesFade + TL.quiet) * 1000;   /* v3.19：全部の音（サイレンも）を消す → 何も起きない3秒 → 秒読み（ぴっ・ぴっ・ぴっ）→ 点火 */
       if (window.SND) { SND.endMode(true, TL.yesFade); SND.endPrep(); TL.beeps.forEach(b => setTimeout(() => SND.se('rBeep'), q + b * 1000)); }
       setTimeout(() => { launchT = performance.now(); if (window.SND) { SND.se('rGo'); SND.se('rIgnite'); } }, q + TL.ignite * 1000); },
-      () => { tripGather = false; tripTestOn = false; tripDogBack(); if (window.SND) SND.siren(false); setTimeout(() => say(END_TXT[lang].later, 5000), 50); for (const w of S.workers) if (w.state === 'rest') w.lastLook = -9; say(''); });   // やめる：みんな持ち場へ戻る（犬も戻ってくる）
+      tripNo);   // やめる：みんな持ち場へ戻る（犬も戻ってくる）
   }
+}
+function tripNo() {   // 出発をやめる（いいえ・集合中の知らせの ✕）：みんな持ち場へ戻る・犬も戻る・「事務所の…」の知らせ
+  if (!tripGather || launchT) return;
+  tripGather = false; tripAsked = false; tripTestOn = false; tripDogBack(); if (window.SND) SND.siren(false); say('');
+  setTimeout(() => say(END_TXT[lang].later, 5000), 50);
+  for (const w of S.workers) if (w.state === 'rest') w.lastLook = -9;
 }
 function tripCancel() {   // v3.20：集まっている間にタイトルへ戻った時など：出発をやめた事にする（知らせ・サイレン・確認を残さない）
   if (!tripGather || launchT) return;
@@ -10106,7 +10113,8 @@ document.addEventListener('pointerdown', e => {   /* v2.57：録画用のタッ�
 }, true);
 let msgTapEat = false, msgSoft = '';   /* v3.20：msgSoft＝タップを食わない知らせ（セットの案内） */   // v2.50：地図を押した時、知らせが出ていたら、その1回目は知らせを消すだけ（なぞる・画面を動かす・ボタンは今までどおり）
 document.addEventListener('pointerdown', e => { const m = $('msg'); msgTapEat = !!(m && m.textContent && e.target === cv && !(msgSoft && m.textContent.startsWith(msgSoft))); if (m && m.textContent && !(e.target.closest && e.target.closest('#msg'))) say(''); }, true);   // v2.39：メッセージは、ほかの所を押すと消える
-$('msg').addEventListener('pointerup', () => { const a = msgAt; say(''); if (a) { jumpTo(a); updateUI(); } });   // タップで消える（飛べる物は飛ぶ）
+$('msg').addEventListener('pointerup', e => { if (tripGather && !launchT && !tripAsked && e.target.closest && e.target.closest('.mx')) { tripNo(); return; }   /* 2026-12-08 キノメノ「人集まる段階、緊急連絡の×押したらエンディングモード解除。いいえを押したときのメッセージ出す」 */
+  const a = msgAt; say(''); if (a) { jumpTo(a); updateUI(); } });   // タップで消える（飛べる物は飛ぶ）
 $('curTool').addEventListener('pointerup', e => { e.preventDefault(); tool = 'none'; closePop(); updateUI(); });
 // ---- 会社レベルの知らせ・秘書の提案 ----
 // 事務所を開いて、会社レベルの行へ（光らせる。点滅はしない）
