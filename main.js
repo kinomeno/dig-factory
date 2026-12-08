@@ -10760,13 +10760,18 @@ const ura = (() => {
   const skillLv = () => { const o = {}; for (const x of SKILL_ORDER) o[x] = sk(x); return o; };
   const tuStep = () => !S.tut && S.tut2 && S.tut2.step !== 'wait' ? S.tut2.step : '';   // 前の案内（古いセーブ）だけ。今の案内は tutShow で記録（2026-12-08）
   function snap() { return { lv: S.office.lv | 0, br: S.stage | 0, built: builtSet(), res: resDone(), sk: skillLv() }; }
+  function hbTag() {   // 2026-12-08：遊んだ時間の知らせに、平均（24ヶ月）の収支を丸めて載せる（p:+2.4M。書き込みは増やさない。プライバシーの「おおまかな収支」）
+    try { const ag = S && !inTitle ? avgGross() : null; if (ag === null || !isFinite(ag)) return 'p'; const a = Math.abs(ag), sg = ag < 0 ? '-' : '+';
+      let t; if (a < 999.5) t = String(Math.round(a)); else { const [d, u] = [[1e12, 'T'], [1e9, 'B'], [1e6, 'M'], [1e3, 'K']].find(([d0]) => a >= d0 * 0.9995), n = a / d; t = (n >= 10 ? Math.round(n) : Math.round(n * 10) / 10) + u; }
+      t = 'p:' + sg + t; return /^p:[+-]?\d{1,4}(\.\d{1,2})?[KMBT]?$/.test(t) ? t : 'p'; } catch (e) { return 'p'; }
+  }
   function markTu(tu) { if (tu && tu !== lastTu) { add('tu', tu); lastTu = tu; } }
   function start(kind) { base = null; lastTu = ''; add('st', kind); }
   function tick(sec) {   // 5秒ごと：前と比べて、新しく起きたことだけを送る
     if (autoBusy || autoLive) { autoTainted = true; q2 = []; return; }
     if (!S || inTitle || document.hidden) return;
     playSec += sec;
-    if (playSec - sentSec >= (playSec <= 600 ? 60 : 300)) { add('hb', 'p', playSec - sentSec); sentSec = playSec; }   /* 2026-12-08：開いてから10分までは1分ごと、そのあとは5分ごと（前はずっと1分。やめた時の端数は今までどおり送る） */
+    if (playSec - sentSec >= (playSec <= 600 ? 60 : 300)) { add('hb', hbTag(), playSec - sentSec); sentSec = playSec; }   /* 2026-12-08：開いてから10分までは1分ごと、そのあとは5分ごと（前はずっと1分。やめた時の端数は今までどおり送る） */
     markTu(tuStep());
     const now = snap();
     if (base) {
@@ -10780,7 +10785,7 @@ const ura = (() => {
   }
   setInterval(() => { try { tick(5); } catch (e) { } }, 5000);
   setInterval(() => flush(), 30000);
-  const bye = () => { try { if (playSec > sentSec) { add('hb', 'p', playSec - sentSec); sentSec = playSec; } flush(true); } catch (e) { } };
+  const bye = () => { try { if (playSec > sentSec) { add('hb', hbTag(), playSec - sentSec); sentSec = playSec; } flush(true); } catch (e) { } };
   document.addEventListener('visibilitychange', () => { if (document.hidden) bye(); });
   addEventListener('pagehide', bye);
   return { start, add, flush, tu: markTu, admin: () => URA + '/admin' };
