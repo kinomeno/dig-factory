@@ -1217,8 +1217,13 @@ html.nolink a[href^="http"], html.nolink a[target="_blank"], html.nolink a[href^
 #endRoll .endCred h3 { margin: 20vh 0 4vh; font-size: 12px; letter-spacing: .24em; font-weight: 600; opacity: .85; }
 #endRoll .endCred .row { display: flex; justify-content: center; gap: 16px; margin: 10px 0; }   /* v3.19：行間を広く（キノメノ「ロール、行間もっと余裕持たせる」） */
 #endRoll .endCred .gap { height: 5vh; }
-#endRoll .endCred .row .k { width: 10em; text-align: right; opacity: .8; }
-#endRoll .endCred .row .v { width: 10em; text-align: left; }
+#endRoll .endCred .row .k { width: 8em; text-align: right; opacity: .8; }
+#endRoll .endCred .row .v { width: 13em; text-align: left; white-space: nowrap; }
+#endRoll .endCred .recRow { display: flex; justify-content: center; align-items: center; gap: 14px; margin: 14px 0; }   /* v3.19：会社の記録：項目の下に数字・左右に歩く作業員 */
+#endRoll .endCred .recRow > div { width: 11em; line-height: 1.6; }
+#endRoll .endCred .recRow .k { display: block; opacity: .8; font-size: .9em; }
+#endRoll .endCred .recRow .v { display: block; }
+#endRoll .endWalk { flex: none; image-rendering: pixelated; }
 #endRoll .endCred .song, #endRoll .endCred .line { margin: 10px 0; }
 #endRoll .endCast { display: flex; align-items: center; gap: 14px; width: min(340px, 86vw); margin: 0 auto 9vh; text-align: left; }
 #endRoll .endCast canvas { flex: none; image-rendering: pixelated; }

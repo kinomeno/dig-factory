@@ -238,7 +238,7 @@
 
   // ---- v3.19 エンディング：歌入りの「4%」（snd/m4song.mp3・約184秒）と、発射の音 ----
   // 出発の「はい」で、ふだんの曲・効果音・環境音を全部止める（endOn）。鳴るのは END_SE の音と、ロケットのごおお（roar）と、歌入りの曲だけ
-  const END = { id: 'end', src: 'snd/m4song.mp3', vol: 1.25 };   // v3.19：音楽の音量の設定どおり。ふだんの曲（4% は 0.7）より約5dB大きく
+  const END = { id: 'end', src: 'snd/m4song.mp3', vol: 1.6 };   // v3.19：音楽の音量の設定どおり。実測（曲50）：ふだんの4% -29.0dB → これで -24.0dB（約5dB大きく。このファイルは4%のループより2.2dB小さいので 0.7×1.78×1.29）
   const END_SE = new Set(['rBeep', 'rGo', 'rIgnite', 'rBoost', 'rLand', 'wan', 'whoosh', 'good']);
   let endNo = false, endG = null, endNode = null, endT0 = 0, endBuf = null, rr = null, endPrepP = null;
   function duckSet(tc) { if (!ctx) return; const t = ctx.currentTime; seG.gain.setTargetAtTime(pref.se * 2.7 * sirK, t, tc); ambG.gain.setTargetAtTime(pref.se * 0.8 * sirK, t, tc); bgmG.gain.setTargetAtTime(bgmVol(), t, tc); }
