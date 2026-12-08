@@ -3822,7 +3822,7 @@ function tripEnd() {   // 宇宙から戻る：何事もなかったように続
   launchT = 0; jumpTo({ c: OFFICE_C + 0.5, r: YARD_R - 1 }, true);   // 画面は事務所に戻す（発射の間は空の上まで行っていた）
   $('space').hidden = true; launchT = 0; tripGather = false; rocketSmoke = []; smokeT = 0;
   S.endPhoto = 1;   // v3.19：社長室の壁に記念写真
-  setTimeout(() => say(END_TXT[lang].back, 4000), (1 + END_TL.fadeIn) * 1000);   // 画面が明るくなって1秒
+  setTimeout(() => say(END_TXT[lang].back, 4000, 'normal', null, 'sec'), (1 + END_TL.fadeIn) * 1000);   // v3.20：秘書の顔つき（キノメノ）   // 画面が明るくなって1秒
   if (tripTestOn) tripTestOn = false; else { S.tripN = (S.tripN || 0) + 1; addHist(tx().tripHist(S.tripN)); }   // テストは数えない
   for (const w of S.workers) if (w.state === 'rest') w.lastLook = -9;
   updateUI();
@@ -11314,6 +11314,16 @@ function boostText() {
   return a.join('・');
 }
 
+// ---- v3.20 スリープさせない（キノメノ「見ているとスリープに入ってしまう。スリープ禁止は付けれるか？（ゲーム全体）」）----
+// 画面のスリープ防止（Wake Lock）。使えないブラウザでは何もしない。画面を裏に回すと自動で外れるので、戻った時と、さわった時に取り直す
+let wakeLk = null;
+async function wakeOn() {
+  if (wakeLk || !('wakeLock' in navigator) || document.visibilityState !== 'visible') return;
+  try { wakeLk = await navigator.wakeLock.request('screen'); wakeLk.addEventListener('release', () => { wakeLk = null; }); } catch (e) { wakeLk = null; }
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') wakeOn(); });
+document.addEventListener('pointerdown', () => { if (!wakeLk) wakeOn(); }, { passive: true });
+wakeOn();
 // ---- タイトル画面 ----
 function showTitle() {
   tripCancel(); inTitle = true; if (window.SND) (SND.restart || SND.refresh)();   /* v2.98：タイトルに戻ったら曲を頭からフェードイン */ document.body.classList.add('title'); $('title').hidden = false;
