@@ -1764,7 +1764,7 @@ function sndTick() {
   const mid = cam.y + ch / cp / 2 - (YARD_R + 1);   // 画面のまん中が地面から何マス下か
   A.deep((mid - layerDepth(5)) / (layerDepth(11) - layerDepth(5)));   /* v3.06：岩盤4（地面から29マス）までは変化なし、そこから岩盤10（65マス）にかけて こもり・響きが増える（キノメノ「岩盤４くらいまでは変化無し、そこから岩盤１０にかけて変化」） */    /* v2.95：深いほど こもり＋ほんのり残響＋少しだけ小さく。いちばん深い＝岩盤10（地面から65マス）。前は深いほど小さく（最小3割） */
   const gy = (YARD_R + 1 - cam.y) * cp;   // 地面の線の画面の高さ
-  if (gy > -cp && gy < ch + cp * 3) lv.town = Math.min(1, 0.3 + Math.max(0, gy) / ch) * 0.55;   // 地上が見えている：町の音
+  if (gy > -cp && gy < ch + cp * 3) lv.town = Math.min(1, 0.3 + Math.max(0, gy) / ch) * 0.55 * TOWN_K();   // 地上が見えている：町の音
   const onScr = (c, r) => { const sx = offX + (c - cam.x) * cp, sy = (r - cam.y) * cp; return sx > -cp && sx < cw + cp && sy > -cp && sy < ch + cp; };
   if (S.fac.some(f => f.f === 'park' && f.open && onScr(f.c + 0.5, YARD_R))) lv.fountain = 0.6;
   { let n = 0; const x0 = cam.x - 1, x1 = cam.x + cw / cp + 1, y0 = cam.y - 1, y1 = cam.y + ch / cp + 1; for (const it of S.items) if (it.x > x0 && it.x < x1 && it.y > y0 && it.y < y1 && ++n > 40) break; if (n) lv.belt = Math.min(1, n / 40) * 0.5; }
@@ -4550,6 +4550,9 @@ const ST_TXT = {
 function stBarRun(bar, d) { bar.style.transition = 'none'; bar.style.width = '0%'; bar.style.opacity = '1'; void bar.offsetWidth; bar.style.transition = `width ${d.toFixed(2)}s linear`; bar.style.width = '100%'; clearTimeout(bar._t); bar._t = setTimeout(() => { bar.style.transition = 'opacity .4s'; bar.style.opacity = '0'; }, d * 1000 + 150); }
 let stLoop = false, stVol = 1, stRep = null;   // くり返し・音量（窓を閉じても覚えておく）・くり返し中の物 { btn, play, t }
 function stStopRep() { if (!stRep) return; clearTimeout(stRep.t); stRep.btn.classList.remove('playing'); stRep = null; if (window.SND && SND.ambTestStop) SND.ambTestStop(); }
+// 2026-12-09 キノメノ「地上の町、ちょっとうるさいかも。（特に発展してない状態）少しdB下げて、さらに初期はかなり小さくし、会社レベルによって上げていく（15くらいで規定の音量）」
+//   全体を -3dB。さらに会社Lv0 で -12dB、Lv15 で 0dB（その間は dB で等しく上がる）。Lv0 は合わせて -15dB（約0.18倍）
+const TOWN_K = () => Math.pow(10, (-3 - 12 * (1 - Math.min(15, Math.max(0, coLv())) / 15)) / 20);
 function sndTestOpen(admin) {
   const A = window.SND, L = ST_TXT[lang] || ST_TXT.kanji, li = lang === 'en' ? 3 : lang === 'hira' ? 2 : 1, ti = li - 1; let box = $('sndTestBox');
   const close = () => { stStopRep(); box.hidden = true; };
