@@ -253,7 +253,7 @@ body.dash #subMenu, body.dash .panel.bottom {
   box-shadow: none; padding: 10px 12px;
   animation: drawerUp .24s ease-out;   /* タブの後ろから上へせり出す */
 }
-body.dash #subMenu { align-items: flex-start; }
+body.dash #subMenu { align-items: flex-start; z-index: 20; }   /* v3.19：資金の表示（12）より上に。前は 10 で、背の高い一覧の上に資金・平均が透けて出ていた（キノメノ指摘） */
 body.dash .panel.bottom { max-height: calc(100% - var(--hdr) - var(--dash) - 40px); }
 @keyframes drawerUp { from { transform: translateY(100%); } to { transform: none; } }
 @keyframes handleUp { from { transform: translateY(var(--dh, 100px)); } to { transform: none; } }   /* 取っ手も引き出しと同じ距離・同じ速さで動く */
