@@ -1211,22 +1211,32 @@ html.nolink a[href^="http"], html.nolink a[target="_blank"], html.nolink a[href^
 /* v3.19 エンディング（空を上がっていく所とスタッフロール。宇宙の絵 .modal.space（60）の後ろ） */
 #endRoll { position: fixed; inset: 0; z-index: 55; overflow: hidden; background: #6fa9d6; user-select: none; -webkit-user-select: none; }
 #endRoll > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-#endRoll .endCred { position: absolute; left: 0; right: 0; top: 0; transform: translateY(100vh); text-align: center; color: #f6f4ee; text-shadow: 0 1px 3px rgba(0,0,0,.4); font-size: 14px; line-height: 1.7; will-change: transform; pointer-events: none; }
+#endRoll .endCred { position: absolute; left: 0; right: 0; top: 0; transform: translateY(100vh); text-align: center; color: #f6f4ee; text-shadow: 0 1px 3px rgba(0,0,0,.4); font-size: 14px; line-height: 2.1; will-change: transform; pointer-events: none; transition: opacity .5s linear; }
+#endRoll .endCred.gone { opacity: 0; }   /* v3.19：とばした時は、ロールも消える */
 #endRoll .endCred h1 { margin: 0 0 30vh; font-size: 28px; letter-spacing: .14em; font-weight: 700; }
-#endRoll .endCred h3 { margin: 16vh 0 3vh; font-size: 12px; letter-spacing: .24em; font-weight: 600; opacity: .85; }
-#endRoll .endCred .row { display: flex; justify-content: center; gap: 16px; }
+#endRoll .endCred h3 { margin: 20vh 0 4vh; font-size: 12px; letter-spacing: .24em; font-weight: 600; opacity: .85; }
+#endRoll .endCred .row { display: flex; justify-content: center; gap: 16px; margin: 10px 0; }   /* v3.19：行間を広く（キノメノ「ロール、行間もっと余裕持たせる」） */
+#endRoll .endCred .gap { height: 5vh; }
 #endRoll .endCred .row .k { width: 10em; text-align: right; opacity: .8; }
 #endRoll .endCred .row .v { width: 10em; text-align: left; }
-#endRoll .endCred .song, #endRoll .endCred .line { margin: 2px 0; }
-#endRoll .endCast { display: flex; align-items: center; gap: 14px; width: min(340px, 86vw); margin: 0 auto 6vh; text-align: left; }
+#endRoll .endCred .song, #endRoll .endCred .line { margin: 10px 0; }
+#endRoll .endCast { display: flex; align-items: center; gap: 14px; width: min(340px, 86vw); margin: 0 auto 9vh; text-align: left; }
 #endRoll .endCast canvas { flex: none; image-rendering: pixelated; }
 #endRoll .endCast b { display: block; font-size: 15px; }
 #endRoll .endCast span { display: block; font-size: 12px; opacity: .88; }
 #endRoll .endGrid { display: grid; grid-template-columns: repeat(4, 76px); gap: 16px 8px; justify-content: center; }
 #endRoll .endGrid div { font-size: 10px; line-height: 1.3; }
 #endRoll .endGrid canvas { display: block; margin: 0 auto 3px; image-rendering: pixelated; }
-#endRoll .endLast { margin-top: 26vh; }
+#endRoll .endLast { margin-top: 32vh; }
 #endRoll .endLast span { display: block; font-size: 13px; letter-spacing: .2em; opacity: .85; }
 #endRoll .endLast b { display: block; font-size: 24px; letter-spacing: .14em; }
 #endRoll .endSkip { position: absolute; right: 12px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); font-size: 11px; padding: 3px 12px; color: #fff; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.45); border-radius: 999px; }
 #endRoll .endSkip[hidden] { display: none; }
+
+/* v3.19 OK のあと：暗くなって戻る・社長室の記念写真 */
+.fadeCover { position: fixed; inset: 0; background: #000; opacity: 0; z-index: 9999; }
+#endPhoto { z-index: 70; background: rgba(0,0,0,.55); }
+#endPhoto[hidden] { display: none; }
+#endPhoto .epBox { position: relative; background: #fff; padding: 10px 10px 26px; border-radius: 2px; box-shadow: 0 6px 24px rgba(0,0,0,.45); }
+#endPhoto canvas { display: block; image-rendering: pixelated; }
+#endPhoto .epX { position: absolute; right: -12px; top: -12px; width: 32px; height: 32px; border-radius: 50%; border: none; background: #333; color: #fff; font-size: 18px; line-height: 32px; padding: 0; }

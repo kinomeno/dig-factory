@@ -32,6 +32,7 @@
   const loading = {};      // 読んでいる途中 { p: Promise, got, total }
   let depthMul = 1, roomMul = 1, menuMul = 1, bgmF = null, deepT = 0, revG = null, mst = null, held = false, seRevG = null, bgmIn = null, busy = false, echoT = 0, ambRevG = null, wetIn = null;   // v2.98：echoT＝温泉の響き（0〜1）   // v2.98：bgmIn＝曲のフェードイン。busy＝再開の計算中（曲を止める）   // v2.97：mst＝全部の音の出口（CM中は0）。seRevG＝効果音の響き   // v2.95：deepT＝深さ（0＝地上〜1＝岩盤10あたり）。revG＝残響の大きさ   // v2.95：roomMul＝断面図（室内）を開いている時の曲の大きさ。bgmF＝曲をこもらせる（高い音を削る）        // 地下に行くほど曲を小さく（main.js が決める）
   let endOn = false;   // v3.19：エンディング中（ふだんの音を全部止める）
+  let sirK = 1, sir = null;   // v3.19：緊急連絡のサイレン（鳴っている間は、ほかの音を sirK 倍に小さく）
   let solo = false, soloPass = false, duckMul = 1;   // duckMul：v3.08 案内の文が出ている間、曲を少し小さく   // v3.08：サウンドテストの間は、テストで押した音だけ鳴らす
   const last = {};         // 効果音ごとの最後に鳴らした時刻（間引き）
   const GAP = { click: 0.04, type: 0.05, sell: 0.25, drill: 0.16, rock: 0.5, good: 0.6, bad: 0.6, levelup: 1.5, deny: 0.15,
@@ -106,7 +107,7 @@
   const song = id => SONGS.find(x => x.id === id) || SONGS[0];
   const wetUpd = tc => { seRevG.gain.setTargetAtTime(Math.max(0.6 * deepT, 0.9 * echoT), ctx.currentTime, tc); ambRevG.gain.setTargetAtTime(0.9 * echoT, ctx.currentTime, tc); };   // 効果音・環境音の響き：深さと温泉の、強い方
   const setF = tc => { if (!bgmF) return; const f = Math.min(20000 * Math.pow(1800 / 20000, deepT), roomMul < 1 ? 700 : 20000); bgmF.frequency.setTargetAtTime(f, ctx.currentTime, tc); };   // こもり：深さ（いちばん深くて1800Hzより上を削る）と室内（700Hz）の、こもる方
-  const bgmVol = () => { const s = cur ? song(cur.id) : song(pref.song); return pref.bgm * pref.bgm * 1.008 * (s.vol || 1) * Math.max(0.15, depthMul * roomMul * menuMul * duckMul) * (solo ? 0 : 1); };   // v3.08：サウンドテストの間は曲なし   // v2.95：地下と室内を掛けても 0.15 より小さくしない   // つまみは2乗（小さい所を細かく）
+  const bgmVol = () => { const s = cur ? song(cur.id) : song(pref.song); return pref.bgm * pref.bgm * 1.008 * (s.vol || 1) * Math.max(0.15, depthMul * roomMul * menuMul * duckMul) * (solo ? 0 : 1) * sirK; };   // v3.08：サウンドテストの間は曲なし   // v2.95：地下と室内を掛けても 0.15 より小さくしない   // つまみは2乗（小さい所を細かく）
 
   let unlocked = false;
   const aSess = t => { try { if (navigator.audioSession && navigator.audioSession.type !== t) navigator.audioSession.type = t; } catch (e) { /* 古いブラウザ */ } };   // v2.96：iPhone（iOS 17〜）で、マナースイッチがオンでも鳴らす（音オフの時は元に戻す）
@@ -139,8 +140,8 @@
   // 設定と画面の状態に合わせる：音量・曲を鳴らす／止める
   function apply() {
     if (!ctx) return;
-    seG.gain.value = pref.se * 2.7;   // v2.95：3倍（キノメノ「SEとBGM 50で、SEがほぼ聞こえない」）
-    ambG.gain.value = pref.se * 0.8;
+    seG.gain.value = pref.se * 2.7 * sirK;   // v2.95：3倍（キノメノ「SEとBGM 50で、SEがほぼ聞こえない」）
+    ambG.gain.value = pref.se * 0.8 * sirK;
     bgmG.gain.value = bgmVol();
     const want = SND.on() && !document.hidden && !busy && !endOn ? (SND.title() || !SND.songOk(pref.song) ? 'm4' : pref.song) : null;   // タイトルではいつもメインテーマ
     if (cur && cur.id !== want) stopSong();
@@ -239,7 +240,9 @@
   // 出発の「はい」で、ふだんの曲・効果音・環境音を全部止める（endOn）。鳴るのは END_SE の音と、ロケットのごおお（roar）と、歌入りの曲だけ
   const END = { id: 'end', src: 'snd/m4song.mp3', vol: 0.7 };
   const END_SE = new Set(['rBeep', 'rGo', 'rIgnite', 'rBoost', 'rLand', 'wan', 'whoosh', 'good']);
-  let endNo = false, endG = null, endNode = null, endT0 = 0, endBuf = null, rr = null;
+  let endNo = false, endG = null, endNode = null, endT0 = 0, endBuf = null, rr = null, endPrepP = null;
+  function duckSet(tc) { if (!ctx) return; const t = ctx.currentTime; seG.gain.setTargetAtTime(pref.se * 2.7 * sirK, t, tc); ambG.gain.setTargetAtTime(pref.se * 0.8 * sirK, t, tc); bgmG.gain.setTargetAtTime(bgmVol(), t, tc); }
+  function sirenStop(fade) { if (!sir) return; const S0 = sir; sir = null; try { const t = ctx.currentTime; S0.g.gain.cancelScheduledValues(t); S0.g.gain.setValueAtTime(S0.g.gain.value, t); S0.g.gain.linearRampToValueAtTime(0, t + (fade || 0.05)); S0.src.forEach(o => o.stop(t + (fade || 0.05) + 0.05)); } catch (e) { /* もう止まっている */ } }
   const endVol = () => pref.bgm * pref.bgm * 1.008 * END.vol;
   function endStopSong() { if (endNode) { try { endNode.stop(); endNode.disconnect(); } catch (e) { /* もう止まっている */ } } endNode = null; if (endG) { try { endG.disconnect(); } catch (e) { /* 外れている */ } endG = null; } }
   function roarStop() { if (!rr) return; try { rr.src.forEach(s => s.stop()); rr.g.disconnect(); } catch (e) { /* 何もしない */ } rr = null; }
@@ -257,23 +260,45 @@
     rr = { g, ng, og, wg, lp, src: [n, n2, o], lv: -1, wd: -1 };
   }
   Object.assign(SND, {
+    siren(on, o) {   // 緊急連絡のサイレン「うーうー」：ずっと鳴る。はじめの loudN 回だけ大きく、あとは小さく。鳴っている間は、ほかの音を duck 倍に
+      o = o || {}; on = !!on;
+      if (!on) { if (!sir && sirK === 1) return; sirenStop(0.4); sirK = 1; duckSet(0.3); return; }
+      if (!ctx || sir || !SND.on() || endOn) return;
+      const P = o.period || 2.4, n = o.loudN || 3, v = pref.se * 0.55, t = ctx.currentTime;
+      const g = ctx.createGain(); g.connect(mst);
+      const os = ctx.createOscillator(); os.type = 'sawtooth'; os.frequency.value = 600; const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1300; os.connect(lp); lp.connect(g);
+      const lfo = ctx.createOscillator(); lfo.type = 'sine'; lfo.frequency.value = 1 / P; const lg = ctx.createGain(); lg.gain.value = 220; lfo.connect(lg); lg.connect(os.frequency);   // 高さがゆっくり上がって下がる（うー）
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * (o.loud ?? 1), t + 0.4); g.gain.setValueAtTime(v * (o.loud ?? 1), t + P * n - 0.4); g.gain.linearRampToValueAtTime(v * (o.quiet ?? 0.3), t + P * n + 0.8);
+      os.start(t); lfo.start(t); sir = { g, src: [os, lfo] };
+      sirK = o.duck ?? 0.3; duckSet(0.25);
+    },
     endLoad() { fetchAB(END).catch(() => { /* 鳴らす時にもう一度 */ }); },   // 出発ボタンを押した時に読み始める（画面をさわる前でも読める）
     endReady: () => !!(endBuf || abCache.end),
-    endMode(on) {   // 「はい」で true：全部の音を止める。旅から戻ったら false：ふだんに戻す
+    endMode(on, fade) {   // 「はい」で true：全部の音（サイレンも）を fade 秒で消す。旅から戻ったら false：ふだんに戻す
       on = !!on; if (on === endOn) return; endOn = on; if (on) endNo = false;
-      if (!ctx) return;
-      if (on) { endNo = false; stopSong(); ambStop(); } else { endStopSong(); roarStop(); apply(); }
+      if (!ctx) { sir = null; sirK = 1; return; }
+      const done = () => { stopSong(); ambStop(); sirenStop(0.05); sirK = 1; apply(); };
+      if (on && fade > 0 && !held) {
+        const t = ctx.currentTime; mst.gain.cancelScheduledValues(t); mst.gain.setValueAtTime(mst.gain.value, t); mst.gain.linearRampToValueAtTime(0, t + fade);   // 全部の音がいっしょに小さくなる
+        setTimeout(() => { done(); if (!held && ctx) { const t2 = ctx.currentTime; mst.gain.cancelScheduledValues(t2); mst.gain.setValueAtTime(1, t2); } }, fade * 1000 + 80);
+      } else if (on) done();
+      else { endStopSong(); roarStop(); sirenStop(0.05); sirK = 1; endBuf = null; endPrepP = null; apply(); }   // 曲の中身は捨てる（スマホのメモリ）
     },
-    endPlay() {   // 歌入りの曲を頭から（3秒でフェードイン）。鳴らせたら true（読み終わっていなければ、読み終わった所で鳴る）
+    endPrep() {   // 「はい」の時：曲を今のうちに音の形に直しておく（鳴らす時にかくつかないように）
+      if (!ctx || endBuf || endPrepP) return;
+      endPrepP = fetchAB(END).then(decode).then(buf => { endBuf = buf; delete abCache.end; }).catch(() => { endPrepP = null; });
+    },
+    endPlay() {   // 歌入りの曲を頭から（v3.19：フェードインなし）。鳴らせたら true（読み終わっていなければ、読み終わった所で鳴る）
       if (!ctx || !SND.on() || ctx.state !== 'running' || endNode) return !!endNode;
       const go = buf => {
         if (!endOn || endNode || endNo) return;
         endBuf = buf; endG = ctx.createGain(); endG.connect(mst);
-        const t = ctx.currentTime; endG.gain.setValueAtTime(0, t); endG.gain.linearRampToValueAtTime(endVol(), t + 3);
+        const t = ctx.currentTime; endG.gain.setValueAtTime(endVol(), t);
         const n = ctx.createBufferSource(); n.buffer = buf; n.connect(endG); n.start(t); endNode = n; endT0 = t;
       };
       if (endBuf) { go(endBuf); return true; }
-      fetchAB(END).then(decode).then(buf => { delete abCache.end; go(buf); }).catch(() => { /* 鳴らせない時は、絵だけ進む */ });
+      if (!endPrepP) SND.endPrep();   // v3.19：形に直すのは1回だけ（前は毎フレーム読み直していて、曲の始まりでかくついた）
+      if (endPrepP && !endPrepP.hooked) { endPrepP.hooked = true; endPrepP.then(() => { if (endBuf) go(endBuf); }); }
       return false;
     },
     endGiveUp() { endNo = true; },   // 読むのが間に合わなかった：もう鳴らさない（絵とずれないように）
