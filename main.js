@@ -3956,7 +3956,7 @@ const END_TL = {
   quiet: 3,                    // 音が消えてから、何も起きない秒
   beeps: [0, 0.5, 1],          // 秒読み「ぴっ」（quiet の後からの秒）
   ignite: 1.5,                 // 最初の「ぴっ」から点火（発射）まで
-  dog: { flee: 0.5, fleeDist: 4.5, fleeV: 3.2, flips: 4, flipT: 0.17, shakes: 2, runV: 3.8, jumpT: 0.5, ascAfter: 0.45, rescue: 8, reach: 0.35, pullT: 0.5, giveUp: 10 },
+  dog: { flee: 0.5, fleeDist: 4.5, fleeV: 3.2, flips: 4, flipT: 0.17, shakes: 2, runV: 3.8, jumpT: 0.5, ascAfter: 0.45, rescue: 9, reach: 0.35, pullT: 0.5, giveUp: 10 },
   //   犬（秒は発射から）：煙から逃げ始める・逃げる距離（マス）・速さ・止まって右左を見る回数・1回の秒・ぶるぶるの回数・走って戻る速さ・棒へのジャンプの秒・乗ってから上がり始めるまで・上がり始めてから窓の作業員に助けられるまで・手が伸びる秒・窓に引き込む秒・犬が来なくても上がる秒
   songDelay: 5,                // かぶせた画面（空）が出てから曲が始まるまで
   songWait: 15,                // 曲が読み終わらない時、ここまで待ったら絵だけ進む
@@ -5111,6 +5111,7 @@ function updateWorkers(dt) {
         }
         else {
           w.x = BED + 0.5; w.y = YARD_R + 0.5;
+          if (v.phase === 'standby') { leavePost(w); break; }   /* v3.20.18：駐車場の空き待ち（外で待機）になったら、運転手は降りてヤードに戻る（前は乗ったまま、ずっと「トラックで出荷中」。空いたトラックを動かす人も足りなくなっていた） */
           if (v.phase === 'here') {   // v1.74：前は、出荷から戻った空のトラックに乗ったままだった
             const solo = staffN() === 0;
             v.idleT = !truckCall(v) ? (v.idleT || 0) + dt : 0;   // v2.23：積んでいる最中は乗ったまま   // v1.88：満タンを待っている間は暇
@@ -8179,6 +8180,7 @@ function draw() {
   const sky = ctx.createLinearGradient(0, (SKY - 6) * cell, 0, SKY * cell);   // 空（落ち着いたグラデーション）
   sky.addColorStop(0, THEME.skyTop); sky.addColorStop(1, THEME.skyLow);
   ctx.fillStyle = sky; if (launchT) ctx.fillRect(-cw * 2, (r0 - 2) * cell, W + cw * 4, (SKY - r0 + 2) * cell); else ctx.fillRect(0, (r0 - 2) * cell, W, (SKY - r0 + 2) * cell);   // v3.19：発射の間は、左右の外も空
+  drawSkyFliers();   // v3.20.18：飛行機・鳥は建物の向こう（空のすぐ後に描く。キノメノ「飛行機、鳥は建物の向こうに表示」）
   const g0 = Math.max(SKY, r0);
   // ドリルが掘っているマス：key → [向き, 掘った割合]
   const digging = new Map();
@@ -8397,7 +8399,7 @@ function draw() {
       ctx.fillText(digCost(blk(hover.c, hover.r)), hover.c * cell + cell / 2, hover.r * cell + cell / 2);
     }
   }
-  drawSkyFliers();
+  if (skyBub) { drawBubble(skyBub[0], skyBub[1], skyBub[2]); skyBub = null; }   // v3.20.18：飛行機の吹き出し（体は建物の向こうで描いた）
   if (S.t3 && S.t3.step === 'hire1b' && S.t3.yes) {   // v2.47：社長の「はい」（リフトに乗っていても・事務所の中でも、その場所に）
     const b = bossOf(); if (b) { const v = b.state === 'drive' && b.target ? b.target : null; const inOff = ['rest', 'idle', 'off'].includes(b.state) && !v;
       const x = v && v.x !== undefined ? v.x : inOff ? OFFICE_C + 1 : b.x, y = v ? YARD_R + 0.3 : inOff ? YARD_R + 0.2 : b.y - 0.2; bubbles.push([x * cp, y * cp, tx().t3.yesBoss]); }
@@ -9401,6 +9403,7 @@ function skyTap(wx, wy) {   // 空の物をタップ
   return true;
 }
 function pix(rows, x, y, u, flip) { for (let r = 0; r < rows.length; r++) for (let c = 0; c < rows[r].length; c++) if (rows[r][c] === 'x') ctx.fillRect(Math.round(x + (flip ? rows[r].length - 1 - c : c) * u), Math.round(y + r * u), Math.ceil(u), Math.ceil(u)); }
+let skyBub = null;   // v3.20.18：飛行機の吹き出し（体は建物の向こう・吹き出しは手前）
 function drawSkyFliers() {
   const p = skyPos(); if (!p) return;
   const cell = cp, u = Math.max(1, cell * 0.035);
@@ -9411,7 +9414,7 @@ function drawSkyFliers() {
     const up = Math.max(0.8, cell * 0.022);
     if (fx) { x = (fx.x + fx.dir * e * 0.9) * cell; y = (fx.y - e * 0.7) * cell; }   // 斜め上へ逃げる
     pix(PLANE_PIX, x - 3.5 * up, y - 1.5 * up, up, p.dir > 0);
-    if (fx && S.time - (fx.textT ?? fx.t0) < 2.2) drawBubble(x, y - 2 * up, fx.text);   // しっぽの先は機体の真上。少しして消える（押すとまた）
+    if (fx && S.time - (fx.textT ?? fx.t0) < 2.2) skyBub = [x, y - 2 * up, fx.text];   /* v3.20.18：吹き出しは建物の手前に（あとで描く） */   // しっぽの先は機体の真上。少しして消える（押すとまた）
   } else {
     for (let i = 0; i < 5; i++) {
       let bx = p.x - p.dir * i * 0.22 - p.dir * Math.abs(i - 2) * 0.05, by = p.y + Math.abs(i - 2) * 0.1 + Math.sin(S.time * 3 + i) * 0.03;
