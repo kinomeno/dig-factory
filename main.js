@@ -1320,7 +1320,8 @@ function oreRoll(d) {
   return null;
 }
 function oreFrom(b) {
-  if (S && S.t3 && S.t3.wantStone && b.mat !== 'rock') { S.t3.wantStone = 0; return 'stone'; }   /* v3.11：案内「灰色の資源は石です」で、次の1個は必ず石 */
+  if (S && S.t3 && S.t3.wantStone && b.mat !== 'rock') { S.t3.wantStone = 0; return 'stone'; }
+  if (S && S.t3 && S.t3.step === 'soilW' && b.mat !== 'rock') return 'soil';   /* 2026-12-10：案内「ドリルが土を出すのを待つ」の間は必ず土（マスの割合しだいでは、石や鉄が続いて長く待つことがあった） */   /* v3.11：案内「灰色の資源は石です」で、次の1個は必ず石 */
   if (b.mat === 'rock') {   // 岩盤：その深さの普通のマスと同じ割合で出る（浅い所はほとんど土）
     const d = layerDepth(b.layer), o = oreRoll(d);
     if (o && Math.random() < 0.5) return o;
@@ -2944,6 +2945,12 @@ function t3GoalTick() {   /* v3.11：案内1のあと、案内2までの目標�
 }
 function t3MText(X) { if (!S.t3.plan) return X.mWait; const q = t3MP(); if (q) return (q.kind === 'kiln' ? X.kp : X.sp)[q.i]; return { kiln: X.m0 + '\n' + X.mKiln, sort: X.mSort, conv: X.mConv }[t3Phase()] || ''; }
 function t3MarkEl() { const q = t3MP(), pl = S.t3 && S.t3.plan; if (!q || !q.p.m || !pl) return null; return q.p.m === 'rec' ? $('popRecipeRow') : q.p.m === 'dir' ? document.querySelector(`#popDirs [data-pdir="${pl.mdir}"]`) : document.querySelector(`#popSideRow [data-ps="${pl.side}"]`); }
+function t3SoilDemo() {   /* 2026-12-10：「ばっちりです」：仕分けの下から土を2個（焼成機は土2個でレンガ1個）。土 → 仕分けで横へ → 機械 → レンガ → 戻り道 → 本線 → 地上、を時間を流して見せる */
+  const pl = S.t3 && S.t3.plan; if (!pl) return;
+  const below = S.st.get(key(pl.sc, pl.sr + 1)), r2 = below && below.type === 'conv' ? pl.sr + 1 : pl.sr;
+  t3Item = spawnItem('soil', pl.sc + 0.5, pl.sr + 0.85, pl.sc, pl.sr); t3Demo = { soils: [t3Item, spawnItem('soil', pl.sc + 0.5, r2 === pl.sr ? pl.sr + 0.95 : pl.sr + 1.5, pl.sc, r2)], at: 0 };
+}
+let t3Demo = null;   // 2026-12-10：流している土2個（セーブには入れない）
 function t3StoneDemo() { const pl = S.t3 && S.t3.plan; if (!pl) return; t3Item = spawnItem('stone', pl.sc + 0.5, pl.sr + 0.85, pl.sc, pl.sr); }   /* v3.11：「石はそのまま上へ」：仕分けの手前に石を1個（止まっている間は枠つきで待つ） */
 const t3FfOn = () => !!(S && S.t3 && !S.tut && !inTitle && !S.t3.hold && (['soilW', 'stoneW', 'convW', 'sellW', 'sell2'].includes(S.t3.step) || (S.t3.step === 'carry' && S.t3.watch) || (S.t3.step === 'm1' && !S.t3.plan)));   /* v3.11：待つだけの場面は早送り（6倍） */
 const tutLockOn = () => !!(S && !inTitle && ((S.co0 && S.tut) || (S.t3 && !S.tut && (S.t3.p === 1 || ['r1', 'r2', 'r3'].includes(S.t3.step)))));   /* v3.11：案内1・案内2の間は、案内している物しか押せない */
@@ -2952,7 +2959,7 @@ function tutLockSay() { const n = performance.now(); if (n - tutLockSayT < 1800)
 const tutFrameOn = () => !!(S && !inTitle && ((S.co0 && S.tut && !['hello', 'walk', 'dig', 'carry', 'load', 'away', 'tired'].includes(S.tut.step)) ||   // v2.47：掘る所を選んでから「ですよね」までは、書くことが無いので枠を出さない（スキップは残す）
  (S.t3 && (S.t3.p === 1 || ['r1', 'r2', 'r3'].includes(S.t3.step)))));
 function sndOpen() { return true; }   /* v3.00：音と曲をみんなに公開（前は管理モードだけ。曲の使用許可をいただいた） */
-const tutHold = () => !!(S && ((S.co0 && S.tut && ['pick', 'tired', 'yes', 'buy', 'easy'].includes(S.tut.step)) || (S.t3 && S.t3.hold && !(S.t3.step === 'm3' && S.t3.pg === 1))));   /* v3.11：「石はそのまま上へ」の間だけ時間を流して、石が上る所を見せる */
+const tutHold = () => !!(S && ((S.co0 && S.tut && ['pick', 'tired', 'yes', 'buy'].includes(S.tut.step)) || (S.t3 && S.t3.hold && !(S.t3.step === 'm3' && S.t3.pg <= 1))));   /* v3.11：「石はそのまま上へ」の間だけ時間を流して、石が上る所を見せる */
 const t3Def = () => (S && S.t3 && !S.tut ? T3[S.t3.step] : null);
 function t3Go(step) {
   const t = S.t3; if (!t) return;
@@ -2964,6 +2971,7 @@ function t3Go(step) {
   if (step === 'r1') { tool = 'none'; openCat = null; renderSub(); closePanels(); }   /* v3.11：案内2は遊んでいる途中で始まるので、開いている窓・選んでいる道具を閉じる */
   if (step === 'co1' && S.money >= coCost(S.office.lv)) { t3Go('co2'); return; }   // 足りていれば、補う文はとばす
   if (step === 'm1') { tutResv(); S.tutKilnGo = true; tut3Plan(); }
+  if (step === 'm3') { t.demoN = 1; t.demoAt = performance.now(); t3SoilDemo(); }
   if (step === 'm2') { const pl = t.plan; t.brick = pl ? spawnItem('brick', pl.rc + 0.5, pl.rr + 0.5, pl.rc, pl.rr) : null; }   // レンガが1個出て、戻り道を流れていくところを見せる
   if (step === 'sellW') t.ships0 = S.stats.ships || 0;
   if (step === 'r3') { const k = firstDrillKey(); if (k >= 0) jumpTo({ c: cOf(k), r: rOf(k) }); }   // 研究が終わったら、ドリルの所へ
@@ -2980,7 +2988,9 @@ function t3Tap() {   // ▼・OK
   t3Go(d.then);
 }
 let t3Frames = null;   // 5の説明で、機械とコンベアに付ける枠（マス）
+let tutEzAt = 0;   // 2026-12-10：「これでどんどん掘れますね」が出た時刻（セーブには入れない）
 function t3Poll() {   // 毎フレーム（時間を止めていても）：できたら次へ
+  if (S && S.tut && S.tut.step === 'easy') { const now = performance.now(); if (!tutEzAt) tutEzAt = now; else if (now - tutEzAt > 2200 && !tutTyping) { tutEzAt = 0; tutGo(); } } else tutEzAt = 0;   /* 2026-12-10：時間は止めず、ドリルはすぐ掘り始める。セリフは2秒ほどで消えて次へ */
   if (S && S.tut && S.co0 && S.tut.step === 'buy') { const d = isDrillTool(tool); if (d !== !!S.tut.dsel) { S.tut.dsel = d; tutShow(); } }   // ドリルを選んだら「光っているところに置いてください」
   if (S && S.tut && S.co0 && S.tut.step === 'buy' && !inTitle && [...S.st.values()].some(x => x.type === 'drill')) { closePop(); tool = 'none'; openCat = null; renderSub(); tutSet('easy'); }   // ドリルを置いた（時間を止めているので、ここで見る）
   { const ff = $('tutFf'); if (ff) { const on = t3FfOn(); if (ff.hidden === on) ff.hidden = !on; } }   /* v3.11：早送り中は ▶▶ */
@@ -2991,9 +3001,11 @@ function t3Poll() {   // 毎フレーム（時間を止めていても）：で�
   const st = t.step;
   if (st === 'hire1b') { if (!t.yes && age > 600) t.yes = 1; if (age > 1900) t3Go('hire2'); }   // v2.47：▼のあと、ひと呼吸おいて社長が「はい」→ 文と同時に消える
   if ((st === 'carry' || st === 'sellW') && !t.watch && age > 1200) { t.watch = 1; tutShow(); }   /* v2.52：社長が動き出して少ししてから「しばらく見守りましょう」（文は段が変わった時しか作り直さないので、ここで出す） */
-  if (st === 'soilW') { const it = S.items.find(x => x.k === 'soil'); if (it) { t3Item = it; t3Go('soilP'); } }   /* v3.11：ドリルから土が出たら止めて見せる */
+  if (st === 'soilW') { const it = S.items.find(x => x.k === 'soil'); if (it) { t3Item = it; t3Go('soilP'); } else if (!t.soilGo && age > 1200) { const k = firstDrillKey(), d = k >= 0 && S.st.get(k); if (d) { t.soilGo = 1; let c = cOf(k), r = rOf(k); const g = blk(c, r + 1); if (r === SKY && g && g.mat !== 'rock' && !g.pocket && !S.st.has(key(c, r + 1))) { row(r + 1)[c] = null; S.digVer++; moveDrill(k, d, key(c, r + 1)); r++; } emitOre(c, r, S.st.get(key(c, r)) || d, 'soil'); } } }   /* 2026-12-10：社長が疲れて休みに行くと、土が出るまで約14秒（ゲームの中で85秒）待たされていた。地面の一番上で出た物は地上の置き場へ直行して見えないので、1.2秒で出なければ、下の1マスを掘り抜いて土を1個出す */   /* v3.11：ドリルから土が出たら止めて見せる */
   else if (st === 'stoneW') { const it = S.items.find(x => x.k === 'stone'); if (it) { t3Item = it; t3Go('stoneP'); } else if (!t.wantStone && age > 6000) t.wantStone = 1; }
   else if (st === 'convW') { if (t3MainConv().length) t3Go('convP'); }
+  else if (st === 'm3' && t.pg === 0) { const busy = S.items.some(x => (x.k === 'soil' || x.k === 'brick') && x === t3Item) || S.items.some(x => x.k === 'brick' && x.y > YARD_R + 0.5 && Math.abs(x.x - (t.plan ? t.plan.mc + 0.5 : -9)) < 6); if (!busy && (t.demoN || 0) < 3 && Math.abs(now - (t.demoAt || 0)) > 9000) { t.demoN = (t.demoN || 0) + 1; t.demoAt = now; t3SoilDemo(); }
+    const dm = t3Demo, pl = t.plan; if (dm && pl && !dm.done && !dm.soils.some(x => S.items.includes(x))) { dm.at = dm.at || now; if (now - dm.at > 1500) { dm.done = 1; const m = S.st.get(key(pl.mc, pl.sr)); if (m && m.buf && m.buf.soil >= 2) m.buf.soil -= 2; t3Item = spawnItem('brick', pl.rc + 0.5, pl.rr + 0.5, pl.rc, pl.rr); } } }   /* 機械に人がいなくても、土2個が入ったら1.5秒でレンガを出して見せる（m2 と同じ演出） */   /* 2026-12-10：土の流れを、間をあけて3回まで */
   else if (st === 'm3' && t.pg === 1) { if ((!t3Item || t3Item.k !== 'stone' || !S.items.includes(t3Item)) && (t.demoN || 0) < 3 && Math.abs(now - (t.demoAt || 0)) > 1500) { t.demoN = (t.demoN || 0) + 1; t.demoAt = now; t3StoneDemo(); } }   /* v3.11：石が上りきったら、もう1個（3個まで。続きからの時も出す） */
   else if (st === 'carry') { const b = bossOf(); if (staffN() >= 1) t3Go('sellW'); else if ((b && b.state === 'drive' && b.target && b.target.type === 'fork' && b.target.load && b.target.load.length) || age > 15000) t3Go('hire1'); }
   else if (st === 'hire2') { if (staffN() >= 1) { closePanels(); t3Go('hire3'); } }
@@ -3051,7 +3063,7 @@ function t3Render() {   // 案内の枠（上に固定。ヘッダーの上に�
   if (S.tut) {
     const st = S.tut.step; sec = st === 'buy' || st === 'easy' ? 1 : 0;
     text = st === 'pick' ? X.pick : st === 'yes' ? X.yes : st === 'buy' ? X.buy + (isDrillTool(tool) ? '\n' + X.buy2 : '') : st === 'easy' ? X.easy : '';
-    next = st === 'tired' || st === 'yes'; ok = st === 'easy';
+    next = st === 'tired' || st === 'yes'; ok = false;   /* 2026-12-10：「これでどんどん掘れますね」は OK を待たず、少しで次へ（t3Poll）。ここで止まってやめる人が多かった */
   } else {
     const d = t3Def(); sec = d ? d.sec : 0;
     if (d && d.pages) { const pg = X[d.pages], last = S.t3.pg >= pg.length - 1; text = pg[Math.min(S.t3.pg, pg.length - 1)]; next = !(last && d.ok); ok = !!(last && d.ok); }
@@ -3593,6 +3605,7 @@ function emitOre(c, r, s, kind) {
 
 const awaySec = () => (S && S.tut ? 0.3 : TUNE.away * (sk('speeding') ? 0.5 : 1));   // スピード違反。32：はじめの手順の間は、出発したらすぐヤードに帰ってくる
 const animSec = () => ANIM_SEC * (sk('speeding') ? 0.7 : 1);
+const backSec = () => animSec() * (S && S.tut ? 0.5 : 1);   // 2026-12-10：はじめの手順（社長が手で掘って出荷）の間は、トラックの戻りを半分の時間に
 const awayDur = t => awaySec() * (S.tut || !opOf(t) ? 1 : 1 / techFactor(opOf(t)));   // v2.49：無人で出ている車（前のセーブ）も、ふつうの速さで帰る   // v2.23：運転手の力の分だけ早く帰る（v2.40：一覧の表示にも使う）
 // 駐車場にいる（または出入り中の）トラック
 const bayTruck = () => S.fleet.find(t => t.phase === 'here' || t.phase === 'leaving' || t.phase === 'returning');
@@ -3651,7 +3664,7 @@ function updateTruck(dt) {
       // 満杯で出発。積みかけでも、積む物が15秒来なければ、積んだ分で出発（売上が止まったままにならない）
       const drvComing = !opOf(t) && S.workers.some(o => o.target === t && o.state === 'toWork');   // v2.23：運転手が向かっている途中なら、自動でも5秒まで待つ
       t.drvWait = truckReady(t) && drvComing ? (t.drvWait || 0) + dt : 0;
-      if (truckReady(t) && (opOf(t) || S.tut)) {   /* v2.49：トラックは運転手が乗るまで出発しない（前は研究「自動化」で無人でも出発し、人の50分の1の速さで、往復に数か月かかって詰んでいた） */ t.phase = 'leaving'; t.t = 0; t.wait = 0; t.drvWait = 0; sfx('truck', BED + 0.5, YARD_R, null, () => { const p = t.phase === 'leaving' ? ease(t.t / animSec()) : t.phase === 'returning' ? 1 - ease(t.t / animSec()) : t.phase === 'here' ? 0 : 1; return [BED + 0.5 + p * (COLS + 2 - BED), YARD_R]; }); S.destN = ((S.destN || 0) + 1) % 1000; t.dest = S.destN; }   // v2.40：行き先（順番に）   /* v2.54：社長が運転する時は一言 */   // v1.88：基本は満タンで出発   // v1.39：運転手がいないと出発しない
+      if (truckReady(t) && (opOf(t) || S.tut)) {   /* v2.49：トラックは運転手が乗るまで出発しない（前は研究「自動化」で無人でも出発し、人の50分の1の速さで、往復に数か月かかって詰んでいた） */ t.phase = 'leaving'; t.t = 0; t.wait = 0; t.drvWait = 0; sfx('truck', BED + 0.5, YARD_R, null, () => { const p = t.phase === 'leaving' ? ease(t.t / animSec()) : t.phase === 'returning' ? 1 - ease(t.t / backSec()) : t.phase === 'here' ? 0 : 1; return [BED + 0.5 + p * (COLS + 2 - BED), YARD_R]; }); S.destN = ((S.destN || 0) + 1) % 1000; t.dest = S.destN; }   // v2.40：行き先（順番に）   /* v2.54：社長が運転する時は一言 */   // v1.88：基本は満タンで出発   // v1.39：運転手がいないと出発しない
       continue;
     }
     if (t.phase === 'standby') { if (!bayFull()) { t.phase = 'returning'; t.t = 0; } continue; }   // 空きがあれば入る
@@ -3659,8 +3672,8 @@ function updateTruck(dt) {
     if (t.phase === 'leaving' && t.t >= animSec()) { t.phase = 'away'; t.t = 0; }
     else if (t.phase === 'away' && t.t >= awayDur(t)) {   // v2.23：運転手の力の分だけ早く帰る   // 運転手がいない時（自動化）：とてもゆっくり
       t.t = 0;
-      if (bayFull()) { payTruck(t); t.phase = 'standby'; } else { t.phase = 'returning'; t.t = 0; sfx('truckBack', BED + 0.5, YARD_R, null, () => { const p = t.phase === 'leaving' ? ease(t.t / animSec()) : t.phase === 'returning' ? 1 - ease(t.t / animSec()) : t.phase === 'here' ? 0 : 1; return [BED + 0.5 + p * (COLS + 2 - BED), YARD_R]; }); }
-    } else if (t.phase === 'returning' && t.t >= animSec()) {
+      if (bayFull()) { payTruck(t); t.phase = 'standby'; } else { t.phase = 'returning'; t.t = 0; sfx('truckBack', BED + 0.5, YARD_R, null, () => { const p = t.phase === 'leaving' ? ease(t.t / animSec()) : t.phase === 'returning' ? 1 - ease(t.t / backSec()) : t.phase === 'here' ? 0 : 1; return [BED + 0.5 + p * (COLS + 2 - BED), YARD_R]; }); }
+    } else if (t.phase === 'returning' && t.t >= backSec()) {
       if (t.load) payTruck(t);
       t.phase = 'here'; t.t = 0;
       /* v2.55：謎の±100は、事務所モードの社長が車で出かけて帰ってきた時（トラックでは出さない） */
@@ -3680,7 +3693,7 @@ function truckReady(t) {
   if (!t || t.phase !== 'here' || !t.load) return false;
   return t.load >= truckCapOf(t) || (t.wait || 0) >= (S.tut ? 15 : BAL.truckWait);
 }
-function departNow() { let n = 0; for (const t of S.fleet) if (t.phase === 'here' && t.load > 0) { t.phase = 'leaving'; t.t = 0; t.wait = 0; t.drvWait = 0; sfx('truck', BED + 0.5, YARD_R, null, () => { const p = t.phase === 'leaving' ? ease(t.t / animSec()) : t.phase === 'returning' ? 1 - ease(t.t / animSec()) : t.phase === 'here' ? 0 : 1; return [BED + 0.5 + p * (COLS + 2 - BED), YARD_R]; }); S.destN = ((S.destN || 0) + 1) % 1000; t.dest = S.destN; n++; } return n; }   // v2.43：ヤードにいて積んでいる車が、一斉に出発
+function departNow() { let n = 0; for (const t of S.fleet) if (t.phase === 'here' && t.load > 0) { t.phase = 'leaving'; t.t = 0; t.wait = 0; t.drvWait = 0; sfx('truck', BED + 0.5, YARD_R, null, () => { const p = t.phase === 'leaving' ? ease(t.t / animSec()) : t.phase === 'returning' ? 1 - ease(t.t / backSec()) : t.phase === 'here' ? 0 : 1; return [BED + 0.5 + p * (COLS + 2 - BED), YARD_R]; }); S.destN = ((S.destN || 0) + 1) % 1000; t.dest = S.destN; n++; } return n; }   // v2.43：ヤードにいて積んでいる車が、一斉に出発
 
 // ---- 研究（研究所で：機械・まとめて強化・スキル） ----
 // 研究の中身：id は 'm:機械' / 'batch' / 'sk:スキル'
@@ -8007,6 +8020,7 @@ $('homeBtn').addEventListener('click', () => { followObj = null; followWait = nu
 $('mapBtn').addEventListener('click', () => { const el = $('mapPanel'); el.hidden = !el.hidden; if (!el.hidden) renderMap(); updateUI(); });
 makeDraggable($('mapPanel'));
 makeDraggable($('sndPanel'));   // v2.91：音の窓も動かせる
+makeDraggable($('office'));   // v3.22.1：事務所の窓も、見出しをつかんで動かせる（広い画面用）
 
 // 確認画面（ブラウザ標準の確認窓は環境によって出ないので、自前で出す）
 let confirmYes = null;
@@ -8417,15 +8431,15 @@ function draw() {
     const cells = t3Frames ? t3Frames.map(([c, r]) => ({ c, r, w: 1, h: 1 })) : tutCell ? [tutCell] : [];
     for (const q of cells) drawTutFrames(q.c * cell + 2, q.r * cell + 2, q.w * cell - 4, q.h * cell - 4);
     const pl = S.t3.plan, st3 = S.t3.step;
-    if ((st3 === 'soilP' || st3 === 'stoneP' || (st3 === 'm3' && S.t3.pg === 1)) && t3Item && S.items.includes(t3Item)) { const it = t3Item, ix = it.x * cell, iy = it.y * cell; drawItemShape(it, ix, iy, 1.25); drawTutMark(ix - cell * 0.3, iy - cell * 0.3, cell * 0.6, cell * 0.6); }   /* v3.11：土・石の実物に赤い枠（ドリルの絵に隠れないよう、上にもう一度描く） */
+    if ((st3 === 'soilP' || st3 === 'stoneP' || (st3 === 'm3' && S.t3.pg <= 1)) && t3Item && S.items.includes(t3Item)) { const it = t3Item, ix = it.x * cell, iy = it.y * cell; drawItemShape(it, ix, iy, 1.25); drawTutMark(ix - cell * 0.3, iy - cell * 0.3, cell * 0.6, cell * 0.6); }   /* v3.11：土・石の実物に赤い枠（ドリルの絵に隠れないよう、上にもう一度描く） */
     if (pl && (st3 === 'm2' || (st3 === 'm3' && S.t3.pg <= 1))) {   /* v3.11：2つの道を矢印で（土 → 機械 → レンガ → 戻り道 → 本線／石はそのまま上へ） */
       const sx = pl.sc + 0.5, mx = pl.mc + 0.5, y0 = pl.sr + 1.05, yS = pl.sr + 0.5, yR = pl.rr + 0.5, top = pl.rr - 0.35, o = (pl.mc > pl.sc ? 1 : -1) * 0.17;
       drawTutRoute([[sx + o, y0], [sx + o, yS], [mx, yS], [mx, yR], [sx + o, yR], [sx + o, top]], '#d0661f');
       drawTutRoute([[sx - o, y0], [sx - o, top]], '#5b616c');
     }
-    if (st3 === 'm3' && !S.t3.pg && pl) {   /* v2.55：「ばっちりです」の時、出てきたレンガに枠（地下を流れているいちばん近い物。無ければ地上に積まれたレンガの所。窯には付けない） */
+    if (st3 === 'm3' && !S.t3.pg && pl && !(t3Item && S.items.includes(t3Item)) && !(t3Demo && !t3Demo.done)) {   /* 土が機械に入ってレンガが出るまでの間は、どこにも付けない */   /* 2026-12-10：土を追っている間は土の枠だけ */   /* v2.55：「ばっちりです」の時、出てきたレンガに枠（地下を流れているいちばん近い物。無ければ地上に積まれたレンガの所。窯には付けない） */
       let best = null, bd = 1e9; for (const it of S.items) if (it.k === 'brick') { const d = Math.abs(it.x - (pl.mc + 0.5)) + Math.abs(it.y - (pl.sr + 0.5)); if (d < bd) { bd = d; best = it; } }
-      if (best) drawTutFrames(best.x * cell - cell * 0.22, best.y * cell - cell * 0.22, cell * 0.44, cell * 0.44);
+      if (best) { drawItemShape(best, best.x * cell, best.y * cell, 1.25); drawTutFrames(best.x * cell - cell * 0.22, best.y * cell - cell * 0.22, cell * 0.44, cell * 0.44); }   /* 2026-12-10：レンガを矢印の上（いちばん前）に描き直す。矢印が重なって見えにくかった */
       else { const dc = Object.keys(S.dock || {}).find(c => (S.dock[c] || []).some(x => x.k === 'brick')); if (dc !== undefined) drawTutFrames(+dc * cell + 2, YARD_R * cell + 2, cell - 4, cell - 4); }
     }
   }
@@ -10165,7 +10179,7 @@ function drawTruck1(t) {   // 1マスの小さなトラック。右からヤー�
   const cell = cp, y = YARD_R * cell, bx = BED * cell;
   let p = 0;
   if (t.phase === 'leaving') p = ease(t.t / animSec());
-  else if (t.phase === 'returning') p = 1 - ease(t.t / animSec());
+  else if (t.phase === 'returning') p = 1 - ease(t.t / backSec());
   ctx.save();
   ctx.translate(p * cell * (COLS + 2 - BED), groundY() - (y + cell * 0.92));   // v1.94：右の画面の外まで（薄くしない）   /* v2.52：タイヤの下を地面に（浮いていた） */
   ctx.fillStyle = THEME.truck.body;
