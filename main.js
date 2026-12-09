@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const VERSION = '3.20';
+const VERSION = '3.21';
 const NOTE_URL = 'https://note.com/kinomeno/n/n8ecbf906a59a';   // 紹介記事（noteでチップ・ご意見）
 const SITE_URL = 'https://www.kinomeno.com/';   // v2.95：キノメノのサイト（遊び方などの下の作者の行・タイトルの下の名前）
 const X_URL = 'https://x.com/kinome_no';   // キノメノのX（決まったら入れる。空の間はXのボタンを出さない）
@@ -759,7 +759,7 @@ const TXT_ADD = {
       r3: ['研究が完了しました。', 'これで、人が乗っていなくても、', 'ドリルが自動で動くようになりました！', 'うれしい！', '便利な研究も施設もたくさんあります。お楽しみに！', '今度こそ説明は終わりです。', 'それでは！'] },
     licGo: '教習所に出発！', licAll: '全員がフォークリフト免許を取得しました', licBack: '教習所から戻りました',
     truckNo: n => `${n}号車`, driverOn: '運転手あり', tsLoad: '積み込み中', tsIdle: '待機中', tsGo: d => `輸送中（${d}へ）`, tsUnload: d => `荷下ろし中（${d}にて）`, tsBack: '帰社中', tsStandby: '車庫で待機', truckDest: ['みなと埠頭', '山田運輸', '中央センター', '北の港', 'ほりほり倉庫', '駅前市場'],
-    profQ: p => `「${p}」`, vendHit: '当たった！', followB: 'ついていく', dogName: '犬', dogProf: '犬', dogDig: n => `犬が${n}を掘り当てた！`, dogJoin: '社長ひとりになった。犬が手伝いに来た！', dogBack: '人が来たので、犬は地上にもどった', dogHelp: 'てつだっている', dogMood: ['おなかがすいている', 'なにかをなめている', 'げんき', 'ふてくされている', 'きげんがわるい', 'たのしい', '虫をおいかけている', 'ふくろであそんでいる', 'ありあまっている', 'うれしそう', 'しゅうちゅうしている', 'ねむそう', 'なにかをじっと見ている', 'においをかいでいる', 'しっぽを追いかけたい', 'ほめてほしい', 'ちょっとさびしい', 'あくびをしている', '耳だけこっちを向いている', 'どこかに行きたい', 'そわそわしている'], dogDo: { walk: 'さんぽ中', run: '走っている', sit: 'おすわり', tail: 'しっぽをふっている', shake: 'ぶるぶるしている', jump: 'くるっと回った', yay: 'よろこんでいる', fork: 'フォークリフトの上', roof: '事務所の屋上' }, wkKv: { prof: 'プロフィール', st: '状況', hp: '体力' }, followOn: 'ついていきます（画面をなぞると終わり）', followTag: '観察中', obsMove: '移動', followIn: n => `観察中：${n}の中`, followUp: '観察中：地上に着きました', workerName: '作業員', workerInfo: n => `体力 ${n}%`, statueDesc: '社長像：会社の顔。金色に光っている。……うつくしい', bossPoke1: ['なんかふとったかも', 'うーん', 'ん？', 'おつかれ'], bossPoke2: '連打が好き？', bossPoke3: 'いたいいたい', facOpenOn: '営業中', facOpenWait: '準備中（満タンで開店）',
+    profQ: p => `「${p}」`, vendHit: '当たった！', followB: 'ついていく', dogName: '犬', dogProf: '犬', dogDig: n => `犬が${n}を掘り当てた！`, dogCas: n => `犬がカセットテープを掘り当てた！\n曲「${n}」が聞けるようになりました（音のメニュー）`, casUnk: '（まだ見つかっていない）', casHint: 'どこかに埋まっているかも', dogJoin: '社長ひとりになった。犬が手伝いに来た！', dogBack: '人が来たので、犬は地上にもどった', dogHelp: 'てつだっている', dogMood: ['おなかがすいている', 'なにかをなめている', 'げんき', 'ふてくされている', 'きげんがわるい', 'たのしい', '虫をおいかけている', 'ふくろであそんでいる', 'ありあまっている', 'うれしそう', 'しゅうちゅうしている', 'ねむそう', 'なにかをじっと見ている', 'においをかいでいる', 'しっぽを追いかけたい', 'ほめてほしい', 'ちょっとさびしい', 'あくびをしている', '耳だけこっちを向いている', 'どこかに行きたい', 'そわそわしている'], dogDo: { walk: 'さんぽ中', run: '走っている', sit: 'おすわり', tail: 'しっぽをふっている', shake: 'ぶるぶるしている', jump: 'くるっと回った', yay: 'よろこんでいる', fork: 'フォークリフトの上', roof: '事務所の屋上' }, wkKv: { prof: 'プロフィール', st: '状況', hp: '体力' }, followOn: 'ついていきます（画面をなぞると終わり）', followTag: '観察中', obsMove: '移動', followIn: n => `観察中：${n}の中`, followUp: '観察中：地上に着きました', workerName: '作業員', workerInfo: n => `体力 ${n}%`, statueDesc: '社長像：会社の顔。金色に光っている。……うつくしい', bossPoke1: ['なんかふとったかも', 'うーん', 'ん？', 'おつかれ'], bossPoke2: '連打が好き？', bossPoke3: 'いたいいたい', facOpenOn: '営業中', facOpenWait: '準備中（満タンで開店）',
     wellMix: '別の液体のパイプとつながっているので、流れていません（この湧き口は、別のパイプで施設へ）',
     officeLv: '会社', coMaxTag: '最大', machHint: { sieve: 'ふるいは、土6つから鉄を、砂利（クラッシャーで石を砕いた物）5つから銅を拾います', smelter: '溶鉱炉は、鉄や銅を2つで延べ棒にします。ふるいで拾った鉄を回すと、高く売れます' }, coNextUnl: t => `次のレベルで：${t}`, coMaxNote: '新しく解放される物は、もうありません（上げると定員などは増えます）', hOffice: n => `会社をレベル${n}に`, needLab: '研究所が必要です（会社レベル1で建てられます）',
     forkMax: (n, m) => `${n}/${m}台（会社のレベルで増える）`, forkFull: 'これ以上は置けません（会社のレベルで増える）',
@@ -868,7 +868,7 @@ const TXT_ADD = {
       r3: ['けんきゅうが おわりました。', 'これで、ひとが のっていなくても、', 'ドリルが じどうで うごくように なりました！', 'うれしい！', 'べんりな けんきゅうも しせつも たくさん あります。おたのしみに！', 'こんどこそ せつめいは おわりです。', 'それでは！'] },
     licGo: 'きょうしゅうじょに しゅっぱつ！', licAll: 'ぜんいんが フォークリフトの めんきょを とりました', licBack: 'きょうしゅうじょから もどりました',
     truckNo: n => `${n}ごうしゃ`, driverOn: 'うんてんしゅ あり', tsLoad: 'つみこみ ちゅう', tsIdle: 'まち ちゅう', tsGo: d => `はこんでいる（${d}へ）`, tsUnload: d => `おろしている（${d}で）`, tsBack: 'かいしゃへ かえる', tsStandby: 'しゃこで まち', truckDest: ['みなとの ふとう', 'やまだ うんゆ', 'ちゅうおう センター', 'きたの みなと', 'ほりほり そうこ', 'えきまえ いちば'],
-    profQ: p => `「${p}」`, vendHit: 'あたった！', followB: 'ついていく', dogName: 'いぬ', dogProf: 'いぬ', dogDig: n => `いぬが ${n}を ほりあてた！`, dogJoin: 'しゃちょう ひとりに なった。いぬが てつだいに きた！', dogBack: 'ひとが きたので、いぬは ちじょうに もどった', dogHelp: 'てつだっている', dogMood: ['おなかが すいている', 'なにかを なめている', 'げんき', 'ふてくされている', 'きげんが わるい', 'たのしい', 'むしを おいかけている', 'ふくろで あそんでいる', 'ありあまっている', 'うれしそう', 'しゅうちゅう している', 'ねむそう', 'なにかを じっと みている', 'においを かいでいる', 'しっぽを おいかけたい', 'ほめてほしい', 'ちょっと さびしい', 'あくびを している', 'みみだけ こっちを むいている', 'どこかに いきたい', 'そわそわ している'], dogDo: { walk: 'さんぽちゅう', run: 'はしっている', sit: 'おすわり', tail: 'しっぽを ふっている', shake: 'ぶるぶる している', jump: 'くるっと まわった', yay: 'よろこんでいる', fork: 'フォークリフトの うえ', roof: 'じむしょの おくじょう' }, wkKv: { prof: 'プロフィール', st: 'ようす', hp: 'たいりょく' }, followOn: 'ついていきます（がめんを なぞると おわり）', followTag: 'かんさつちゅう', obsMove: 'いどう', followIn: n => `かんさつちゅう：${n}の なか`, followUp: 'かんさつちゅう：ちじょうに つきました', workerName: 'さぎょういん', workerInfo: n => `たいりょく ${n}%`, statueDesc: 'しゃちょうぞう：かいしゃの かお。きんいろに ひかっている。……うつくしい', bossPoke1: ['なんか ふとったかも', 'うーん', 'ん？', 'おつかれ'], bossPoke2: 'れんだが すき？', bossPoke3: 'いたい いたい', facOpenOn: 'えいぎょう ちゅう', facOpenWait: 'じゅんび ちゅう（まんたんで かいてん）',
+    profQ: p => `「${p}」`, vendHit: 'あたった！', followB: 'ついていく', dogName: 'いぬ', dogProf: 'いぬ', dogDig: n => `いぬが ${n}を ほりあてた！`, dogCas: n => `いぬが カセットテープを ほりあてた！\nきょく「${n}」が きけるように なりました（おとの メニュー）`, casUnk: '（まだ みつかって いない）', casHint: 'どこかに うまって いるかも', dogJoin: 'しゃちょう ひとりに なった。いぬが てつだいに きた！', dogBack: 'ひとが きたので、いぬは ちじょうに もどった', dogHelp: 'てつだっている', dogMood: ['おなかが すいている', 'なにかを なめている', 'げんき', 'ふてくされている', 'きげんが わるい', 'たのしい', 'むしを おいかけている', 'ふくろで あそんでいる', 'ありあまっている', 'うれしそう', 'しゅうちゅう している', 'ねむそう', 'なにかを じっと みている', 'においを かいでいる', 'しっぽを おいかけたい', 'ほめてほしい', 'ちょっと さびしい', 'あくびを している', 'みみだけ こっちを むいている', 'どこかに いきたい', 'そわそわ している'], dogDo: { walk: 'さんぽちゅう', run: 'はしっている', sit: 'おすわり', tail: 'しっぽを ふっている', shake: 'ぶるぶる している', jump: 'くるっと まわった', yay: 'よろこんでいる', fork: 'フォークリフトの うえ', roof: 'じむしょの おくじょう' }, wkKv: { prof: 'プロフィール', st: 'ようす', hp: 'たいりょく' }, followOn: 'ついていきます（がめんを なぞると おわり）', followTag: 'かんさつちゅう', obsMove: 'いどう', followIn: n => `かんさつちゅう：${n}の なか`, followUp: 'かんさつちゅう：ちじょうに つきました', workerName: 'さぎょういん', workerInfo: n => `たいりょく ${n}%`, statueDesc: 'しゃちょうぞう：かいしゃの かお。きんいろに ひかっている。……うつくしい', bossPoke1: ['なんか ふとったかも', 'うーん', 'ん？', 'おつかれ'], bossPoke2: 'れんだが すき？', bossPoke3: 'いたい いたい', facOpenOn: 'えいぎょう ちゅう', facOpenWait: 'じゅんび ちゅう（まんたんで かいてん）',
     wellMix: 'べつの えきたいの パイプと つながっているので、ながれていません（この わきぐちは、べつの パイプで しせつへ）',
     toolDesc: { dc_flag: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_sign: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_plant: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_bench: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_photo: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_ore: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_cart: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_elight: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_ladder: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_fence: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_fan: 'まわり 2マスで はたらく さぎょういんの たいりょくが、ほんの すこし へりにくく なります（せつび）。', drill: 'じめんを ほる ドリル。かたい じめんだと おそく なる。', fdrill: 'ふつうの ドリルより はやい。', adrill: 'ぶつかると じぶんで むきを かえる ドリル。', conv: 'しげんを はこびます。なぞって つづけて おけます。',
       sort: 'えらんだ しげんだけを よこへ だします。', sort2: 'えらんだ ものを Aぐち（ひだり）と Bぐち（みぎ）に ふりわけます。ほかは まっすぐ。', tee: 'まんなかで ひだりと みぎに ふりわけます。', cross: '2つの ながれを こうさ させます。', tri: 'まっすぐ・ひだり・みぎに、じゅんばんに おなじだけ わけます。', branch: 'まっすぐと よこに、じゅんばんに おなじだけ わけます（よこは ひだりか みぎを えらべます）。', pipe: 'わきぐちと ちじょうの しせつを つなぎます（ほってある マスなら なんの うえにも）。', pipex: 'たてと よこの くだを、つながずに こうさ させます。', elev: 'さぎょういん まちにまった いどうの せつび。のっている ときは つかれません。（ほかの ものの うえにも おけます）' },
@@ -972,7 +972,7 @@ const TXT_ADD = {
       r3: ['Research complete.', 'Now, even with nobody on board,', 'drills run on their own!', 'Nice!', 'There are lots of handy research items and facilities. Look forward to them!', 'Now the guide really is over.', 'Good luck!'] },
     licGo: 'Off to driving school!', licAll: 'Everyone now has a forklift license', licBack: 'Back from driving school',
     truckNo: n => `Truck ${n}`, driverOn: 'Driver aboard', tsLoad: 'Loading', tsIdle: 'Waiting', tsGo: d => `On the road (to ${d})`, tsUnload: d => `Unloading (at ${d})`, tsBack: 'Coming back', tsStandby: 'In the garage', truckDest: ['Harbor Pier', 'Yamada Freight', 'Central Depot', 'North Port', 'Horihori Warehouse', 'Station Market'],
-    profQ: p => `"${p}"`, vendHit: 'A winner!', followB: 'Follow', dogName: 'Dog', dogProf: 'Dog', dogDig: n => `The dog dug up: ${n}!`, dogJoin: 'Only the boss is left. The dog has come to help!', dogBack: 'Someone was hired, so the dog went back up to the surface', dogHelp: 'Helping out', dogMood: ['Hungry', 'Licking something', 'Full of beans', 'Sulking', 'In a bad mood', 'Having fun', 'Chasing a bug', 'Playing with a bag', 'Bursting with energy', 'Looks happy', 'Concentrating', 'Sleepy', 'Staring at something', 'Sniffing around', 'Wants to chase its tail', 'Wants praise', 'A little lonely', 'Yawning', 'Only its ears are listening', 'Wants to go somewhere', 'Restless'], dogDo: { walk: 'Out for a walk', run: 'Running', sit: 'Sitting', tail: 'Wagging its tail', shake: 'Shaking itself off', jump: 'Did a spin', yay: 'Happy', fork: 'On a forklift', roof: 'On the office roof' }, wkKv: { prof: 'Profile', st: 'Status', hp: 'Stamina' }, followOn: 'Following (drag the screen to stop)', followTag: 'Watching', obsMove: 'Move', followIn: n => `Watching: inside the ${n}`, followUp: 'Watching: reached the surface', workerName: 'Worker', workerInfo: n => `Stamina ${n}%`, statueDesc: 'Boss statue: the face of the company. Shining gold. ...Beautiful.', bossPoke1: ['Did I gain weight?', 'Hmm', 'Hm?', 'Good work'], bossPoke2: 'You like tapping?', bossPoke3: 'Ow, ow', facOpenOn: 'Open', facOpenWait: 'Preparing (opens when full)',
+    profQ: p => `"${p}"`, vendHit: 'A winner!', followB: 'Follow', dogName: 'Dog', dogProf: 'Dog', dogDig: n => `The dog dug up: ${n}!`, dogCas: n => `The dog dug up a cassette tape!\nYou can now listen to "${n}" (Sound menu).`, casUnk: '(not found yet)', casHint: 'Maybe buried somewhere', dogJoin: 'Only the boss is left. The dog has come to help!', dogBack: 'Someone was hired, so the dog went back up to the surface', dogHelp: 'Helping out', dogMood: ['Hungry', 'Licking something', 'Full of beans', 'Sulking', 'In a bad mood', 'Having fun', 'Chasing a bug', 'Playing with a bag', 'Bursting with energy', 'Looks happy', 'Concentrating', 'Sleepy', 'Staring at something', 'Sniffing around', 'Wants to chase its tail', 'Wants praise', 'A little lonely', 'Yawning', 'Only its ears are listening', 'Wants to go somewhere', 'Restless'], dogDo: { walk: 'Out for a walk', run: 'Running', sit: 'Sitting', tail: 'Wagging its tail', shake: 'Shaking itself off', jump: 'Did a spin', yay: 'Happy', fork: 'On a forklift', roof: 'On the office roof' }, wkKv: { prof: 'Profile', st: 'Status', hp: 'Stamina' }, followOn: 'Following (drag the screen to stop)', followTag: 'Watching', obsMove: 'Move', followIn: n => `Watching: inside the ${n}`, followUp: 'Watching: reached the surface', workerName: 'Worker', workerInfo: n => `Stamina ${n}%`, statueDesc: 'Boss statue: the face of the company. Shining gold. ...Beautiful.', bossPoke1: ['Did I gain weight?', 'Hmm', 'Hm?', 'Good work'], bossPoke2: 'You like tapping?', bossPoke3: 'Ow, ow', facOpenOn: 'Open', facOpenWait: 'Preparing (opens when full)',
     wellMix: 'Joined to a pipe carrying the other liquid, so nothing flows from here (give this source its own pipe)',
     officeLv: 'Company', coMaxTag: 'MAX', machHint: { sieve: 'The sieve picks iron from 6 soil, and copper from 5 gravel (stone crushed by the crusher)', smelter: 'The smelter turns 2 iron or copper into a bar. Send it the iron from the sieve to sell for more' }, coNextUnl: t => `Next level: ${t}`, coMaxNote: 'Nothing new left to unlock (raising it still adds staff slots etc.)', hOffice: n => `Company upgraded to level ${n}`, needLab: 'You need a Lab (available at company level 1)',
     forkMax: (n, m) => `${n}/${m} (more with company level)`, forkFull: 'No more forklifts (raise the company level)',
@@ -1641,7 +1641,8 @@ function snsIcons(cls) {   // 志村ユリカさんの SNS を印だけで並べ
   return row;
 }
 const songSkOf = id => Object.keys(SONG_SK).find(k => SONG_SK[k][0] === id);
-const songOwned = id => { const k = songSkOf(id); return !k || !!(S && sk(k) > 0); };
+const songCas = id => !!(window.SND && SND.SONGS.some(x => x.id === id && x.cas));   // v3.21：犬が掘り出すカセットの曲
+const songOwned = id => { if (songCas(id)) return !!(S && S.cas && S.cas.includes(id)); const k = songSkOf(id); return !k || !!(S && sk(k) > 0); };
 const coNeedOf = id => { if (id.startsWith('sk:song_') && SONG_SK[id.slice(3)]) return SONG_SK[id.slice(3)][1]; if (id.startsWith('sk:') && CO_SK[id.slice(3)]) { const a = CO_SK[id.slice(3)]; return a[Math.min(sk(id.slice(3)), a.length - 1)]; } return CO_UNLOCK[id] || 2; };
 function resAvail(id) {
   if (isGrant(id)) return false;   // 付与される物は研究に出さない
@@ -1758,6 +1759,7 @@ function sndTick() {
   if (A.menu) A.menu(!inTitle && sig.split(',').some(x => x && x !== 'sndPanel'));   /* v3.00：下のメニューを開いている間は曲を小さく（♪の窓は曲を聞くので除く） */
   if (sndClickT && performance.now() - sndClickT > 30) { sndClickT = 0; if (A.on()) A.se('click'); }   // メニューが開け閉めしなかった時だけ「とん」
   const now = performance.now(); if (now - sndAmbT < 300) return; sndAmbT = now;
+  sndNewUI();   // v3.21
   { const h = !sndOpen(); if ($('sndBtn').hidden !== h) { $('sndBtn').hidden = h; if (h && !$('sndPanel').hidden) $('sndPanel').hidden = true; } }   // v2.91：音のボタン（いまは管理モードだけ）
   if (!A.on() || !S || inTitle || catchBusy || autoBusy || autoLive || noDraw || document.hidden) { A.amb(null); A.deep(0); if (A.room) A.room(false); if (A.echo) A.echo(0); return; }
   const lv = {};
@@ -4624,19 +4626,24 @@ function slotInfo(n) {   // v2.86：スロットの中身の一言（年月・�
 }
 /* v2.91：音の窓（ヘッダーの音のボタン）。曲はカセットのドット絵。動きはつまみと棒の高さだけ（明るさは変えない） */
 const CASSETTE = ['xxxxxxxxxxxxxxxx', 'x..............x', 'x.LLLLLLLLLLLL.x', 'x.L.oo....oo.L.x', 'x.L.oo....oo.L.x', 'x.LLLLLLLLLLLL.x', 'x..............x', 'x...xxxxxxxx...x', 'x..x........x..x', 'xxxxxxxxxxxxxxxx'];
-function cassette(color, locked, scale) {
+const CAS_DIRT = [[0, 9, 0], [1, 9, 0], [2, 9, 1], [0, 8, 1], [1, 8, 0], [3, 9, 1], [0, 7, 1], [15, 0, 0], [14, 0, 1], [15, 1, 1], [12, 6, 0], [13, 7, 1], [4, 1, 0], [9, 8, 0], [10, 9, 1], [6, 6, 1], [2, 2, 1]];   // v3.21：掘り出したカセットの土（x, y, 色）。キノメノ「この3曲のカセットの絵、ちょっと土ついてる」
+function cassette(color, locked, scale, dirt) {
   const u = scale || 2, cv2 = document.createElement('canvas'); cv2.width = 16 * u; cv2.height = 10 * u; cv2.className = 'cas';
   const g = cv2.getContext('2d'), pal = { x: locked ? '#8a8f96' : '#3a3f4b', '.': locked ? '#c9ccd0' : color, L: locked ? '#e4e6e8' : '#f3efe4', o: locked ? '#8a8f96' : '#3a3f4b' };
   CASSETTE.forEach((row, y) => [...row].forEach((ch2, x) => { g.fillStyle = pal[ch2]; g.fillRect(x * u, y * u, u, u); }));
+  if (dirt) for (const [x, y, c] of CAS_DIRT) { g.fillStyle = locked ? (c ? '#a9adb3' : '#9a9ea5') : (c ? '#8a6a45' : '#6b5034'); g.fillRect(x * u, y * u, u, u); }
   return cv2;
 }
+function sndNewUI() { const b = $('sndBtn'); if (b) { const on = !!(S && S.casNew && S.casNew.length); if (b.classList.contains('hasNew') !== on) b.classList.toggle('hasNew', on); } }   // v3.21：新しいカセットがあれば、音のボタンに●（キノメノ「新しいの入った時 new か・で表示」）
 function sndSwitch(on, onClick) {
   const b = document.createElement('button'); b.className = 'sndSw' + (on ? ' on' : ''); b.setAttribute('aria-pressed', String(on));
   const l = document.createElement('span'); l.className = 'swL'; l.textContent = tx().sndL; const t2 = document.createElement('span'); t2.className = 'swT'; t2.append(document.createElement('i'));
   const st = document.createElement('span'); st.className = 'swS'; st.textContent = tx().sndOnOff(on); b.append(l, t2, st); b.addEventListener('click', onClick); return b;
 }
 function renderSnd() {
-  const A = window.SND, T = tx(), box = $('sndBody'); if (!A || !box) return; box.replaceChildren();
+  const A = window.SND, T = tx(), body = $('sndBody'); if (!A || !body) return; body.replaceChildren();
+  const box = document.createElement('div'); box.className = 'sndFix'; const scr = document.createElement('div'); scr.className = 'sndScroll'; body.append(box, scr);   // v3.21：上（音量など）は止めて、曲のリストから下だけ動く（キノメノ）
+  const newIds = (S && S.casNew) || [];
   const top = document.createElement('div'); top.className = 'sndTop';
   const now = document.createElement('canvas'); now.id = 'sndNow'; now.width = 160; now.height = 40; top.append(now);
   top.append(sndSwitch(!!A.pref.on, () => { A.pref.asked = 1; A.set('on', !A.pref.on); A.unlock(); renderSnd(); sndUI(); }));
@@ -4665,14 +4672,17 @@ function renderSnd() {
     const own = songOwned(so.id), playing = A.now() === so.id, chosen = (A.pref.song === so.id && own) || (so.id === 'm4' && !songOwned(A.pref.song));
     const b = document.createElement('button'); b.className = 'sndSong' + (chosen ? ' active' : '') + (own ? '' : ' locked'); b.disabled = !own || !A.pref.on;
     const nm = document.createElement('span'); nm.className = 'nm'; const t1 = document.createElement('b'); t1.textContent = so[lang] || so.ja; const t2 = document.createElement('small');
-    t2.textContent = own ? (playing ? T.sndNow : chosen ? '' : T.sndPick) : T.songLocked(resDef('sk:' + songSkOf(so.id)).name); nm.append(t1, t2);
-    b.append(cassette(so.c, !own, 2), nm);
+    t2.textContent = own ? (playing ? T.sndNow : chosen ? '' : T.sndPick) : so.cas ? T.casHint : T.songLocked(resDef('sk:' + songSkOf(so.id)).name); nm.append(t1, t2);
+    if (so.cas && !own) t1.textContent = T.casUnk;   // v3.21：見つかるまで曲名は出さない
+    if (own && newIds.includes(so.id)) { const nt = document.createElement('small'); nt.className = 'newtag'; nt.textContent = 'new'; t1.append(nt); }
+    b.append(cassette(so.c, !own, 2, !!so.cas), nm);
     if (own) b.addEventListener('click', () => { A.set('song', so.id); A.unlock(); renderSnd(); });
     list.append(b);
   }
-  box.append(list);
-  if (S && sk('sndTest')) { const sb = document.createElement('button'); sb.className = 'sndTestBtn'; sb.textContent = (ST_TXT[lang] || ST_TXT.kanji).t; sb.addEventListener('click', () => { closePanels(); sndTestOpen(); }); box.append(sb); }   /* v3.20.8：研究「サウンドテスト」 */
-  const nt = document.createElement('div'); nt.className = 'sub'; nt.textContent = T.sndTitleNote; const by = document.createElement('div'); by.className = 'sub sndBy'; const bt = document.createElement('span'); bt.textContent = T.songBy; by.append(bt); if (SONG_LINKS.length) by.append(snsIcons()); box.append(nt, by);
+  scr.append(list);
+  if (newIds.length && !$('sndPanel').hidden) { S.casNew = []; sndNewUI(); }   // 開いて見たら、印は消える（この回は new を出したまま）
+  if (S && sk('sndTest')) { const sb = document.createElement('button'); sb.className = 'sndTestBtn'; sb.textContent = (ST_TXT[lang] || ST_TXT.kanji).t; sb.addEventListener('click', () => { closePanels(); sndTestOpen(); }); scr.append(sb); }   /* v3.20.8：研究「サウンドテスト」 */
+  const nt = document.createElement('div'); nt.className = 'sub'; nt.textContent = T.sndTitleNote; const by = document.createElement('div'); by.className = 'sub sndBy'; const bt = document.createElement('span'); bt.textContent = T.songBy; by.append(bt); if (SONG_LINKS.length) by.append(snsIcons()); scr.append(nt, by);
 }
 function drawSndNow() {   // 再生中の曲：カセットと、音に合わせて上下する棒（棒の高さだけが動く）
   const cv2 = $('sndNow'), A = window.SND; if (!cv2 || !A) return;
@@ -4694,7 +4704,7 @@ function musicHelp(body, text) {   // 遊び方「曲について」
   const by = document.createElement('div'); by.className = 'sndBy musicBy'; const fc = document.createElement('img'); fc.className = 'musicFace'; fc.src = 'img/dog_face.jpg'; fc.alt = ''; fc.width = 40; fc.height = 40; fc.decoding = 'async'; const nm = document.createElement('b'); nm.textContent = tx().musicName; by.append(fc, nm);   /* v3.05（試作）：名前の前に犬の顔 */ if (SONG_LINKS.length) by.append(snsIcons('big')); body.append(by);
   const h = document.createElement('h4'); h.textContent = tx().musicList; body.append(h);
   const list = document.createElement('div'); list.className = 'sndSongs help';
-  for (const so of (window.SND ? SND.SONGS : [])) { const own = songOwned(so.id); const d = document.createElement('div'); d.className = 'sndSong' + (own ? '' : ' locked'); const nm = document.createElement('span'); nm.className = 'nm'; const t1 = document.createElement('b'); t1.textContent = so[lang] || so.ja; const t2 = document.createElement('small'); t2.textContent = own ? '' : tx().songLocked(resDef('sk:' + songSkOf(so.id)).name); nm.append(t1, t2); d.append(cassette(so.c, !own, 2), nm); list.append(d); }
+  for (const so of (window.SND ? SND.SONGS : [])) { const own = songOwned(so.id); const d = document.createElement('div'); d.className = 'sndSong' + (own ? '' : ' locked'); const nm = document.createElement('span'); nm.className = 'nm'; const t1 = document.createElement('b'); t1.textContent = so.cas && !own ? tx().casUnk : so[lang] || so.ja; const t2 = document.createElement('small'); t2.textContent = own ? '' : so.cas ? tx().casHint : tx().songLocked(resDef('sk:' + songSkOf(so.id)).name); nm.append(t1, t2); d.append(cassette(so.c, !own, 2, !!so.cas), nm); list.append(d); }
   body.append(list);
 }
 function sndOwnedPrefetch() { if (window.SND && S) { SND.prefetch(SND.SONGS.map(x => x.id).filter(songOwned)); SND.refresh(); if (!$('sndPanel').hidden) renderSnd(); } }
@@ -9525,11 +9535,20 @@ function dogStep(dt) {
   if (Math.random() < dt / 40) { sfx('wan', dog.x, dog.y); dog.hold = 0.6; }   // v3.13：まれに わんわん（平均40秒に1回。場所のある音：画面から遠いと小さく・外なら鳴らない。キノメノ「まれに画面上でもわんわんSE（位置のある音）」）
 }
 function dogDug() {   /* v3.14：掘り当てる物：土か石 90%・金 9%・めがね 0.9%・化石 0.1%。くわえて持って帰った（という設定で）置き場の山に入る。トラックが売りに行く */
-  const r = Math.random(), k = r < 0.9 ? (Math.random() < 0.5 ? 'soil' : 'stone') : r < 0.99 ? 'gold' : r < 0.999 ? 'glasses' : 'fossil';
+  const left = window.SND && S.office.lv >= 5 ? SND.SONGS.filter(x => x.cas && !songOwned(x.id)) : [];   // v3.21：会社レベル5から（キノメノ「曲を掘り当てるのは、会社レベル5以降」。それまでは金 9% のまま）   // v3.21：まだ見つかっていないカセット（キノメノ「犬が掘った時、カセットテープを見つける（5%）。全て見つかるまで金の割合を下げる」）
+  const r = Math.random(), k = r < 0.9 ? (Math.random() < 0.5 ? 'soil' : 'stone') : left.length && r < 0.95 ? 'cas' : r < 0.99 ? 'gold' : r < 0.999 ? 'glasses' : 'fossil';   // カセットが残っている間は 金 9%→4%・カセット 5%
+  if (k === 'cas') {   // どれが先に出るかはランダム。資源ではないので置き場には入れない
+    const so = left[Math.floor(Math.random() * left.length)];
+    S.cas = [...(S.cas || []), so.id]; S.casNew = [...(S.casNew || []), so.id];
+    dog.prize = { k, c: so.c, t: 0, x: dog.x + dog.dir * 0.25 };
+    sfx('pop', dog.x, dog.y); if (window.SND) SND.se('good');
+    const msg = tx().dogCas(so[lang] || so.ja); say(msg, 6000, 'good'); addHist(msg.split('\n')[0] + '「' + (so[lang] || so.ja) + '」');
+    sndOwnedPrefetch(); sndNewUI(); return;
+  }
   S.yard.push({ k, rx: Math.random(), ry: Math.random() });
   dog.prize = { k, t: 0, x: dog.x + dog.dir * 0.25 };
   sfx('pop', dog.x, dog.y);
-  if (k !== 'soil' && k !== 'stone') { const msg = tx().dogDig(tx().items[k]); say(msg, 5000, 'good'); addHist(msg); }
+  if (k !== 'soil' && k !== 'stone') { const msg = tx().dogDig(tx().items[k]); say(msg, 5000, 'good'); if (k !== 'gold') addHist(msg); }   // v3.21：金は履歴に書かない（わりとよくあるので。キノメノ）
 }
 function dogUp(d = dog) { return !!d.trip || d.on === 'roof' || d.on === 'fork' || !!d.hop || !!(d === dog0 && tripDog && tripDog.ph === 'jump'); }
 // v3.19：社員旅行の犬（キノメノ「犬の移動は事務所横まで、まず煙から逃げる…止まって素早く右向き左向き、ぶるぶるして、走ってくる。で飛び乗る。飛んでいる途中で窓から手を伸ばした作業員に引っ張られ窓に入り消える」）
@@ -9600,7 +9619,7 @@ function drawDog1(front) {
   if (front && dog.prize) {   // v3.14：掘り出した物が、ぽんと飛び出す（明るさは変えず、最後だけ薄くなって消える）
     const p = dog.prize; p.t += Math.min(0.1, drawDt || 0.016);
     if (p.t > 1.1) dog.prize = null;
-    else { const h = Math.sin(Math.min(1, p.t / 0.8) * Math.PI) * 0.38; ctx.save(); if (p.t > 0.8) ctx.globalAlpha = Math.max(0, (1.1 - p.t) / 0.3); drawItemShape({ k: p.k }, p.x * cp, groundY() - (0.1 + h) * cp, 0.5); ctx.restore(); }
+    else { const h = Math.sin(Math.min(1, p.t / 0.8) * Math.PI) * 0.38; ctx.save(); if (p.t > 0.8) ctx.globalAlpha = Math.max(0, (1.1 - p.t) / 0.3); if (p.k === 'cas') { const cc = cassette(p.c, false, 1, true), w2 = cp * 0.42, h2 = w2 * 10 / 16; ctx.imageSmoothingEnabled = false; ctx.drawImage(cc, p.x * cp - w2 / 2, groundY() - (0.1 + h) * cp - h2 / 2, w2, h2); } else drawItemShape({ k: p.k }, p.x * cp, groundY() - (0.1 + h) * cp, 0.5); ctx.restore(); }
   }
   if (dog.on === 'in' || !!front !== dogUp()) return;
   const cell = cp, u = cell * 0.045, [fx, fy] = dogFoot(), x = fx * cell;

@@ -17,12 +17,16 @@
   // c：曲のカセットの色（音の窓の絵）
   const SONGS = [
     { id: 'm4', c: '#e0a33a', src: 'snd/m4loop.mp3', n: 4137382, buf: true, vol: 0.7, ja: '4%（メインテーマ）', hira: '4%（メインテーマ）', en: '4% (main theme)' },
-    { id: 'piko', c: '#4fa8d8', src: 'snd/piko.mp3', vol: 1.18,   /* 2026-12-08 キノメノ「ピコピコも＋１．５」：0.99 → 1.18 */ ja: 'ぴこぴこ研究室', hira: 'ぴこぴこ けんきゅうしつ', en: 'Piko-piko Lab' },
+    { id: 'piko', c: '#4fa8d8', src: 'snd/piko.mp3?v=2', vol: 1.25,   /* 2026-12-08 キノメノ「ピコピコも＋１．５」：0.99 → 1.18 */ ja: 'ぴこぴこ研究室', hira: 'ぴこぴこ けんきゅうしつ', en: 'Piko-piko Lab' },
     { id: 'honobo', c: '#8cc06a', src: 'snd/honobo.mp3', vol: 1.01, ja: 'ほのぼの', hira: 'ほのぼの', en: 'Honobono' },
-    { id: 'hege', c: '#c86a9a', src: 'snd/hege.mp3', vol: 0.98, ja: 'へげへげのおうさま', hira: 'へげへげの おうさま', en: 'The Hege-hege King' },
-    { id: 'inaba', c: '#d8784a', src: 'snd/inaba.mp3', vol: 1.02, ja: '因幡のごっこ遊び', hira: 'いなばの ごっこあそび', en: 'Make-believe in Inaba' },
-    { id: 'iseki', c: '#9a8a6a', src: 'snd/iseki.mp3', vol: 1.02, ja: '僕らはいつか遺跡になる', hira: 'ぼくらは いつか いせきに なる', en: 'Someday We Will Be Ruins' },
-    { id: 'kurage', c: '#7a8ad8', src: 'snd/kurage.mp3', vol: 1.15,   /* 2026-12-08 キノメノ「人類は好んでクラゲになった を +1.5dB」：0.97 → 1.15 */ ja: '人類は好んでクラゲになった', hira: 'じんるいは このんで クラゲに なった', en: 'Humanity Chose to Be Jellyfish' },
+    { id: 'hege', c: '#c86a9a', src: 'snd/hege.mp3?v=2', vol: 1.03, ja: 'へげへげのおうさま', hira: 'へげへげの おうさま', en: 'The Hege-hege King' },
+    { id: 'inaba', c: '#d8784a', src: 'snd/inaba.mp3?v=2', vol: 1.08, ja: '因幡のごっこ遊び', hira: 'いなばの ごっこあそび', en: 'Make-believe in Inaba' },
+    { id: 'iseki', c: '#9a8a6a', src: 'snd/iseki.mp3?v=2', vol: 1.08, ja: '僕らはいつか遺跡になる', hira: 'ぼくらは いつか いせきに なる', en: 'Someday We Will Be Ruins' },
+    { id: 'kurage', c: '#7a8ad8', src: 'snd/kurage.mp3?v=2', vol: 1.2,   /* 2026-12-08 キノメノ「人類は好んでクラゲになった を +1.5dB」：0.97 → 1.15 */ ja: '人類は好んでクラゲになった', hira: 'じんるいは このんで クラゲに なった', en: 'Humanity Chose to Be Jellyfish' },
+    // v3.21：犬が掘り出すカセットの曲（cas：はじめは見つかっていない。土のついたカセット）。vol は今の曲と同じ大きさに（測った大きさ：ぶるるん -14.5・猛反省 -15.3 LUFS、ほかの曲は -14.8〜-15.0）
+    { id: 'bururun', cas: 1, c: '#5fb8a8', src: 'snd/bururun.mp3', vol: 1.01, ja: 'ぶるるんぶるん8bit', hira: 'ぶるるんぶるん8bit', en: 'Bururun Burun 8bit' },
+    { id: 'hansei', cas: 1, c: '#c0705a', src: 'snd/hansei.mp3', vol: 1.1, ja: '超絶☆猛反省8bit', hira: 'ちょうぜつ☆もうはんせい8bit', en: 'Ultra☆Mega Remorse 8bit' },
+    // v3.21：ぴこぴこ・へげへげ・因幡・遺跡・クラゲ・新曲2曲は 128kbps に縮めた（キノメノ「メイン、4%歌入り、ほのぼの：元のまま。そのほか、128」）。縮めると 0.4〜0.5dB 小さくなった（測った値）ので、その分 vol を上げて、今までと同じ大きさ（新曲もほかの曲と同じ）。古い曲を覚えているブラウザ用に ?v=2
   ];
 
   let ctx = null, seG = null, bgmG = null, ambG = null, noiseBuf = null;
