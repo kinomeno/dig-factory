@@ -8326,12 +8326,16 @@ function draw() {
   drawOffice();
   drawLab();
   drawFacs();
-  drawDog();   // v3.13：犬（車・フォークリフトより奥）。v3.20.8：建物（施設）より手前に（キノメノ「犬たち、全ての建物の前に」）
+  /* v3.22.3：地上は「道の並び」で描く（キノメノ「奥から 建物（ヤード（駐車中のトラック）含む）→歩道→車道（車類（走行中のトラック含む））→反対側の歩道、工場への入り口（作業員）」「歩道に犬がいる」「奥行、多少の矛盾は許容」）
+     建物・ヤードの山・止まっているトラック → 奥の歩道の犬 → 車道（社長の車・お客さんの車・バス・走るトラック・地上の山・フォークリフト）→ 手前（屋上・リフトの上・手前の歩道の犬、作業員はもっと後で） */
   drawYard();
-  drawTruck();
+  drawTruck(false);   // ヤードに止まっているトラック（建物の並び）
+  drawDog();   // v3.13：犬。v3.20.8：建物（施設）より手前に（キノメノ「犬たち、全ての建物の前に」）。v3.22.3：奥の歩道（車・フォークリフトより奥）
+  drawRoad();   // 車道：車・お客さん・バス
+  drawTruck(true);   // 走っているトラック
   drawDock();
   drawYardCount();
-  drawDog(true);   // v3.13：屋上・フォークリフトの上の犬（手前）
+  drawDog(true);   // v3.13：屋上・フォークリフトの上の犬（手前）。v3.22.3：手前の歩道の犬も
 
   // 資源：マスごとに描く数を fpsCtl.cap までにする（重い時は減らす）。描かなかった分は「×数」で出す
   // FPSが保てない時（cap が減っている時）だけ、あふれたマスは1個ずつ描かず「くっついた山の絵」1枚にする
@@ -8416,6 +8420,10 @@ function draw() {
     if (w.target && w.target.type === 'lab' && w.state === 'work') continue;   // 研究所の中
     if (w.state === 'drive') continue;                            // 乗り物の絵の中に描く
     if (w.state === 'work' && w.target && w.target.type === 'fac') continue;   // 地上の施設の中
+    if (w.state === 'work' && isPost(w.target)) {   // v3.22.3：監督詰所に着いた監督は、窓の中に並べる（前は全身の絵が同じ所に重なって立っていた）
+      const k = stationKey(w.target);
+      if (k >= 0 && wKey(w) === k) { if (!out(cOf(k), rOf(k)) || !out(cOf(k) + 1, rOf(k))) drawPostSup(cOf(k) * cell, rOf(k) * cell, w); continue; }
+    }
     if (w.state === 'work' && w.target && isStation(w.target)) {   // ドリル・機械で作業中は、そのマスの右上に頭だけ
       const k = stKey.has(w.target) ? stKey.get(w.target) : -1;
       if (k >= 0 && !out(cOf(k), rOf(k)) && isBelt(w.target)) { drawBeltWorker(cOf(k) * cell, rOf(k) * cell, w.target, w.dog ? 3 : w.boss ? 1 : w.sup ? 2 : 0); continue; }   // コンベア：上半身
@@ -8935,6 +8943,17 @@ function drawWorkerHead(x, y, st, w2) { if (photoMode) return;
   const hx = Math.round(x + cp * (0.5 + lx) - s / 2), hy = Math.round(y + cp * (0.5 + ly) - s / 2);
   ctx.save(); ctx.imageSmoothingEnabled = false;
   ctx.drawImage(frOf(w2)[1], 3, 0, 2, 2, hx, hy, s, s);   // 8×8の絵のうち、頭の2×2ドット
+  ctx.restore();
+}
+// v3.22.3：監督詰所の外の絵：着いた監督を、左の窓の中に並べる（席は2つ・作業員の番号の順に左から。1人なら右の席は空いて見える）
+//   （キノメノ「監督詰所、持ち場に着いた監督は部屋の中に並ぶ（外観で。現状同じ位置に停止するだけで、重なって何人詰所で働いているのか見た目で分からない）」）
+//   窓は詰所の絵（post2：32×16ドットで横2マス）の x5〜10・y6〜9。上半身（BELT_SUP の x2〜5・5段）を、絵の 2/3 の大きさで、窓の下にそろえる
+function drawPostSup(x, y, w) {
+  if (photoMode) return;
+  const k0 = stationKey(w.target), list = S.workers.filter(o => o.target === w.target && o.state === 'work' && wKey(o) === k0).sort((a, b) => a.id - b.id), i = clamp(list.indexOf(w), 0, 1);   // 着いている人だけで席を決める
+  const u = cp / 16, k = cp / 24, cx = x + (6.5 + i * 3) * u, bot = y + 10 * u;
+  ctx.save(); ctx.beginPath(); ctx.rect(x + 5 * u, y + 6 * u, 6 * u, 4 * u); ctx.clip(); ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(BELT_SUP(), 2, 0, 4, 5, Math.round(cx - 2 * k), Math.round(bot - 5 * k), Math.max(1, Math.round(4 * k)), Math.max(1, Math.round(5 * k)));
   ctx.restore();
 }
 // 吹き出し（作業員などの頭の上。数秒で消える）
@@ -9519,11 +9538,11 @@ const DOG_M = { walk: { fr: 0.2, sp: 0.32 }, run: { fr: 0.08, sp: 1.25 }, sit: {
 const DOG_FR = new Map();
 const DOG_COLS = { dogBrown: '#c08a5a', dogBlue: '#86aeea', dogGreen: '#8fcc76' };   // v3.19：色の犬（研究の名前 → 色。キノメノ「新研究 茶色の犬・青の犬・緑の犬」）
 const DOG_KEYS = Object.keys(DOG_COLS), dogX = {};
-const dog0 = { x: OFFICE_C - 0.9, y: YARD_R + 0.7, dir: -1, mode: 'sit', t: 0, dur: 4, dog: true, on: 'ground', stay: 10, goal: null, hop: null, fork: null, hold: 0, digCD: 60 + Math.random() * 120, prize: null };   // v3.14：hold＝鳴いて止まっている残り秒・digCD＝次に掘るまで・prize＝掘り出した物（飛び出す絵）
+const dog0 = { x: OFFICE_C - 0.9, y: YARD_R + 0.7, dir: -1, mode: 'sit', t: 0, dur: 4, dog: true, on: 'ground', stay: 10, goal: null, hop: null, fork: null, hold: 0, digCD: 60 + Math.random() * 120, prize: null, dash: null, dashCD: 60 + Math.random() * 120, lane: 'back', laneK: 0, laneT: 0, laneCD: 40 + Math.random() * 80 };   // v3.14：hold＝鳴いて止まっている残り秒・digCD＝次に掘るまで・prize＝掘り出した物（飛び出す絵）
 let dog = dog0;   // 今あつかっている犬（ふだんは白い犬）
 function dogList() {   // 地上の犬（色の犬は研究した物だけ。セーブには入れない）
   const a = [dog0]; if (!S) return a;
-  for (const k of DOG_KEYS) if (sk(k)) { if (!dogX[k]) dogX[k] = { x: OFFICE_C - 2.5 - Math.random() * 3, y: YARD_R + 0.7, dir: 1, mode: 'walk', t: 0, dur: 3, dog: true, on: 'ground', stay: 20, goal: null, hop: null, fork: null, hold: 0, digCD: 90 + Math.random() * 200, prize: null, key: k, col: DOG_COLS[k] }; a.push(dogX[k]); }
+  for (const k of DOG_KEYS) if (sk(k)) { if (!dogX[k]) dogX[k] = { x: OFFICE_C - 2.5 - Math.random() * 3, y: YARD_R + 0.7, dir: 1, mode: 'walk', t: 0, dur: 3, dog: true, on: 'ground', stay: 20, goal: null, hop: null, fork: null, hold: 0, digCD: 90 + Math.random() * 200, prize: null, dash: null, dashCD: 90 + Math.random() * 150, lane: 'back', laneK: 0, laneT: 0, laneCD: 60 + Math.random() * 120, key: k, col: DOG_COLS[k] }; a.push(dogX[k]); }
   return a;
 }
 const isDog = o => !!o && (o === dog0 || Object.values(dogX).includes(o));
@@ -9556,13 +9575,29 @@ function dogFoot() {   // いま描く足もとの位置 [x（マス）, y（画
   }
   if (dog.on === 'fork' && dog.fork) { const p = dogForkTop(dog.fork); dog.x = p.x; return [p.x, p.y]; }
   if (dog.on === 'roof') return [dog.x, dogRoofY()];
-  return [dog.x, groundY()];
+  return [dog.x, groundY() + cp * 0.05 * (dog.laneK || 0)];   // v3.22.3：手前の歩道は、ほんの少し下
+}
+// v3.22.3：犬のそばに、車・フォークリフト・バス・走っているトラックがいるか（歩道を移るのは、いない時だけ。前後が急に入れかわって見えないように）
+function dogVehNear(d = dog) {
+  const L = d.x - 0.45, R = d.x + 0.45, hit = (a, b) => b > L && a < R;
+  for (const car of S.cars || []) if (hit(car.x, car.x + 0.62)) return true;
+  for (const f of [...(S.forks || []), S.bossFork]) if (f && hit(f.x - 0.45, f.x + 0.45)) return true;
+  if (licBus && hit(licBus.x, licBus.x + 1.5)) return true;
+  if (BED >= 0 && (S.fleet || []).some(t => t.phase === 'leaving' || t.phase === 'returning') && hit(BED, BED + 1)) return true;
+  return false;
 }
 function dogNext() {   // 次の動き（気まぐれ）
   const [lo, hi] = dogRange(), r = Math.random(), up = dog.on !== 'ground';
   if (dog.mode === 'dig' && dog.on === 'ground') { dogDug(); dog.mode = 'sit'; dog.t = 0; dog.dur = 3 + Math.random() * 3; return; }   // v3.14：掘り終わったら、ぽんと出して座る
   if (dog.on === 'ground' && dog.digCD <= 0 && !inTitle && !tut1On() && YARD_C >= 0) { dog.mode = 'dig'; dog.t = 0; dog.dur = 2.5 + Math.random() * 2; dog.digCD = 120 + Math.random() * 120; return; }   /* v3.14：たまに地面を掘る（平均3分に1回・数秒。キノメノ「犬、たまに地面を掘る」） */
-  if (dog.on === 'ground' && dog.stay <= 0 && dogRoofOk() && Math.random() < 0.06) { dog.goal = DOG_DOOR(); dog.mode = 'walk'; dog.t = 0; dog.dur = 99; return; }   // たまに事務所の屋上へ（入口から入って、階段で）
+  if (dog.on === 'ground' && dog.dashCD <= 0 && !inTitle && !tut1On()) {   /* v3.22.3：ときどき事務所の前へ走る（キノメノ「犬、端に行きがちなので、たまに事務所前に走る動作入れる。（その間はリフト無視）」）。走っている間は、よけない・リフトに乗らない */
+    dog.dashCD = 120 + Math.random() * 150; const gx = OFFICE_C + 0.3 + Math.random() * 1.4;
+    if (Math.abs(gx - dog.x) > 1.2) { dog.dash = gx; dog.mode = 'run'; dog.t = 0; dog.dur = 999; dog.dir = Math.sign(gx - dog.x); return; }
+  }
+  if (dog.on === 'ground' && !dog.hop && (dog.lane === 'front' ? dog.laneT <= 0 : dog.laneCD <= 0) && !dogVehNear()) {   /* v3.22.3：ときどき手前の歩道（車・リフトの手前）へ。しばらくしたら奥へ戻る。移るのは、車やリフトと重なっていない時だけ（キノメノ「犬がずっと車の奥なのも寂しいので、たまに手前の歩道を歩く」） */
+    if (dog.lane === 'front') { dog.lane = 'back'; dog.laneCD = 60 + Math.random() * 120; } else { dog.lane = 'front'; dog.laneT = 20 + Math.random() * 25; }
+  }
+  if (dog.on === 'ground' && dog.lane !== 'front' && dog.stay <= 0 && dogRoofOk() && Math.random() < 0.06) { dog.goal = DOG_DOOR(); dog.mode = 'walk'; dog.t = 0; dog.dur = 99; return; }   // たまに事務所の屋上へ（入口から入って、階段で）
   if (dog.on === 'roof' && (dog.stay <= 0 || !dogRoofOk())) { dog.goal = DOG_HATCH(); dog.mode = 'walk'; dog.t = 0; dog.dur = 99; return; }   // 屋上から帰る
   if (dog.on === 'fork') {   // フォークリフトの上：座る・しっぽ・ぶるぶる。止まっている時に、ときどき とび降りる
     if (dog.stay <= 0 && (Math.abs(dogVel(dog.fork)) < 0.05 || dog.stay < -8)) {   /* 止まった時に降りる（走りっぱなしの時は、8秒待って降りる） */ const p = dogForkTop(dog.fork); dog.hop = { x0: p.x, y0: p.y, x1: clamp(p.x + (Math.random() < 0.5 ? -0.3 : 0.3), 0.3, COLS - 0.3) }; dog.on = 'ground'; dog.fork = null; dog.stay = 10 + Math.random() * 20; dog.mode = 'jump'; dog.t = 0; dog.dur = DOG_PIX.jump.length * DOG_M.jump.fr; return; }   // 降りたら、しばらくは乗らない
@@ -9577,7 +9612,8 @@ function dogNext() {   // 次の動き（気まぐれ）
   else dog.dur = DOG_PIX[m].length * DOG_M[m].fr * (m === 'shake' ? 2 : 1);   // ぶるぶるは2回・ジャンプ回転は1回
 }
 function dogStep(dt) {
-  dog.t += dt; dog.stay -= dt; dog.digCD -= dt;
+  dog.t += dt; dog.stay -= dt; dog.digCD -= dt; dog.dashCD -= dt; dog.laneT -= dt; dog.laneCD -= dt;
+  dog.laneK = clamp(dog.laneK + (dog.lane === 'front' && dog.on === 'ground' ? 1 : -1) * dt / 0.6, 0, 1);   // v3.22.3：歩道を移る時は、0.6秒で少しずつ
   const cars = dogCars(dt);
   if (dog.on === 'in') {   // 事務所の中（階段）：少したったら、屋上か入口に出てくる
     if (dog.t >= dog.dur) { const toRoof = dog.inTo === 'roof' && dogRoofOk(); dog.on = toRoof ? 'roof' : 'ground'; dog.x = toRoof ? DOG_HATCH() : DOG_DOOR(); dog.stay = toRoof ? 20 + Math.random() * 40 : 15 + Math.random() * 30; dog.dir = toRoof ? -1 : 1; dog.mode = toRoof ? 'shake' : 'walk'; dog.t = 0; dog.dur = toRoof ? DOG_PIX.shake.length * DOG_M.shake.fr * 2 : 1.5; }
@@ -9593,15 +9629,22 @@ function dogStep(dt) {
     dog.mode = 'walk'; const d = dog.goal - dog.x; dog.dir = Math.sign(d) || dog.dir;
     if (Math.abs(d) < 0.04) { dog.inTo = dog.on === 'roof' ? 'ground' : 'roof'; dog.on = 'in'; dog.goal = null; dog.t = 0; dog.dur = 3 + Math.random() * 3; return; }
     dog.x += dog.dir * Math.min(Math.abs(d), DOG_M.walk.sp * dt);
+  } else if (dog.dash != null && dog.on === 'ground' && !dog.hop) {   // v3.22.3：事務所の前へ走る（リフト・車は気にしない）→ 着いたら座る
+    const d = dog.dash - dog.x; dog.mode = 'run'; dog.dir = Math.sign(d) || dog.dir;
+    if (Math.abs(d) < 0.05) { dog.x = dog.dash; dog.dash = null; dog.mode = 'sit'; dog.t = 0; dog.dur = 3 + Math.random() * 4; dog.dir = Math.random() < 0.5 ? -1 : 1; }
+    else dog.x += dog.dir * Math.min(Math.abs(d), DOG_M.run.sp * dt);
   } else if (dog.on === 'ground') {
-    if (dog.mode !== 'run' && dog.mode !== 'jump' && dog.mode !== 'yay' && dog.mode !== 'dig' && performance.now() - (dog.fleeT || -1e9) > 3000) {   // 向かってくる車・フォークリフト・バス → 走ってよけるか、座ってやり過ごす。よけた後3秒は、もうよけない（行ったり来たりしない）
+    if (dog.lane !== 'front' && dog.mode !== 'run' && dog.mode !== 'jump' && dog.mode !== 'yay' && dog.mode !== 'dig' && performance.now() - (dog.fleeT || -1e9) > 3000) {   // v3.22.3：手前の歩道にいる時は、車は後ろを通るので気にしない   // 向かってくる車・フォークリフト・バス → 走ってよけるか、座ってやり過ごす。よけた後3秒は、もうよけない（行ったり来たりしない）
       for (const [a, b, v] of cars) {
         const gap = v > 0 ? dog.x - b : a - dog.x;   // 進む先にいる時の、前との距離
         if (gap < -0.3 || gap > 0.9) continue;
         const d = v;   // 逃げる時は、車と同じ向きへ
         dog.fleeT = performance.now();
-        if (Math.random() < 0.35 && ((d < 0 && dog.x > lo + 0.6) || (d > 0 && dog.x < hi - 0.6))) { dog.mode = 'run'; dog.t = 0; dog.dir = d; dog.dur = 1.1; }
-        else if (dog.mode !== 'sit') { dog.mode = 'sit'; dog.t = 0; dog.dur = 2 + Math.random() * 2; }   // 6割5分は、座ってやり過ごす（車は犬の手前を通る。キノメノ「逃げないで座ってやり過ごすパターンもほしい」）
+        /* v3.22.3：逃げる 2割・座ってやり過ごす 3割・気にしない 5割（キノメノ「逃げるのも面白いので減らす。座ってやり過ごす以外にも、まったく気にしない（普段の動き）も追加」）。
+           前は逃げる 35%・座る 65% で、逃げるたびにリフトの通り道の先（ヤードの向こう）へ押されて、はしに寄っていた（早回しで確かめた）。一度決めたら3秒は選び直さない */
+        const rr = Math.random();
+        if (rr < 0.2 && ((d < 0 && dog.x > lo + 0.6) || (d > 0 && dog.x < hi - 0.6))) { dog.mode = 'run'; dog.t = 0; dog.dir = d; dog.dur = 1.1; }
+        else if (rr < 0.5) { if (dog.mode !== 'sit') { dog.mode = 'sit'; dog.t = 0; dog.dur = 2 + Math.random() * 2; } }   // 6割5分は、座ってやり過ごす（車は犬の手前を通る。キノメノ「逃げないで座ってやり過ごすパターンもほしい」）
         break;
       }
     }
@@ -9610,7 +9653,7 @@ function dogStep(dt) {
       if (f) { dog.hop = { x0: dog.x, y0: groundY(), f }; dog.mode = 'jump'; dog.t = 0; dog.dur = DOG_PIX.jump.length * DOG_M.jump.fr; return; }
     }
   }
-  if (M.sp && dog.goal == null && dog.on !== 'fork') { dog.x += dog.dir * M.sp * dt; if (dog.x <= lo || dog.x >= hi) { dog.x = clamp(dog.x, lo, hi); if (dog.mode === 'walk') dog.dir = -dog.dir; else dog.t = dog.dur; } }
+  if (M.sp && dog.goal == null && dog.dash == null && dog.on !== 'fork') { dog.x += dog.dir * M.sp * dt; if (dog.x <= lo || dog.x >= hi) { dog.x = clamp(dog.x, lo, hi); if (dog.mode === 'walk') dog.dir = -dog.dir; else dog.t = dog.dur; } }
   if (dog.t >= dog.dur && dog.goal == null) dogNext();
   if (Math.random() < dt / 40) { sfx('wan', dog.x, dog.y); dog.hold = 0.6; }   // v3.13：まれに わんわん（平均40秒に1回。場所のある音：画面から遠いと小さく・外なら鳴らない。キノメノ「まれに画面上でもわんわんSE（位置のある音）」）
 }
@@ -9642,8 +9685,8 @@ function tripDogStart() {
   if (followObj === dog0) followObj = null;
   tripDog = { ph: S.workers.some(w => w.dog) ? 'under' : 'toSide' };
   if (dog0.on !== 'ground' || dog0.hop || dog0.goal != null) { const p = dog0.on === 'fork' && dog0.fork ? dog0.fork.x : dog0.on === 'in' || dog0.on === 'roof' || dog0.goal != null ? DOG_DOOR() : dog0.x; dog0.on = 'ground'; dog0.hop = null; dog0.goal = null; dog0.fork = null; dog0.x = p; }
-  dog0.hold = 0; dog0.prize = null;
-  dogList().slice(1).forEach((d, i) => { const p = d.on === 'ground' && !d.hop && d.goal == null ? d.x : DOG_DOOR(); Object.assign(d, { on: 'ground', hop: null, goal: null, fork: null, hold: 0, prize: null, x: p, mode: 'walk', t: 0, trip: { ph: 'toSide', i } }); });   // v3.20：色の犬も、事務所の右へ歩いていって待つ（キノメノ）
+  dog0.hold = 0; dog0.prize = null; dog0.dash = null; dog0.lane = 'back'; dog0.laneK = 0;   // v3.22.3
+  dogList().slice(1).forEach((d, i) => { const p = d.on === 'ground' && !d.hop && d.goal == null ? d.x : DOG_DOOR(); Object.assign(d, { on: 'ground', hop: null, goal: null, fork: null, hold: 0, prize: null, dash: null, lane: 'back', laneK: 0, x: p, mode: 'walk', t: 0, trip: { ph: 'toSide', i } }); });   // v3.20：色の犬も、事務所の右へ歩いていって待つ（キノメノ）
 }
 function tripDogSide() {   // 「はい」：まだ事務所の横に着いていなければ、もう着いた事に
   const j = tripDog; if (!j) return;
@@ -9704,7 +9747,7 @@ function drawDog1(front) {
     if (p.t > 1.1) dog.prize = null;
     else { const h = Math.sin(Math.min(1, p.t / 0.8) * Math.PI) * 0.38; ctx.save(); if (p.t > 0.8) ctx.globalAlpha = Math.max(0, (1.1 - p.t) / 0.3); if (p.k === 'cas') { const cc = cassette(p.c, false, 1, true), w2 = cp * 0.42, h2 = w2 * 10 / 16; ctx.imageSmoothingEnabled = false; ctx.drawImage(cc, p.x * cp - w2 / 2, groundY() - (0.1 + h) * cp - h2 / 2, w2, h2); } else drawItemShape({ k: p.k }, p.x * cp, groundY() - (0.1 + h) * cp, 0.5); ctx.restore(); }
   }
-  if (dog.on === 'in' || !!front !== dogUp()) return;
+  if (dog.on === 'in' || !!front !== (dogUp() || (dog.on === 'ground' && (dog.laneK || 0) >= 0.5))) return;   // v3.22.3：手前の歩道の犬（移る途中の半分から）も手前に
   const cell = cp, u = cell * 0.045, [fx, fy] = dogFoot(), x = fx * cell;
   dog.y = fy / cell - 0.15; dog.wx = fx; dog.wy = fy / cell;   // ついていく・タップ・鳴く場所
   if (x < -cell || x > (COLS + 1) * cell) return;
@@ -9830,7 +9873,7 @@ function drawOffice0() {
     else if (e2 < go + away) cx3 = null;
     else if (e2 < go * 2 + away) cx3 = -cell * 2 + ease((e2 - go - away) / go) * (x1 + cell * 2);
     else { S.bossCar = null; if (!car.paid && !catchBusy && !autoBusy) { car.paid = 1; if (Math.random() < 0.5 && S.money > 1000) spend(100, OFFICE_C + 1, YARD_R); else earn(100, OFFICE_C + 1, YARD_R); } }   /* v2.55：帰ってきた瞬間に謎の±100（お金が少ない時はプラスだけ） */
-    if (cx3 !== null) { drawBossCar(cx3, base, car.kind); if (car.say && S.time - car.t0 < 2.6) bubbles.push([cx3 + cell * 0.4, base - cell * 0.62, car.say, true]); }   /* v2.55：出かける時の一言（車について画面の外へ） */
+    if (cx3 !== null) { bossCarQ.push([cx3, base, car.kind, ctx]); if (car.say && S.time - car.t0 < 2.6) bubbles.push([cx3 + cell * 0.4, base - cell * 0.62, car.say, true]); }   /* v2.55：出かける時の一言（車について画面の外へ） */
   }
   if (boss && boss.state === 'off' && !S.bossCar && Math.floor(S.time / 30) !== S.carRoll) {   // 30秒に1回、ときどき出かける
     S.carRoll = Math.floor(S.time / 30); if (Math.random() < 0.25 && !catchBusy && !autoBusy) { const L = tx().bossErrand; S.bossCar = { t0: S.time, kind: Math.random() < 0.5 ? 'sedan' : 'kei', say: L[Math.floor(Math.random() * L.length)] }; sfx('horn', OFFICE_C + 1, YARD_R); }
@@ -10007,6 +10050,12 @@ function drawFacs() {
     ctx.fillStyle = THEME.gaugeBg; ctx.fillRect(x + 3, y + cell - 5, cell - 6, 3);
     ctx.fillStyle = THEME.pipe[f.lk || (f.f === 'refinery' ? 'oil' : 'hot')]; ctx.fillRect(x + 3, y + cell - 5, (cell - 6) * Math.min(1, (f.liq || 0) / BAL.tankCap), 3);
   }
+}
+const bossCarQ = [];   // v3.22.3：社長の車（事務所の絵の所で位置を出して、車道の並びで描く）。[x, 地面, 車の種類, 描いた ctx]
+function drawRoad() {   // v3.22.3：車道（奥の歩道の犬より手前・フォークリフトより奥）：社長の車・お客さんの車と歩く人・バス
+  const cell = cp;
+  for (const q of bossCarQ) if (q[3] === ctx) drawBossCar(q[0], q[1], q[2]);
+  bossCarQ.length = 0;
   for (const car of photoMode ? [] : S.cars) {
     const cx = car.x * cell, by = groundY(), w = cell * 0.62, h = cell * 0.26;
     ctx.fillStyle = car.col; ctx.fillRect(cx, by - h, w, h * 0.62); ctx.fillRect(cx + w * 0.18, by - h * 1.45, w * 0.55, h * 0.5);
@@ -10180,18 +10229,28 @@ function drawFork(f) {
   }
 }
 const ease = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
-function drawTruck() {
-  if (photoMode) { const t0 = S.fleet && S.fleet[0]; if (t0) drawTruck1({ ...t0, phase: 'here', t: 0, load: 0, op: null }); return; }   // v3.16 全景写真：トラックはヤードに1台（空荷）   // ヤードにいるトラックを全部（2台目からは右へ少しずつずらして、後ろに並ぶ）
+// v3.22.3：ヤードに止まっているトラックは、走っている時より少し小さい（奥にいる）。着いて止まってから縮み、出る時は大きさが戻ってから走り出す
+//   （キノメノ「ヤードに止まったトラックと走行中のトラックのサイズをわずかに変える（変わるところスムーズに。変わるのは位置に到着してから。走り出すのも変わってから。）停車＜走行（わずかでいい）」）
+const TRK_G = 0.35, TRK_S = 0.05, TRK_AT = new WeakMap();   // 変わる秒（ゲームの時間）・小さくなる割合・止まった時刻（セーブに入れない）
+function truckK(t) {   // 0＝走る大きさ（車道）〜1＝止まった大きさ（ヤード）
+  let r = TRK_AT.get(t); if (!r) { r = { ph: t.phase, at: -1e9 }; TRK_AT.set(t, r); }   // 読み込んだ時から止まっていたトラックは、もう縮んでいる
+  if (r.ph !== t.phase) { r.ph = t.phase; r.at = S.time; }
+  return t.phase === 'here' ? clamp((S.time - r.at) / TRK_G, 0, 1) : t.phase === 'leaving' ? 1 - clamp(t.t / TRK_G, 0, 1) : 0;
+}
+function drawTruck(road) {   // road：false＝止まっているトラック（建物の並び）・true＝走っているトラック（車道）
+  if (photoMode) { const t0 = S.fleet && S.fleet[0]; if (t0 && !road) drawTruck1({ ...t0, phase: 'here', t: 0, load: 0, op: null }); return; }   // v3.16 全景写真：トラックはヤードに1台（空荷）   // ヤードにいるトラックを全部（2台目からは右へ少しずつずらして、後ろに並ぶ）
   const bay = S.fleet.filter(inBay);
-  for (let i = bay.length - 1; i >= 0; i--) drawTruck1(bay[i]);   // 35：同じ所に重ねる（いちばん手前の1台が見える）
+  for (let i = bay.length - 1; i >= 0; i--) if ((truckK(bay[i]) >= 0.5) !== !!road) drawTruck1(bay[i]);   // 35：同じ所に重ねる（いちばん手前の1台が見える）。v3.22.3：大きさが半分変わった所で、奥・手前を入れかえる
 }
 function drawTruck1(t) {   // 1マスの小さなトラック。右からヤードに直接入ってきて、右へ出ていく
   const cell = cp, y = YARD_R * cell, bx = BED * cell;
   let p = 0;
-  if (t.phase === 'leaving') p = ease(t.t / animSec());
+  const k = t.phase === undefined ? 1 : truckK(t);   // v3.22.3：止まると少し小さく（挿絵など phase の無い物は止まった形）
+  if (t.phase === 'leaving') p = ease(clamp((t.t - TRK_G) / Math.max(0.1, animSec() - TRK_G), 0, 1));   // v3.22.3：大きさが戻ってから走り出す（出ていく時間の合計は今までどおり）
   else if (t.phase === 'returning') p = 1 - ease(t.t / backSec());
   ctx.save();
   ctx.translate(p * cell * (COLS + 2 - BED), groundY() - (y + cell * 0.92));   // v1.94：右の画面の外まで（薄くしない）   /* v2.52：タイヤの下を地面に（浮いていた） */
+  if (k > 0) { const sc = 1 - TRK_S * k, ax = bx + cell * 0.5, ay = y + cell * 0.92; ctx.translate(ax, ay); ctx.scale(sc, sc); ctx.translate(-ax, -ay); }   // タイヤの下の真ん中を中心に縮める
   ctx.fillStyle = THEME.truck.body;
   ctx.fillRect(bx + cell * 0.04, y + cell * 0.52, cell * 0.6, cell * 0.24);              // 荷台
   ctx.fillRect(bx + cell * 0.04, y + cell * 0.34, cell * 0.05, cell * 0.2);
