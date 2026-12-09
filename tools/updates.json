@@ -1,533 +1,548 @@
 [
-{"v": "3.22", "d": "2026-12-09", "ja": "置いた物を動かせるようにした。ふだんの画面で、機械・ドリル・コンベア・仕分けなどを長押し（マウスはそのままドラッグ）して、離した所へ移せる（無料・向きはそのまま・パイプは動かさない）。移せるのは掘ってある空いたマスだけで、置けない所は赤くなる。レベル・設定・中で作りかけの物はそのまま。動かしている間に画面の端へ持っていくと、そちらへ画面が動く。社長が太っていると、監督が太った社長の絵になっていたのを直した。はじめの案内を直した。「これでどんどん掘れますね」は時間を止めずに、少しして自動で次へ進む。最初の土がなかなか出ない時は、ドリルがすぐ土を出す。最初のトラックが早く戻る。レンガに印が付く時は、レンガを矢印より前に描く。「ちょっと見てみましょう」では、土が下から流れてきて、仕分けで分かれ、機械に入ってレンガになって出てくる様子を見せる。事務所の窓も、見出しをつかんで動かせるようにした（広い画面向け）。", "en": "Placed things can now be moved. On the normal screen, long-press a machine, drill, conveyor, sorter and so on (with a mouse, just drag it) and release where you want it (free; the direction stays the same; pipes are not moved). It can only go to an empty dug cell; places where it cannot go turn red. Level, settings and work in progress stay as they are. While moving, bring it to the edge of the screen to scroll that way. Fixed supervisors being drawn as the fat boss when the boss had gained weight. Improved the opening guide. \"Now you can dig more and more\" no longer stops time and moves on by itself after a moment. If the first soil is slow to come, the drill brings up soil right away. The first truck comes back sooner. When the brick gets a mark, it is drawn in front of the arrows. \"Let's take a look\" now shows soil flowing up from below, splitting at the sorter, going into the machine and coming out as a brick. The office window can now be moved by dragging its title bar (for wide screens)."},
-{"v": "3.21", "d": "2026-12-09", "ja": "新曲を2曲足した（「ぶるるんぶるん8bit」「超絶☆猛反省8bit」）。会社レベル5から、犬が地面を掘ると、たまにカセットテープを掘り当てる（まだ見つかっていない曲がある間だけ。どちらが先に出るかはランダム）。見つけた曲は音のメニューで選べる。見つかるまでは、曲名の代わりに「（まだ見つかっていない）」と出る。新しい曲が入ると、音のボタンに●、曲名の横に new が出る。音のメニューは、上（音量など）を止めたまま、曲のリストから下だけ動くようにした。犬が金を掘り当てた時は、履歴に書かないようにした（わりとよくあるので）。曲のファイルを小さくした（ぴこぴこ研究室・へげへげのおうさま・因幡のごっこ遊び・僕らはいつか遺跡になる・人類は好んでクラゲになった。音の大きさは今までと同じ）。読み込みの間、ゲームの画面の部品が一瞬見えていたのを直した（空の色だけが出て、タイトルが描けてから見える）。社員旅行の「はい」を押したら、観察をやめるようにした。", "en": "Added two new songs (\"Bururun Burun 8bit\" and \"Ultra☆Mega Remorse 8bit\"). From company level 5, when the dog digs, it sometimes digs up a cassette tape (only while there are songs not yet found; which one comes first is random). Found songs can be chosen in the Sound menu. Until then, \"(not found yet)\" is shown instead of the title. When a new song arrives, a dot appears on the sound button and \"new\" next to the title. In the Sound menu, the top part (volume and so on) now stays in place and only the song list scrolls. The dog digging up gold is no longer written in the history (it happens fairly often). Made some song files smaller (the volume stays the same). Fixed game parts flashing on screen while loading (now only the sky color shows until the title is ready). Pressing \"Yes\" for the company trip now stops observing."},
-{"v": "3.20", "d": "2026-12-08", "ja": "保管庫（セット）を作った。設置 → 掘削・撤去・しまうの「セットでしまう」で範囲を囲むと（なぞる・指は長押ししてから。2つの角を順に押してもよい）、中の物を並び・向き・レベル・設定（仕分けの資源など）のまま1つのセットにしてしまえる（お金はかからない・湧き口は入らない・パイプ・照明・飾りはその場に残る）。しまったセットは 設置 → 保管庫（セット）に、縮小した絵つきで「セット1」「セット2」…と並ぶ（12個まで）。選んで地図を押すと、押した所を真ん中に同じ並びで置ける（無料）。置けないマスは赤く出る。新しい研究「構内配置図」（会社Lv14）：情報 → 構内配置図 の「配置図を描く」で、マスに6色の色を塗れる（「消す」で消せる）。ふだんの画面と機械レイヤーにうすく色が乗る（オン・オフを選べる。パイプレイヤーでは出ない）。機械のまとまりの整理に（上級者向け）。エンディング：色の犬も事務所の横へ歩いて待つ・飛び立つ瞬間に事務所の前の資源が飛び散る・エンディング中は置き場の数字を出さない・「Thank you for playing!」を1文字ずつ・犬を助ける時と扉を閉める時を調整・スタッフロールに原案・企画書・広報と kinomeno.com・協力の欄を直した。出発の集合中にタイトルへ戻ると、知らせとサイレンが残っていたのを直した。宇宙から戻った時の「さて、仕事仕事…。」に秘書の顔をつけた。遊んでいる間、画面がスリープしないようにした（対応しているブラウザだけ）。噴水のある公園の吹き出しに「このキノメノ科学館っておもしろいなあ」「きのめのどっとこむ？ふーん」を足した。構内配置図：同じ色のまとまりを枠で囲むようにし、色も少し濃くした。事務所の会社レベルの行に「休憩の速さ」が出ていたのを直した（会社レベルでは休憩は速くならない）。代わりに、上げると事務所が増築される事を書いた（遊び方の説明・知らせも同じように直した）。集合中・エンディング中は事務所の上の「レベルアップ可能」を出さない。事務所などのざわざわ音を、曲と同じくらいまで大きくした。社員が集まる間の知らせの ✕ で、出発をやめられるようにした。「出発しますか？」が出たらサイレンを止める。曲「人類は好んでクラゲになった」と「ぴこぴこ研究室」を少し大きくした。制作日誌その25「お金はかかりません、休憩は速くなりません」を足した。スタッフロールの「たくさん売った物」「いちばん多い機械」は、名前の下に数を出す（長い名前が変な所で折り返していた）。幅の狭い画面で、ロールの絵の並びがはみ出していたのを直した。ほとんど聞こえなかった環境音（地上の町・コンベア・機械の部屋・小鳥・温泉のちょろちょろ）を、まわりの曲に負けない大きさにした（スマホのスピーカーでも聞こえるよう、音の高さも少し上げた）。大きく育った会社のセーブカード（縦に長いカード）が読み込めなかったのを直した。制作日誌その25に追記（日付が変わってからの直し）。エンディングの英字のタイトルを、狭い画面で少し小さくして両側に余裕を作った。新しい研究「サウンドテスト」：はじめてのエンディングのあとに秘書が知らせる。研究すると ♪ の窓に「サウンドテスト」ボタンができ、ゲームの効果音・機械の音・環境音を1つずつ聞ける（くり返し・音量つき。曲のほかの音は全部プログラムで作っている）。事務所メニューの畳める見出しを、押して開けるのが分かる形にした（右に丸い矢印）。見出しの中に新しく増えた物がある時は new を出す（開くと消える）。犬たちを、建物（施設）より手前に描くようにした。エンディングの間、フォークリフトは全部、自分で走って事務所の左横に集まり、1台に重なって待つ。地上の町の音を少し小さくし、はじめのうちはもっと小さく、会社レベルが上がるにつれて大きくなるようにした（会社Lv15でいつもの大きさ）。事務所メニューのボーナスを「会社」の中へ移した。監督リストで人の行を押すと、その人の詳細が開く。事務所メニューの「社員旅行」を金色の枠にし、出てきた時は new を出す。水晶・カットダイヤ・高級ガラス・宝石の絵を、それぞれ別の絵に描き直した（テストプレイヤーの「宝石が他と同じ見た目で悲しい」から）。水晶はいろんな向きに柱が出る結晶、カットダイヤは細かいカットと反射の面、高級ガラスはすけるガラスの白鳥、宝石はきらめくカット。出荷から戻ったトラックが駐車場の空きを待っている間、運転手が乗ったままになっていたのを直した（降りてヤードに戻り、ほかの仕事をする。観察していると「トラックで出荷中」のままだった）。空を横切る飛行機と鳥を、建物の向こうに出すようにした。エンディングで犬を助けるのを1秒遅くした。", "en": "Added Storage (sets). Use Build > Works > Store as set and draw a box (drag; on touch, long-press first; or tap two corners) to store everything inside as one set, keeping layout, direction, level and settings such as sorter filters (free; hot springs and oil wells are skipped; pipes, lamps and decorations stay). Sets appear under Build > Storage (sets) with a small picture, as Set 1, Set 2 and so on (up to 12). Pick one and tap the map to place the same layout centered there, for free. Blocked cells show in red. New research \"Site map\" (company Lv14): in Info > Site map, use \"Paint the map\" to paint cells in 6 colors (Erase removes them). A light tint shows on the normal view and the Machine layer (can be turned off; not shown on the Pipe layer). Handy for organizing groups of machines (for advanced players). Ending: the colored dogs also walk over and wait by the office, items in front of the office scatter at liftoff, yard counts are hidden during the ending, \"Thank you for playing!\" appears letter by letter, the dog rescue and door timing were adjusted, and the credits gained Original idea, Proposal, Publicity, kinomeno.com and an updated Support section. Fixed the message and siren staying after returning to the title while staff were gathering. The secretary's face now appears with \"Well, back to work...\" after returning from space. The screen no longer goes to sleep while you play (on browsers that support it). Added two new lines to the park speech bubbles. Site map: areas of the same color now get an outline, and the tint is a little stronger. The office no longer lists a rest speed for company levels (levels never changed rest speed); it now says upgrading gives a bigger office building (How to play and tips were fixed too). The Level up bubble above the office is hidden while staff gather and during the ending. The crowd sound in the office and busy buildings is louder, about as loud as the music there. While staff gather, the ✕ on the notice cancels the departure. The siren stops when the departure question appears. The songs Humanity Chose to Be Jellyfish and Piko-piko Lab are a little louder. Added dev diary #25. In the credits, best sellers and most-built machines now show the number under the name (long names used to wrap oddly), and the picture grid no longer spills off narrow screens. Ambient sounds that were barely audible (town, conveyors, machine rooms, birds and the hot spring trickle) are now loud enough to hear over the music, also on phone speakers. Fixed save cards from large companies (tall cards) failing to load. Added a postscript to dev diary #25. On narrow screens, the ending's title is a little smaller so it has room on both sides. New research: Sound test. After your first ending, the secretary tells you about it. Once researched, a Sound test button appears in the ♪ window, where you can play every sound effect, machine sound and ambience one by one (with loop and volume; apart from the music, every sound is generated by the program). The folding headings in the office menu now look like buttons you can open, and show new when something new was added inside (it goes away once you open it). Dogs are now drawn in front of buildings. During the ending, all forklifts drive by themselves to the left of the office and wait there, stacked as one. The town ambience is a little quieter, and starts much quieter, growing with your company level (full at company Lv15). In the office menu, Bonus is now inside Company. Tapping a person in the supervisor list opens their details. The Company trip section in the office menu has a gold frame and shows new when it first appears. Quartz, cut diamonds, fine glass and gems now each have their own picture (a tester said the gems all looked the same): a crystal cluster, a finely cut diamond with shining faces, a see-through glass swan, and a sparkling gem. Fixed drivers staying in trucks that wait outside for a free parking space (they now walk back to the yard and take other work; while observing, they used to stay \"shipping by truck\" forever). Planes and birds crossing the sky now fly behind buildings. In the ending, the dog is rescued one second later."},
-  {
-    "v": "3.19",
-    "d": "2026-12-08",
-    "ja": "ロケットを会社 Lv20 から目指せるようにした。入口の研究「事務所倉庫」は、上限のある研究を全部終えなくても、会社 Lv20 で研究できる。合わせて Lv19〜25 で解放される物の順番を入れ替えた（研磨機は Lv19、装飾工房は Lv20 に早めた）。そのかわり、ロケットの4つの研究の値段は100倍（事務所倉庫 1B・最高の社員旅行 5B・建造 20B・出発 50B）。設置のメニューで、背の高い一覧を開くと、資金・平均の文字が上に透けて見えていたのを直した。エンディングを作った：出発の時は緊急連絡のサイレン（ビー・ビー・ビー）が鳴り、「出発しますか？」からはゲームの時間が止まる。「はい」で画面が事務所へ動き、ボタンや秘書が消えて、音が全部消える。静かな3秒のあと秒読み。事務所ロケットが浮くと、犬は煙から逃げて、きょろきょろ、ぶるぶるしてから走ってきて窓のふちに飛び乗る。上がり始めて10秒ほどで、窓から横倒しで出てきた作業員に助けられて中へ。色の犬たちも煙から逃げて、地上でロケットを見送る。青空になるまで上がったら、歌入りの「4%」が流れ、雲（大きさいろいろ）を抜けて空が暗くなり、ロケットは最後に加速して見えなくなる。スタッフロールの「この会社の記録」には、掘ったマス・のべのコンベア・のべの社員・やめた人・払った給料・たくさん売った物（絵つき）・いちばん多い機械（絵つき）も出る。暗くなった空には、ときどき流れ星。社長像の研究をしていると、社長像がくるくる回りながら落ちていく。上がり始めて少しすると、秘書が玄関の扉を閉める。宇宙から戻ると、秘書が「さて、仕事仕事…。」。最後の「企画・制作」は、ほかの文字がはけてから出てくる。曲が終わって少しすると、画面が暗くなって宇宙の絵へ。スタッフロール（会社の記録・登場人物・集めた物）の途中では、コンサルがパラシュートで降りてきたり、色の犬がリフトに乗って追いかけてきたりする。宇宙の絵のあと、OK で画面が暗くなってから戻り、社長室の壁に「社員旅行記念」の写真が飾られる（タップで大きく見られる）。2回目からは、画面をさわると「とばす」が出る。新しい研究「茶色の犬」「青の犬」「緑の犬」（会社 Lv7・12・18）：地上の犬が1匹ずつ増える。",
-    "en": "The rocket can now be aimed for from company Lv20. The first rocket research, Office storeroom, opens at Lv20 without finishing every capped research. The unlock order for Lv19-25 was rearranged (Polisher moved to Lv19, Ornament workshop to Lv20). In exchange, the four rocket researches cost 100x more (Office storeroom 1B, The best company trip 5B, Construction 20B, Departure 50B). Fixed the money and average lines showing through a tall Build list. Added an ending: a siren sounds while everyone gathers, and game time stops from the departure question on. After you confirm, the view glides to the office, the buttons and secretary disappear, and all sound fades. Three quiet seconds pass, then a countdown. As the office rocket hovers, the dog runs from the smoke, looks around, shakes, dashes back and leaps onto the window ledge; about ten seconds into the climb, a worker slides out of a window, lying sideways, to pull it in. The colored dogs also run from the smoke and watch the rocket go from the ground. Once the rocket climbs into clear sky, the vocal version of the main theme 4% plays, it passes through clouds of many sizes as the sky darkens, then speeds away at the end. The company record in the credits also shows cells dug, conveyors placed, staff hired and staff who left, wages paid, best sellers and most-built machines (with pictures). Shooting stars now cross the dark sky, the boss statue (if researched) tumbles down past the credits, the secretary shuts the front door as the rocket climbs, and back on the ground the secretary says Well, back to work... The final Created by line comes in after the rest has scrolled away, and a little after the song ends the screen fades to the space picture. During the credits (company record, cast, collected items), the consultant floats down by parachute and the colored dogs fly by on forklifts. After the space picture, OK fades the screen out and back, and a souvenir photo now hangs in the boss’s office (tap to view). From the second trip on, tap the screen to show Skip. New research Brown dog, Blue dog and Green dog (company Lv7, 12, 18): one more dog each on the surface."
-  },
-  {
-    "v": "3.18",
-    "d": "2026-12-08",
-    "ja": "会社レベルを上げる値段を見直した。Lv4〜8 は段差をならして安く（Lv4は14,000→7,000）、Lv9〜15 は今までどおり、Lv16 から先は1段ごとに2.5倍（前は3倍。Lv25は571T→92.3T）。案内が終わったあとも、資金の下（たためる側）に「次の Lv まで あと〇〇」を出す。事務所の会社の欄に「次のレベルで：〜」と、次に増える物を出す。ふるい・溶鉱炉をはじめて置いた時、秘書が使い方を一言だけ言う。セーブを切り替えてすぐ「読み込む」を開くと、前のセーブの中身が出ていたのを直した。",
-    "en": "Reworked the cost of company levels. Levels 4-8 are smoother and cheaper (Lv4 14,000 to 7,000), Levels 9-15 are unchanged, and from Lv16 each level costs 2.5x the previous one (was 3x; Lv25 571T to 92.3T). After the tutorial, the line under your money (the foldable part) shows how much more you need for the next level. The office's company section now lists what the next level unlocks. The secretary gives a one-time tip the first time you place a sieve or smelter. Fixed the Load window showing the previous slot's info right after switching slots."
-  },
-  {
-    "v": "3.17",
-    "d": "2026-12-08",
-    "ja": "音の標準を「曲50・効果音50」にした（曲は前の60の大きさが、いまの50。前に決めた大きさは、そのまま聞こえるように目盛りを読み替える）。休憩は、Lv0の作業員が体力0から満タンまで10秒（前は8秒）、レベルが上がるほど長くなる（Lv10で15秒）。歩いている間も前より疲れやすくなった。社長ひとりになった時の犬は10秒後に手伝いに来て、人を雇うと3秒後に引き継いで地上へ戻る。全景は「画像を保存」を画像の上に移して見つけやすくし、インスタ向けの「正方形」（1080×1080）を足した。画面を広く使う表示の時に研究所を押すと、研究の窓が画面の外に出ていたので、元の表示に戻してから開くようにした。資金の下（たためる所）に「平均（24ヶ月）　+〇〇/月」を出すようにした。売上から給料・ボーナスを引いた、ほっておくとひと月にこのくらい増える、という目安（建設・研究・強化などの買い物は入れない。遊び始めは、遊んだ月数の平均）。中断から戻った時の計算で、直近の3か月と計算した数分が赤字になる時は、この平均と比べて良いほうで進めるようにした（人をたくさん雇った直後でも、赤字に見積もりすぎない）。",
-    "en": "Default sound is now Music 50 / Effects 50 (the old music 60 is the new 50; your saved setting is converted so it sounds the same). Resting now takes 10 seconds from empty to full for a Lv0 worker (was 8), and longer at higher levels (15 seconds at Lv10). Workers also tire faster while walking. When only the boss is left, the dog comes to help after 10 seconds, and hands over 3 seconds after you hire someone. In Panorama, Save image now sits above the picture so it is easier to find, and a Square (1080x1080) option for Instagram was added. Tapping the lab in the hidden-UI view opened the research window off screen; it now returns to the normal view first. Under your money (in the fold-out part) you now see \"Avg (24 mo) +.../mo\": sales minus wages and bonuses, a rough guide to how much your company grows per month if left alone (purchases such as building, research and upgrades are not counted; early on it averages the months played so far). When you come back from a break and the estimate from the last 3 months is negative, the game now uses this average instead if it is better, so hiring lots of people just before a break no longer makes it look like a big loss."
-  },
-  {
-    "v": "3.16",
-    "d": "2026-12-08",
-    "ja": "工場の全景を1枚の画像にできるようになった。下の「情報」の中の「全景」を開くと、今の工場の景色（建物・機械・坑道・トラックとフォークリフト。資源と人は写らない）が白い枠つきの画像になり、下に「ほりほり工場（Dig Factory Tycoon）」とアドレスが入る。「SNS向け（縦長）」はSNSに載せやすい長さで切り（続きがある時は「地下〇mまで続く」と入る）、「全部」はいちばん深い所まで1枚に入れる。「画像を保存」で保存、スマホなどでは「共有」からそのまま送れる。",
-    "en": "You can now turn your whole factory into one picture. Open Panorama under Info at the bottom to get the current view of your factory (buildings, machines, shafts, trucks and forklift; no resources or people) in a white frame, captioned with Dig Factory Tycoon and the address. SNS (tall) cuts it to a length that fits social media (noting how deep it goes on), and All fits everything down to the deepest point. Save the image, or on phones send it straight away with Share."
-  },
-  {
-    "v": "3.15",
-    "d": "2026-12-07",
-    "ja": "給料が払えずに作業員がやめて、社長ひとりになってしまった時、犬が手伝いに来るようになった。黄色いヘルメットをかぶって地下へ行き、作業員と同じように機械やドリルを動かす（機械に着いた姿は人と同じで、顔が白い）。エレベーターでは座って、縦の坑道は後ろ姿で歩く。フォークリフトやトラックは、屋根に座って運転する。給料はいらず、やめず、疲れない。人を雇うと、犬は地上にもどる。",
-    "en": "If unpaid wages leave only the boss, the dog now comes to help. It puts on a yellow helmet, goes underground and runs machines and drills just like a worker (at a machine it looks like a worker with a white face). It sits in elevators and climbs the shafts. It drives forklifts and trucks sitting on the roof. It needs no wages, never quits and never gets tired. Once you hire someone, the dog goes back up to the surface."
-  },
-  {
-    "v": "3.14",
-    "d": "2026-12-07",
-    "ja": "犬が、たまに地面を掘るようになった。数秒ほって、ぽんと何かが出てくる。たいていは土か石だが、まれに金、もっとまれにめがね、ごくまれに化石が出る。出た物は、くわえて置き場の山へ持って帰るので、トラックが売りに行く。犬が鳴く時は、一瞬立ち止まるようにした。",
-    "en": "The dog now digs in the ground now and then. After a few seconds of digging, something pops out: usually soil or stone, sometimes gold, more rarely a pair of glasses, and very rarely a fossil. It carries what it finds back to the yard pile, and the trucks take it to sell. The dog also stops for a moment when it barks."
-  },
-  {
-    "v": "3.13",
-    "d": "2026-12-07",
-    "ja": "地上に犬が来た。敷地の外まで、わりと自由にうろうろして、歩く・座る・しっぽをふる・走る・ぶるぶるする、たまにくるっと回る。車やフォークリフトが来ると、走ってよけたり、座ってやり過ごしたりする。たまにフォークリフトの屋根に乗って一緒に移動したり、事務所の屋上を歩いていたりする。ときどき「わんわん」と鳴く（近いほど大きく聞こえる）。タップすると選べて（わんわん）、プロフィール（「犬」）と今の様子が見られ、「ついていく」もできる。コレクションにも入る。拡大した時に「レベルアップ可能」の吹き出しが、事務所が見えなくなっても画面の端についてきたのを直した。ガイドと制作日誌に「上へ」ボタンも付けた。",
-    "en": "A dog has arrived on the surface. It wanders freely along the surface, even outside your land: walking, sitting, wagging its tail, running, shaking itself off, and now and then doing a spin. It runs out of the way of cars and forklifts, or sits and lets them pass. Sometimes it rides on a forklift roof or walks around on the office roof, and now and then it barks (louder when nearby). Tap it (woof woof) to see its profile (\"Dog\") and how it is doing, and follow it. It is in the collection too. Fixed the \"Level up\" bubble following you to the edge of the screen when zoomed in, even with the office out of view. The guide and dev diary pages also got a back-to-top button."
-  },
-  {
-    "v": "3.12",
-    "d": "2026-12-07",
-    "ja": "ゲームを軽くした。メインテーマの曲を、音の質をほぼ保ったまま軽い形式（MP3）にし、曲の終わりから頭へ切れ目なく戻るのはそのまま。はじめに読み込む曲が約9MBから約3MBになり、ゲーム全体の音のファイルも約26MBから約16MBになった。",
-    "en": "The game is lighter. The main theme now uses a smaller format (MP3) at nearly the same quality and still loops seamlessly. The first song to load went from about 9 MB to about 3 MB, and the sound files overall from about 26 MB to about 16 MB."
-  },
-  {
-    "v": "3.11",
-    "d": "2026-12-07",
-    "ja": "はじめの案内を作り直した。案内の間は、案内している所だけ押せるようにした（ほかを押すと「案内が終わると使えます」と出る。スキップはいつでもできる）。ドリルから出た土と石を枠で見せ、浅い所の土にも石が少し混ざるようにした。仕分けコンベアの所は、1ページに1つずつ、窓の中の「作れる物」や向きに赤い枠を付けて説明し、「土」は自分で選ぶ形にした。「試してみましょう」では、土が機械を通る道と、石がそのまま上る道を矢印で見せ、矢印の意味の札も出す。案内のあと会社レベル２までの間は、資金の下に目標（目標資金とあと幾ら）を出す（押すと事務所が開く）。待つだけの場面は早送り（▶▶）にした。枠の見出しに「案内 1/7」のように今どこかを出す。",
-    "en": "Reworked the opening guide. During the guide, only the highlighted things can be pressed (anything else says it unlocks after the guide; Skip always works). Dirt and stone coming out of the drill are now pointed out, and shallow dirt has a little stone mixed in. The sorting conveyor step now explains one thing per page with red outlines on the machine's recipe and direction, and you pick Dirt yourself. The test run shows arrows for both routes: dirt through the machine, stone straight up, with a small key explaining them. Between the guides, a goal card under your money shows how much is left until company Lv2 (tap it to open the office). Waiting scenes are fast-forwarded (shown with a big ▶▶), and the guide header shows where you are, like Guide 1/7."
-  },
-  {
-    "v": "3.10",
-    "d": "2026-12-07",
-    "ja": "音の大きさを曲とくらべて整えた。機械の音を少し小さくし、レベルアップなどの大きすぎた音と噴水の音を下げた。セーブカードを、X などに上げて小さく縮められた画像からでも読めるようにした（前に作ったカードも）。これから作るカードは、縮められても読めるように少し縦長になる。",
-    "en": "Balanced sound levels against the music: machine sounds are a little quieter, and over-loud sounds such as level-up and the fountain were turned down. Save cards can now be read even after being shrunk by sites like X (older cards too). New cards are a bit taller so they survive shrinking."
-  },
-  {
-    "v": "3.09",
-    "d": "2026-12-06",
-    "ja": "機械の作業の音の大きさを、聞こえ方で同じくらいにそろえた。低くて聞こえにくかった音（粉砕機・溶鉱炉・プレス・箱詰め・窯など）は、聞こえやすい形にして大きくした。",
-    "en": "Machine work sounds now play at about the same perceived loudness. Low sounds that were hard to hear (crusher, smelter, press, boxer, kiln and others) were reshaped to be easier to hear and made louder."
-  },
-  {
-    "v": "3.08",
-    "d": "2026-12-06",
-    "ja": "機械は、物が1つ出るたびに、その機械の作業の音が鳴るようにした（これまで鳴っていなかった機械も鳴る）。温泉や機械など、鳴っている場所が分かる音は、画面の中心からの距離で大きさが、左右の位置で聞こえる向きが変わる。走るトラック・エレベーター・車の音は、動きに合わせて大きさと向きが変わる。案内の文字が出る時に小さな音が鳴り、その間は曲が少し小さくなる。機械のうなりはなくした。",
-    "en": "Each machine now plays its own work sound every time an item comes out (some machines were silent before). Sounds with a place, like the hot spring and machines, get quieter with distance from the screen centre and pan left/right. Trucks, the elevator and cars change volume and direction as they move. Guide messages now type out with a small blip and the music dips a little meanwhile. The machine hum is gone."
-  },
-  {
-    "v": "3.07",
-    "d": "2026-12-06",
-    "ja": "制作日誌（その２１）に、今日の後半（タイトルの「読み込む」、セーブスロット、志村ユリカさんの犬、音の距離、温泉の音）を追記した。",
-    "en": "Added the second half of today to dev diary #21 (the title Load button, save slots, Yurika Shimura's dog, sound distance and the hot spring sounds)."
-  },
-  {
-    "v": "3.06",
-    "d": "2026-12-06",
-    "ja": "機械やドリルの音が、画面の外から少しずつ聞こえ始め、画面のまん中に近いほど大きくなるようにした（拡大しても縮小しても同じ）。機械の作業の音をさらに大きくした。動いている機械が小さくうなるようにした。温泉の音を「ざぶん」とお湯の「ちょろちょろ」に変えた。深い所で曲が響く効果は、岩盤4より深い所から少しずつかかるようにした。",
-    "en": "Machine and drill sounds now fade in from just off screen and get louder toward the center (the same at any zoom). Machine work sounds are louder. Running machines now hum softly. The hot spring now sounds like splashing and trickling water. The deep-underground echo on the music now starts below bedrock 4 and grows from there."
-  },
-  {
-    "v": "3.05",
-    "d": "2026-12-06",
-    "ja": "セーブスロットが最初から3つになった（研究「セーブスロット増設」はなくなった）。タイトル画面のボタンの下に細い「セーブスロット 1 | 2 | 3」を置き、データのないスロットは数字を灰色にした。スロットを選ぶと、つづきから・はじめからのボタンが横から入れ替わる。「読み込む」の窓に、どのセーブに読み込むか（上書きするか）を出すようにした。遊び方「曲について」の志村ユリカさんの名前の横に、志村さんの絵の犬を置いた。",
-    "en": "There are now 3 save slots from the start (the \"Extra save slot\" research is gone). A thin \"Save slot 1 | 2 | 3\" bar sits under the title buttons, with empty slots shown in gray. Picking a slot slides the Continue / New game buttons in from the side. The Load window now shows which save it will load into (or overwrite). A dog drawn by Yurika Shimura now sits next to her name in How to play > About the music."
-  },
-  {
-    "v": "3.04",
-    "d": "2026-12-06",
-    "ja": "タイトル画面の「つづきから」に、そのセーブの年月・会社レベル・資金を小さく出すようにした。タイトル画面のいちばん下（コピーライトの上）に小さな「読み込む」を足して、セーブの画像・ファイル・貼り付けた文字から、タイトル画面のまま読み込めるようにした。",
-    "en": "The Continue button on the title screen now shows the save's date, company level and money. A small \"Load\" button at the bottom of the title screen (above the copyright) lets you load a save from an image, a file or pasted text right from the title."
-  },
-  {
-    "v": "3.03",
-    "d": "2026-12-06",
-    "ja": "観察中に「移動」を押すと、作業員が「そろそろ行くか」などとしゃべるようにした。観察中の独り言に「てくてく」（歩いている時）、「暇だな」（持ち場で仕事がない時）、「よう」「あ、こんにちは」（すぐ近くに作業員がいる時）を足した。",
-    "en": "While watching a worker, pressing \"Move\" makes them say things like \"Time to move on\". New lines while watching: \"Step, step\" when walking, \"Nothing to do\" when idle at a post, and \"Hey\" / \"Oh, hello\" when another worker is right next to them."
-  },
-  {
-    "v": "3.02",
-    "d": "2026-12-06",
-    "ja": "機械の作業の音と、横穴掘削口の音を大きくした（近くの機械がよく聞こえるように）。",
-    "en": "Machine work sounds (including the Adit) are louder, so nearby machines are easier to hear."
-  },
-  {
-    "v": "3.01",
-    "d": "2026-12-06",
-    "ja": "自販機の「ぷはー」の吹き出しを、声と同じ時に出すようにした。観察中のボタンを「移動」にして、持ち場で作業している時だけ小さく出すようにした。",
-    "en": "The \"Ahh!\" bubble at the vending machine now appears together with the sound. While watching a worker, the button is now a small \"Move\" that only shows while they are working at a post."
-  },
-  {
-    "v": "3.00",
-    "d": "2026-12-06",
-    "ja": "音が鳴るようになった。BGMはアーティストの志村ユリカさんの曲（7曲。研究で増える曲も）。効果音・環境音・機械ごとの作業の音。画面の上の♪で、音のオン・オフ、曲・音量を選べる（開いている間はゲームが止まる）。観察中の作業員に「別の仕事へ」ボタン。",
-    "en": "The game now has sound! Music by the artist Yurika Shimura (7 songs, some unlocked by research), plus sound effects, ambience and a work sound for each machine. Use the ♪ button at the top to turn sound on or off and pick songs and volume (the game pauses while it is open). While watching a worker, an \"Another job\" button sends them elsewhere."
-  },
-  {
-    "v": "2.99",
-    "d": "2026-12-06",
-    "ja": "新しい研究「横穴増強」（岩盤の段ごとに横穴掘削口を2つまで置ける）。後半、作業員がもっと疲れて休憩するようにした（「疲れづらい」「休憩が短くなる」の効き目を控えめに）。遊び方を作り直した（まとまりごとの目次・手順・前後のボタン。スマホは「目次」を押すと開く）。ガイドページに絵とスクショをたくさん入れた。音の準備の続き。",
-    "en": "New research \"Adit expansion\" (up to 2 Adits on each bedrock row). Later in the game, workers now get tired and rest more (the welfare research is milder). The How to play screen was rebuilt with grouped topics, steps and next/back buttons (on phones, tap \"Contents\" to open the list). The guide pages now have many pictures and screenshots. More sound groundwork."
-  },
-  {
-    "v": "2.98",
-    "d": "2026-12-06",
-    "ja": "読み込んだあとの「留守の間〜」の知らせは、OKを押すまでゲームが止まるようにした。資金の横の「+〇〇」を小さくし、上下に動かないようにした。音の準備の続き。",
-    "en": "The game now stays paused while the \"While you were away\" message is shown, until you press OK. The \"+...\" next to your funds is smaller and no longer moves up and down. More sound groundwork."
-  },
-  {
-    "v": "2.97",
-    "d": "2026-12-06",
-    "ja": "お金が増えた・減った時、資金の横に小さく「+〇〇」「-〇〇」が出てすぐ消えるようにした（収入と支出が同時なら右に並ぶ）。音の準備の続き。",
-    "en": "When money comes in or goes out, a small \"+...\" or \"-...\" now pops up next to your funds and quickly fades (income and costs at the same moment line up side by side). More sound groundwork."
-  },
-  {
-    "v": "2.96",
-    "d": "2026-12-06",
-    "ja": "ヘッダー2段目の畳むボタンの三角を大きくした。トラックの詳細で、ヤードの中身の数が出ていなかったのを直した。音の準備の続き。",
-    "en": "The fold button triangle in the second header row is bigger. Fixed the truck details not showing how many of each item are in the yard. More sound groundwork."
-  },
-  {
-    "v": "2.95",
-    "d": "2026-12-06",
-    "ja": "作業員を押した時に、選ぶ一覧に出にくかったのを直した（絵の位置で当たるようにした。重なっている時は近い順に3人まで）。研究「土地買収」の値段を5倍にした。コンベアのいちばん遅い段を0.50にした（0.50〜1.30）。作業員のいないドリルから出る資源は、多くても3回当てて1個にした（前の半分より多くはならない）。タイトルの下の「キノメノ」と、遊び方などの下の作者の行から、kinomeno.com を開けるようにした。音の準備の続き。",
-    "en": "Workers are now much easier to tap and pick (the hit area matches the sprite; up to 3 nearby workers are listed). The \"Buy land\" research costs 5x more. The slowest conveyor tier is now 0.50 (0.50 to 1.30). Drills without an operator now yield at most 1 resource per 3 hits (never more than the old half rate). The name at the bottom of the title and the author line in How to play now link to kinomeno.com. More sound groundwork."
-  },
-  {
-    "v": "2.94",
-    "d": "2026-12-06",
-    "ja": "音の準備の続き（タイトルの右上に音のボタン。まだふつうの画面では出ない）。",
-    "en": "More sound groundwork (a sound button at the top right of the title). Still not shown in the normal game."
-  },
-  {
-    "v": "2.93",
-    "d": "2026-12-06",
-    "ja": "更新情報で、変更の少ない版が続く所を1つにまとめた。",
-    "en": "Runs of small versions are now grouped together on the updates page."
-  },
-  {
-    "v": "2.92",
-    "d": "2026-12-06",
-    "ja": "音の準備の続き（曲を作った人のページへの入り口を足した。まだふつうの画面では鳴らない）。",
-    "en": "More sound groundwork (links to the composer's pages). Still not switched on in the normal game."
-  },
-  {
-    "v": "2.91",
-    "d": "2026-12-06",
-    "ja": "音の準備の続き（曲ごとの大きさをそろえた・音の窓・曲を増やす研究。まだふつうの画面では鳴らない）。",
-    "en": "More sound groundwork (even song volumes, a sound window, research that adds songs). Still not switched on in the normal game."
-  },
-  {
-    "v": "2.90",
-    "d": "2026-12-06",
-    "ja": "音の準備を進めた（メインテーマの音質を上げ、効果音と環境音を増やした。まだふつうの画面では鳴らない）。",
-    "en": "More sound groundwork: better quality for the main theme, plus many more effects and background sounds. Still not switched on in the normal game."
-  },
-  {
-    "v": "2.89",
-    "d": "2026-12-06",
-    "ja": "音の仕組みを入れた（曲と効果音の準備。まだふつうの画面では鳴らない）。",
-    "en": "Added the groundwork for sound (music and effects). It is not switched on in the normal game yet."
-  },
-  {
-    "v": "2.88",
-    "d": "2026-12-05",
-    "ja": "新しい研究「スローライフ」：再生の速さに×0.5（ゆっくり）が加わる（会社レベル11から）。研究「コネ採用」はなくした（研究済みの分はそのまま効く）。作業員のレベルは最大10になり、上がるのに前の約2倍働くようにした。体力のレベルによる伸びをおさえた（Lv10でLv0の1.3倍）。研究「人事力」は、Lv1やLv2の人が来る確率が上がる形に変えた（Lv1：10%→25%→40%、Lv2：0%→5%→15%）。事務所の人件費をK・M・Bで出し、作業員の欄にレベルごとの給料（1人分）を出す。",
-    "en": "New research \"Slow Life\" adds a ×0.5 playback speed (from company level 11). The \"Connections\" research was removed (levels already researched still apply). Workers now max out at level 10 and need about twice the work to level up. Stamina grows less with level (1.3× at level 10). The HR research now raises the chance that new hires are Lv1 or Lv2 (Lv1: 10%→25%→40%, Lv2: 0%→5%→15%). Office payroll uses K/M/B, and the Workers section shows the wage per worker for each level."
-  },
-  {
-    "v": "2.87",
-    "d": "2026-12-05",
-    "ja": "コンベアを10段にした（速さ0.60〜1.30・乗る数5〜60。10億以上の段も3つ）。今までのコンベアは、乗る数が同じ段に読み替える。人が乗っていないドリルは、出る資源が半分になった（人が乗る意味）。ドリルの強化の値段が中盤から少しずつ高くなる。公園の窓から優先度を外した。放置からの復帰がすぐ終わる時は、バーが早く伸び切る。",
-    "en": "Conveyors now have 10 levels (speed 0.60 to 1.30, 5 to 60 items per tile, with three tiers above 1B). Existing conveyors keep the same capacity. Drills with no worker now yield half as much ore. Drill upgrades get gradually pricier from the mid game. The park window no longer shows a priority setting. The return-from-away bar finishes quickly when there is little to calculate."
-  },
-  {
-    "v": "2.86",
-    "d": "2026-12-05",
-    "ja": "タイトルのセーブ1／セーブ2の選択を、メニューと同じ幅の切り替えにした。名前の下に、そのセーブの年月と会社レベル（無ければ「空き」）を出す。",
-    "en": "The Save 1 / Save 2 choice on the title screen is now a switch as wide as the menu, showing each save's date and company level (or Empty)."
-  },
-  {
-    "v": "2.85",
-    "d": "2026-12-05",
-    "ja": "会社レベルが上がると紙吹雪が舞うようにした。監督詰所の効果を受けている機械に緑の●を出す。監督詰所の担当を「上の岩盤の下から次の岩盤まで」とはっきり出し、部署の人員はその区画にいる人を数える。フォークリフトは、ひとつの店でおろした残りを、並べられるほかの店（温泉・お店・博物館・ホームセンター）へ続けて運ぶ（トラックの積み方は元に戻した）。このブラウザでセーブスロットを解放済みの時も、ロケットの研究が出るようにした。",
-    "en": "Confetti falls when the company levels up. Machines boosted by a supervisor post show a green dot. The supervisor post now shows its section (from below one bedrock to the next) and counts everyone in that section as its staff. A forklift that unloads at one shop now carries the rest on to any other shop that can display them (hot spring, shop, museum, home center); truck loading is back to how it was. The rocket research now appears even when save slots were already unlocked in this browser."
-  },
-  {
-    "v": "2.84",
-    "d": "2026-12-05",
-    "ja": "パイプを置いている間は左下に「パイプ撤去へ」、撤去中は「パイプ設置へ」のボタンを出し、すぐ切り替えられるようにした。化学プラントや施設は、油田・湧き口と角が触れていればパイプなしでもつながる。化学プラントの作り方と材料に、管の石油（20杯で石油の缶1つ分）を出す。ホームセンター・お店・温泉・博物館に並べられる品物は、トラックが積まずに店へ運ぶ。博物館の入館料は1組 1,000×展示の種類に。シャワー室の「使っている人」は中にいる人だけを数え、向かっている人は別に出す。作業員の窓は、プロフィール・状況・体力の表と、まん中にそろえたボタンに。「別の仕事へ」で離れた持ち場には、ほかの仕事に決まるまで戻らない。公園の噴水を地面に下ろし、水が噴水の先から出るように、断面図の木の葉が浮かないようにした。新しく足した物（バルブ・シャワー室・公園・ホッパー・監督詰所）の解放を会社レベル13・14に入れ、その先は2つ後ろにした（最大は会社レベル25）。",
-    "en": "While placing pipes a Remove mode button appears at the bottom left (and Place mode while removing). Chemical plants and facilities now connect to a well that touches one of their corners, even without pipe; the chemical plant lists piped oil (20 units = one oil drum) in its recipes and input. Goods that a home center, shop, hot spring or museum can display are no longer taken by trucks. Museum admission is now 1,000 per group times the kinds on show. The shower room counts only people inside as In use. The worker window shows Profile, Status and Stamina in a table with centred buttons, and Move to another job no longer returns to the same post. The park fountain now sits on the ground, its water comes from the spout, and the trees in its cutaway no longer float. New items (valve, shower room, park, hopper, supervisor post) unlock at company level 13 and 14, and later unlocks move back two levels (now up to level 25)."
-  },
-  {
-    "v": "2.83",
-    "d": "2026-12-05",
-    "ja": "パイプ撤去を選んでいる間、画面の右下に「パイプを全部撤去」ボタンを出すようにした。押すと本数と払い戻しを確かめてから、パイプと交差をまとめて外す。",
-    "en": "While Remove pipes is selected, a Remove all pipes button appears at the bottom right. It asks for confirmation (showing the count and refund) and then removes every pipe and crossing."
-  },
-  {
-    "v": "2.82",
-    "d": "2026-12-05",
-    "ja": "地上の施設へ入る短い管の印を、橋や施設の絵の奥に描くようにした（重なって見えにくかったため）。パイプレイヤーでは、今までどおり手前に見える。",
-    "en": "The short pipe stubs into surface facilities are now drawn behind the bridge and the buildings, where they used to overlap awkwardly. In the pipe layer they still show in front."
-  },
-  {
-    "v": "2.81",
-    "d": "2026-12-05",
-    "ja": "化学プラントも石油のパイプにつながるようにした（周りの角に管の端が重なれば、石油を直接受け取る。20杯で石油の缶1つ分）。中身がお湯か石油に決まった管は、その液体を使う建物にだけ短い管の印を出すようにした（となりの施設と角を分け合っている時に、使わない方へ流れ込んで見えないように）。",
-    "en": "Chemical plants can now connect to oil pipes too (a pipe end on one of their corners feeds oil straight in; 20 units make one oil drum's worth). Once a pipe carries hot water or oil, the short stubs only point into buildings that use that liquid, so a pipe on a shared corner no longer looks like it feeds the neighbor."
-  },
-  {
-    "v": "2.80",
-    "d": "2026-12-05",
-    "ja": "パイプを作り直した。管はマスの辺の上に置く（置く前に「横／縦」を選ぶ）。管の端（□）が同じ角で重なるとつながる。湧き口・地上の施設・シャワー室は、その周りの角に管の端が重なるとつながり、短い管の印が出る。パイプの交差は縦2本・横2本分の大きな立体交差になり、縦と横は混ざらない。「掘削・撤去」に「パイプ撤去」を足した（線を押すと1本、マスの真ん中で4辺、交差は丸ごと）。ふつうの撤去はパイプに触れない。ヘッダーにレイヤーの切り替え（両方→機械→パイプ）を足し、選んでいない方は薄く見える。パイプの道具を持つ間はパイプレイヤーになる。今までのパイプは読み込んだ時に新しい形へ置き換わり、どこにもつながっていなかった物は払い戻しになる。",
-    "en": "Pipes have been rebuilt. Pipes now go along cell edges (choose Horizontal or Vertical first). Pipes join where their ends (□) meet at the same corner. Sources, surface facilities and shower rooms connect when a pipe end meets one of their corners, shown by a short stub. The pipe crossing is now a large overpass, two lengths each way, and vertical and horizontal never mix. Added Remove pipes under Dig & remove (tap a line for one piece, a cell center for its four edges, a crossing to remove it whole). The normal Remove no longer touches pipes. Added a layer switch to the header (both, machines, pipes); the other layer is dimmed. Holding a pipe tool shows the pipe layer. Existing pipes are converted when the save loads; pieces that connected to nothing are refunded."
-  },
-  {
-    "v": "2.79",
-    "d": "2026-12-05",
-    "ja": "監督のヘルメットを白から青に変えた（暗い所でも見える青）。設置の一覧が長い時、マウスのホイールで上の方までスクロールできるようにした（今までは上の方が隠れて届かなかった）。シャワー室と監督詰所を「機械」から「その他」へ移し、短い説明を付けた。",
-    "en": "Supervisor helmets are now blue instead of white (bright enough to see in dark places). When the build list is long, you can now scroll all the way up with the mouse wheel (the top part used to be hidden). The shower room and supervisor post moved from Machines to Other, with short descriptions."
-  },
-  {
-    "v": "2.78",
-    "d": "2026-12-05",
-    "ja": "監督詰所を足した（会社レベル11）。横2マスで、岩盤と岩盤の間（地上から最初の岩盤までも）に1つだけ置ける。監督だけが2人まで働き、監督は詰所を先に選ぶ。働いている監督のレベルに応じて、その階の機械とコンベアを速く（最大1.2倍）するか、機械から出る物の売値を高く（最大1.05倍）する。窓で「速さ／売値」を切り替え、今の補正と、その階で機械についている人数が見られる。中に自販機があり、近くの作業員も寄る。断面図を押すと監督がしゃべる。",
-    "en": "Added the supervisor post (company level 11). It is 2 cells wide, and you can place one between each pair of bedrock layers (including surface to the first bedrock). Only supervisors work there, up to 2, and supervisors pick it first. Depending on their level, it speeds up machines and conveyors on that floor (up to 1.2x) or raises the price of what the machines make (up to 1.05x). Switch Speed or Price in its window, which also shows the current bonus and how many people are on machines on that floor. It has a vending machine that nearby workers use. Tap the inside view to hear the supervisors."
-  },
-  {
-    "v": "2.77",
-    "d": "2026-12-05",
-    "ja": "監督を足した。作業員をタップすると「監督に抜擢」と「解雇」のボタンがある。監督は青いヘルメットで、掘った岩盤1つにつき2人まで。事務所の作業員の欄に「監督リスト」（見る・降格）。監督は、レベルごとの「1人やめてもらう」や、給料が払えない月にも先にはやめない。監督の働く詰所は次の更新で。",
-    "en": "Added supervisors. Tap a worker for new Promote to supervisor and Fire buttons. Supervisors wear blue helmets, up to 2 per bedrock dug. The office's worker section has a Supervisors list (View, Demote). Supervisors are skipped by the per-level fire button and are not the first to quit when wages cannot be paid. Their post comes in the next update."
-  },
-  {
-    "v": "2.76",
-    "d": "2026-12-05",
-    "ja": "シャワー室を足した（会社レベル12）。パイプのとなりに置くか、お湯の缶をコンベアで入れる（10個まで）。疲れた作業員は、事務所より近ければシャワー室で休む（3人まで・休む時間は事務所と同じ）。1人でお湯7杯、缶1つで約3人分。空いたドラム缶は前から出てくるので、バルブに戻せる。石油の混ざったパイプからはお湯を取らない。",
-    "en": "Added the shower room (company level 12). Place it next to a pipe, or feed it hot water drums by conveyor (up to 10). Tired workers rest there when it is closer than the office (3 at a time, same rest time as the office). Each person uses 7 units of hot water, so a drum lasts about 3 people. Empty drums come out the front and can go back to a valve. It does not take water from pipes mixed with oil."
-  },
-  {
-    "v": "2.75",
-    "d": "2026-12-05",
-    "ja": "お湯の缶の先を足した。焼成機で お湯の缶 → 湯の花、化学プラントで 湯の花 → 入浴剤。温泉に売店ができ、お湯の缶・湯の花・入浴剤をフォークリフトが並べると（種類ごとに10個まで）、お客さんの3人に1人が帰りに1個買っていく（出荷の1.3倍）。お湯の缶・湯の花・入浴剤はホームセンターには並べない。金の塗料の使い道：組立機で ラジコン＋金の塗料 → 金のラジコン、家＋金の塗料 → 豪邸。",
-    "en": "Hot water drums go further: the kiln turns them into hot spring flakes, and the chemical plant turns flakes into bath salts. Hot springs now have a shop: the forklift stocks drums, flakes and bath salts (up to 10 each) and 1 in 3 guests buys one on the way out (1.3x the shipping price). These are no longer shelved at the home center. Gold paint is now used by the assembler: RC car + gold paint makes a gold RC car, and house + gold paint makes a mansion."
-  },
-  {
-    "v": "2.74",
-    "d": "2026-12-05",
-    "ja": "バルブを足した（会社レベル12）。パイプのとなりに置くと、空のドラム缶にお湯か石油を詰めて出す（20杯で1缶・作業員は要らない・窓で稼働／停止）。お湯や石油は、同じパイプの施設と平等に分ける。ドラム缶は金属加工機で鉄板から作れて、空でも売れる。お湯の缶・石油の缶も売れる。化学プラントで、石油の缶からプラスチック6個、石油の缶＋金箔か金粉から金の塗料が作れる。",
-    "en": "Added the Valve (company level 12). Place it next to a pipe and it fills empty drums with hot water or oil (20 units per drum, no worker needed, on/off in its window). Liquid is shared equally with the facilities on the same pipe. Drums are made from iron plates at the metalworks and sell even when empty; hot water and oil drums sell too. The chemical plant turns an oil drum into 6 plastic, or an oil drum plus gold leaf or gold dust into gold paint."
-  },
-  {
-    "v": "2.73",
-    "d": "2026-12-05",
-    "ja": "家が、組立機から出てきた瞬間から大きく見えるようにした（前はコンベアに乗ってから大きくなっていた）。ヤード・トラック・フォークリフトでも少し大きい。",
-    "en": "Houses now look big from the moment they leave the assembler (they used to grow only once on a conveyor). They are a bit bigger in the yard, trucks and forklifts too."
-  },
-  {
-    "v": "2.72",
-    "d": "2026-12-05",
-    "ja": "木箱の絵を、四角に#の板で、まん中に中身の印（袋と同じ）が付く形にした（すき間のように見えていた所は埋めた）。",
-    "en": "The crate is now a square with # planks and a contents mark in the middle, like bags (no more gap-like hole)."
-  },
-  {
-    "v": "2.71",
-    "d": "2026-12-05",
-    "ja": "保管庫にしまった物が「設置」へ飛んでいく時、くるくると回るようにした（向きと角度は毎回ちがう）。",
-    "en": "Items flying into storage now spin on the way (a different direction and angle each time)."
-  },
-  {
-    "v": "2.70",
-    "d": "2026-12-05",
-    "ja": "作業員のプロフィールを、雇うたびにランダムで決めるようにした（毎回同じ順番で出ていた。前からいる人はそのまま）。保管庫にしまうと、その物が「設置」へ小さくなりながら飛んでいって消える。木箱の絵を四角にした。",
-    "en": "Worker profiles are now picked at random when hired (they used to come in the same order; existing workers keep theirs). Items put into storage now fly into the Build button, shrinking as they go. The crate is now drawn square."
-  },
-  {
-    "v": "2.69",
-    "d": "2026-12-05",
-    "ja": "セーブカードから読み込んだ作業員の体力が、とても大きな数（900000000%など）のままになっていたのを直した。",
-    "en": "Fixed workers loaded from a save card keeping a huge stamina value (like 900000000%)."
-  },
-  {
-    "v": "2.68",
-    "d": "2026-12-05",
-    "ja": "噴水のある公園を足した（会社レベル12で研究）。地上に建てて、パイプでお湯をつなぐと噴水が上がる（お湯はほんの少ししか使わない）。お金は入らないが、中をのぞくと近所の人が遊んでいて、押すと何か言う。作業員は要らない。",
-    "en": "Added the Fountain park (research at company level 12). Build it on the surface and pipe in hot water to start the fountain (it uses only a tiny bit). It earns nothing, but peek inside to see neighbours playing — tap them and they say things. No workers needed."
-  },
-  {
-    "v": "2.67",
-    "d": "2026-12-05",
-    "ja": "ホッパーを足した（会社レベル10）。何でも全部で2000個までためておけて、「出す間隔（1〜60秒）」と「出す数（0〜50個）」を選んで少しずつ流せる。最初は5秒で0個（ためるだけ）。作業員は要らない。いっぱいになると、物は中を通り抜ける。",
-    "en": "Added the Hopper (company level 10). It stores up to 2000 items of any kind and releases them a few at a time: choose the interval (1–60 s) and the amount (0–50). It starts at 5 s / 0 (store only). No worker needed. When full, items pass straight through."
-  },
-  {
-    "v": "2.66",
-    "d": "2026-12-05",
-    "ja": "箱詰め機を足した（会社レベル16）。中身が同じ袋を5つ集めて、木箱1つにする（売値は入った袋の合計の1.15倍）。何種類でも同時に詰められる。",
-    "en": "Added the Crate packer (company level 16). It packs 5 bags with the same contents into 1 crate (worth 1.15× the bags inside). It can pack any number of kinds at once."
-  },
-  {
-    "v": "2.65",
-    "d": "2026-12-05",
-    "ja": "水晶の先の加工を足した。溶鉱炉で水晶＋石炭からシリコン、化学プラントでシリコン＋石炭からシリコーン、鋳造機でシリコーンを型に流してスクイーズ（小さなおもちゃがいっぱい）。",
-    "en": "New chain after crystal: the Smelter makes Silicon from crystal + coal, the Chemical plant makes Silicone from silicon + coal, and the Caster molds silicone into Squishy toys (lots of little toys)."
-  },
-  {
-    "v": "2.64",
-    "d": "2026-12-05",
-    "ja": "研究で金・ダイヤが出やすくなった時、もう掘り始めていたマスにもすぐ効くようにした（マスを押した時の割合も変わる）。博物館の入館料を、売れ筋に「博物館」として出すようにした。ほか細かい所を直した。",
-    "en": "Gold and diamond research now applies right away to cells you have already started digging (the odds shown when you tap a cell update too). Museum entrance fees now show in the best sellers as Museum. Other small fixes."
-  },
-  {
-    "v": "2.63",
-    "d": "2026-12-05",
-    "ja": "作業員にプロフィールを足した（250種類）。作業員を押すと、いちばん上に「割る２の計算が異様に速い」のような一言が出る。人ごとに決まっていて、ほかの人とは重ならない。",
-    "en": "Workers now have profiles (250 kinds). Tap a worker to see a line like \"Weirdly fast at dividing by two\" at the top. Each worker has their own, and no two are the same."
-  },
-  {
-    "v": "2.62",
-    "d": "2026-12-05",
-    "ja": "保管庫を足した。置いた物（地下の物）を、工事の「保管庫にしまう」か、物を押した窓の「しまう」で、お金を戻さずにしまえる（レベルはそのまま・中の物はその場に落ちる）。しまった物は「設置」の「保管庫」に、同じ物・同じレベルごとにまとまって並び、無料で置き直せる。ホームセンター・お店をこわした時、並べていた品はその場の荷おろし場に落ちるようにした。",
-    "en": "Added Storage. Put placed items (underground) away with Works > Put in storage or the Store button in their menu: no refund, level kept, and anything inside drops on the spot. Stored items are grouped by kind and level under Build > Storage and can be placed again for free. Removing a home center or shop now drops its goods onto the unloading spot."
-  },
-  {
-    "v": "2.61",
-    "d": "2026-12-05",
-    "ja": "研究「セーブスロット増設」（会社レベル11）を足した。研究すると、そのブラウザでは、タイトル画面でセーブ1とセーブ2を切り替えられるようになる（ほかのセーブでも、もう研究に出ない）。重い時のいちばん軽い画質を足した（資源を色の点で動かし、左下に「画面軽量化中」。設定でオフにできる）。",
-    "en": "New research: Extra save slot (company level 11). Once done, the title screen in that browser lets you switch between save 1 and save 2 (it no longer appears as research in other saves). Added the lightest graphics mode for heavy moments (resources move as colored dots, with \"Lightened display\" at the bottom left; can be turned off in Settings)."
-  },
-  {
-    "v": "2.60",
-    "d": "2026-12-05",
-    "ja": "パイプの向きのボタン（部品を置く）は、いったんやめて、オート（引いた線の順につなぐ）だけに戻した。地図を出したままタイトルに戻ると、地図だけが残っていたのを直した。横穴掘削口の説明にも「材料なし → その深さの資源」と書き、機械のメニューでは袋詰め機と横穴掘削口も「作り方」の行に並べた。",
-    "en": "Pipe side buttons (placing pieces) are set aside for now; pipes are back to Auto only (connecting in the order you draw). Fixed the map staying on screen after going back to the title. The adit now also reads \"No input → resources of its depth\", and the bagger and adit show it on the Recipe row in the machine menu like other machines."
-  },
-  {
-    "v": "2.59",
-    "d": "2026-12-05",
-    "ja": "観察中の作業員が事務所・研究所・施設・自販機コーナーに入ると、その中の様子（断面図）が開き、出ると閉じるようにした。中にいる間の独り言は、断面図の中で出る。ドリルから出た資源が、ドリルの下へ戻るように動いて見えていたのを直した（穴から後ろへ、ばらけて出る）。動かす人がいなくて止まっているドリルからは、最低保証の資源が出ないようにした。教習所のバスは、乗る人・降りる人が事務所とバスの間を歩くようにし、待つ時間を長く（15秒→45秒）した。休憩中だけでなく待機中の人も乗りに行く。パイプの向きのボタンは「部品を置く」ようにした。選んだ向きの管を、そのマスに足していく（1マスにいくつでも置ける。なぞった順や隣の管には、勝手につながらない）。中断から戻った時の計算の画面で、真っ黒のままバーが見えず、最後に100%で急に出ていたのを直した。すぐ終わる時も、バーが伸びていくのを見せる。",
-    "en": "While observing a worker, entering the office, lab, a facility or a vending corner now opens its inside view, which closes when they leave; their mutterings show up there. Fixed items from a drill looking like they slid back under it (they now leave the hole backward, a little scattered). Drills with nobody operating them no longer get the minimum output. Driving-school bus riders now walk between the office and the bus, the bus waits longer (15 to 45 seconds), and idle workers board too, not only resting ones. Pipe side buttons now place pieces: each tap or drag adds the chosen pipe pieces to the cell (as many as you like), without joining anything on its own. Fixed the progress bar not showing on the black screen when coming back to the game (it popped in at 100% at the end); it now always visibly fills up, even when the calculation is instant."
-  },
-  {
-    "v": "2.58",
-    "d": "2026-12-05",
-    "ja": "パイプは、なぞった順・続けて押した順にだけつながるようにした（隣に置いただけで勝手につながらない。お湯と石油の管を隣に並べても混ざらない）。油の混ざった管からは、温泉にお湯が届かない。パイプを置く時に、引く向き（点線の四角の1辺が太いボタン。いくつでも選べる）を選べるようにした。オートは、引いた線の順につなぐ。交差は、はじめから縦と横が通った形で置き、横の管が縦の管をまたぐ絵にした。パイプを置く前の見本は、置いたらつながる向きの形で出す。製油所も、空になったら満タンまで待ってから動くようにした。パイプは、温泉・発電所・製油所の研究が終わった時に使えるようにした。土地買収は1列ずつ（左→右→左…）広がるようにした。ホームセンターのお客さんは、来る前に買う物を決め、売り切れなら買わずに帰るようにした。会社レベルは、新しく使える物が尽きたら「最大」と出るようにした。作業員は、出発できるトラック、フォークリフト、材料のそろった機械の順に向かい、積み込み待ちのトラックは後回しにするようにした。コレクションは、別のセーブを読み込んでも消えないようにした。留守の計算のバーを、なめらかに伸びるようにし、真っ黒の計算画面から、ゆっくりふつうの画面に戻るようにした。研究の「次の岩盤を突破すると研究できます」を、今の条件（会社レベル）の案内に直した。自動コンベアがオンの時、ドリルのマスに薄いコンベアを出し、掘った物はそれに乗って後ろへ運ばれるようにした（曲がる所は曲がった形）。更新情報は、長い版を畳んで、その日の制作日誌へのリンクを付けた。遊び方の「項目：説明」を、項目名と説明に分けて読みやすくした。観察中、コンベアやドリルについている人の独り言は、端に描いた頭の上から出るようにした。タイトル画面で事務所を押しても「ハロー」が出ないことがある不具合を直した。",
-    "en": "Pipes now connect only in the order you drag or tap them, so a pipe placed next to another no longer joins it on its own, and hot-water and oil lines can run side by side without mixing. A hot spring gets no hot water from a pipe with oil in it. When laying pipes you can now pick which sides to connect (buttons with one thick side); Auto connects in the order you draw. Crossings come already crossed, with the horizontal pipe drawn over the vertical one. The preview before placing a pipe shows how it will connect. Refineries now wait until full before running again. Pipes unlock with the hot spring, power plant or refinery research. Land purchase now adds one column at a time (left, right, left...). Home center customers decide what to buy before they come and leave empty-handed if it sold out. The company level shows MAX once nothing new is left to unlock. Workers now go to ready trucks first, then forklifts, then machines with materials, and only then to trucks still loading. Your collection is kept even when you load another save. The away-time progress bar now fills smoothly, and the black calculation screen fades back gently. Research that said to break through the next bedrock now shows the real condition (company level). With auto conveyor on, the drill's cell shows a faint conveyor and mined items ride it out the back (curving where needed). Long entries on this page are folded, with a link to that day's dev diary. The How to Play page now sets item names apart from their text. While observing, a worker on a conveyor or drill now speaks from the small figure drawn at its edge. Fixed tapping the office on the title screen sometimes not showing the hello."
-  },
-  {
-    "d": "2026-12-05",
-    "v": "2.57",
-    "ja": "知らせを押した時や「さがす」の時、画面がなめらかに移動してから、メニューが開くようにした。トラックの強化の値段を2倍にした。教習所（フォークリフト免許）の研究は、会社レベル5からにした。深い層でも、粘土がまれに出るようにした（家に要る瓦が作れなくなる詰みを防ぐ）。仕分けコンベアの横の出口が受け取れない時、そこに白黒の遮断機が出るようにした。設定に「録画用：タップした所に輪」を足した。タイトル画面の「ハロー」が、開いた時に出てしまう不具合を直した。情報メニューで項目を選んだ時、見出しだけが先に上に浮いて見える不具合を直した。情報の「売れ筋」に、温泉・発電所・自販機の売上も並ぶようにした。鉱脈のマスを押すと「〇〇の鉱脈」と出るようにした。ふたをした湧き口の上に物を置いても、右下の小さな札で分かるようにした。",
-    "en": "Tapping a message or Find now glides the view there smoothly before opening the menu. Truck upgrades cost twice as much. The forklift license research now appears at company level 5. Clay now appears rarely in deep layers too (so you can still make roof tiles for houses). A small black-and-white gate shows on a sorter exit that cannot take items. New setting: show a ring where you tap (for recording). Fixed the title hello showing up on load. Fixed the Report drawer title floating above the panel while it slides up. Best sellers now also list hot springs, power plants and vending corners. Tapping an ore vein cell shows which vein it is. A small plate marks a lidded well even when something is built on top."
-  },
-  {
-    "d": "2026-12-05",
-    "v": "2.56",
-    "ja": "1か月の長さを2倍にした（年数が現実から離れすぎないように。月の給料は2倍、研究の期間（か月）は半分で、実際の時間あたりは前と同じ。今までのセーブは年月を数え直します）。セーブカード（画像）を書き出せるようにした（画像のままXなどで共有でき、「読み込む」で画像を選ぶと続きから遊べる。誤り訂正つきで、画像が少し傷ついたり縮め直されたりしても読める。大きな工場は、コンベアの上の資源を売った扱いにしてカードに入れる）。設定のセーブの欄を「書き出す」「読み込む」に分けた。",
-    "en": "A month is now twice as long (so the years stay closer to real life; monthly wages are doubled and research months halved, so nothing changes per real second; existing saves are recounted). New: export a save card image you can share as is, e.g. on X; choose the image in Load to continue. It has error correction, so it still loads if the image gets a little damaged or recompressed. For large factories, items on conveyors are counted as sold to fit on the card. The save section in Settings is split into Export and Load."
-  },
-  {
-    "d": "2026-12-05",
-    "v": "2.55",
-    "ja": "社長も、マップで押して選べるようにした（この会社の創業者。ついていく・別の仕事へ）。作業員の窓に「別の仕事へ」を足し、いまの様子も出るようにした。案内の文が1文字ずつ出るようにした（押すとすぐ全文）。休憩は8秒を基準に、研究（福利厚生・屋上庭園）の分だけ速くなるようにした。1マスに入れる資源は600個までにした。大きな工場で、作業員の計算を軽くした。更新情報を10件ずつのページに分けた。コンベアの出口がいっぱいで止まったドリルからは、作業員が離れるようにした。案内の「ばっちりです」で、出てきたレンガに枠が付くようにした。案内の文が段の切り替わりで2回出ないようにした。事務所にいる社長が車で出かける時に一言を言い、帰ってくると謎の±100が出るようにした（トラックで出る時の一言はやめた。読み込み直すと、トラックがしゃべり続けていた不具合も直した）。",
-    "en": "You can now tap the boss on the map too (founder of the company: follow, or send to another job). The worker window has an Another job button and shows what they are doing. Tutorial text now appears letter by letter (tap to show it all). Rest takes 8 seconds, faster with the Welfare and Rooftop garden research. A conveyor cell now holds up to 600 items. Worker logic is lighter in big factories. The updates page is split into pages of 10. Workers now leave drills that stopped because their output is full. The tutorial frames the brick that came out. Tutorial text no longer repeats when the step changes. The boss in the office now says something when driving off, and comes back with a mysterious ±100 (the truck lines were removed; fixed trucks talking forever after reloading)."
-  },
-  {
-    "d": "2026-12-05",
-    "v": "2.54",
-    "ja": "作業員についていく時、いまの様子と体力が出て、ときどき独り言を言うようにした（「観察中」の札は押すと終わる印つき）。日付の横に、月の進み具合の細いバー。社長がトラックで出かける時の一言と、帰ってきた時の謎の±100。トラックはヤードの一覧から1台ずつ、いつでも売れるようにした（積んでいた荷物はヤードへ。最後の1台は売れません）。研究「地上に戻るボタン」。ドリルは10秒出なければ1個出す最低保証。向かう途中で疲れた作業員は、その場で休憩へ。機械を通り抜け中の資源は半透明に。家は大きく。お店・飾り・横穴掘削口・新技術の解放の時期を見直し、横穴掘削口は「その他」へ。お店のお客さんの滞在を短く。お願いに X を追加。タイトル画面で事務所を押すと「ハロー」。セーブのファイル名に時刻。会社レベルアップの知らせで「まとめて強化」の名前が正しく出ない不具合を修正。大きな工場が重くなる原因を直した（コンベアがループになると1マスに何千個もたまっていた。1マスに入れるのは400個までにし、すでにたまりすぎていた分は読み込み時にまとめて売るようにした。留守から戻った時の計算も短くした）。休憩は、だれでも8秒で満タンになるようにした。コンベアの出口がいっぱいの時、ドリルは掘らずに待つようにした。日付を押すと、今日が何日か出るようにした。",
-    "en": "Following a worker now shows what they are doing and their stamina, and they sometimes talk to themselves (tap the Watching tag to stop). A thin bar next to the date shows how far the month has gone. The boss says something when driving off, and sometimes brings back a mysterious ±100. Trucks can be sold one by one from the yard list at any time (their cargo goes back to the yard; not the last one). New research: Back to surface button. Drills now give at least one item every 10 seconds. Workers who run out of stamina on the way turn back to rest. Items passing through a machine are shown semi-transparent. Houses are big. Unlock timing reworked for the shop, decorations, adit and New tech; the adit moved to Other. Shop customers stay shorter. Added X to the Support section. Tap the office on the title screen for a hello. Save file names now include the time. Fixed the Upgrade all research name on the company level-up card. Fixed big factories getting slow (a conveyor loop could pile thousands of items on one cell; now a cell holds at most 400, and excess items in old saves are sold on load; the away catch-up is also shorter). Rest now always takes 8 seconds to refill. Drills wait when their output conveyor is full. Tap the date to see the day."
-  },
-  {
-    "d": "2026-12-03",
-    "v": "2.53",
-    "ja": "機械から隣の機械へ移る所が見えるようにした。留守から戻った時の計算のバーが、少しずつ伸びるようにした。案内の途中で別のセーブを読み込んだ時、案内の表示が残らないようにした。",
-    "en": "You can now see items move from one machine into the next. The catch-up bar after being away fills gradually. Loading another save during the tutorial no longer leaves the tutorial on screen."
-  },
-  {
-    "d": "2026-12-02",
-    "v": "2.52",
-    "ja": "事務所の1階に「▶office」の看板。社長を事務所の前に呼べるようにした。時間が止まっている間は、コンベアや機械の動きも止まるようにした。案内の「設置する」ボタンにも矢印。コンベア代が足りない時、ドリルがコンベアを置かずに進んで止まってしまう不具合と、長い留守で資金が大きくマイナスになる不具合を修正（留守中の見積もりは、直近の月の売上をもとにするようにした。資金が尽きた時は会長が5,000を入れてくれます）（途切れたコンベアは読み込み時につなぎ直します）。",
-    "en": "An animated \"office\" sign on the office. You can call the boss back to the office. Conveyors and machines stop animating while time is stopped. The guide now points at the Place button too. Fixed drills moving on without laying conveyors when money ran out, and long idle time pushing money far below zero (idle estimates now use recent monthly sales; if money runs out, the chairman puts in 5,000) (broken conveyor lines are reconnected on load)."
-  },
-  {
-    "d": "2026-12-01",
-    "v": "2.51",
-    "ja": "会社レベルを上げられる時、事務所の屋上に吹き出し。設置メニューに、もうすぐ置ける物を灰色の影で表示。序盤の会長のプレゼントを最大10回に。社長の居場所をさがすボタン。案内の待ち時間を短く。",
-    "en": "A bubble on the office roof when the company can level up. The build menu shows gray silhouettes of things coming soon. The chairman's early-game present can come up to 10 times. A button to find the boss. Shorter waits in the guide."
-  },
-  {
-    "d": "2026-12-01",
-    "v": "2.50",
-    "ja": "知らせが出ている時、地図の1回目のタップは知らせを消すだけに。",
-    "en": "While a message is shown, the first tap on the map only closes the message."
-  },
-  {
-    "d": "2026-12-01",
-    "v": "2.49",
-    "ja": "トラックが運転手なしで出発して戻らず、工場が止まってしまう不具合を修正。2台目のトラックを安く。教習所のバスの時間を短く。",
-    "en": "Fixed trucks leaving without a driver and taking so long that the factory stalled. The second truck is cheaper. The driving school bus takes less time."
-  },
-  {
-    "d": "2026-12-01",
-    "v": "2.46〜2.48",
-    "ja": "最初の案内を作り直し（会社レベル0から、7つの段で）。コレクションに教習所のバス。",
-    "en": "The tutorial was rebuilt (starting at company level 0, in 7 short sections). The driving school bus joins the collection."
-  },
-  {
-    "d": "2026-11-30",
-    "v": "2.40〜2.45",
-    "ja": "トラックを1台ずつ強化できるように・トラックの一覧。お店。フォークリフト免許の教習所とバス。岩盤を突破した時、資源がどどどと出る。資源や作業員に「ついていく」。",
-    "en": "Trucks are upgraded one by one, with a truck list. The shop. A driving school bus for forklift licenses. A burst of resources when a drill breaks through bedrock. Follow a resource or worker with the camera."
-  },
-  {
-    "d": "2026-11-30",
-    "v": "2.29〜2.39",
-    "ja": "仮公開（β）。つづきからでドリルが止まる不具合、スリープから戻った時の留守中の計算、施設で作業員が働かない不具合などを修正。新しい物が出る順番と土地の見直し。演出と売れ筋の表示。",
-    "en": "Open beta. Fixed drills stopping after Continue, idle progress after waking from sleep, and workers not working in facilities. Reworked unlock order and land. New effects and a best-sellers view."
-  },
-  {
-    "d": "2026-11-29",
-    "v": "2.17〜2.28",
-    "ja": "ホームセンター（店員が台車で運ぶ）。「まとめて強化」を、いちばん高いレベルにそろえる形に。売値と給料の見直し。水晶。留守中に進む時間の延長。",
-    "en": "The home center, with staff carrying goods on carts. Upgrade all now brings everything up to the highest level. Prices and wages rebalanced. Quartz. Longer idle time."
-  },
-  {
-    "d": "2026-11-28",
-    "v": "2.00〜2.16",
-    "ja": "案内の文字送り。自販機コーナーの断面図。画面上の見出しの整理。遊び方ガイドのページと、制作日誌のページ。",
-    "en": "Tap-through guide text. A cutaway view of the vending corner. A cleaner header. A web guide and dev diary pages."
-  },
-  {
-    "d": "2026-11-28",
-    "v": "1.90〜1.99",
-    "ja": "案内の作り直し。岩盤を突破した時のご褒美の資源が、ドリルから順に出る形に。アイコン。会社レベルの値段の見直し。",
-    "en": "Tutorial rework. Bedrock rewards now pour out of the drill. App icons. Company level prices rebalanced."
-  },
-  {
-    "d": "2026-11-28",
-    "v": "1.39〜1.89",
-    "ja": "社長がひとりで全部やるところから始まる形に。パイプの層。遊びやすさの調整と不具合の修正をたくさん。",
-    "en": "The game now starts with the boss doing everything alone. A pipe layer. Many balance changes and bug fixes."
-  },
-  {
-    "d": "2026-11-27",
-    "v": "1.04〜1.38",
-    "ja": "会社レベルが上がると新しい物が出る形に。倍速。自販機コーナー（地下の設備）。",
-    "en": "New things now unlock as the company levels up. Faster game speeds. Vending corners underground."
-  },
-  {
-    "d": "2026-11-27",
-    "v": "0.96〜1.03",
-    "ja": "いただいた意見の反映（不具合・見た目・操作の直しをまとめて）。",
-    "en": "Feedback round: many fixes to bugs, looks and controls."
-  },
-  {
-    "d": "2026-11-26",
-    "v": "0.85〜0.95",
-    "ja": "最後の目標「最高の社員旅行（宇宙へ）」。岩盤の作り直し、新しい資源と機械。留守中も掘り進む。",
-    "en": "The final goal: the best company trip ever (to space). Bedrock reworked, new resources and machines. Drills keep digging while you are away."
-  },
-  {
-    "d": "2026-11-25",
-    "v": "0.65〜0.78",
-    "ja": "はじめの手順（社長が手で掘る）。英語とひらがなの直し。ドリルを上向きにも置けるようにした。",
-    "en": "The opening scene where the boss digs by hand. English and hiragana fixes. Drills can also face up."
-  },
-  {
-    "d": "2026-11-24",
-    "v": "0.40〜0.63",
-    "ja": "段階ごとの目標。社長。研究室の増室。博物館と珍しい資源。エレベーター。パイプライン。新しい製品。会社レベルの上限をなくす。",
-    "en": "Goals for each stage. The boss. More research rooms. The museum and rare finds. Elevators. Pipelines. New products. No cap on company level."
-  },
-  {
-    "d": "2026-11-24",
-    "v": "0.30〜0.39",
-    "ja": "タイトル画面。自動セーブ。留守中の計算。石油。",
-    "en": "Title screen. Autosave. Idle progress. Oil."
-  },
-  {
-    "d": "2026-11-23",
-    "v": "0.12〜0.29",
-    "ja": "研究。岩盤。トラック2台。フォークリフト。作業員のレベル。研究所。下のメニュー。地面とコンベアのドット絵。",
-    "en": "Research. Bedrock. Two trucks. Forklifts. Worker levels. The lab. The bottom menu. Pixel art for ground and conveyors."
-  },
-  {
-    "d": "2026-11-23",
-    "v": "0.10〜0.11",
-    "ja": "名前を「ほりほり工場」に決めて公開。",
-    "en": "Named Dig Factory Tycoon and first released."
-  },
-  {
-    "d": "2026-11-23",
-    "v": "0.02〜0.09",
-    "ja": "資源がなめらかに動く。全画面。土・鉄・金。仕分け。縦画面。深さ無制限。強化。加工機械。トラックヤード。",
-    "en": "Smooth resource movement. Full screen. Soil, iron and gold. Sorting. Portrait layout. Unlimited depth. Upgrades. Processing machines. The truck yard."
-  },
-  {
-    "d": "2026-11-23",
-    "v": "0.01",
-    "ja": "最初の遊べる版。",
-    "en": "The first playable version."
-  }
+ {
+  "v": "3.22",
+  "d": "2026-12-09",
+  "ja": "置いた物を動かせるようにした。ふだんの画面で、機械・ドリル・コンベア・仕分けなどを長押し（マウスはそのままドラッグ）して、離した所へ移せる（無料・向きはそのまま・パイプは動かさない）。移せるのは掘ってある空いたマスだけで、置けない所は赤くなる。レベル・設定・中で作りかけの物はそのまま。動かしている間に画面の端へ持っていくと、そちらへ画面が動く。社長が太っていると、監督が太った社長の絵になっていたのを直した。はじめの案内を直した。「これでどんどん掘れますね」は時間を止めずに、少しして自動で次へ進む。最初の土がなかなか出ない時は、ドリルがすぐ土を出す。最初のトラックが早く戻る。レンガに印が付く時は、レンガを矢印より前に描く。「ちょっと見てみましょう」では、土が下から流れてきて、仕分けで分かれ、機械に入ってレンガになって出てくる様子を見せる。事務所の窓も、見出しをつかんで動かせるようにした（広い画面向け）。トラックヤード（無い時だけ出る）を、設置の「掘削・撤去・しまう」から「その他」へ移した。事務所の「社員旅行」の中にも、ロケットの飾りのオン・オフを置いた（設定の物と同じ）。犬が掘り当てた物は、ヤードへ直接入らず、掘った所の地上に積まれるようにした（敷地の外なら、いちばん近い敷地の列へ）。そのあとフォークリフトがヤードへ運ぶ。プライバシーの説明を更新した（集める物に、エンディングを見たかと、表示の言語・端末の種類を足した）。",
+  "en": "Placed things can now be moved. On the normal screen, long-press a machine, drill, conveyor, sorter and so on (with a mouse, just drag it) and release where you want it (free; the direction stays the same; pipes are not moved). It can only go to an empty dug cell; places where it cannot go turn red. Level, settings and work in progress stay as they are. While moving, bring it to the edge of the screen to scroll that way. Fixed supervisors being drawn as the fat boss when the boss had gained weight. Improved the opening guide. \"Now you can dig more and more\" no longer stops time and moves on by itself after a moment. If the first soil is slow to come, the drill brings up soil right away. The first truck comes back sooner. When the brick gets a mark, it is drawn in front of the arrows. \"Let's take a look\" now shows soil flowing up from below, splitting at the sorter, going into the machine and coming out as a brick. The office window can now be moved by dragging its title bar (for wide screens). The truck yard (shown only when there is none) moved from \"Dig / Remove / Store\" to \"Other\" in the Build menu. The rocket parts on/off switch is now also in the office, under \"Company trip\" (same as the one in Settings). Things the dog digs up no longer go straight into the yard: they are piled on the ground where it dug (or on the nearest column of your land), and a forklift carries them to the yard. Updated the privacy notes (we now also record whether the ending was seen, and the display language and device type)."
+ },
+ {
+  "v": "3.21",
+  "d": "2026-12-09",
+  "ja": "新曲を2曲足した（「ぶるるんぶるん8bit」「超絶☆猛反省8bit」）。会社レベル5から、犬が地面を掘ると、たまにカセットテープを掘り当てる（まだ見つかっていない曲がある間だけ。どちらが先に出るかはランダム）。見つけた曲は音のメニューで選べる。見つかるまでは、曲名の代わりに「（まだ見つかっていない）」と出る。新しい曲が入ると、音のボタンに●、曲名の横に new が出る。音のメニューは、上（音量など）を止めたまま、曲のリストから下だけ動くようにした。犬が金を掘り当てた時は、履歴に書かないようにした（わりとよくあるので）。曲のファイルを小さくした（ぴこぴこ研究室・へげへげのおうさま・因幡のごっこ遊び・僕らはいつか遺跡になる・人類は好んでクラゲになった。音の大きさは今までと同じ）。読み込みの間、ゲームの画面の部品が一瞬見えていたのを直した（空の色だけが出て、タイトルが描けてから見える）。社員旅行の「はい」を押したら、観察をやめるようにした。",
+  "en": "Added two new songs (\"Bururun Burun 8bit\" and \"Ultra☆Mega Remorse 8bit\"). From company level 5, when the dog digs, it sometimes digs up a cassette tape (only while there are songs not yet found; which one comes first is random). Found songs can be chosen in the Sound menu. Until then, \"(not found yet)\" is shown instead of the title. When a new song arrives, a dot appears on the sound button and \"new\" next to the title. In the Sound menu, the top part (volume and so on) now stays in place and only the song list scrolls. The dog digging up gold is no longer written in the history (it happens fairly often). Made some song files smaller (the volume stays the same). Fixed game parts flashing on screen while loading (now only the sky color shows until the title is ready). Pressing \"Yes\" for the company trip now stops observing."
+ },
+ {
+  "v": "3.20",
+  "d": "2026-12-08",
+  "ja": "保管庫（セット）を作った。設置 → 掘削・撤去・しまうの「セットでしまう」で範囲を囲むと（なぞる・指は長押ししてから。2つの角を順に押してもよい）、中の物を並び・向き・レベル・設定（仕分けの資源など）のまま1つのセットにしてしまえる（お金はかからない・湧き口は入らない・パイプ・照明・飾りはその場に残る）。しまったセットは 設置 → 保管庫（セット）に、縮小した絵つきで「セット1」「セット2」…と並ぶ（12個まで）。選んで地図を押すと、押した所を真ん中に同じ並びで置ける（無料）。置けないマスは赤く出る。新しい研究「構内配置図」（会社Lv14）：情報 → 構内配置図 の「配置図を描く」で、マスに6色の色を塗れる（「消す」で消せる）。ふだんの画面と機械レイヤーにうすく色が乗る（オン・オフを選べる。パイプレイヤーでは出ない）。機械のまとまりの整理に（上級者向け）。エンディング：色の犬も事務所の横へ歩いて待つ・飛び立つ瞬間に事務所の前の資源が飛び散る・エンディング中は置き場の数字を出さない・「Thank you for playing!」を1文字ずつ・犬を助ける時と扉を閉める時を調整・スタッフロールに原案・企画書・広報と kinomeno.com・協力の欄を直した。出発の集合中にタイトルへ戻ると、知らせとサイレンが残っていたのを直した。宇宙から戻った時の「さて、仕事仕事…。」に秘書の顔をつけた。遊んでいる間、画面がスリープしないようにした（対応しているブラウザだけ）。噴水のある公園の吹き出しに「このキノメノ科学館っておもしろいなあ」「きのめのどっとこむ？ふーん」を足した。構内配置図：同じ色のまとまりを枠で囲むようにし、色も少し濃くした。事務所の会社レベルの行に「休憩の速さ」が出ていたのを直した（会社レベルでは休憩は速くならない）。代わりに、上げると事務所が増築される事を書いた（遊び方の説明・知らせも同じように直した）。集合中・エンディング中は事務所の上の「レベルアップ可能」を出さない。事務所などのざわざわ音を、曲と同じくらいまで大きくした。社員が集まる間の知らせの ✕ で、出発をやめられるようにした。「出発しますか？」が出たらサイレンを止める。曲「人類は好んでクラゲになった」と「ぴこぴこ研究室」を少し大きくした。制作日誌その25「お金はかかりません、休憩は速くなりません」を足した。スタッフロールの「たくさん売った物」「いちばん多い機械」は、名前の下に数を出す（長い名前が変な所で折り返していた）。幅の狭い画面で、ロールの絵の並びがはみ出していたのを直した。ほとんど聞こえなかった環境音（地上の町・コンベア・機械の部屋・小鳥・温泉のちょろちょろ）を、まわりの曲に負けない大きさにした（スマホのスピーカーでも聞こえるよう、音の高さも少し上げた）。大きく育った会社のセーブカード（縦に長いカード）が読み込めなかったのを直した。制作日誌その25に追記（日付が変わってからの直し）。エンディングの英字のタイトルを、狭い画面で少し小さくして両側に余裕を作った。新しい研究「サウンドテスト」：はじめてのエンディングのあとに秘書が知らせる。研究すると ♪ の窓に「サウンドテスト」ボタンができ、ゲームの効果音・機械の音・環境音を1つずつ聞ける（くり返し・音量つき。曲のほかの音は全部プログラムで作っている）。事務所メニューの畳める見出しを、押して開けるのが分かる形にした（右に丸い矢印）。見出しの中に新しく増えた物がある時は new を出す（開くと消える）。犬たちを、建物（施設）より手前に描くようにした。エンディングの間、フォークリフトは全部、自分で走って事務所の左横に集まり、1台に重なって待つ。地上の町の音を少し小さくし、はじめのうちはもっと小さく、会社レベルが上がるにつれて大きくなるようにした（会社Lv15でいつもの大きさ）。事務所メニューのボーナスを「会社」の中へ移した。監督リストで人の行を押すと、その人の詳細が開く。事務所メニューの「社員旅行」を金色の枠にし、出てきた時は new を出す。水晶・カットダイヤ・高級ガラス・宝石の絵を、それぞれ別の絵に描き直した（テストプレイヤーの「宝石が他と同じ見た目で悲しい」から）。水晶はいろんな向きに柱が出る結晶、カットダイヤは細かいカットと反射の面、高級ガラスはすけるガラスの白鳥、宝石はきらめくカット。出荷から戻ったトラックが駐車場の空きを待っている間、運転手が乗ったままになっていたのを直した（降りてヤードに戻り、ほかの仕事をする。観察していると「トラックで出荷中」のままだった）。空を横切る飛行機と鳥を、建物の向こうに出すようにした。エンディングで犬を助けるのを1秒遅くした。",
+  "en": "Added Storage (sets). Use Build > Works > Store as set and draw a box (drag; on touch, long-press first; or tap two corners) to store everything inside as one set, keeping layout, direction, level and settings such as sorter filters (free; hot springs and oil wells are skipped; pipes, lamps and decorations stay). Sets appear under Build > Storage (sets) with a small picture, as Set 1, Set 2 and so on (up to 12). Pick one and tap the map to place the same layout centered there, for free. Blocked cells show in red. New research \"Site map\" (company Lv14): in Info > Site map, use \"Paint the map\" to paint cells in 6 colors (Erase removes them). A light tint shows on the normal view and the Machine layer (can be turned off; not shown on the Pipe layer). Handy for organizing groups of machines (for advanced players). Ending: the colored dogs also walk over and wait by the office, items in front of the office scatter at liftoff, yard counts are hidden during the ending, \"Thank you for playing!\" appears letter by letter, the dog rescue and door timing were adjusted, and the credits gained Original idea, Proposal, Publicity, kinomeno.com and an updated Support section. Fixed the message and siren staying after returning to the title while staff were gathering. The secretary's face now appears with \"Well, back to work...\" after returning from space. The screen no longer goes to sleep while you play (on browsers that support it). Added two new lines to the park speech bubbles. Site map: areas of the same color now get an outline, and the tint is a little stronger. The office no longer lists a rest speed for company levels (levels never changed rest speed); it now says upgrading gives a bigger office building (How to play and tips were fixed too). The Level up bubble above the office is hidden while staff gather and during the ending. The crowd sound in the office and busy buildings is louder, about as loud as the music there. While staff gather, the ✕ on the notice cancels the departure. The siren stops when the departure question appears. The songs Humanity Chose to Be Jellyfish and Piko-piko Lab are a little louder. Added dev diary #25. In the credits, best sellers and most-built machines now show the number under the name (long names used to wrap oddly), and the picture grid no longer spills off narrow screens. Ambient sounds that were barely audible (town, conveyors, machine rooms, birds and the hot spring trickle) are now loud enough to hear over the music, also on phone speakers. Fixed save cards from large companies (tall cards) failing to load. Added a postscript to dev diary #25. On narrow screens, the ending's title is a little smaller so it has room on both sides. New research: Sound test. After your first ending, the secretary tells you about it. Once researched, a Sound test button appears in the ♪ window, where you can play every sound effect, machine sound and ambience one by one (with loop and volume; apart from the music, every sound is generated by the program). The folding headings in the office menu now look like buttons you can open, and show new when something new was added inside (it goes away once you open it). Dogs are now drawn in front of buildings. During the ending, all forklifts drive by themselves to the left of the office and wait there, stacked as one. The town ambience is a little quieter, and starts much quieter, growing with your company level (full at company Lv15). In the office menu, Bonus is now inside Company. Tapping a person in the supervisor list opens their details. The Company trip section in the office menu has a gold frame and shows new when it first appears. Quartz, cut diamonds, fine glass and gems now each have their own picture (a tester said the gems all looked the same): a crystal cluster, a finely cut diamond with shining faces, a see-through glass swan, and a sparkling gem. Fixed drivers staying in trucks that wait outside for a free parking space (they now walk back to the yard and take other work; while observing, they used to stay \"shipping by truck\" forever). Planes and birds crossing the sky now fly behind buildings. In the ending, the dog is rescued one second later."
+ },
+ {
+  "v": "3.19",
+  "d": "2026-12-08",
+  "ja": "ロケットを会社 Lv20 から目指せるようにした。入口の研究「事務所倉庫」は、上限のある研究を全部終えなくても、会社 Lv20 で研究できる。合わせて Lv19〜25 で解放される物の順番を入れ替えた（研磨機は Lv19、装飾工房は Lv20 に早めた）。そのかわり、ロケットの4つの研究の値段は100倍（事務所倉庫 1B・最高の社員旅行 5B・建造 20B・出発 50B）。設置のメニューで、背の高い一覧を開くと、資金・平均の文字が上に透けて見えていたのを直した。エンディングを作った：出発の時は緊急連絡のサイレン（ビー・ビー・ビー）が鳴り、「出発しますか？」からはゲームの時間が止まる。「はい」で画面が事務所へ動き、ボタンや秘書が消えて、音が全部消える。静かな3秒のあと秒読み。事務所ロケットが浮くと、犬は煙から逃げて、きょろきょろ、ぶるぶるしてから走ってきて窓のふちに飛び乗る。上がり始めて10秒ほどで、窓から横倒しで出てきた作業員に助けられて中へ。色の犬たちも煙から逃げて、地上でロケットを見送る。青空になるまで上がったら、歌入りの「4%」が流れ、雲（大きさいろいろ）を抜けて空が暗くなり、ロケットは最後に加速して見えなくなる。スタッフロールの「この会社の記録」には、掘ったマス・のべのコンベア・のべの社員・やめた人・払った給料・たくさん売った物（絵つき）・いちばん多い機械（絵つき）も出る。暗くなった空には、ときどき流れ星。社長像の研究をしていると、社長像がくるくる回りながら落ちていく。上がり始めて少しすると、秘書が玄関の扉を閉める。宇宙から戻ると、秘書が「さて、仕事仕事…。」。最後の「企画・制作」は、ほかの文字がはけてから出てくる。曲が終わって少しすると、画面が暗くなって宇宙の絵へ。スタッフロール（会社の記録・登場人物・集めた物）の途中では、コンサルがパラシュートで降りてきたり、色の犬がリフトに乗って追いかけてきたりする。宇宙の絵のあと、OK で画面が暗くなってから戻り、社長室の壁に「社員旅行記念」の写真が飾られる（タップで大きく見られる）。2回目からは、画面をさわると「とばす」が出る。新しい研究「茶色の犬」「青の犬」「緑の犬」（会社 Lv7・12・18）：地上の犬が1匹ずつ増える。",
+  "en": "The rocket can now be aimed for from company Lv20. The first rocket research, Office storeroom, opens at Lv20 without finishing every capped research. The unlock order for Lv19-25 was rearranged (Polisher moved to Lv19, Ornament workshop to Lv20). In exchange, the four rocket researches cost 100x more (Office storeroom 1B, The best company trip 5B, Construction 20B, Departure 50B). Fixed the money and average lines showing through a tall Build list. Added an ending: a siren sounds while everyone gathers, and game time stops from the departure question on. After you confirm, the view glides to the office, the buttons and secretary disappear, and all sound fades. Three quiet seconds pass, then a countdown. As the office rocket hovers, the dog runs from the smoke, looks around, shakes, dashes back and leaps onto the window ledge; about ten seconds into the climb, a worker slides out of a window, lying sideways, to pull it in. The colored dogs also run from the smoke and watch the rocket go from the ground. Once the rocket climbs into clear sky, the vocal version of the main theme 4% plays, it passes through clouds of many sizes as the sky darkens, then speeds away at the end. The company record in the credits also shows cells dug, conveyors placed, staff hired and staff who left, wages paid, best sellers and most-built machines (with pictures). Shooting stars now cross the dark sky, the boss statue (if researched) tumbles down past the credits, the secretary shuts the front door as the rocket climbs, and back on the ground the secretary says Well, back to work... The final Created by line comes in after the rest has scrolled away, and a little after the song ends the screen fades to the space picture. During the credits (company record, cast, collected items), the consultant floats down by parachute and the colored dogs fly by on forklifts. After the space picture, OK fades the screen out and back, and a souvenir photo now hangs in the boss’s office (tap to view). From the second trip on, tap the screen to show Skip. New research Brown dog, Blue dog and Green dog (company Lv7, 12, 18): one more dog each on the surface."
+ },
+ {
+  "v": "3.18",
+  "d": "2026-12-08",
+  "ja": "会社レベルを上げる値段を見直した。Lv4〜8 は段差をならして安く（Lv4は14,000→7,000）、Lv9〜15 は今までどおり、Lv16 から先は1段ごとに2.5倍（前は3倍。Lv25は571T→92.3T）。案内が終わったあとも、資金の下（たためる側）に「次の Lv まで あと〇〇」を出す。事務所の会社の欄に「次のレベルで：〜」と、次に増える物を出す。ふるい・溶鉱炉をはじめて置いた時、秘書が使い方を一言だけ言う。セーブを切り替えてすぐ「読み込む」を開くと、前のセーブの中身が出ていたのを直した。",
+  "en": "Reworked the cost of company levels. Levels 4-8 are smoother and cheaper (Lv4 14,000 to 7,000), Levels 9-15 are unchanged, and from Lv16 each level costs 2.5x the previous one (was 3x; Lv25 571T to 92.3T). After the tutorial, the line under your money (the foldable part) shows how much more you need for the next level. The office's company section now lists what the next level unlocks. The secretary gives a one-time tip the first time you place a sieve or smelter. Fixed the Load window showing the previous slot's info right after switching slots."
+ },
+ {
+  "v": "3.17",
+  "d": "2026-12-08",
+  "ja": "音の標準を「曲50・効果音50」にした（曲は前の60の大きさが、いまの50。前に決めた大きさは、そのまま聞こえるように目盛りを読み替える）。休憩は、Lv0の作業員が体力0から満タンまで10秒（前は8秒）、レベルが上がるほど長くなる（Lv10で15秒）。歩いている間も前より疲れやすくなった。社長ひとりになった時の犬は10秒後に手伝いに来て、人を雇うと3秒後に引き継いで地上へ戻る。全景は「画像を保存」を画像の上に移して見つけやすくし、インスタ向けの「正方形」（1080×1080）を足した。画面を広く使う表示の時に研究所を押すと、研究の窓が画面の外に出ていたので、元の表示に戻してから開くようにした。資金の下（たためる所）に「平均（24ヶ月）　+〇〇/月」を出すようにした。売上から給料・ボーナスを引いた、ほっておくとひと月にこのくらい増える、という目安（建設・研究・強化などの買い物は入れない。遊び始めは、遊んだ月数の平均）。中断から戻った時の計算で、直近の3か月と計算した数分が赤字になる時は、この平均と比べて良いほうで進めるようにした（人をたくさん雇った直後でも、赤字に見積もりすぎない）。",
+  "en": "Default sound is now Music 50 / Effects 50 (the old music 60 is the new 50; your saved setting is converted so it sounds the same). Resting now takes 10 seconds from empty to full for a Lv0 worker (was 8), and longer at higher levels (15 seconds at Lv10). Workers also tire faster while walking. When only the boss is left, the dog comes to help after 10 seconds, and hands over 3 seconds after you hire someone. In Panorama, Save image now sits above the picture so it is easier to find, and a Square (1080x1080) option for Instagram was added. Tapping the lab in the hidden-UI view opened the research window off screen; it now returns to the normal view first. Under your money (in the fold-out part) you now see \"Avg (24 mo) +.../mo\": sales minus wages and bonuses, a rough guide to how much your company grows per month if left alone (purchases such as building, research and upgrades are not counted; early on it averages the months played so far). When you come back from a break and the estimate from the last 3 months is negative, the game now uses this average instead if it is better, so hiring lots of people just before a break no longer makes it look like a big loss."
+ },
+ {
+  "v": "3.16",
+  "d": "2026-12-08",
+  "ja": "工場の全景を1枚の画像にできるようになった。下の「情報」の中の「全景」を開くと、今の工場の景色（建物・機械・坑道・トラックとフォークリフト。資源と人は写らない）が白い枠つきの画像になり、下に「ほりほり工場（Dig Factory Tycoon）」とアドレスが入る。「SNS向け（縦長）」はSNSに載せやすい長さで切り（続きがある時は「地下〇mまで続く」と入る）、「全部」はいちばん深い所まで1枚に入れる。「画像を保存」で保存、スマホなどでは「共有」からそのまま送れる。",
+  "en": "You can now turn your whole factory into one picture. Open Panorama under Info at the bottom to get the current view of your factory (buildings, machines, shafts, trucks and forklift; no resources or people) in a white frame, captioned with Dig Factory Tycoon and the address. SNS (tall) cuts it to a length that fits social media (noting how deep it goes on), and All fits everything down to the deepest point. Save the image, or on phones send it straight away with Share."
+ },
+ {
+  "v": "3.15",
+  "d": "2026-12-07",
+  "ja": "給料が払えずに作業員がやめて、社長ひとりになってしまった時、犬が手伝いに来るようになった。黄色いヘルメットをかぶって地下へ行き、作業員と同じように機械やドリルを動かす（機械に着いた姿は人と同じで、顔が白い）。エレベーターでは座って、縦の坑道は後ろ姿で歩く。フォークリフトやトラックは、屋根に座って運転する。給料はいらず、やめず、疲れない。人を雇うと、犬は地上にもどる。",
+  "en": "If unpaid wages leave only the boss, the dog now comes to help. It puts on a yellow helmet, goes underground and runs machines and drills just like a worker (at a machine it looks like a worker with a white face). It sits in elevators and climbs the shafts. It drives forklifts and trucks sitting on the roof. It needs no wages, never quits and never gets tired. Once you hire someone, the dog goes back up to the surface."
+ },
+ {
+  "v": "3.14",
+  "d": "2026-12-07",
+  "ja": "犬が、たまに地面を掘るようになった。数秒ほって、ぽんと何かが出てくる。たいていは土か石だが、まれに金、もっとまれにめがね、ごくまれに化石が出る。出た物は、くわえて置き場の山へ持って帰るので、トラックが売りに行く。犬が鳴く時は、一瞬立ち止まるようにした。",
+  "en": "The dog now digs in the ground now and then. After a few seconds of digging, something pops out: usually soil or stone, sometimes gold, more rarely a pair of glasses, and very rarely a fossil. It carries what it finds back to the yard pile, and the trucks take it to sell. The dog also stops for a moment when it barks."
+ },
+ {
+  "v": "3.13",
+  "d": "2026-12-07",
+  "ja": "地上に犬が来た。敷地の外まで、わりと自由にうろうろして、歩く・座る・しっぽをふる・走る・ぶるぶるする、たまにくるっと回る。車やフォークリフトが来ると、走ってよけたり、座ってやり過ごしたりする。たまにフォークリフトの屋根に乗って一緒に移動したり、事務所の屋上を歩いていたりする。ときどき「わんわん」と鳴く（近いほど大きく聞こえる）。タップすると選べて（わんわん）、プロフィール（「犬」）と今の様子が見られ、「ついていく」もできる。コレクションにも入る。拡大した時に「レベルアップ可能」の吹き出しが、事務所が見えなくなっても画面の端についてきたのを直した。ガイドと制作日誌に「上へ」ボタンも付けた。",
+  "en": "A dog has arrived on the surface. It wanders freely along the surface, even outside your land: walking, sitting, wagging its tail, running, shaking itself off, and now and then doing a spin. It runs out of the way of cars and forklifts, or sits and lets them pass. Sometimes it rides on a forklift roof or walks around on the office roof, and now and then it barks (louder when nearby). Tap it (woof woof) to see its profile (\"Dog\") and how it is doing, and follow it. It is in the collection too. Fixed the \"Level up\" bubble following you to the edge of the screen when zoomed in, even with the office out of view. The guide and dev diary pages also got a back-to-top button."
+ },
+ {
+  "v": "3.12",
+  "d": "2026-12-07",
+  "ja": "ゲームを軽くした。メインテーマの曲を、音の質をほぼ保ったまま軽い形式（MP3）にし、曲の終わりから頭へ切れ目なく戻るのはそのまま。はじめに読み込む曲が約9MBから約3MBになり、ゲーム全体の音のファイルも約26MBから約16MBになった。",
+  "en": "The game is lighter. The main theme now uses a smaller format (MP3) at nearly the same quality and still loops seamlessly. The first song to load went from about 9 MB to about 3 MB, and the sound files overall from about 26 MB to about 16 MB."
+ },
+ {
+  "v": "3.11",
+  "d": "2026-12-07",
+  "ja": "はじめの案内を作り直した。案内の間は、案内している所だけ押せるようにした（ほかを押すと「案内が終わると使えます」と出る。スキップはいつでもできる）。ドリルから出た土と石を枠で見せ、浅い所の土にも石が少し混ざるようにした。仕分けコンベアの所は、1ページに1つずつ、窓の中の「作れる物」や向きに赤い枠を付けて説明し、「土」は自分で選ぶ形にした。「試してみましょう」では、土が機械を通る道と、石がそのまま上る道を矢印で見せ、矢印の意味の札も出す。案内のあと会社レベル２までの間は、資金の下に目標（目標資金とあと幾ら）を出す（押すと事務所が開く）。待つだけの場面は早送り（▶▶）にした。枠の見出しに「案内 1/7」のように今どこかを出す。",
+  "en": "Reworked the opening guide. During the guide, only the highlighted things can be pressed (anything else says it unlocks after the guide; Skip always works). Dirt and stone coming out of the drill are now pointed out, and shallow dirt has a little stone mixed in. The sorting conveyor step now explains one thing per page with red outlines on the machine's recipe and direction, and you pick Dirt yourself. The test run shows arrows for both routes: dirt through the machine, stone straight up, with a small key explaining them. Between the guides, a goal card under your money shows how much is left until company Lv2 (tap it to open the office). Waiting scenes are fast-forwarded (shown with a big ▶▶), and the guide header shows where you are, like Guide 1/7."
+ },
+ {
+  "v": "3.10",
+  "d": "2026-12-07",
+  "ja": "音の大きさを曲とくらべて整えた。機械の音を少し小さくし、レベルアップなどの大きすぎた音と噴水の音を下げた。セーブカードを、X などに上げて小さく縮められた画像からでも読めるようにした（前に作ったカードも）。これから作るカードは、縮められても読めるように少し縦長になる。",
+  "en": "Balanced sound levels against the music: machine sounds are a little quieter, and over-loud sounds such as level-up and the fountain were turned down. Save cards can now be read even after being shrunk by sites like X (older cards too). New cards are a bit taller so they survive shrinking."
+ },
+ {
+  "v": "3.09",
+  "d": "2026-12-06",
+  "ja": "機械の作業の音の大きさを、聞こえ方で同じくらいにそろえた。低くて聞こえにくかった音（粉砕機・溶鉱炉・プレス・箱詰め・窯など）は、聞こえやすい形にして大きくした。",
+  "en": "Machine work sounds now play at about the same perceived loudness. Low sounds that were hard to hear (crusher, smelter, press, boxer, kiln and others) were reshaped to be easier to hear and made louder."
+ },
+ {
+  "v": "3.08",
+  "d": "2026-12-06",
+  "ja": "機械は、物が1つ出るたびに、その機械の作業の音が鳴るようにした（これまで鳴っていなかった機械も鳴る）。温泉や機械など、鳴っている場所が分かる音は、画面の中心からの距離で大きさが、左右の位置で聞こえる向きが変わる。走るトラック・エレベーター・車の音は、動きに合わせて大きさと向きが変わる。案内の文字が出る時に小さな音が鳴り、その間は曲が少し小さくなる。機械のうなりはなくした。",
+  "en": "Each machine now plays its own work sound every time an item comes out (some machines were silent before). Sounds with a place, like the hot spring and machines, get quieter with distance from the screen centre and pan left/right. Trucks, the elevator and cars change volume and direction as they move. Guide messages now type out with a small blip and the music dips a little meanwhile. The machine hum is gone."
+ },
+ {
+  "v": "3.07",
+  "d": "2026-12-06",
+  "ja": "制作日誌（その２１）に、今日の後半（タイトルの「読み込む」、セーブスロット、志村ユリカさんの犬、音の距離、温泉の音）を追記した。",
+  "en": "Added the second half of today to dev diary #21 (the title Load button, save slots, Yurika Shimura's dog, sound distance and the hot spring sounds)."
+ },
+ {
+  "v": "3.06",
+  "d": "2026-12-06",
+  "ja": "機械やドリルの音が、画面の外から少しずつ聞こえ始め、画面のまん中に近いほど大きくなるようにした（拡大しても縮小しても同じ）。機械の作業の音をさらに大きくした。動いている機械が小さくうなるようにした。温泉の音を「ざぶん」とお湯の「ちょろちょろ」に変えた。深い所で曲が響く効果は、岩盤4より深い所から少しずつかかるようにした。",
+  "en": "Machine and drill sounds now fade in from just off screen and get louder toward the center (the same at any zoom). Machine work sounds are louder. Running machines now hum softly. The hot spring now sounds like splashing and trickling water. The deep-underground echo on the music now starts below bedrock 4 and grows from there."
+ },
+ {
+  "v": "3.05",
+  "d": "2026-12-06",
+  "ja": "セーブスロットが最初から3つになった（研究「セーブスロット増設」はなくなった）。タイトル画面のボタンの下に細い「セーブスロット 1 | 2 | 3」を置き、データのないスロットは数字を灰色にした。スロットを選ぶと、つづきから・はじめからのボタンが横から入れ替わる。「読み込む」の窓に、どのセーブに読み込むか（上書きするか）を出すようにした。遊び方「曲について」の志村ユリカさんの名前の横に、志村さんの絵の犬を置いた。",
+  "en": "There are now 3 save slots from the start (the \"Extra save slot\" research is gone). A thin \"Save slot 1 | 2 | 3\" bar sits under the title buttons, with empty slots shown in gray. Picking a slot slides the Continue / New game buttons in from the side. The Load window now shows which save it will load into (or overwrite). A dog drawn by Yurika Shimura now sits next to her name in How to play > About the music."
+ },
+ {
+  "v": "3.04",
+  "d": "2026-12-06",
+  "ja": "タイトル画面の「つづきから」に、そのセーブの年月・会社レベル・資金を小さく出すようにした。タイトル画面のいちばん下（コピーライトの上）に小さな「読み込む」を足して、セーブの画像・ファイル・貼り付けた文字から、タイトル画面のまま読み込めるようにした。",
+  "en": "The Continue button on the title screen now shows the save's date, company level and money. A small \"Load\" button at the bottom of the title screen (above the copyright) lets you load a save from an image, a file or pasted text right from the title."
+ },
+ {
+  "v": "3.03",
+  "d": "2026-12-06",
+  "ja": "観察中に「移動」を押すと、作業員が「そろそろ行くか」などとしゃべるようにした。観察中の独り言に「てくてく」（歩いている時）、「暇だな」（持ち場で仕事がない時）、「よう」「あ、こんにちは」（すぐ近くに作業員がいる時）を足した。",
+  "en": "While watching a worker, pressing \"Move\" makes them say things like \"Time to move on\". New lines while watching: \"Step, step\" when walking, \"Nothing to do\" when idle at a post, and \"Hey\" / \"Oh, hello\" when another worker is right next to them."
+ },
+ {
+  "v": "3.02",
+  "d": "2026-12-06",
+  "ja": "機械の作業の音と、横穴掘削口の音を大きくした（近くの機械がよく聞こえるように）。",
+  "en": "Machine work sounds (including the Adit) are louder, so nearby machines are easier to hear."
+ },
+ {
+  "v": "3.01",
+  "d": "2026-12-06",
+  "ja": "自販機の「ぷはー」の吹き出しを、声と同じ時に出すようにした。観察中のボタンを「移動」にして、持ち場で作業している時だけ小さく出すようにした。",
+  "en": "The \"Ahh!\" bubble at the vending machine now appears together with the sound. While watching a worker, the button is now a small \"Move\" that only shows while they are working at a post."
+ },
+ {
+  "v": "3.00",
+  "d": "2026-12-06",
+  "ja": "音が鳴るようになった。BGMはアーティストの志村ユリカさんの曲（7曲。研究で増える曲も）。効果音・環境音・機械ごとの作業の音。画面の上の♪で、音のオン・オフ、曲・音量を選べる（開いている間はゲームが止まる）。観察中の作業員に「別の仕事へ」ボタン。",
+  "en": "The game now has sound! Music by the artist Yurika Shimura (7 songs, some unlocked by research), plus sound effects, ambience and a work sound for each machine. Use the ♪ button at the top to turn sound on or off and pick songs and volume (the game pauses while it is open). While watching a worker, an \"Another job\" button sends them elsewhere."
+ },
+ {
+  "v": "2.99",
+  "d": "2026-12-06",
+  "ja": "新しい研究「横穴増強」（岩盤の段ごとに横穴掘削口を2つまで置ける）。後半、作業員がもっと疲れて休憩するようにした（「疲れづらい」「休憩が短くなる」の効き目を控えめに）。遊び方を作り直した（まとまりごとの目次・手順・前後のボタン。スマホは「目次」を押すと開く）。ガイドページに絵とスクショをたくさん入れた。音の準備の続き。",
+  "en": "New research \"Adit expansion\" (up to 2 Adits on each bedrock row). Later in the game, workers now get tired and rest more (the welfare research is milder). The How to play screen was rebuilt with grouped topics, steps and next/back buttons (on phones, tap \"Contents\" to open the list). The guide pages now have many pictures and screenshots. More sound groundwork."
+ },
+ {
+  "v": "2.98",
+  "d": "2026-12-06",
+  "ja": "読み込んだあとの「留守の間〜」の知らせは、OKを押すまでゲームが止まるようにした。資金の横の「+〇〇」を小さくし、上下に動かないようにした。音の準備の続き。",
+  "en": "The game now stays paused while the \"While you were away\" message is shown, until you press OK. The \"+...\" next to your funds is smaller and no longer moves up and down. More sound groundwork."
+ },
+ {
+  "v": "2.97",
+  "d": "2026-12-06",
+  "ja": "お金が増えた・減った時、資金の横に小さく「+〇〇」「-〇〇」が出てすぐ消えるようにした（収入と支出が同時なら右に並ぶ）。音の準備の続き。",
+  "en": "When money comes in or goes out, a small \"+...\" or \"-...\" now pops up next to your funds and quickly fades (income and costs at the same moment line up side by side). More sound groundwork."
+ },
+ {
+  "v": "2.96",
+  "d": "2026-12-06",
+  "ja": "ヘッダー2段目の畳むボタンの三角を大きくした。トラックの詳細で、ヤードの中身の数が出ていなかったのを直した。音の準備の続き。",
+  "en": "The fold button triangle in the second header row is bigger. Fixed the truck details not showing how many of each item are in the yard. More sound groundwork."
+ },
+ {
+  "v": "2.95",
+  "d": "2026-12-06",
+  "ja": "作業員を押した時に、選ぶ一覧に出にくかったのを直した（絵の位置で当たるようにした。重なっている時は近い順に3人まで）。研究「土地買収」の値段を5倍にした。コンベアのいちばん遅い段を0.50にした（0.50〜1.30）。作業員のいないドリルから出る資源は、多くても3回当てて1個にした（前の半分より多くはならない）。タイトルの下の「キノメノ」と、遊び方などの下の作者の行から、kinomeno.com を開けるようにした。音の準備の続き。",
+  "en": "Workers are now much easier to tap and pick (the hit area matches the sprite; up to 3 nearby workers are listed). The \"Buy land\" research costs 5x more. The slowest conveyor tier is now 0.50 (0.50 to 1.30). Drills without an operator now yield at most 1 resource per 3 hits (never more than the old half rate). The name at the bottom of the title and the author line in How to play now link to kinomeno.com. More sound groundwork."
+ },
+ {
+  "v": "2.94",
+  "d": "2026-12-06",
+  "ja": "音の準備の続き（タイトルの右上に音のボタン。まだふつうの画面では出ない）。",
+  "en": "More sound groundwork (a sound button at the top right of the title). Still not shown in the normal game."
+ },
+ {
+  "v": "2.93",
+  "d": "2026-12-06",
+  "ja": "更新情報で、変更の少ない版が続く所を1つにまとめた。",
+  "en": "Runs of small versions are now grouped together on the updates page."
+ },
+ {
+  "v": "2.92",
+  "d": "2026-12-06",
+  "ja": "音の準備の続き（曲を作った人のページへの入り口を足した。まだふつうの画面では鳴らない）。",
+  "en": "More sound groundwork (links to the composer's pages). Still not switched on in the normal game."
+ },
+ {
+  "v": "2.91",
+  "d": "2026-12-06",
+  "ja": "音の準備の続き（曲ごとの大きさをそろえた・音の窓・曲を増やす研究。まだふつうの画面では鳴らない）。",
+  "en": "More sound groundwork (even song volumes, a sound window, research that adds songs). Still not switched on in the normal game."
+ },
+ {
+  "v": "2.90",
+  "d": "2026-12-06",
+  "ja": "音の準備を進めた（メインテーマの音質を上げ、効果音と環境音を増やした。まだふつうの画面では鳴らない）。",
+  "en": "More sound groundwork: better quality for the main theme, plus many more effects and background sounds. Still not switched on in the normal game."
+ },
+ {
+  "v": "2.89",
+  "d": "2026-12-06",
+  "ja": "音の仕組みを入れた（曲と効果音の準備。まだふつうの画面では鳴らない）。",
+  "en": "Added the groundwork for sound (music and effects). It is not switched on in the normal game yet."
+ },
+ {
+  "v": "2.88",
+  "d": "2026-12-05",
+  "ja": "新しい研究「スローライフ」：再生の速さに×0.5（ゆっくり）が加わる（会社レベル11から）。研究「コネ採用」はなくした（研究済みの分はそのまま効く）。作業員のレベルは最大10になり、上がるのに前の約2倍働くようにした。体力のレベルによる伸びをおさえた（Lv10でLv0の1.3倍）。研究「人事力」は、Lv1やLv2の人が来る確率が上がる形に変えた（Lv1：10%→25%→40%、Lv2：0%→5%→15%）。事務所の人件費をK・M・Bで出し、作業員の欄にレベルごとの給料（1人分）を出す。",
+  "en": "New research \"Slow Life\" adds a ×0.5 playback speed (from company level 11). The \"Connections\" research was removed (levels already researched still apply). Workers now max out at level 10 and need about twice the work to level up. Stamina grows less with level (1.3× at level 10). The HR research now raises the chance that new hires are Lv1 or Lv2 (Lv1: 10%→25%→40%, Lv2: 0%→5%→15%). Office payroll uses K/M/B, and the Workers section shows the wage per worker for each level."
+ },
+ {
+  "v": "2.87",
+  "d": "2026-12-05",
+  "ja": "コンベアを10段にした（速さ0.60〜1.30・乗る数5〜60。10億以上の段も3つ）。今までのコンベアは、乗る数が同じ段に読み替える。人が乗っていないドリルは、出る資源が半分になった（人が乗る意味）。ドリルの強化の値段が中盤から少しずつ高くなる。公園の窓から優先度を外した。放置からの復帰がすぐ終わる時は、バーが早く伸び切る。",
+  "en": "Conveyors now have 10 levels (speed 0.60 to 1.30, 5 to 60 items per tile, with three tiers above 1B). Existing conveyors keep the same capacity. Drills with no worker now yield half as much ore. Drill upgrades get gradually pricier from the mid game. The park window no longer shows a priority setting. The return-from-away bar finishes quickly when there is little to calculate."
+ },
+ {
+  "v": "2.86",
+  "d": "2026-12-05",
+  "ja": "タイトルのセーブ1／セーブ2の選択を、メニューと同じ幅の切り替えにした。名前の下に、そのセーブの年月と会社レベル（無ければ「空き」）を出す。",
+  "en": "The Save 1 / Save 2 choice on the title screen is now a switch as wide as the menu, showing each save's date and company level (or Empty)."
+ },
+ {
+  "v": "2.85",
+  "d": "2026-12-05",
+  "ja": "会社レベルが上がると紙吹雪が舞うようにした。監督詰所の効果を受けている機械に緑の●を出す。監督詰所の担当を「上の岩盤の下から次の岩盤まで」とはっきり出し、部署の人員はその区画にいる人を数える。フォークリフトは、ひとつの店でおろした残りを、並べられるほかの店（温泉・お店・博物館・ホームセンター）へ続けて運ぶ（トラックの積み方は元に戻した）。このブラウザでセーブスロットを解放済みの時も、ロケットの研究が出るようにした。",
+  "en": "Confetti falls when the company levels up. Machines boosted by a supervisor post show a green dot. The supervisor post now shows its section (from below one bedrock to the next) and counts everyone in that section as its staff. A forklift that unloads at one shop now carries the rest on to any other shop that can display them (hot spring, shop, museum, home center); truck loading is back to how it was. The rocket research now appears even when save slots were already unlocked in this browser."
+ },
+ {
+  "v": "2.84",
+  "d": "2026-12-05",
+  "ja": "パイプを置いている間は左下に「パイプ撤去へ」、撤去中は「パイプ設置へ」のボタンを出し、すぐ切り替えられるようにした。化学プラントや施設は、油田・湧き口と角が触れていればパイプなしでもつながる。化学プラントの作り方と材料に、管の石油（20杯で石油の缶1つ分）を出す。ホームセンター・お店・温泉・博物館に並べられる品物は、トラックが積まずに店へ運ぶ。博物館の入館料は1組 1,000×展示の種類に。シャワー室の「使っている人」は中にいる人だけを数え、向かっている人は別に出す。作業員の窓は、プロフィール・状況・体力の表と、まん中にそろえたボタンに。「別の仕事へ」で離れた持ち場には、ほかの仕事に決まるまで戻らない。公園の噴水を地面に下ろし、水が噴水の先から出るように、断面図の木の葉が浮かないようにした。新しく足した物（バルブ・シャワー室・公園・ホッパー・監督詰所）の解放を会社レベル13・14に入れ、その先は2つ後ろにした（最大は会社レベル25）。",
+  "en": "While placing pipes a Remove mode button appears at the bottom left (and Place mode while removing). Chemical plants and facilities now connect to a well that touches one of their corners, even without pipe; the chemical plant lists piped oil (20 units = one oil drum) in its recipes and input. Goods that a home center, shop, hot spring or museum can display are no longer taken by trucks. Museum admission is now 1,000 per group times the kinds on show. The shower room counts only people inside as In use. The worker window shows Profile, Status and Stamina in a table with centred buttons, and Move to another job no longer returns to the same post. The park fountain now sits on the ground, its water comes from the spout, and the trees in its cutaway no longer float. New items (valve, shower room, park, hopper, supervisor post) unlock at company level 13 and 14, and later unlocks move back two levels (now up to level 25)."
+ },
+ {
+  "v": "2.83",
+  "d": "2026-12-05",
+  "ja": "パイプ撤去を選んでいる間、画面の右下に「パイプを全部撤去」ボタンを出すようにした。押すと本数と払い戻しを確かめてから、パイプと交差をまとめて外す。",
+  "en": "While Remove pipes is selected, a Remove all pipes button appears at the bottom right. It asks for confirmation (showing the count and refund) and then removes every pipe and crossing."
+ },
+ {
+  "v": "2.82",
+  "d": "2026-12-05",
+  "ja": "地上の施設へ入る短い管の印を、橋や施設の絵の奥に描くようにした（重なって見えにくかったため）。パイプレイヤーでは、今までどおり手前に見える。",
+  "en": "The short pipe stubs into surface facilities are now drawn behind the bridge and the buildings, where they used to overlap awkwardly. In the pipe layer they still show in front."
+ },
+ {
+  "v": "2.81",
+  "d": "2026-12-05",
+  "ja": "化学プラントも石油のパイプにつながるようにした（周りの角に管の端が重なれば、石油を直接受け取る。20杯で石油の缶1つ分）。中身がお湯か石油に決まった管は、その液体を使う建物にだけ短い管の印を出すようにした（となりの施設と角を分け合っている時に、使わない方へ流れ込んで見えないように）。",
+  "en": "Chemical plants can now connect to oil pipes too (a pipe end on one of their corners feeds oil straight in; 20 units make one oil drum's worth). Once a pipe carries hot water or oil, the short stubs only point into buildings that use that liquid, so a pipe on a shared corner no longer looks like it feeds the neighbor."
+ },
+ {
+  "v": "2.80",
+  "d": "2026-12-05",
+  "ja": "パイプを作り直した。管はマスの辺の上に置く（置く前に「横／縦」を選ぶ）。管の端（□）が同じ角で重なるとつながる。湧き口・地上の施設・シャワー室は、その周りの角に管の端が重なるとつながり、短い管の印が出る。パイプの交差は縦2本・横2本分の大きな立体交差になり、縦と横は混ざらない。「掘削・撤去」に「パイプ撤去」を足した（線を押すと1本、マスの真ん中で4辺、交差は丸ごと）。ふつうの撤去はパイプに触れない。ヘッダーにレイヤーの切り替え（両方→機械→パイプ）を足し、選んでいない方は薄く見える。パイプの道具を持つ間はパイプレイヤーになる。今までのパイプは読み込んだ時に新しい形へ置き換わり、どこにもつながっていなかった物は払い戻しになる。",
+  "en": "Pipes have been rebuilt. Pipes now go along cell edges (choose Horizontal or Vertical first). Pipes join where their ends (□) meet at the same corner. Sources, surface facilities and shower rooms connect when a pipe end meets one of their corners, shown by a short stub. The pipe crossing is now a large overpass, two lengths each way, and vertical and horizontal never mix. Added Remove pipes under Dig & remove (tap a line for one piece, a cell center for its four edges, a crossing to remove it whole). The normal Remove no longer touches pipes. Added a layer switch to the header (both, machines, pipes); the other layer is dimmed. Holding a pipe tool shows the pipe layer. Existing pipes are converted when the save loads; pieces that connected to nothing are refunded."
+ },
+ {
+  "v": "2.79",
+  "d": "2026-12-05",
+  "ja": "監督のヘルメットを白から青に変えた（暗い所でも見える青）。設置の一覧が長い時、マウスのホイールで上の方までスクロールできるようにした（今までは上の方が隠れて届かなかった）。シャワー室と監督詰所を「機械」から「その他」へ移し、短い説明を付けた。",
+  "en": "Supervisor helmets are now blue instead of white (bright enough to see in dark places). When the build list is long, you can now scroll all the way up with the mouse wheel (the top part used to be hidden). The shower room and supervisor post moved from Machines to Other, with short descriptions."
+ },
+ {
+  "v": "2.78",
+  "d": "2026-12-05",
+  "ja": "監督詰所を足した（会社レベル11）。横2マスで、岩盤と岩盤の間（地上から最初の岩盤までも）に1つだけ置ける。監督だけが2人まで働き、監督は詰所を先に選ぶ。働いている監督のレベルに応じて、その階の機械とコンベアを速く（最大1.2倍）するか、機械から出る物の売値を高く（最大1.05倍）する。窓で「速さ／売値」を切り替え、今の補正と、その階で機械についている人数が見られる。中に自販機があり、近くの作業員も寄る。断面図を押すと監督がしゃべる。",
+  "en": "Added the supervisor post (company level 11). It is 2 cells wide, and you can place one between each pair of bedrock layers (including surface to the first bedrock). Only supervisors work there, up to 2, and supervisors pick it first. Depending on their level, it speeds up machines and conveyors on that floor (up to 1.2x) or raises the price of what the machines make (up to 1.05x). Switch Speed or Price in its window, which also shows the current bonus and how many people are on machines on that floor. It has a vending machine that nearby workers use. Tap the inside view to hear the supervisors."
+ },
+ {
+  "v": "2.77",
+  "d": "2026-12-05",
+  "ja": "監督を足した。作業員をタップすると「監督に抜擢」と「解雇」のボタンがある。監督は青いヘルメットで、掘った岩盤1つにつき2人まで。事務所の作業員の欄に「監督リスト」（見る・降格）。監督は、レベルごとの「1人やめてもらう」や、給料が払えない月にも先にはやめない。監督の働く詰所は次の更新で。",
+  "en": "Added supervisors. Tap a worker for new Promote to supervisor and Fire buttons. Supervisors wear blue helmets, up to 2 per bedrock dug. The office's worker section has a Supervisors list (View, Demote). Supervisors are skipped by the per-level fire button and are not the first to quit when wages cannot be paid. Their post comes in the next update."
+ },
+ {
+  "v": "2.76",
+  "d": "2026-12-05",
+  "ja": "シャワー室を足した（会社レベル12）。パイプのとなりに置くか、お湯の缶をコンベアで入れる（10個まで）。疲れた作業員は、事務所より近ければシャワー室で休む（3人まで・休む時間は事務所と同じ）。1人でお湯7杯、缶1つで約3人分。空いたドラム缶は前から出てくるので、バルブに戻せる。石油の混ざったパイプからはお湯を取らない。",
+  "en": "Added the shower room (company level 12). Place it next to a pipe, or feed it hot water drums by conveyor (up to 10). Tired workers rest there when it is closer than the office (3 at a time, same rest time as the office). Each person uses 7 units of hot water, so a drum lasts about 3 people. Empty drums come out the front and can go back to a valve. It does not take water from pipes mixed with oil."
+ },
+ {
+  "v": "2.75",
+  "d": "2026-12-05",
+  "ja": "お湯の缶の先を足した。焼成機で お湯の缶 → 湯の花、化学プラントで 湯の花 → 入浴剤。温泉に売店ができ、お湯の缶・湯の花・入浴剤をフォークリフトが並べると（種類ごとに10個まで）、お客さんの3人に1人が帰りに1個買っていく（出荷の1.3倍）。お湯の缶・湯の花・入浴剤はホームセンターには並べない。金の塗料の使い道：組立機で ラジコン＋金の塗料 → 金のラジコン、家＋金の塗料 → 豪邸。",
+  "en": "Hot water drums go further: the kiln turns them into hot spring flakes, and the chemical plant turns flakes into bath salts. Hot springs now have a shop: the forklift stocks drums, flakes and bath salts (up to 10 each) and 1 in 3 guests buys one on the way out (1.3x the shipping price). These are no longer shelved at the home center. Gold paint is now used by the assembler: RC car + gold paint makes a gold RC car, and house + gold paint makes a mansion."
+ },
+ {
+  "v": "2.74",
+  "d": "2026-12-05",
+  "ja": "バルブを足した（会社レベル12）。パイプのとなりに置くと、空のドラム缶にお湯か石油を詰めて出す（20杯で1缶・作業員は要らない・窓で稼働／停止）。お湯や石油は、同じパイプの施設と平等に分ける。ドラム缶は金属加工機で鉄板から作れて、空でも売れる。お湯の缶・石油の缶も売れる。化学プラントで、石油の缶からプラスチック6個、石油の缶＋金箔か金粉から金の塗料が作れる。",
+  "en": "Added the Valve (company level 12). Place it next to a pipe and it fills empty drums with hot water or oil (20 units per drum, no worker needed, on/off in its window). Liquid is shared equally with the facilities on the same pipe. Drums are made from iron plates at the metalworks and sell even when empty; hot water and oil drums sell too. The chemical plant turns an oil drum into 6 plastic, or an oil drum plus gold leaf or gold dust into gold paint."
+ },
+ {
+  "v": "2.73",
+  "d": "2026-12-05",
+  "ja": "家が、組立機から出てきた瞬間から大きく見えるようにした（前はコンベアに乗ってから大きくなっていた）。ヤード・トラック・フォークリフトでも少し大きい。",
+  "en": "Houses now look big from the moment they leave the assembler (they used to grow only once on a conveyor). They are a bit bigger in the yard, trucks and forklifts too."
+ },
+ {
+  "v": "2.72",
+  "d": "2026-12-05",
+  "ja": "木箱の絵を、四角に#の板で、まん中に中身の印（袋と同じ）が付く形にした（すき間のように見えていた所は埋めた）。",
+  "en": "The crate is now a square with # planks and a contents mark in the middle, like bags (no more gap-like hole)."
+ },
+ {
+  "v": "2.71",
+  "d": "2026-12-05",
+  "ja": "保管庫にしまった物が「設置」へ飛んでいく時、くるくると回るようにした（向きと角度は毎回ちがう）。",
+  "en": "Items flying into storage now spin on the way (a different direction and angle each time)."
+ },
+ {
+  "v": "2.70",
+  "d": "2026-12-05",
+  "ja": "作業員のプロフィールを、雇うたびにランダムで決めるようにした（毎回同じ順番で出ていた。前からいる人はそのまま）。保管庫にしまうと、その物が「設置」へ小さくなりながら飛んでいって消える。木箱の絵を四角にした。",
+  "en": "Worker profiles are now picked at random when hired (they used to come in the same order; existing workers keep theirs). Items put into storage now fly into the Build button, shrinking as they go. The crate is now drawn square."
+ },
+ {
+  "v": "2.69",
+  "d": "2026-12-05",
+  "ja": "セーブカードから読み込んだ作業員の体力が、とても大きな数（900000000%など）のままになっていたのを直した。",
+  "en": "Fixed workers loaded from a save card keeping a huge stamina value (like 900000000%)."
+ },
+ {
+  "v": "2.68",
+  "d": "2026-12-05",
+  "ja": "噴水のある公園を足した（会社レベル12で研究）。地上に建てて、パイプでお湯をつなぐと噴水が上がる（お湯はほんの少ししか使わない）。お金は入らないが、中をのぞくと近所の人が遊んでいて、押すと何か言う。作業員は要らない。",
+  "en": "Added the Fountain park (research at company level 12). Build it on the surface and pipe in hot water to start the fountain (it uses only a tiny bit). It earns nothing, but peek inside to see neighbours playing — tap them and they say things. No workers needed."
+ },
+ {
+  "v": "2.67",
+  "d": "2026-12-05",
+  "ja": "ホッパーを足した（会社レベル10）。何でも全部で2000個までためておけて、「出す間隔（1〜60秒）」と「出す数（0〜50個）」を選んで少しずつ流せる。最初は5秒で0個（ためるだけ）。作業員は要らない。いっぱいになると、物は中を通り抜ける。",
+  "en": "Added the Hopper (company level 10). It stores up to 2000 items of any kind and releases them a few at a time: choose the interval (1–60 s) and the amount (0–50). It starts at 5 s / 0 (store only). No worker needed. When full, items pass straight through."
+ },
+ {
+  "v": "2.66",
+  "d": "2026-12-05",
+  "ja": "箱詰め機を足した（会社レベル16）。中身が同じ袋を5つ集めて、木箱1つにする（売値は入った袋の合計の1.15倍）。何種類でも同時に詰められる。",
+  "en": "Added the Crate packer (company level 16). It packs 5 bags with the same contents into 1 crate (worth 1.15× the bags inside). It can pack any number of kinds at once."
+ },
+ {
+  "v": "2.65",
+  "d": "2026-12-05",
+  "ja": "水晶の先の加工を足した。溶鉱炉で水晶＋石炭からシリコン、化学プラントでシリコン＋石炭からシリコーン、鋳造機でシリコーンを型に流してスクイーズ（小さなおもちゃがいっぱい）。",
+  "en": "New chain after crystal: the Smelter makes Silicon from crystal + coal, the Chemical plant makes Silicone from silicon + coal, and the Caster molds silicone into Squishy toys (lots of little toys)."
+ },
+ {
+  "v": "2.64",
+  "d": "2026-12-05",
+  "ja": "研究で金・ダイヤが出やすくなった時、もう掘り始めていたマスにもすぐ効くようにした（マスを押した時の割合も変わる）。博物館の入館料を、売れ筋に「博物館」として出すようにした。ほか細かい所を直した。",
+  "en": "Gold and diamond research now applies right away to cells you have already started digging (the odds shown when you tap a cell update too). Museum entrance fees now show in the best sellers as Museum. Other small fixes."
+ },
+ {
+  "v": "2.63",
+  "d": "2026-12-05",
+  "ja": "作業員にプロフィールを足した（250種類）。作業員を押すと、いちばん上に「割る２の計算が異様に速い」のような一言が出る。人ごとに決まっていて、ほかの人とは重ならない。",
+  "en": "Workers now have profiles (250 kinds). Tap a worker to see a line like \"Weirdly fast at dividing by two\" at the top. Each worker has their own, and no two are the same."
+ },
+ {
+  "v": "2.62",
+  "d": "2026-12-05",
+  "ja": "保管庫を足した。置いた物（地下の物）を、工事の「保管庫にしまう」か、物を押した窓の「しまう」で、お金を戻さずにしまえる（レベルはそのまま・中の物はその場に落ちる）。しまった物は「設置」の「保管庫」に、同じ物・同じレベルごとにまとまって並び、無料で置き直せる。ホームセンター・お店をこわした時、並べていた品はその場の荷おろし場に落ちるようにした。",
+  "en": "Added Storage. Put placed items (underground) away with Works > Put in storage or the Store button in their menu: no refund, level kept, and anything inside drops on the spot. Stored items are grouped by kind and level under Build > Storage and can be placed again for free. Removing a home center or shop now drops its goods onto the unloading spot."
+ },
+ {
+  "v": "2.61",
+  "d": "2026-12-05",
+  "ja": "研究「セーブスロット増設」（会社レベル11）を足した。研究すると、そのブラウザでは、タイトル画面でセーブ1とセーブ2を切り替えられるようになる（ほかのセーブでも、もう研究に出ない）。重い時のいちばん軽い画質を足した（資源を色の点で動かし、左下に「画面軽量化中」。設定でオフにできる）。",
+  "en": "New research: Extra save slot (company level 11). Once done, the title screen in that browser lets you switch between save 1 and save 2 (it no longer appears as research in other saves). Added the lightest graphics mode for heavy moments (resources move as colored dots, with \"Lightened display\" at the bottom left; can be turned off in Settings)."
+ },
+ {
+  "v": "2.60",
+  "d": "2026-12-05",
+  "ja": "パイプの向きのボタン（部品を置く）は、いったんやめて、オート（引いた線の順につなぐ）だけに戻した。地図を出したままタイトルに戻ると、地図だけが残っていたのを直した。横穴掘削口の説明にも「材料なし → その深さの資源」と書き、機械のメニューでは袋詰め機と横穴掘削口も「作り方」の行に並べた。",
+  "en": "Pipe side buttons (placing pieces) are set aside for now; pipes are back to Auto only (connecting in the order you draw). Fixed the map staying on screen after going back to the title. The adit now also reads \"No input → resources of its depth\", and the bagger and adit show it on the Recipe row in the machine menu like other machines."
+ },
+ {
+  "v": "2.59",
+  "d": "2026-12-05",
+  "ja": "観察中の作業員が事務所・研究所・施設・自販機コーナーに入ると、その中の様子（断面図）が開き、出ると閉じるようにした。中にいる間の独り言は、断面図の中で出る。ドリルから出た資源が、ドリルの下へ戻るように動いて見えていたのを直した（穴から後ろへ、ばらけて出る）。動かす人がいなくて止まっているドリルからは、最低保証の資源が出ないようにした。教習所のバスは、乗る人・降りる人が事務所とバスの間を歩くようにし、待つ時間を長く（15秒→45秒）した。休憩中だけでなく待機中の人も乗りに行く。パイプの向きのボタンは「部品を置く」ようにした。選んだ向きの管を、そのマスに足していく（1マスにいくつでも置ける。なぞった順や隣の管には、勝手につながらない）。中断から戻った時の計算の画面で、真っ黒のままバーが見えず、最後に100%で急に出ていたのを直した。すぐ終わる時も、バーが伸びていくのを見せる。",
+  "en": "While observing a worker, entering the office, lab, a facility or a vending corner now opens its inside view, which closes when they leave; their mutterings show up there. Fixed items from a drill looking like they slid back under it (they now leave the hole backward, a little scattered). Drills with nobody operating them no longer get the minimum output. Driving-school bus riders now walk between the office and the bus, the bus waits longer (15 to 45 seconds), and idle workers board too, not only resting ones. Pipe side buttons now place pieces: each tap or drag adds the chosen pipe pieces to the cell (as many as you like), without joining anything on its own. Fixed the progress bar not showing on the black screen when coming back to the game (it popped in at 100% at the end); it now always visibly fills up, even when the calculation is instant."
+ },
+ {
+  "v": "2.58",
+  "d": "2026-12-05",
+  "ja": "パイプは、なぞった順・続けて押した順にだけつながるようにした（隣に置いただけで勝手につながらない。お湯と石油の管を隣に並べても混ざらない）。油の混ざった管からは、温泉にお湯が届かない。パイプを置く時に、引く向き（点線の四角の1辺が太いボタン。いくつでも選べる）を選べるようにした。オートは、引いた線の順につなぐ。交差は、はじめから縦と横が通った形で置き、横の管が縦の管をまたぐ絵にした。パイプを置く前の見本は、置いたらつながる向きの形で出す。製油所も、空になったら満タンまで待ってから動くようにした。パイプは、温泉・発電所・製油所の研究が終わった時に使えるようにした。土地買収は1列ずつ（左→右→左…）広がるようにした。ホームセンターのお客さんは、来る前に買う物を決め、売り切れなら買わずに帰るようにした。会社レベルは、新しく使える物が尽きたら「最大」と出るようにした。作業員は、出発できるトラック、フォークリフト、材料のそろった機械の順に向かい、積み込み待ちのトラックは後回しにするようにした。コレクションは、別のセーブを読み込んでも消えないようにした。留守の計算のバーを、なめらかに伸びるようにし、真っ黒の計算画面から、ゆっくりふつうの画面に戻るようにした。研究の「次の岩盤を突破すると研究できます」を、今の条件（会社レベル）の案内に直した。自動コンベアがオンの時、ドリルのマスに薄いコンベアを出し、掘った物はそれに乗って後ろへ運ばれるようにした（曲がる所は曲がった形）。更新情報は、長い版を畳んで、その日の制作日誌へのリンクを付けた。遊び方の「項目：説明」を、項目名と説明に分けて読みやすくした。観察中、コンベアやドリルについている人の独り言は、端に描いた頭の上から出るようにした。タイトル画面で事務所を押しても「ハロー」が出ないことがある不具合を直した。",
+  "en": "Pipes now connect only in the order you drag or tap them, so a pipe placed next to another no longer joins it on its own, and hot-water and oil lines can run side by side without mixing. A hot spring gets no hot water from a pipe with oil in it. When laying pipes you can now pick which sides to connect (buttons with one thick side); Auto connects in the order you draw. Crossings come already crossed, with the horizontal pipe drawn over the vertical one. The preview before placing a pipe shows how it will connect. Refineries now wait until full before running again. Pipes unlock with the hot spring, power plant or refinery research. Land purchase now adds one column at a time (left, right, left...). Home center customers decide what to buy before they come and leave empty-handed if it sold out. The company level shows MAX once nothing new is left to unlock. Workers now go to ready trucks first, then forklifts, then machines with materials, and only then to trucks still loading. Your collection is kept even when you load another save. The away-time progress bar now fills smoothly, and the black calculation screen fades back gently. Research that said to break through the next bedrock now shows the real condition (company level). With auto conveyor on, the drill's cell shows a faint conveyor and mined items ride it out the back (curving where needed). Long entries on this page are folded, with a link to that day's dev diary. The How to Play page now sets item names apart from their text. While observing, a worker on a conveyor or drill now speaks from the small figure drawn at its edge. Fixed tapping the office on the title screen sometimes not showing the hello."
+ },
+ {
+  "d": "2026-12-05",
+  "v": "2.57",
+  "ja": "知らせを押した時や「さがす」の時、画面がなめらかに移動してから、メニューが開くようにした。トラックの強化の値段を2倍にした。教習所（フォークリフト免許）の研究は、会社レベル5からにした。深い層でも、粘土がまれに出るようにした（家に要る瓦が作れなくなる詰みを防ぐ）。仕分けコンベアの横の出口が受け取れない時、そこに白黒の遮断機が出るようにした。設定に「録画用：タップした所に輪」を足した。タイトル画面の「ハロー」が、開いた時に出てしまう不具合を直した。情報メニューで項目を選んだ時、見出しだけが先に上に浮いて見える不具合を直した。情報の「売れ筋」に、温泉・発電所・自販機の売上も並ぶようにした。鉱脈のマスを押すと「〇〇の鉱脈」と出るようにした。ふたをした湧き口の上に物を置いても、右下の小さな札で分かるようにした。",
+  "en": "Tapping a message or Find now glides the view there smoothly before opening the menu. Truck upgrades cost twice as much. The forklift license research now appears at company level 5. Clay now appears rarely in deep layers too (so you can still make roof tiles for houses). A small black-and-white gate shows on a sorter exit that cannot take items. New setting: show a ring where you tap (for recording). Fixed the title hello showing up on load. Fixed the Report drawer title floating above the panel while it slides up. Best sellers now also list hot springs, power plants and vending corners. Tapping an ore vein cell shows which vein it is. A small plate marks a lidded well even when something is built on top."
+ },
+ {
+  "d": "2026-12-05",
+  "v": "2.56",
+  "ja": "1か月の長さを2倍にした（年数が現実から離れすぎないように。月の給料は2倍、研究の期間（か月）は半分で、実際の時間あたりは前と同じ。今までのセーブは年月を数え直します）。セーブカード（画像）を書き出せるようにした（画像のままXなどで共有でき、「読み込む」で画像を選ぶと続きから遊べる。誤り訂正つきで、画像が少し傷ついたり縮め直されたりしても読める。大きな工場は、コンベアの上の資源を売った扱いにしてカードに入れる）。設定のセーブの欄を「書き出す」「読み込む」に分けた。",
+  "en": "A month is now twice as long (so the years stay closer to real life; monthly wages are doubled and research months halved, so nothing changes per real second; existing saves are recounted). New: export a save card image you can share as is, e.g. on X; choose the image in Load to continue. It has error correction, so it still loads if the image gets a little damaged or recompressed. For large factories, items on conveyors are counted as sold to fit on the card. The save section in Settings is split into Export and Load."
+ },
+ {
+  "d": "2026-12-05",
+  "v": "2.55",
+  "ja": "社長も、マップで押して選べるようにした（この会社の創業者。ついていく・別の仕事へ）。作業員の窓に「別の仕事へ」を足し、いまの様子も出るようにした。案内の文が1文字ずつ出るようにした（押すとすぐ全文）。休憩は8秒を基準に、研究（福利厚生・屋上庭園）の分だけ速くなるようにした。1マスに入れる資源は600個までにした。大きな工場で、作業員の計算を軽くした。更新情報を10件ずつのページに分けた。コンベアの出口がいっぱいで止まったドリルからは、作業員が離れるようにした。案内の「ばっちりです」で、出てきたレンガに枠が付くようにした。案内の文が段の切り替わりで2回出ないようにした。事務所にいる社長が車で出かける時に一言を言い、帰ってくると謎の±100が出るようにした（トラックで出る時の一言はやめた。読み込み直すと、トラックがしゃべり続けていた不具合も直した）。",
+  "en": "You can now tap the boss on the map too (founder of the company: follow, or send to another job). The worker window has an Another job button and shows what they are doing. Tutorial text now appears letter by letter (tap to show it all). Rest takes 8 seconds, faster with the Welfare and Rooftop garden research. A conveyor cell now holds up to 600 items. Worker logic is lighter in big factories. The updates page is split into pages of 10. Workers now leave drills that stopped because their output is full. The tutorial frames the brick that came out. Tutorial text no longer repeats when the step changes. The boss in the office now says something when driving off, and comes back with a mysterious ±100 (the truck lines were removed; fixed trucks talking forever after reloading)."
+ },
+ {
+  "d": "2026-12-05",
+  "v": "2.54",
+  "ja": "作業員についていく時、いまの様子と体力が出て、ときどき独り言を言うようにした（「観察中」の札は押すと終わる印つき）。日付の横に、月の進み具合の細いバー。社長がトラックで出かける時の一言と、帰ってきた時の謎の±100。トラックはヤードの一覧から1台ずつ、いつでも売れるようにした（積んでいた荷物はヤードへ。最後の1台は売れません）。研究「地上に戻るボタン」。ドリルは10秒出なければ1個出す最低保証。向かう途中で疲れた作業員は、その場で休憩へ。機械を通り抜け中の資源は半透明に。家は大きく。お店・飾り・横穴掘削口・新技術の解放の時期を見直し、横穴掘削口は「その他」へ。お店のお客さんの滞在を短く。お願いに X を追加。タイトル画面で事務所を押すと「ハロー」。セーブのファイル名に時刻。会社レベルアップの知らせで「まとめて強化」の名前が正しく出ない不具合を修正。大きな工場が重くなる原因を直した（コンベアがループになると1マスに何千個もたまっていた。1マスに入れるのは400個までにし、すでにたまりすぎていた分は読み込み時にまとめて売るようにした。留守から戻った時の計算も短くした）。休憩は、だれでも8秒で満タンになるようにした。コンベアの出口がいっぱいの時、ドリルは掘らずに待つようにした。日付を押すと、今日が何日か出るようにした。",
+  "en": "Following a worker now shows what they are doing and their stamina, and they sometimes talk to themselves (tap the Watching tag to stop). A thin bar next to the date shows how far the month has gone. The boss says something when driving off, and sometimes brings back a mysterious ±100. Trucks can be sold one by one from the yard list at any time (their cargo goes back to the yard; not the last one). New research: Back to surface button. Drills now give at least one item every 10 seconds. Workers who run out of stamina on the way turn back to rest. Items passing through a machine are shown semi-transparent. Houses are big. Unlock timing reworked for the shop, decorations, adit and New tech; the adit moved to Other. Shop customers stay shorter. Added X to the Support section. Tap the office on the title screen for a hello. Save file names now include the time. Fixed the Upgrade all research name on the company level-up card. Fixed big factories getting slow (a conveyor loop could pile thousands of items on one cell; now a cell holds at most 400, and excess items in old saves are sold on load; the away catch-up is also shorter). Rest now always takes 8 seconds to refill. Drills wait when their output conveyor is full. Tap the date to see the day."
+ },
+ {
+  "d": "2026-12-03",
+  "v": "2.53",
+  "ja": "機械から隣の機械へ移る所が見えるようにした。留守から戻った時の計算のバーが、少しずつ伸びるようにした。案内の途中で別のセーブを読み込んだ時、案内の表示が残らないようにした。",
+  "en": "You can now see items move from one machine into the next. The catch-up bar after being away fills gradually. Loading another save during the tutorial no longer leaves the tutorial on screen."
+ },
+ {
+  "d": "2026-12-02",
+  "v": "2.52",
+  "ja": "事務所の1階に「▶office」の看板。社長を事務所の前に呼べるようにした。時間が止まっている間は、コンベアや機械の動きも止まるようにした。案内の「設置する」ボタンにも矢印。コンベア代が足りない時、ドリルがコンベアを置かずに進んで止まってしまう不具合と、長い留守で資金が大きくマイナスになる不具合を修正（留守中の見積もりは、直近の月の売上をもとにするようにした。資金が尽きた時は会長が5,000を入れてくれます）（途切れたコンベアは読み込み時につなぎ直します）。",
+  "en": "An animated \"office\" sign on the office. You can call the boss back to the office. Conveyors and machines stop animating while time is stopped. The guide now points at the Place button too. Fixed drills moving on without laying conveyors when money ran out, and long idle time pushing money far below zero (idle estimates now use recent monthly sales; if money runs out, the chairman puts in 5,000) (broken conveyor lines are reconnected on load)."
+ },
+ {
+  "d": "2026-12-01",
+  "v": "2.51",
+  "ja": "会社レベルを上げられる時、事務所の屋上に吹き出し。設置メニューに、もうすぐ置ける物を灰色の影で表示。序盤の会長のプレゼントを最大10回に。社長の居場所をさがすボタン。案内の待ち時間を短く。",
+  "en": "A bubble on the office roof when the company can level up. The build menu shows gray silhouettes of things coming soon. The chairman's early-game present can come up to 10 times. A button to find the boss. Shorter waits in the guide."
+ },
+ {
+  "d": "2026-12-01",
+  "v": "2.50",
+  "ja": "知らせが出ている時、地図の1回目のタップは知らせを消すだけに。",
+  "en": "While a message is shown, the first tap on the map only closes the message."
+ },
+ {
+  "d": "2026-12-01",
+  "v": "2.49",
+  "ja": "トラックが運転手なしで出発して戻らず、工場が止まってしまう不具合を修正。2台目のトラックを安く。教習所のバスの時間を短く。",
+  "en": "Fixed trucks leaving without a driver and taking so long that the factory stalled. The second truck is cheaper. The driving school bus takes less time."
+ },
+ {
+  "d": "2026-12-01",
+  "v": "2.46〜2.48",
+  "ja": "最初の案内を作り直し（会社レベル0から、7つの段で）。コレクションに教習所のバス。",
+  "en": "The tutorial was rebuilt (starting at company level 0, in 7 short sections). The driving school bus joins the collection."
+ },
+ {
+  "d": "2026-11-30",
+  "v": "2.40〜2.45",
+  "ja": "トラックを1台ずつ強化できるように・トラックの一覧。お店。フォークリフト免許の教習所とバス。岩盤を突破した時、資源がどどどと出る。資源や作業員に「ついていく」。",
+  "en": "Trucks are upgraded one by one, with a truck list. The shop. A driving school bus for forklift licenses. A burst of resources when a drill breaks through bedrock. Follow a resource or worker with the camera."
+ },
+ {
+  "d": "2026-11-30",
+  "v": "2.29〜2.39",
+  "ja": "仮公開（β）。つづきからでドリルが止まる不具合、スリープから戻った時の留守中の計算、施設で作業員が働かない不具合などを修正。新しい物が出る順番と土地の見直し。演出と売れ筋の表示。",
+  "en": "Open beta. Fixed drills stopping after Continue, idle progress after waking from sleep, and workers not working in facilities. Reworked unlock order and land. New effects and a best-sellers view."
+ },
+ {
+  "d": "2026-11-29",
+  "v": "2.17〜2.28",
+  "ja": "ホームセンター（店員が台車で運ぶ）。「まとめて強化」を、いちばん高いレベルにそろえる形に。売値と給料の見直し。水晶。留守中に進む時間の延長。",
+  "en": "The home center, with staff carrying goods on carts. Upgrade all now brings everything up to the highest level. Prices and wages rebalanced. Quartz. Longer idle time."
+ },
+ {
+  "d": "2026-11-28",
+  "v": "2.00〜2.16",
+  "ja": "案内の文字送り。自販機コーナーの断面図。画面上の見出しの整理。遊び方ガイドのページと、制作日誌のページ。",
+  "en": "Tap-through guide text. A cutaway view of the vending corner. A cleaner header. A web guide and dev diary pages."
+ },
+ {
+  "d": "2026-11-28",
+  "v": "1.90〜1.99",
+  "ja": "案内の作り直し。岩盤を突破した時のご褒美の資源が、ドリルから順に出る形に。アイコン。会社レベルの値段の見直し。",
+  "en": "Tutorial rework. Bedrock rewards now pour out of the drill. App icons. Company level prices rebalanced."
+ },
+ {
+  "d": "2026-11-28",
+  "v": "1.39〜1.89",
+  "ja": "社長がひとりで全部やるところから始まる形に。パイプの層。遊びやすさの調整と不具合の修正をたくさん。",
+  "en": "The game now starts with the boss doing everything alone. A pipe layer. Many balance changes and bug fixes."
+ },
+ {
+  "d": "2026-11-27",
+  "v": "1.04〜1.38",
+  "ja": "会社レベルが上がると新しい物が出る形に。倍速。自販機コーナー（地下の設備）。",
+  "en": "New things now unlock as the company levels up. Faster game speeds. Vending corners underground."
+ },
+ {
+  "d": "2026-11-27",
+  "v": "0.96〜1.03",
+  "ja": "いただいた意見の反映（不具合・見た目・操作の直しをまとめて）。",
+  "en": "Feedback round: many fixes to bugs, looks and controls."
+ },
+ {
+  "d": "2026-11-26",
+  "v": "0.85〜0.95",
+  "ja": "最後の目標「最高の社員旅行（宇宙へ）」。岩盤の作り直し、新しい資源と機械。留守中も掘り進む。",
+  "en": "The final goal: the best company trip ever (to space). Bedrock reworked, new resources and machines. Drills keep digging while you are away."
+ },
+ {
+  "d": "2026-11-25",
+  "v": "0.65〜0.78",
+  "ja": "はじめの手順（社長が手で掘る）。英語とひらがなの直し。ドリルを上向きにも置けるようにした。",
+  "en": "The opening scene where the boss digs by hand. English and hiragana fixes. Drills can also face up."
+ },
+ {
+  "d": "2026-11-24",
+  "v": "0.40〜0.63",
+  "ja": "段階ごとの目標。社長。研究室の増室。博物館と珍しい資源。エレベーター。パイプライン。新しい製品。会社レベルの上限をなくす。",
+  "en": "Goals for each stage. The boss. More research rooms. The museum and rare finds. Elevators. Pipelines. New products. No cap on company level."
+ },
+ {
+  "d": "2026-11-24",
+  "v": "0.30〜0.39",
+  "ja": "タイトル画面。自動セーブ。留守中の計算。石油。",
+  "en": "Title screen. Autosave. Idle progress. Oil."
+ },
+ {
+  "d": "2026-11-23",
+  "v": "0.12〜0.29",
+  "ja": "研究。岩盤。トラック2台。フォークリフト。作業員のレベル。研究所。下のメニュー。地面とコンベアのドット絵。",
+  "en": "Research. Bedrock. Two trucks. Forklifts. Worker levels. The lab. The bottom menu. Pixel art for ground and conveyors."
+ },
+ {
+  "d": "2026-11-23",
+  "v": "0.10〜0.11",
+  "ja": "名前を「ほりほり工場」に決めて公開。",
+  "en": "Named Dig Factory Tycoon and first released."
+ },
+ {
+  "d": "2026-11-23",
+  "v": "0.02〜0.09",
+  "ja": "資源がなめらかに動く。全画面。土・鉄・金。仕分け。縦画面。深さ無制限。強化。加工機械。トラックヤード。",
+  "en": "Smooth resource movement. Full screen. Soil, iron and gold. Sorting. Portrait layout. Unlimited depth. Upgrades. Processing machines. The truck yard."
+ },
+ {
+  "d": "2026-11-23",
+  "v": "0.01",
+  "ja": "最初の遊べる版。",
+  "en": "The first playable version."
+ }
 ]
