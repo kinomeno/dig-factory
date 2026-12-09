@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const VERSION = '3.21';
+const VERSION = '3.22';
 const NOTE_URL = 'https://note.com/kinomeno/n/n8ecbf906a59a';   // 紹介記事（noteでチップ・ご意見）
 const SITE_URL = 'https://www.kinomeno.com/';   // v2.95：キノメノのサイト（遊び方などの下の作者の行・タイトルの下の名前）
 const X_URL = 'https://x.com/kinome_no';   // キノメノのX（決まったら入れる。空の間はXのボタンを出さない）
@@ -759,7 +759,7 @@ const TXT_ADD = {
       r3: ['研究が完了しました。', 'これで、人が乗っていなくても、', 'ドリルが自動で動くようになりました！', 'うれしい！', '便利な研究も施設もたくさんあります。お楽しみに！', '今度こそ説明は終わりです。', 'それでは！'] },
     licGo: '教習所に出発！', licAll: '全員がフォークリフト免許を取得しました', licBack: '教習所から戻りました',
     truckNo: n => `${n}号車`, driverOn: '運転手あり', tsLoad: '積み込み中', tsIdle: '待機中', tsGo: d => `輸送中（${d}へ）`, tsUnload: d => `荷下ろし中（${d}にて）`, tsBack: '帰社中', tsStandby: '車庫で待機', truckDest: ['みなと埠頭', '山田運輸', '中央センター', '北の港', 'ほりほり倉庫', '駅前市場'],
-    profQ: p => `「${p}」`, vendHit: '当たった！', followB: 'ついていく', dogName: '犬', dogProf: '犬', dogDig: n => `犬が${n}を掘り当てた！`, dogCas: n => `犬がカセットテープを掘り当てた！\n曲「${n}」が聞けるようになりました（音のメニュー）`, casUnk: '（まだ見つかっていない）', casHint: 'どこかに埋まっているかも', dogJoin: '社長ひとりになった。犬が手伝いに来た！', dogBack: '人が来たので、犬は地上にもどった', dogHelp: 'てつだっている', dogMood: ['おなかがすいている', 'なにかをなめている', 'げんき', 'ふてくされている', 'きげんがわるい', 'たのしい', '虫をおいかけている', 'ふくろであそんでいる', 'ありあまっている', 'うれしそう', 'しゅうちゅうしている', 'ねむそう', 'なにかをじっと見ている', 'においをかいでいる', 'しっぽを追いかけたい', 'ほめてほしい', 'ちょっとさびしい', 'あくびをしている', '耳だけこっちを向いている', 'どこかに行きたい', 'そわそわしている'], dogDo: { walk: 'さんぽ中', run: '走っている', sit: 'おすわり', tail: 'しっぽをふっている', shake: 'ぶるぶるしている', jump: 'くるっと回った', yay: 'よろこんでいる', fork: 'フォークリフトの上', roof: '事務所の屋上' }, wkKv: { prof: 'プロフィール', st: '状況', hp: '体力' }, followOn: 'ついていきます（画面をなぞると終わり）', followTag: '観察中', obsMove: '移動', followIn: n => `観察中：${n}の中`, followUp: '観察中：地上に着きました', workerName: '作業員', workerInfo: n => `体力 ${n}%`, statueDesc: '社長像：会社の顔。金色に光っている。……うつくしい', bossPoke1: ['なんかふとったかも', 'うーん', 'ん？', 'おつかれ'], bossPoke2: '連打が好き？', bossPoke3: 'いたいいたい', facOpenOn: '営業中', facOpenWait: '準備中（満タンで開店）',
+    profQ: p => `「${p}」`, vendHit: '当たった！', followB: 'ついていく', dogName: '犬', dogProf: '犬', dogDig: n => `犬が${n}を掘り当てた！`, dogCas: n => `犬がカセットテープを掘り当てた！\n曲「${n}」が聞けるようになりました（音のメニュー）`, casUnk: '（まだ見つかっていない）', mvName: n => `${n}を移動`, mvBad: 'ここには移せません（掘ってある空いたマスだけ）', casHint: 'どこかに埋まっているかも', dogJoin: '社長ひとりになった。犬が手伝いに来た！', dogBack: '人が来たので、犬は地上にもどった', dogHelp: 'てつだっている', dogMood: ['おなかがすいている', 'なにかをなめている', 'げんき', 'ふてくされている', 'きげんがわるい', 'たのしい', '虫をおいかけている', 'ふくろであそんでいる', 'ありあまっている', 'うれしそう', 'しゅうちゅうしている', 'ねむそう', 'なにかをじっと見ている', 'においをかいでいる', 'しっぽを追いかけたい', 'ほめてほしい', 'ちょっとさびしい', 'あくびをしている', '耳だけこっちを向いている', 'どこかに行きたい', 'そわそわしている'], dogDo: { walk: 'さんぽ中', run: '走っている', sit: 'おすわり', tail: 'しっぽをふっている', shake: 'ぶるぶるしている', jump: 'くるっと回った', yay: 'よろこんでいる', fork: 'フォークリフトの上', roof: '事務所の屋上' }, wkKv: { prof: 'プロフィール', st: '状況', hp: '体力' }, followOn: 'ついていきます（画面をなぞると終わり）', followTag: '観察中', obsMove: '移動', followIn: n => `観察中：${n}の中`, followUp: '観察中：地上に着きました', workerName: '作業員', workerInfo: n => `体力 ${n}%`, statueDesc: '社長像：会社の顔。金色に光っている。……うつくしい', bossPoke1: ['なんかふとったかも', 'うーん', 'ん？', 'おつかれ'], bossPoke2: '連打が好き？', bossPoke3: 'いたいいたい', facOpenOn: '営業中', facOpenWait: '準備中（満タンで開店）',
     wellMix: '別の液体のパイプとつながっているので、流れていません（この湧き口は、別のパイプで施設へ）',
     officeLv: '会社', coMaxTag: '最大', machHint: { sieve: 'ふるいは、土6つから鉄を、砂利（クラッシャーで石を砕いた物）5つから銅を拾います', smelter: '溶鉱炉は、鉄や銅を2つで延べ棒にします。ふるいで拾った鉄を回すと、高く売れます' }, coNextUnl: t => `次のレベルで：${t}`, coMaxNote: '新しく解放される物は、もうありません（上げると定員などは増えます）', hOffice: n => `会社をレベル${n}に`, needLab: '研究所が必要です（会社レベル1で建てられます）',
     forkMax: (n, m) => `${n}/${m}台（会社のレベルで増える）`, forkFull: 'これ以上は置けません（会社のレベルで増える）',
@@ -868,7 +868,7 @@ const TXT_ADD = {
       r3: ['けんきゅうが おわりました。', 'これで、ひとが のっていなくても、', 'ドリルが じどうで うごくように なりました！', 'うれしい！', 'べんりな けんきゅうも しせつも たくさん あります。おたのしみに！', 'こんどこそ せつめいは おわりです。', 'それでは！'] },
     licGo: 'きょうしゅうじょに しゅっぱつ！', licAll: 'ぜんいんが フォークリフトの めんきょを とりました', licBack: 'きょうしゅうじょから もどりました',
     truckNo: n => `${n}ごうしゃ`, driverOn: 'うんてんしゅ あり', tsLoad: 'つみこみ ちゅう', tsIdle: 'まち ちゅう', tsGo: d => `はこんでいる（${d}へ）`, tsUnload: d => `おろしている（${d}で）`, tsBack: 'かいしゃへ かえる', tsStandby: 'しゃこで まち', truckDest: ['みなとの ふとう', 'やまだ うんゆ', 'ちゅうおう センター', 'きたの みなと', 'ほりほり そうこ', 'えきまえ いちば'],
-    profQ: p => `「${p}」`, vendHit: 'あたった！', followB: 'ついていく', dogName: 'いぬ', dogProf: 'いぬ', dogDig: n => `いぬが ${n}を ほりあてた！`, dogCas: n => `いぬが カセットテープを ほりあてた！\nきょく「${n}」が きけるように なりました（おとの メニュー）`, casUnk: '（まだ みつかって いない）', casHint: 'どこかに うまって いるかも', dogJoin: 'しゃちょう ひとりに なった。いぬが てつだいに きた！', dogBack: 'ひとが きたので、いぬは ちじょうに もどった', dogHelp: 'てつだっている', dogMood: ['おなかが すいている', 'なにかを なめている', 'げんき', 'ふてくされている', 'きげんが わるい', 'たのしい', 'むしを おいかけている', 'ふくろで あそんでいる', 'ありあまっている', 'うれしそう', 'しゅうちゅう している', 'ねむそう', 'なにかを じっと みている', 'においを かいでいる', 'しっぽを おいかけたい', 'ほめてほしい', 'ちょっと さびしい', 'あくびを している', 'みみだけ こっちを むいている', 'どこかに いきたい', 'そわそわ している'], dogDo: { walk: 'さんぽちゅう', run: 'はしっている', sit: 'おすわり', tail: 'しっぽを ふっている', shake: 'ぶるぶる している', jump: 'くるっと まわった', yay: 'よろこんでいる', fork: 'フォークリフトの うえ', roof: 'じむしょの おくじょう' }, wkKv: { prof: 'プロフィール', st: 'ようす', hp: 'たいりょく' }, followOn: 'ついていきます（がめんを なぞると おわり）', followTag: 'かんさつちゅう', obsMove: 'いどう', followIn: n => `かんさつちゅう：${n}の なか`, followUp: 'かんさつちゅう：ちじょうに つきました', workerName: 'さぎょういん', workerInfo: n => `たいりょく ${n}%`, statueDesc: 'しゃちょうぞう：かいしゃの かお。きんいろに ひかっている。……うつくしい', bossPoke1: ['なんか ふとったかも', 'うーん', 'ん？', 'おつかれ'], bossPoke2: 'れんだが すき？', bossPoke3: 'いたい いたい', facOpenOn: 'えいぎょう ちゅう', facOpenWait: 'じゅんび ちゅう（まんたんで かいてん）',
+    profQ: p => `「${p}」`, vendHit: 'あたった！', followB: 'ついていく', dogName: 'いぬ', dogProf: 'いぬ', dogDig: n => `いぬが ${n}を ほりあてた！`, dogCas: n => `いぬが カセットテープを ほりあてた！\nきょく「${n}」が きけるように なりました（おとの メニュー）`, casUnk: '（まだ みつかって いない）', mvName: n => `${n}を いどう`, mvBad: 'ここには うつせません（ほってある あいた マスだけ）', casHint: 'どこかに うまって いるかも', dogJoin: 'しゃちょう ひとりに なった。いぬが てつだいに きた！', dogBack: 'ひとが きたので、いぬは ちじょうに もどった', dogHelp: 'てつだっている', dogMood: ['おなかが すいている', 'なにかを なめている', 'げんき', 'ふてくされている', 'きげんが わるい', 'たのしい', 'むしを おいかけている', 'ふくろで あそんでいる', 'ありあまっている', 'うれしそう', 'しゅうちゅう している', 'ねむそう', 'なにかを じっと みている', 'においを かいでいる', 'しっぽを おいかけたい', 'ほめてほしい', 'ちょっと さびしい', 'あくびを している', 'みみだけ こっちを むいている', 'どこかに いきたい', 'そわそわ している'], dogDo: { walk: 'さんぽちゅう', run: 'はしっている', sit: 'おすわり', tail: 'しっぽを ふっている', shake: 'ぶるぶる している', jump: 'くるっと まわった', yay: 'よろこんでいる', fork: 'フォークリフトの うえ', roof: 'じむしょの おくじょう' }, wkKv: { prof: 'プロフィール', st: 'ようす', hp: 'たいりょく' }, followOn: 'ついていきます（がめんを なぞると おわり）', followTag: 'かんさつちゅう', obsMove: 'いどう', followIn: n => `かんさつちゅう：${n}の なか`, followUp: 'かんさつちゅう：ちじょうに つきました', workerName: 'さぎょういん', workerInfo: n => `たいりょく ${n}%`, statueDesc: 'しゃちょうぞう：かいしゃの かお。きんいろに ひかっている。……うつくしい', bossPoke1: ['なんか ふとったかも', 'うーん', 'ん？', 'おつかれ'], bossPoke2: 'れんだが すき？', bossPoke3: 'いたい いたい', facOpenOn: 'えいぎょう ちゅう', facOpenWait: 'じゅんび ちゅう（まんたんで かいてん）',
     wellMix: 'べつの えきたいの パイプと つながっているので、ながれていません（この わきぐちは、べつの パイプで しせつへ）',
     toolDesc: { dc_flag: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_sign: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_plant: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_bench: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_photo: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_ore: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_cart: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_elight: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_ladder: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_fence: 'ちかくで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（かざり）。', dc_fan: 'まわり 2マスで はたらく さぎょういんの たいりょくが、ほんの すこし へりにくく なります（せつび）。', drill: 'じめんを ほる ドリル。かたい じめんだと おそく なる。', fdrill: 'ふつうの ドリルより はやい。', adrill: 'ぶつかると じぶんで むきを かえる ドリル。', conv: 'しげんを はこびます。なぞって つづけて おけます。',
       sort: 'えらんだ しげんだけを よこへ だします。', sort2: 'えらんだ ものを Aぐち（ひだり）と Bぐち（みぎ）に ふりわけます。ほかは まっすぐ。', tee: 'まんなかで ひだりと みぎに ふりわけます。', cross: '2つの ながれを こうさ させます。', tri: 'まっすぐ・ひだり・みぎに、じゅんばんに おなじだけ わけます。', branch: 'まっすぐと よこに、じゅんばんに おなじだけ わけます（よこは ひだりか みぎを えらべます）。', pipe: 'わきぐちと ちじょうの しせつを つなぎます（ほってある マスなら なんの うえにも）。', pipex: 'たてと よこの くだを、つながずに こうさ させます。', elev: 'さぎょういん まちにまった いどうの せつび。のっている ときは つかれません。（ほかの ものの うえにも おけます）' },
@@ -972,7 +972,7 @@ const TXT_ADD = {
       r3: ['Research complete.', 'Now, even with nobody on board,', 'drills run on their own!', 'Nice!', 'There are lots of handy research items and facilities. Look forward to them!', 'Now the guide really is over.', 'Good luck!'] },
     licGo: 'Off to driving school!', licAll: 'Everyone now has a forklift license', licBack: 'Back from driving school',
     truckNo: n => `Truck ${n}`, driverOn: 'Driver aboard', tsLoad: 'Loading', tsIdle: 'Waiting', tsGo: d => `On the road (to ${d})`, tsUnload: d => `Unloading (at ${d})`, tsBack: 'Coming back', tsStandby: 'In the garage', truckDest: ['Harbor Pier', 'Yamada Freight', 'Central Depot', 'North Port', 'Horihori Warehouse', 'Station Market'],
-    profQ: p => `"${p}"`, vendHit: 'A winner!', followB: 'Follow', dogName: 'Dog', dogProf: 'Dog', dogDig: n => `The dog dug up: ${n}!`, dogCas: n => `The dog dug up a cassette tape!\nYou can now listen to "${n}" (Sound menu).`, casUnk: '(not found yet)', casHint: 'Maybe buried somewhere', dogJoin: 'Only the boss is left. The dog has come to help!', dogBack: 'Someone was hired, so the dog went back up to the surface', dogHelp: 'Helping out', dogMood: ['Hungry', 'Licking something', 'Full of beans', 'Sulking', 'In a bad mood', 'Having fun', 'Chasing a bug', 'Playing with a bag', 'Bursting with energy', 'Looks happy', 'Concentrating', 'Sleepy', 'Staring at something', 'Sniffing around', 'Wants to chase its tail', 'Wants praise', 'A little lonely', 'Yawning', 'Only its ears are listening', 'Wants to go somewhere', 'Restless'], dogDo: { walk: 'Out for a walk', run: 'Running', sit: 'Sitting', tail: 'Wagging its tail', shake: 'Shaking itself off', jump: 'Did a spin', yay: 'Happy', fork: 'On a forklift', roof: 'On the office roof' }, wkKv: { prof: 'Profile', st: 'Status', hp: 'Stamina' }, followOn: 'Following (drag the screen to stop)', followTag: 'Watching', obsMove: 'Move', followIn: n => `Watching: inside the ${n}`, followUp: 'Watching: reached the surface', workerName: 'Worker', workerInfo: n => `Stamina ${n}%`, statueDesc: 'Boss statue: the face of the company. Shining gold. ...Beautiful.', bossPoke1: ['Did I gain weight?', 'Hmm', 'Hm?', 'Good work'], bossPoke2: 'You like tapping?', bossPoke3: 'Ow, ow', facOpenOn: 'Open', facOpenWait: 'Preparing (opens when full)',
+    profQ: p => `"${p}"`, vendHit: 'A winner!', followB: 'Follow', dogName: 'Dog', dogProf: 'Dog', dogDig: n => `The dog dug up: ${n}!`, dogCas: n => `The dog dug up a cassette tape!\nYou can now listen to "${n}" (Sound menu).`, casUnk: '(not found yet)', mvName: n => `Moving: ${n}`, mvBad: 'Cannot move it here (only to an empty dug cell)', casHint: 'Maybe buried somewhere', dogJoin: 'Only the boss is left. The dog has come to help!', dogBack: 'Someone was hired, so the dog went back up to the surface', dogHelp: 'Helping out', dogMood: ['Hungry', 'Licking something', 'Full of beans', 'Sulking', 'In a bad mood', 'Having fun', 'Chasing a bug', 'Playing with a bag', 'Bursting with energy', 'Looks happy', 'Concentrating', 'Sleepy', 'Staring at something', 'Sniffing around', 'Wants to chase its tail', 'Wants praise', 'A little lonely', 'Yawning', 'Only its ears are listening', 'Wants to go somewhere', 'Restless'], dogDo: { walk: 'Out for a walk', run: 'Running', sit: 'Sitting', tail: 'Wagging its tail', shake: 'Shaking itself off', jump: 'Did a spin', yay: 'Happy', fork: 'On a forklift', roof: 'On the office roof' }, wkKv: { prof: 'Profile', st: 'Status', hp: 'Stamina' }, followOn: 'Following (drag the screen to stop)', followTag: 'Watching', obsMove: 'Move', followIn: n => `Watching: inside the ${n}`, followUp: 'Watching: reached the surface', workerName: 'Worker', workerInfo: n => `Stamina ${n}%`, statueDesc: 'Boss statue: the face of the company. Shining gold. ...Beautiful.', bossPoke1: ['Did I gain weight?', 'Hmm', 'Hm?', 'Good work'], bossPoke2: 'You like tapping?', bossPoke3: 'Ow, ow', facOpenOn: 'Open', facOpenWait: 'Preparing (opens when full)',
     wellMix: 'Joined to a pipe carrying the other liquid, so nothing flows from here (give this source its own pipe)',
     officeLv: 'Company', coMaxTag: 'MAX', machHint: { sieve: 'The sieve picks iron from 6 soil, and copper from 5 gravel (stone crushed by the crusher)', smelter: 'The smelter turns 2 iron or copper into a bar. Send it the iron from the sieve to sell for more' }, coNextUnl: t => `Next level: ${t}`, coMaxNote: 'Nothing new left to unlock (raising it still adds staff slots etc.)', hOffice: n => `Company upgraded to level ${n}`, needLab: 'You need a Lab (available at company level 1)',
     forkMax: (n, m) => `${n}/${m} (more with company level)`, forkFull: 'No more forklifts (raise the company level)',
@@ -5741,6 +5741,64 @@ function ksetDrawOne(x, y, o) {
   else if (o.type === 'drill') drawDrill(x, y, { dir: o.dir || 'down', tid: o.tid || 'drill' });
   else drawBeltCell(x, y, o, 0, true);
 }
+/* v3.22：置いた物の移動（キノメノ「機械長押しで移動」）。ふだんの画面で、指は長押し・マウスはそのままドラッグ。機械・ドリル・コンベア・仕分けなど（パイプ・湧き口は動かさない）。無料。向きはそのまま
+   レベル・設定・中で作りかけの物は持っていく。その持ち場の人は、いったん降りて持ち場を探し直す。上を流れていた資源も一緒に移す */
+let mvG = null;   // つかんでいる物 { s, c0, r0, c, r, ok }
+function mvStAt(c, r) {   // そのマスで動かせる物（詰所の右のマスなら、詰所）
+  if (!inB(c, r) || r < SKY) return null;
+  let s = S.st.get(key(c, r)), c0 = c;
+  if (!s) { const m = postOf(c, r); if (m) { s = m; c0 = c - 1; } }
+  if (!s || s.type === 'well' || s.type === 'pipe') return null;
+  return { s, c0, r0: r };
+}
+const mvAllowed = () => tool === 'none' && !inTitle && !launchT && !document.body.classList.contains('endMode') && !S.tut && effLayer() !== 2;
+function mvOk(c, r) {
+  const g = mvG; if (!g) return false;
+  const s = g.s, two = isPost(s), self = (cc, rr) => rr === g.r0 && (cc === g.c0 || (two && cc === g.c0 + 1));
+  const free = (cc, rr) => inB(cc, rr) && rr >= SKY && owned(cc) && blk(cc, rr) === null && !(S.vends || {})[key(cc, rr)] && (self(cc, rr) || (!S.st.has(key(cc, rr)) && !postOf(cc, rr))) && tutCellOk(cc, rr);
+  if (!free(c, r) || (two && !free(c + 1, r))) return false;
+  { const rv = tutResv(); if (rv && c === rv.c && (r === SKY || (S.co0 && r === SKY + 1))) return false; }
+  if (s.type === 'machine' && s.m === 'adit' && r !== g.r0 && (!layerAt(r - SKY) || !aditFree(c, r))) return false;   // 横穴掘削口は岩盤の段に1つ
+  return true;
+}
+function mvStart(at) {
+  mvG = { s: at.s, c0: at.c0, r0: at.r0, c: at.c0, r: at.r0, ok: true };
+  gesture = { type: 'move' }; closePop(); followObj = null; followWait = null; camGlide = null;
+  try { if (navigator.vibrate) navigator.vibrate(15); } catch (err) { /* 震えない端末 */ }
+  sfx('pop', at.c0, at.r0); updateUI();
+}
+function mvAt(q) { const g = mvG; if (!g) return; g.q = q; const p = cellAtXY(q.x, q.y); if (p.c !== g.c || p.r !== g.r) { g.c = p.c; g.r = p.r; g.ok = mvOk(p.c, p.r); } }
+function mvDrop(cancel) {
+  const g = mvG; if (!g) return;
+  const ok = !cancel && !(g.c === g.c0 && g.r === g.r0) && mvOk(g.c, g.r);   // mvOk は mvG を見るので、空にする前に
+  mvG = null; if (cancel || (g.c === g.c0 && g.r === g.r0)) return;
+  if (!ok) { say(tx().mvBad, 2500); return; }
+  const s = g.s, dx = g.c - g.c0, dy = g.r - g.r0, two = isPost(s);
+  const inOld = (x, y) => Math.floor(y) === g.r0 && (Math.floor(x) === g.c0 || (two && Math.floor(x) === g.c0 + 1));
+  for (const it of S.items) if (inOld(it.x, it.y)) { it.x += dx; it.y += dy; it.tk = -1; }   // 上を流れていた資源も一緒に
+  for (const w of S.workers) if (w.target === s && (w.state === 'work' || w.state === 'toWork')) leavePost(w);   // 持ち場の人は、いったん降りて探し直す
+  if (s.op) s.op = null;
+  if (s.type === 'drill') Object.assign(s, { t: 0, hit: -99 });   // 掘る相手が変わる
+  else if (s.type !== 'machine') for (const f of ['came', 'stuck', 'stuckT', 'hopQ', 'hopAcc', 'hopT', 'hopN', 'upend', 'noConv']) delete s[f];
+  S.st.delete(key(g.c0, g.r0)); S.st.set(key(g.c, g.r), s); S.stVer++;
+  sfx('place', g.c, g.r);
+  updateUI();
+}
+function drawMove(cell) {
+  const g = mvG; if (!g) return;
+  const two = isPost(g.s), w = two ? 2 : 1;
+  ctx.save();
+  ctx.fillStyle = 'rgba(40,46,56,0.45)'; ctx.fillRect(g.c0 * cell, g.r0 * cell, w * cell, cell);   // 元の場所はうす暗く
+  if (inB(g.c, g.r)) {
+    ctx.globalAlpha = 0.78; ksetDrawOne(g.c * cell, g.r * cell, g.s); ctx.globalAlpha = 1;
+    ctx.strokeStyle = g.ok ? 'rgba(255,214,90,0.95)' : '#d24a3c'; ctx.lineWidth = 3; ctx.strokeRect(g.c * cell + 1.5, g.r * cell + 1.5, w * cell - 3, cell - 3);
+    if (!g.ok) { ctx.fillStyle = 'rgba(210,74,60,0.28)'; ctx.fillRect(g.c * cell, g.r * cell, w * cell, cell); }
+    const t = tx().mvName(stLabel(g.s)), fs = Math.max(11, Math.round(cell * 0.2)); ctx.font = `bold ${fs}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+    const tw = ctx.measureText(t).width + 10, x = (g.c + w / 2) * cell, under = g.r * cell - fs - 10 < cam.y * cell + hdrH, y = under ? (g.r + 1) * cell + fs + 10 : g.r * cell - 4;   // 画面の上の端では、物の下に出す（上のボタンに隠れないように）
+    ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.fillRect(x - tw / 2, y - fs - 6, tw, fs + 6); ctx.fillStyle = '#2b2f38'; ctx.fillText(t, x, y - 2);
+  }
+  ctx.restore();
+}
 function ksetBtn(no) {
   const T = tx(), set = ksetOf(no), b = document.createElement('button'); b.className = 'si kset';
   if (!set) return b;
@@ -8396,6 +8454,7 @@ function draw() {
     ctx.restore();
   }
   drawZone(cell); drawKset(cell);   /* v3.20 */
+  drawMove(cell);   /* v3.22：移動中の影 */
   const p = popCell();
   if (p) {
     ctx.strokeStyle = THEME.sel; ctx.lineWidth = 2;
@@ -8831,7 +8890,7 @@ function bossFatFrame(frame, e) {   // 服（c）だけを左右に e ドット�
 }
 function drawWorkerSprite(cx, footY, size, frame, alpha, boss) { if (photoMode) return;
   ctx.save(); ctx.imageSmoothingEnabled = false; if (alpha < 1) ctx.globalAlpha = alpha;
-  if (boss && (S.bossFat || 0) > 0.06) {   // 37：太っても顔と手は太らない
+  if ((boss === 1 || boss === true) && (S.bossFat || 0) > 0.06) {   // 37：太っても顔と手は太らない。v3.22：社長だけ（前は boss が 2＝監督・3＝手伝いの犬 でも当てはまり、社長が太っていると監督が太った社長の絵になっていた。キノメノ「作業員を抜擢すると社長になる」）
     const e = Math.min(4, Math.round((S.bossFat || 0) * 3.4)), u = size / 8;
     ctx.drawImage(bossFatFrame(frame, e), Math.round(cx - (8 + 2 * e) * u / 2), Math.round(footY - size), (8 + 2 * e) * u, size);
   } else ctx.drawImage((boss === 3 ? DOGW_FR : boss === 2 ? SUP_FR : boss ? BOSS_FR : WORKER_FR)[frame], cx - size / 2, Math.round(footY - size), size, size);
@@ -10816,7 +10875,7 @@ cv.addEventListener('pointerdown', e => {
   ptrs.set(e.pointerId, q);
   try { cv.setPointerCapture(e.pointerId); } catch (err) { /* 指の情報が無い環境 */ }
   if (ptrs.size === 2) {
-    down = false; if (gesture && gesture.tm) clearTimeout(gesture.tm);
+    down = false; if (gesture && gesture.tm) clearTimeout(gesture.tm); if (gesture && gesture.mtm) clearTimeout(gesture.mtm); mvG = null;   // v3.22：2本目の指で移動もやめる
     const [a, b] = [...ptrs.values()];
     const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
     gesture = { type: 'pinch', d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, z0: cam.z,
@@ -10832,6 +10891,10 @@ cv.addEventListener('pointerdown', e => {
   const pendTap = popTarget === null && hadPop && lastPend;   // ドリルの仮置き中に別のマスを押した → そこへ置き直す
   if (tool === 'pan' || e.button === 1 || e.button === 2 || !isDragTool(tool)) {
     gesture = { type: 'pan', sx: q.x, sy: q.y, cx: cam.x, cy: cam.y, moved: false, hadPop: hadPop && !pendTap, tap: e.button === 0 && tool !== 'pan', eat };
+    if (e.button === 0 && ptrs.size === 1 && mvAllowed()) {   /* v3.22：置いた物の移動。指は長押し・マウスはそのままドラッグ */
+      const p0 = cellAtXY(q.x, q.y), at = mvStAt(p0.c, p0.r);
+      if (at) { const g = gesture; if (e.pointerType === 'mouse') g.mv = at; else g.mtm = setTimeout(() => { if (gesture === g && !g.moved && ptrs.size === 1) mvStart(at); }, 420); }
+    }
     updateUI();
     return;
   }
@@ -10876,6 +10939,8 @@ cv.addEventListener('pointermove', e => {
     clearTimeout(gesture.tm);
     gesture = { type: 'pan', sx: gesture.sx, sy: gesture.sy, cx: gesture.cx, cy: gesture.cy, moved: true, hadPop: true, tap: false };
   }
+  if (gesture && gesture.type === 'move') { mvAt(q); return; }   // v3.22：つかんだ物を動かしている
+  if (gesture && gesture.type === 'pan' && gesture.mv && Math.abs(q.x - gesture.sx) + Math.abs(q.y - gesture.sy) > 6) { mvStart(gesture.mv); mvAt(q); return; }   // マウス：置いた物の上から動かしたら、その物を移動
   if (gesture && gesture.type === 'pan') {
     if (Math.abs(q.x - gesture.sx) + Math.abs(q.y - gesture.sy) > 8) { gesture.moved = true; followObj = null; followWait = null; camGlide = null; }   // v2.38：なぞったら、ついていくのをやめる
     if (!gesture.moved) return;   // 少し動いただけなら、まだタップ扱い（画面は動かさない）
@@ -10902,6 +10967,8 @@ cv.addEventListener('pointermove', e => {
 function endPtr(e) {
   const q = ptrs.get(e.pointerId);
   ptrs.delete(e.pointerId);
+  if (gesture && gesture.mtm) clearTimeout(gesture.mtm);
+  if (gesture && gesture.type === 'move') { mvDrop(e.type !== 'pointerup'); gesture = null; down = false; updateUI(); return; }   // v3.22：離した所へ移す
   if (gesture && gesture.type === 'hold') {   // 長押しにならずに離した → 1つ置く（物があればメニュー）
     clearTimeout(gesture.tm); const g = gesture; gesture = null;
     if (!g.hadPop && !g.eat && e.type === 'pointerup') { const p = g.p; if (!(tool !== 'dig' && (!isBuildTool() || p.r < SKY) && tapAt(p))) apply(p.c, p.r, false, p); }
@@ -11724,6 +11791,11 @@ function frame(now) {
   if (noDraw || autoBusy) { requestAnimationFrame(frame); return; }   // 画面表示カット
   fpsTick(dt);
   camGlideStep();
+  if (mvG && mvG.q) {   // v3.22：移動中、指（マウス）が画面の端にある間は、そちらへ画面が動く（遠くへ移せるように）
+    const q = mvG.q, E = 44, top = hdrH + 8, bot = ch - ($('dash') ? $('dash').offsetHeight : 0) - 8, v = 0.18;
+    const dx = q.x < E ? -v : q.x > cw - E ? v : 0, dy = q.y < top + E ? -v : q.y > bot - E ? v : 0;
+    if (dx || dy) { cam.x += dx; cam.y += dy; metrics(); mvAt(q); }
+  }
   if (followObj) {   // v2.38：ついていく（v2.41：機械に入ったら、出てくる製品に乗りかえる）
     const alive = isDog(followObj) || (followObj.boss !== undefined || followObj.stamina !== undefined ? S.workers.includes(followObj) : S.items.includes(followObj) || followObj.rm);
     if (!alive || inTitle) followObj = null;
