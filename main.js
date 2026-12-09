@@ -3811,7 +3811,7 @@ function tripTick() {   // 画面の更新ごと（実時間）
       try { endPre = endBuild(); } catch (er) { endPre = null; }   // ロールの中身は今のうちに作る
       document.body.classList.add('endMode');   // v3.19：エンディングモード：画面の部品（上のボタン・メニュー・秘書など）を全部隠す
       say(T.tripGo, 4000, 'normal');
-      if (followObj === dog) followObj = null;
+      followObj = null; followWait = null;   // v3.21.1：観察中でも、はいで観察をやめる（前は犬の観察だけやめていた。キノメノ「エンディング、はい押下で観察モード解除」）
       tripDogSide();   // v3.19：犬は事務所の横で待つ
       const TL = END_TL, q = (TL.yesFade + TL.quiet) * 1000;   /* v3.19：全部の音（サイレンも）を消す → 何も起きない3秒 → 秒読み（ぴっ・ぴっ・ぴっ）→ 点火 */
       if (window.SND) { SND.endMode(true, TL.yesFade); SND.endPrep(); TL.beeps.forEach(b => setTimeout(() => SND.se('rBeep'), q + b * 1000)); }
@@ -11941,4 +11941,5 @@ window.__game = { endBuildL: l => { const l0 = lang; lang = l; try { return endB
   deserialize, serialize, newGame: () => newGame(), aiLearn, autoPlan, AUTO_LINES, autoDiagnose, setLive: v => { autoLive = v; showAiLog(); }, autoPipePath, setAutoBuild: v => { autoBuild = v; }, fmt, itemVal, placePend, priceUp, lvVal, lvCost, catalogIds, makeBlock, oreFrom, BR, spawnItem, cellMix, removeFac, storeAt, keepList, keepPick: (id, lv) => { setTool(id); keepSel = { id, lv }; }, keepSel: () => keepSel, tool: () => tool, kcr: k => [cOf(k), rOf(k)], dbgPlace: (c, r) => [canPlaceAt(c, r), tutCellOk(c, r), tool, dir, S.money, inB(c, r), isBuildTool()], applyAt: (c, r) => apply(c, r, false),
 };
 requestAnimationFrame(frame);
+requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.remove('boot')));   // v3.21.1：タイトルを1枚描いてから見せる（index.html の body.boot）
 })();
