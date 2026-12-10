@@ -33,7 +33,7 @@ const BAL = {
   tankCap: 100, facSlow: 0.1, drillHit: 0.6, grav: 14, loadRate: 10, walkH: 2.2, walkV: 1.2, restSec: 10, restLv: 0.05, walkDrain: 0.6,
   valueUp: 1.5, loan: 300, loanMax: 1500, advLv: 2, facSlots: 3, aditMax: 3, aditMaxSpeed: 0.5,
   hireFee0: 40, hireFeeLv: 30, wage0: 22, wageLv: 14, forkSpd0: 1.5, forkSpdG: 1.2, forkSpdMax: 3, forkBuy0: 300, forkBuyStep: 150,
-  digCost0: 250, digCostG: 2.8, digMon0: 10, digMonG: 3, landCost0: 225000000,   /* v2.95：5倍（キノメノ「研究土地買収の値段5倍」） */ landCostG: 2,   /* v2.58：1列ずつになったので、伸びは×2（2回で前の×4）・最初は3倍（キノメノ78） */
+  digCost0: 250, digCostG: 2.8, digMon0: 10, digMonG: 3, landCost0: 2250000000,   /* v2.95：5倍（キノメノ「研究土地買収の値段5倍」）。2026-12-11：さらに10倍（キノメノ「土地買収の研究の値段10倍にする」） */ landCostG: 2,   /* v2.58：1列ずつになったので、伸びは×2（2回で前の×4）・最初は3倍（キノメノ78） */
   awayCost0: 300, awayCostG: 1.25,
   priceUpMul: 1.15, priceCostG: 1.6,
   ironP5: 0.17, ironP10: 0.33, goldP10: 0.035, goldP30: 0.08, diaP30: 0.045, diaP50: 0.11, oilP: 0.012, hotP: 0.03,   // v0.72：鉄・金・ダイヤを出やすく（×1.4）
@@ -371,7 +371,7 @@ const TXT = {
     infoGrp: ['お金', '累計', '現場'], rankTab: '売れ筋', photoTab: '全景', photoLead: '工場の景色を1枚の画像にします（資源と人は写りません）。', photoSns: 'SNS向け（縦長）', photoSq: '正方形', photoAll: '全部', photoSave: '画像を保存', photoShare: '共有', photoRe: '撮り直す', photoMaking: '作っています…', photoNg: 'うまく作れませんでした', photoCut: m => `↓ 地下${m}まで続く`, rankT: 'よく売れている物・施設（今年）', prevM: v => `去年 ${v}`, rankNone: 'まだありません',
     etaD: n => `${n}日`, etaM: n => `${n}分`, etaS: n => `${n}秒`, rockSlow: '岩盤がとても硬い。ドリルをタップして強化すると、速く掘れます', startResNow: '研究する（すぐ終わる）', drillAutoDone: 'ドリル自動：人がいなくても、ドリルが動くようになりました',
     coHud: n => `会社 Lv${n}`, coNext: (n, r) => `次の Lv${n} まで あと ${r}`, coNextOk: n => `Lv${n} に上げられます（事務所）`, secTrip: '社員旅行', tripBtn: '出発', tripBtnD: '作業員を全員事務所に呼び戻して、宇宙へ出発します', tripMat: (g, n) => `${g} / ${n}`, tripMatNote: '材料は事務所倉庫に集まります（社長が運ぶ・事務所の真下へのコンベアでも）',
-    tripReady: '社員旅行の材料がそろいました。研究所で「建造」を研究できます', tripCall: '緊急連絡：従業員は全員事務所に戻ってください。', tripCount: (n, m) => `集合中 ${n}／${m}人`, tripQ: '全員そろいました。出発しますか？', tripGo: '緊急連絡：社員旅行に出発します',
+    tripReady: '社員旅行の材料がそろいました。研究所で「建造」を研究できます', departReady: 'これでいつでも社員旅行に出発できます。タイムカードの横に、出発ボタンを付けておきますね', tripCall: '緊急連絡：従業員は全員事務所に戻ってください。', tripCount: (n, m) => `集合中 ${n}／${m}人`, tripQ: '全員そろいました。出発しますか？', tripGo: '緊急連絡：社員旅行に出発します',
     tripHist: n => `社員旅行で宇宙へ（${n}回目）`, spaceSub: n => `ほりほり工場　社員旅行 ${n}回目`, coNeed: n => `会社Lv${n}で解放`,
     roomBoss: '社長室', roomExhibit: '展示室', roomSec: '秘書', roomRest: '休憩室', roomLab: n => `研究室${n}`, roomFree: '（空き）',
     secDept: '部署', secBoss: '社長', secCo: '会社', secVeh: '車両', secBatch: 'まとめて強化', 
@@ -524,7 +524,7 @@ const TXT = {
     infoGrp: ['おかね', 'ぜんぶで', 'げんば'], rankTab: 'うれすじ', photoTab: 'ぜんけい', photoLead: 'こうじょうの けしきを 1まいの がぞうに します（しげんと ひとは うつりません）。', photoSns: 'SNSむけ（たてなが）', photoSq: 'せいほうけい', photoAll: 'ぜんぶ', photoSave: 'がぞうを ほぞん', photoShare: 'きょうゆう', photoRe: 'とりなおす', photoMaking: 'つくっています…', photoNg: 'うまく つくれませんでした', photoCut: m => `↓ ちか ${m}まで つづく`, rankT: 'よく うれている もの・しせつ（ことし）', prevM: v => `きょねん ${v}`, rankNone: 'まだ ありません',
     etaD: n => `${n}にち`, etaM: n => `${n}ふん`, etaS: n => `${n}びょう`, rockSlow: 'がんばんが とても かたい。ドリルを タップして つよく すると、はやく ほれます', startResNow: 'けんきゅう する（すぐ おわる）', drillAutoDone: 'ドリル じどう：ひとが いなくても、ドリルが うごくように なったよ',
     coHud: n => `かいしゃ Lv${n}`, coNext: (n, r) => `つぎの Lv${n} まで あと ${r}`, coNextOk: n => `Lv${n} に あげられます（じむしょ）`, secTrip: 'しゃいん りょこう', tripBtn: 'しゅっぱつ', tripBtnD: 'さぎょういんを ぜんいん じむしょに よびもどして、うちゅうへ しゅっぱつ します', tripMat: (g, n) => `${g} / ${n}`, tripMatNote: 'ざいりょうは じむしょ そうこに あつまります',
-    tripReady: 'しゃいん りょこうの ざいりょうが そろいました。けんきゅうしょで「ロケットづくり」が できます', tripCall: 'きんきゅう れんらく：さぎょういんは ぜんいん じむしょに もどって ください。', tripCount: (n, m) => `しゅうごう ちゅう ${n}／${m}にん`, tripQ: 'ぜんいん そろいました。しゅっぱつ しますか？', tripGo: 'きんきゅう れんらく：しゃいん りょこうに しゅっぱつ します',
+    tripReady: 'しゃいん りょこうの ざいりょうが そろいました。けんきゅうしょで「ロケットづくり」が できます', departReady: 'これで いつでも しゃいん りょこうに しゅっぱつ できます。タイムカードの よこに、しゅっぱつ ボタンを つけて おきますね', tripCall: 'きんきゅう れんらく：さぎょういんは ぜんいん じむしょに もどって ください。', tripCount: (n, m) => `しゅうごう ちゅう ${n}／${m}にん`, tripQ: 'ぜんいん そろいました。しゅっぱつ しますか？', tripGo: 'きんきゅう れんらく：しゃいん りょこうに しゅっぱつ します',
     tripHist: n => `しゃいん りょこうで うちゅうへ（${n}かいめ）`, spaceSub: n => `ほりほり こうじょう　しゃいん りょこう ${n}かいめ`, coNeed: n => `かいしゃLv${n}で かいほう`,
     roomBoss: 'しゃちょうしつ', roomExhibit: 'てんじしつ', roomSec: 'ひしょ', roomRest: 'きゅうけいしつ', roomLab: n => `けんきゅうしつ${n}`, roomFree: '（あき）',
     secDept: 'ぶしょ', secBoss: 'しゃちょう', secCo: 'かいしゃ', secVeh: 'くるま', secBatch: 'まとめて つよく', 
@@ -668,7 +668,7 @@ const TXT = {
     infoGrp: ['Money', 'Totals', 'Site'], rankTab: 'Best sellers', photoTab: 'Panorama', photoLead: 'Turns your factory scenery into one image (no resources or people).', photoSns: 'For social (tall)', photoSq: 'Square', photoAll: 'Whole factory', photoSave: 'Save image', photoShare: 'Share', photoRe: 'Retake', photoMaking: 'Making…', photoNg: 'Could not make the image', photoCut: m => `↓ continues down to ${m}`, rankT: 'Top sellers & facilities (this year)', prevM: v => `last year ${v}`, rankNone: 'None yet',
     etaD: n => `${n}d`, etaM: n => `${n}m`, etaS: n => `${n}s`, rockSlow: 'This bedrock is very hard. Tap the drill and upgrade it to dig faster.', startResNow: 'Research (instant)', drillAutoDone: 'Auto drill: drills now work even with nobody on them',
     coHud: n => `Company Lv${n}`, coNext: (n, r) => `${r} more to Lv${n}`, coNextOk: n => `Lv${n} is ready (office)`, secTrip: 'Company trip', tripBtn: 'Depart', tripBtnD: 'Calls every worker back to the office and departs for space', tripMat: (g, n) => `${g} / ${n}`, tripMatNote: 'Materials gather in the office storeroom (the boss carries them; a conveyor right under the office also works)',
-    tripReady: 'All trip materials are ready. Research "Construction" at the lab', tripCall: 'Emergency notice: all staff, please return to the office.', tripCount: (n, m) => `Gathering ${n}/${m}`, tripQ: 'Everyone is here. Depart?', tripGo: 'Emergency notice: the company trip is departing!',
+    tripReady: 'All trip materials are ready. Research "Construction" at the lab', departReady: 'Now we can leave on the company trip any time. I\'ll put a Depart button next to the time clock.', tripCall: 'Emergency notice: all staff, please return to the office.', tripCount: (n, m) => `Gathering ${n}/${m}`, tripQ: 'Everyone is here. Depart?', tripGo: 'Emergency notice: the company trip is departing!',
     tripHist: n => `Company trip to space (#${n})`, spaceSub: n => `Dig Factory Tycoon - company trip #${n}`, coNeed: n => `Company Lv${n} needed`,
     roomBoss: 'Boss', roomExhibit: 'Showroom', roomSec: 'Secretary', roomRest: 'Break room', roomLab: n => `Lab ${n}`, roomFree: '(free)',
     secDept: 'Departments', secBoss: 'Boss', secCo: 'Company', secVeh: 'Vehicles', secBatch: 'Upgrade all', 
@@ -865,7 +865,7 @@ const TXT_ADD = {
       drillAuto: ['ドリル自動', '人がいなくても、ドリルがゆっくり掘るようになります（無料・すぐ終わる）。'], secAdv: ['秘書の提案', '右下に秘書が出て、詰まり・溜まった材料・会社レベルなどを提案します（吹き出しをタップで、その場所へ）。'],
       oilScan: ['油田探索', '今の深さから下を調べて、石油の湧く場所を地図に印します。研究するたびに、調べる深さがのびます。'],
       warehouse: ['事務所倉庫', '事務所に倉庫の部屋ができます。社長の私物（？）を置けるようになります。'],
-      trip: ['最高の社員旅行', '社員旅行の計画が始まります。必要な材料を事務所倉庫に集めましょう。社長が自分でヤードから運びます。事務所の真下まで地下からコンベアをつないでも運び込めます。'],
+      trip: ['最高の社員旅行', '社員旅行の計画が始まります。必要な材料を事務所倉庫に集めましょう。社長が自分で、ヤードや地上に積まれた山から運びます（一度に20個まで）。事務所の真下まで地下からコンベアをつないでも運び込めます。'],
       build: ['建造', '事務所を、宇宙へ行ける形に作り直します。'], depart: ['出発', '事務所に「出発」ボタンができます。'], sndTest: ['サウンドテスト', 'ゲームの効果音と環境音を、1つずつ聞けます。\n♪ の窓に「サウンドテスト」ボタンができます。'],
       slot2: ['セーブスロット増設', 'タイトル画面で、セーブ1とセーブ2を切り替えられるようになります（このブラウザでは、ずっと使えます）。'],
       conne: ['コネ採用', '雇える人数が増えます（1段ごとに+10%・最低+2人。最大200人）。'],
@@ -950,7 +950,7 @@ const TXT_ADD = {
       drillAuto: ['ドリル じどう', 'ひとが いなくても、ドリルが ゆっくり ほるように なるよ（ただ・すぐ おわる）。'], secAdv: ['ひしょの ていあん', 'みぎしたに ひしょが でて、つまり・たまった ざいりょう・かいしゃ レベルなどを おしえて くれます。'],
       oilScan: ['せきゆ さがし', 'いまの ふかさから したを しらべて、せきゆの でる ばしょを ちずに しるしします。'],
       warehouse: ['じむしょ そうこ', 'じむしょに そうこの へやが できます。しゃちょうの もちもの（？）を おけます。'],
-      trip: ['さいこうの しゃいん りょこう', 'しゃいん りょこうの けいかくが はじまります。ひつような ざいりょうを じむしょ そうこに あつめましょう。しゃちょうが じぶんで はこびます。じむしょの ましたまで コンベアを つないでも はこべます。'],
+      trip: ['さいこうの しゃいん りょこう', 'しゃいん りょこうの けいかくが はじまります。ひつような ざいりょうを じむしょ そうこに あつめましょう。しゃちょうが じぶんで はこびます（いちどに 20こまで）。じむしょの ましたまで コンベアを つないでも はこべます。'],
       build: ['ロケットづくり', 'じむしょを、うちゅうへ いける かたちに つくりなおします。'], depart: ['しゅっぱつ', 'じむしょに「しゅっぱつ」ボタンが できます。'], sndTest: ['サウンドテスト', 'ゲームの こうかおんと まわりの おとを、1つずつ きけます。\n♪ の まどに「サウンドテスト」ボタンが できます。'],
       slot2: ['セーブ ふやし', 'タイトルで、セーブ1と セーブ2を きりかえられるように なるよ（この ブラウザでは ずっと つかえる）。'],
       conne: ['コネ さいよう', 'やとえる にんずうが ふえます（さいだい 200にん）。'],
@@ -1078,7 +1078,7 @@ const TXT_ADD = {
       drillAuto: ['Auto drill', 'Drills dig slowly even with nobody on them (free, finishes at once).'], secAdv: ['Secretary tips', 'Your secretary appears at the bottom right with tips: jams, piled-up materials, company level and more (tap a tip to go there).'],
       oilScan: ['Oil survey', 'Surveys below your current depth and marks where oil will spring on the map. Each level searches deeper.'],
       warehouse: ['Office storeroom', 'Adds a storeroom to the office. The boss can keep personal things (?) there.'],
-      trip: ['The best company trip', 'Planning starts. Collect the materials in the office storeroom. The boss carries them from the yard; a conveyor coming up right under the office also delivers.'],
+      trip: ['The best company trip', 'Planning starts. Collect the materials in the office storeroom. The boss carries them from the yard and the piles on the surface, 20 at a time; a conveyor coming up right under the office also delivers.'],
       build: ['Construction', 'Rebuilds the office into something that can reach space.'], depart: ['Departure', 'Adds a Depart button to the office.'], sndTest: ['Sound test', 'Listen to the game’s sound effects and ambience one by one.\nAdds a Sound test button to the ♪ window.'],
       slot2: ['Extra save slot', 'Switch between save 1 and save 2 on the title screen (stays available in this browser).'],
       conne: ['Connections', 'More staff you can hire (+10% per level, at least +2; up to 200).'],
@@ -1725,7 +1725,7 @@ function fmt(v) {
   if (typeof v !== 'number' || !isFinite(v)) return String(v);
   const a = Math.abs(v), sg = v < 0 ? '-' : '';
   if (a < 10000) return sg + Math.round(a).toLocaleString('en-US');
-  const u = [[1e12, 'T'], [1e9, 'B'], [1e6, 'M'], [1e3, 'K']].find(([d]) => a >= d);
+  const u = [[1e24, 'Sp'], [1e21, 'Sx'], [1e18, 'Qi'], [1e15, 'Qa'], [1e12, 'T'], [1e9, 'B'], [1e6, 'M'], [1e3, 'K']].find(([d]) => a >= d);   // 2026-12-11：T の上も（キノメノ「12A」：会社レベル25の先で 1443T のように桁が伸びていた）
   const n = a / u[0];
   return sg + (n >= 100 ? Math.floor(n) : n >= 10 ? Math.floor(n * 10) / 10 : Math.floor(n * 100) / 100) + u[1];
 }
@@ -2169,6 +2169,7 @@ function passThrough(m, mc, mr, it) {
     return true;
   }
   if (!canPut(fc, fr)) return false;
+  if (!photoMode) it.pop = { x: mc + 0.5 + dx * 0.3, y: mr + 0.5 + dy * 0.3, t0: S.time };   // 2026-12-11：機械からコンベアへ、境目をまたいで移る絵（キノメノ「機械からコンベアへ移る資源のアニメーションもほしい」）
   it.x = clamp(mc + 0.5 + dx * 0.72 + rand(-0.1, 0.1), fc + 0.04, fc + 0.96);
   it.y = clamp(mr + 0.5 + dy * 0.72 + rand(-0.1, 0.1), fr + 0.04, fr + 0.96);
   it.vy = 0; it.tk = -1;
@@ -2193,6 +2194,7 @@ function emitFront(k, m) {
   }
   if (!canPut(fc, fr)) return false;
   const it = spawnItem(proto.k, c + 0.5 + dx * 0.72, r + 0.5 + dy * 0.72, fc, fr);
+  it.pop = { x: c + 0.5 + dx * 0.3, y: r + 0.5 + dy * 0.3, t0: S.time };   // 2026-12-11：機械の出口から、境目をまたいでコンベアへ（機械→機械の絵と同じ0.35秒・見た目だけ）
   if (proto.v !== undefined) { it.v = proto.v; it.of = proto.of; }
   if (followWait && followWait.m === m) { followObj = it; followWait = null; }   // v2.41：出てきた製品に乗りかえる
   return true;
@@ -2982,7 +2984,16 @@ function t3SoilDemo() {   /* 2026-12-10：「ばっちりです」：仕分け�
 }
 let t3Demo = null;   // 2026-12-10：流している土2個（セーブには入れない）
 function t3StoneDemo() { const pl = S.t3 && S.t3.plan; if (!pl) return; t3Item = spawnItem('stone', pl.sc + 0.5, pl.sr + 0.85, pl.sc, pl.sr); }   /* v3.11：「石はそのまま上へ」：仕分けの手前に石を1個（止まっている間は枠つきで待つ） */
-const t3FfOn = () => !!(S && S.t3 && !S.tut && !inTitle && !S.t3.hold && (['soilW', 'stoneW', 'convW', 'sellW', 'sell2'].includes(S.t3.step) || (S.t3.step === 'carry' && S.t3.watch) || (S.t3.step === 'm1' && !S.t3.plan)));   /* v3.11：待つだけの場面は早送り（6倍） */
+const t3FfWant = () => !!(S && S.t3 && !S.tut && !inTitle && !S.t3.hold && (['soilW', 'stoneW', 'convW', 'sellW', 'sell2'].includes(S.t3.step) || (S.t3.step === 'carry' && S.t3.watch) || (S.t3.step === 'm1' && !S.t3.plan)));   /* v3.11：待つだけの場面は早送り（6倍） */
+/* 2026-12-10：早送りは、その場面になってから1.5秒は普通の速さで見せてから（キノメノ「早送り前に1〜2秒は普通の速さを見せないと、何が起きてるか分からない」）。セーブには入れない */
+const T3_FF_WAIT = 1500;
+let t3FfK = null, t3FfAt = 0;
+function t3FfOn() {
+  if (!t3FfWant()) { t3FfK = null; return false; }
+  const now = performance.now();
+  if (t3FfK !== S.t3.step) { t3FfK = S.t3.step; t3FfAt = now; }
+  return now - t3FfAt >= T3_FF_WAIT;
+}
 const tutLockOn = () => !!(S && !inTitle && ((S.co0 && S.tut) || (S.t3 && !S.tut && (S.t3.p === 1 || ['r1', 'r2', 'r3'].includes(S.t3.step)))));   /* v3.11：案内1・案内2の間は、案内している物しか押せない */
 let tutLockSayT = 0;
 function tutLockSay() { const n = performance.now(); if (n - tutLockSayT < 1800) return; tutLockSayT = n; setTimeout(() => { tutSayOk = true; try { say(tx().t3.lock); } finally { tutSayOk = false; } }, 0); }   /* 押した瞬間の「ほかを押したらメッセージを消す」の後に出す */
@@ -3137,9 +3148,11 @@ function tutCellOk(c, r) {   // 案内で絞っている時：光っているマ
   const q = tg.cell; return c >= q.c && c < q.c + q.w && r >= q.r && r < q.r + q.h;
 }
 // ボタンなど：案内で絞っている時は、光っている物・スキップ・案内のメッセージ・ゲーム画面（マスは上で決める）以外は押せない
+const tutPageMode = () => !!(S && !inTitle && tutFrameOn() && (!$('tutNext').hidden || !$('tutOk').hidden));   // ▼・OK が出ている段（どこを押しても文送り＝tutPageTap）
 function tutLockEvt(e) {
   const lk = !!S && tutLockOn();
   if (!S || (!tutGuided() && !lk)) return;
+  if (tutPageMode()) return;   /* 2026-12-11：文送りの段では「押せません」を出さず、ぷるぷるもしない（押した所に関係なく文送り。キノメノ「ページ送りが必要なシーンで他の場所を押すとどこを押しても出てしまう」） */
   const el = e.target; if (!el || !el.closest) return;
   if (el.closest('#tutSkip') || el.closest('#tutMsg') || el.closest('.modal') || el.closest('#unlockCard') || el === cv) return;
   if (el.closest('#hdr') || el.closest('[data-close]') || el.closest('#colPanel, #help, #settings, #info, #sndPanel')) return;   // v1.94：変更を伴わない所（上の帯・閉じる・見るだけの画面）は押せる（詰み予防）   // v1.92：確認・お知らせの窓は押せる（詰まらない）
@@ -3636,6 +3649,14 @@ function emitOre(c, r, s, kind) {
 const awaySec = () => (S && S.tut ? 0.3 : TUNE.away * (sk('speeding') ? 0.5 : 1));   // スピード違反。32：はじめの手順の間は、出発したらすぐヤードに帰ってくる
 const animSec = () => ANIM_SEC * (sk('speeding') ? 0.7 : 1);
 const backSec = () => animSec() * (S && S.tut ? 0.5 : 1);   // 2026-12-10：はじめの手順（社長が手で掘って出荷）の間は、トラックの戻りを半分の時間に
+/* 2026-12-11：帰りは前を向いて（左向きで）走ってきて、ヤードの前で紙のようにくるっと右向きに反転する（キノメノ「トラック戻る時ちゃんと前向いてもどってくる。ヤード前に来たらスッと反転（紙みたいで良い）して、縮小し、ヤードに収まる」）
+   戻りの時間の合計は今までどおり。最後の FLIP 秒が反転。p＝ヤードからの距離の割合（1＝右の画面の外）・sx＝横の向き（-1＝左向き〜1＝右向き） */
+const truckFlipSec = () => Math.min(0.35, backSec() * 0.3);
+function truckBackPose(t) {
+  const B = backSec(), F = truckFlipSec(), D = Math.max(0.05, B - F);
+  if (t.t < D) return { p: 1 - ease(t.t / D), sx: -1 };
+  return { p: 0, sx: -Math.cos(Math.PI * clamp((t.t - D) / Math.max(0.05, F), 0, 1)) };
+}
 const awayDur = t => awaySec() * (S.tut || !opOf(t) ? 1 : 1 / techFactor(opOf(t)));   // v2.49：無人で出ている車（前のセーブ）も、ふつうの速さで帰る   // v2.23：運転手の力の分だけ早く帰る（v2.40：一覧の表示にも使う）
 // 駐車場にいる（または出入り中の）トラック
 const bayTruck = () => S.fleet.find(t => t.phase === 'here' || t.phase === 'leaving' || t.phase === 'returning');
@@ -3694,7 +3715,7 @@ function updateTruck(dt) {
       // 満杯で出発。積みかけでも、積む物が15秒来なければ、積んだ分で出発（売上が止まったままにならない）
       const drvComing = !opOf(t) && S.workers.some(o => o.target === t && o.state === 'toWork');   // v2.23：運転手が向かっている途中なら、自動でも5秒まで待つ
       t.drvWait = truckReady(t) && drvComing ? (t.drvWait || 0) + dt : 0;
-      if (truckReady(t) && (opOf(t) || S.tut)) {   /* v2.49：トラックは運転手が乗るまで出発しない（前は研究「自動化」で無人でも出発し、人の50分の1の速さで、往復に数か月かかって詰んでいた） */ t.phase = 'leaving'; t.t = 0; t.wait = 0; t.drvWait = 0; sfx('truck', BED + 0.5, YARD_R, null, () => { const p = t.phase === 'leaving' ? ease(t.t / animSec()) : t.phase === 'returning' ? 1 - ease(t.t / backSec()) : t.phase === 'here' ? 0 : 1; return [BED + 0.5 + p * (COLS + 2 - BED), YARD_R]; }); S.destN = ((S.destN || 0) + 1) % 1000; t.dest = S.destN; }   // v2.40：行き先（順番に）   /* v2.54：社長が運転する時は一言 */   // v1.88：基本は満タンで出発   // v1.39：運転手がいないと出発しない
+      if (truckReady(t) && (opOf(t) || S.tut)) {   /* v2.49：トラックは運転手が乗るまで出発しない（前は研究「自動化」で無人でも出発し、人の50分の1の速さで、往復に数か月かかって詰んでいた） */ t.phase = 'leaving'; t.t = 0; t.wait = 0; t.drvWait = 0; sfx('truck', BED + 0.5, YARD_R, null, () => { const p = t.phase === 'leaving' ? ease(t.t / animSec()) : t.phase === 'returning' ? truckBackPose(t).p : t.phase === 'here' ? 0 : 1; return [BED + 0.5 + p * (COLS + 2 - BED), YARD_R]; }); S.destN = ((S.destN || 0) + 1) % 1000; t.dest = S.destN; }   // v2.40：行き先（順番に）   /* v2.54：社長が運転する時は一言 */   // v1.88：基本は満タンで出発   // v1.39：運転手がいないと出発しない
       continue;
     }
     if (t.phase === 'standby') { if (!bayFull()) { t.phase = 'returning'; t.t = 0; } continue; }   // 空きがあれば入る
@@ -3702,7 +3723,7 @@ function updateTruck(dt) {
     if (t.phase === 'leaving' && t.t >= animSec()) { t.phase = 'away'; t.t = 0; }
     else if (t.phase === 'away' && t.t >= awayDur(t)) {   // v2.23：運転手の力の分だけ早く帰る   // 運転手がいない時（自動化）：とてもゆっくり
       t.t = 0;
-      if (bayFull()) { payTruck(t); t.phase = 'standby'; } else { t.phase = 'returning'; t.t = 0; sfx('truckBack', BED + 0.5, YARD_R, null, () => { const p = t.phase === 'leaving' ? ease(t.t / animSec()) : t.phase === 'returning' ? 1 - ease(t.t / backSec()) : t.phase === 'here' ? 0 : 1; return [BED + 0.5 + p * (COLS + 2 - BED), YARD_R]; }); }
+      if (bayFull()) { payTruck(t); t.phase = 'standby'; } else { t.phase = 'returning'; t.t = 0; sfx('truckBack', BED + 0.5, YARD_R, null, () => { const p = t.phase === 'leaving' ? ease(t.t / animSec()) : t.phase === 'returning' ? truckBackPose(t).p : t.phase === 'here' ? 0 : 1; return [BED + 0.5 + p * (COLS + 2 - BED), YARD_R]; }); }
     } else if (t.phase === 'returning' && t.t >= backSec()) {
       if (t.load) payTruck(t);
       t.phase = 'here'; t.t = 0;
@@ -3723,7 +3744,7 @@ function truckReady(t) {
   if (!t || t.phase !== 'here' || !t.load) return false;
   return t.load >= truckCapOf(t) || (t.wait || 0) >= (S.tut ? 15 : BAL.truckWait);
 }
-function departNow() { let n = 0; for (const t of S.fleet) if (t.phase === 'here' && t.load > 0) { t.phase = 'leaving'; t.t = 0; t.wait = 0; t.drvWait = 0; sfx('truck', BED + 0.5, YARD_R, null, () => { const p = t.phase === 'leaving' ? ease(t.t / animSec()) : t.phase === 'returning' ? 1 - ease(t.t / backSec()) : t.phase === 'here' ? 0 : 1; return [BED + 0.5 + p * (COLS + 2 - BED), YARD_R]; }); S.destN = ((S.destN || 0) + 1) % 1000; t.dest = S.destN; n++; } return n; }   // v2.43：ヤードにいて積んでいる車が、一斉に出発
+function departNow() { let n = 0; for (const t of S.fleet) if (t.phase === 'here' && t.load > 0) { t.phase = 'leaving'; t.t = 0; t.wait = 0; t.drvWait = 0; sfx('truck', BED + 0.5, YARD_R, null, () => { const p = t.phase === 'leaving' ? ease(t.t / animSec()) : t.phase === 'returning' ? truckBackPose(t).p : t.phase === 'here' ? 0 : 1; return [BED + 0.5 + p * (COLS + 2 - BED), YARD_R]; }); S.destN = ((S.destN || 0) + 1) % 1000; t.dest = S.destN; n++; } return n; }   // v2.43：ヤードにいて積んでいる車が、一斉に出発
 
 // ---- 研究（研究所で：機械・まとめて強化・スキル） ----
 // 研究の中身：id は 'm:機械' / 'batch' / 'sk:スキル'
@@ -3808,29 +3829,64 @@ const tripNeedLeft = k => (S.trip && TRIP_NEED[k] ? Math.max(0, TRIP_NEED[k] - (
 const tripFull = () => !!S.trip && Object.keys(TRIP_NEED).every(k => tripNeedLeft(k) === 0);
 const tripCollecting = () => sk('trip') > 0 && !tripFull();
 function tripAdd(k, n) { if (tripNeedLeft(k) <= 0) return false; S.trip.got[k] = Math.min(TRIP_NEED[k], (S.trip.got[k] || 0) + n); if (tripFull()) { say(tx().tripReady, 6000, 'good'); addHist(tx().tripReady); } return true; }
-// 社長のフォークリフト：材料がそろうまで、社長が自分でヤードから横取りして事務所倉庫へ運ぶ（トラックより先に取る）
+// 社長のフォークリフト：材料がそろうまで、社長が自分で横取りして事務所倉庫へ運ぶ（トラックより先に取る）
+// 2026-12-10：ヤードだけでなく、地上の荷おろし場（山）からも取る。足りない材料のある、いちばん近い山から回り、20個まで積んで事務所へ
+//   （袋・箱も1個。前は会社のフォークリフトと同じ2〜6個で、ヤードとの往復だけ）。キノメノ「地上の置き場からも効率よく運べるように」「社長専用リフトの最大積載は20個」
+const BOSS_CAP = 20;
+const tripKU = it => (it.k === 'bag' || it.k === 'crate' ? [it.of, it.k === 'bag' ? 5 : 25] : [it.k, 1]);   // 材料の種類と、中の数（前の版の荷 {k} は1個）
+const bossWant = (it, u) => { const [k, n] = tripKU(it); return !!k && tripNeedLeft(k) - (u[k] || 0) >= n; };   // u：もう積んでいる数（種類ごと）
+const bossPile = c => (c === YARD_C ? S.yard : S.dock[c]);
+function bossPick(f, u) {   // 足りない材料のある、いちばん近い山（ヤード・荷おろし場）の列
+  let best = null, bd = Infinity;
+  const cs = Object.keys(S.dock).map(Number); if (YARD_C >= 0) cs.push(YARD_C);
+  for (const c of cs) { const p = bossPile(c), d = Math.abs(c + 0.5 - f.x); if (p && p.length && d < bd && p.some(it => bossWant(it, u))) { bd = d; best = c; } }
+  return best;
+}
+function bossDrop(f) {   // 積んでいた物をおろす（材料がそろった・運ぶ間にそろった）：事務所の前の荷おろし場へ。前は消えていた
+  if (!f || !f.load || !f.load.length) return;
+  const c0 = OFFICE_C + 1, c = c0 !== YARD_C && owned(c0) ? c0 : dockCol(c0), a = S.dock[c] || (S.dock[c] = []);
+  for (const it of f.load) a.push({ ...it, rx: Math.random(), ry: Math.random() });
+  f.load = [];
+}
 function updateBossFork(dt) {
   const b = bossOf(); if (!b) return;
   if (!tripCollecting() || tripGather) {
-    if (S.bossFork) { if (b.target === S.bossFork) { b.target = null; b.state = 'idle'; b.lastLook = -9; } S.bossFork = null; }
+    if (S.bossFork) { if (b.target === S.bossFork) { b.target = null; b.state = 'idle'; b.lastLook = -9; } bossDrop(S.bossFork); S.bossFork = null; }
     return;
   }
   let f = S.bossFork;
-  if (!f) f = S.bossFork = { type: 'fork', boss: true, x: OFFICE_C + 1, load: [], state: 'toYard', face: 1, lv: 0, tc: null };
-  f.lv = Math.max(f.lv, ...S.forks.map(o => o.lv || 0)); f.op = b.id;   // 会社でいちばんいいフォークリフトと同じ
-  const cap = lvVal('fork', f.lv), sp = forkSpeed(f.lv) * TUNE.fork;
+  if (!f) f = S.bossFork = { type: 'fork', boss: true, x: OFFICE_C + 1, load: [], state: 'seek', face: 1, lv: 0, tc: null };
+  f.lv = Math.max(f.lv, ...S.forks.map(o => o.lv || 0)); f.op = b.id;   // 見た目（車体の線）は会社でいちばんいいフォークリフトと同じ
+  const sp = forkSpeed(f.lv) * TUNE.fork;
   const goTo = x => { const d = x - f.x; f.moving = Math.abs(d) > 0.01; if (f.moving) f.face = Math.sign(d); if (Math.abs(d) <= sp * dt) { f.x = x; return true; } f.x += Math.sign(d) * sp * dt; return false; };
-  if (YARD_C < 0) { goTo(OFFICE_C + 1); return; }
-  if (f.state === 'toYard') { if (goTo(YARD_C + 0.5)) { f.state = 'load'; f.waitT = 0; } }
-  else if (f.state === 'load') {   // 足りない材料だけを横取り
-    for (let i = S.yard.length - 1; i >= 0 && f.load.length < cap; i--) {
-      const it = S.yard[i], k = it.k === 'bag' || it.k === 'crate' ? it.of : it.k, n = it.k === 'bag' ? 5 : it.k === 'crate' ? 25 : 1;
-      if (tripNeedLeft(k) - f.load.filter(x => x.k === k).length >= n) { for (let j = 0; j < n; j++) f.load.push({ k }); S.yard.splice(i, 1); }
-    }
-    f.waitT = (f.waitT || 0) + dt;
-    if (f.load.length >= cap || (f.load.length && f.waitT > 2)) f.state = 'toOffice';
+  if (f.state !== 'toOffice' && f.state !== 'seek') { f.state = 'seek'; f.tc = null; }   // 前の版のセーブ（toYard・load）
+  if (f.state === 'toOffice') {
+    if (goTo(OFFICE_C + 1)) { f.load = f.load.filter(it => { const [k, n] = tripKU(it); return !(k && tripNeedLeft(k) >= n && tripAdd(k, n)); }); bossDrop(f); f.state = 'seek'; f.tc = null; f.waitT = 0; f.lookT = 0; }   // 運ぶ間にそろった分は、事務所の前の山へ（フォークリフトがヤードへ）
+    return;
   }
-  else if (f.state === 'toOffice') { if (goTo(OFFICE_C + 1)) { for (const it of f.load) tripAdd(it.k, 1); f.load = []; f.state = 'toYard'; } }
+  const u = {}; for (const it of f.load) { const [k, n] = tripKU(it); if (k) u[k] = (u[k] || 0) + n; }
+  if (f.load.length >= BOSS_CAP) { f.state = 'toOffice'; return; }
+  if (f.tc !== null && f.tc !== undefined) { const p = bossPile(f.tc); if (!p || !p.some(it => bossWant(it, u))) f.tc = null; }   // 向かっている山の材料を、先にほかの車が持っていった
+  if (f.tc === null || f.tc === undefined) { f.lookT = (f.lookT || 0) - dt; if (f.lookT <= 0) { f.tc = bossPick(f, u); f.lookT = f.tc === null ? 0.25 : 0; } }   // 無い時は0.25秒ごとに見る
+  if (f.tc !== null && f.tc !== undefined) {
+    f.waitT = 0;
+    const ox = OFFICE_C + 1;
+    if (f.load.length && (ox - f.x) * (f.tc + 0.5 - ox) > 0) { f.state = 'toOffice'; f.tc = null; return; }   // 次の山へ行く途中に事務所がある：先におろしていく（積んだまま前を通り過ぎない）
+    if (goTo(f.tc + 0.5)) {   // 着いた：足りない材料だけを積む（ほかの物は、そのまま）
+      const p = bossPile(f.tc);
+      for (let i = p.length - 1; i >= 0 && f.load.length < BOSS_CAP; i--) {
+        if (!bossWant(p[i], u)) continue;
+        const it = p.splice(i, 1)[0], [k, n] = tripKU(it);
+        f.load.push(it.of ? { k: it.k, of: it.of } : { k: it.k }); u[k] = (u[k] || 0) + n;
+      }
+      if (f.tc !== YARD_C && !p.length) delete S.dock[f.tc];
+      f.tc = null; f.lookT = 0;
+      if (f.load.length >= BOSS_CAP) f.state = 'toOffice';
+    }
+    return;
+  }
+  if (f.load.length) { f.moving = false; f.waitT = (f.waitT || 0) + dt; if (f.waitT > 2) { f.state = 'toOffice'; f.waitT = 0; } return; }   // 積んでいて、ほかに無い：2秒待って事務所へ
+  goTo(YARD_C >= 0 ? YARD_C + 0.5 : OFFICE_C + 1);   // 何も無い時は、ヤードの前で待つ（前と同じ）
 }
 // 出発：作業員を全員事務所に呼び戻す（歩いて戻る。その間もゲームは進む）→ そろったら「出発しますか？」→ 発進 → 宇宙
 let tripGather = false, tripAsked = false, tripMsgT = 0, launchT = 0, tripTestOn = false;
@@ -3864,20 +3920,21 @@ function tripTick() {   // 画面の更新ごと（実時間）
 }
 function tripNo() {   // 出発をやめる（いいえ・集合中の知らせの ✕）：みんな持ち場へ戻る・犬も戻る・「事務所の…」の知らせ
   if (!tripGather || launchT) return;
-  tripGather = false; tripAsked = false; tripTestOn = false; tripDogBack(); if (window.SND) SND.siren(false); say('');
+  tripGather = false; tripAsked = false; tripTestOn = false; tripDogBack(); if (window.SND) SND.siren(false); say(''); rocketFastT = performance.now() + 800;   // 飾りは、しゅっと戻る
   setTimeout(() => say(END_TXT[lang].later, 5000), 50);
   for (const w of S.workers) if (w.state === 'rest') w.lastLook = -9;
 }
 function tripCancel() {   // v3.20：集まっている間にタイトルへ戻った時など：出発をやめた事にする（知らせ・サイレン・確認を残さない）
   if (!tripGather || launchT) return;
   if (tripAsked && !$('confirm').hidden && confirmNoF) { $('confirm').hidden = true; confirmYes = null; confirmNoF = null; }
-  tripGather = false; tripAsked = false; tripTestOn = false; tripDogBack(); if (window.SND) SND.siren(false); say('');
+  tripGather = false; tripAsked = false; tripTestOn = false; tripDogBack(); if (window.SND) SND.siren(false); say(''); rocketFastT = performance.now() + 800;
   for (const w of S.workers) if (w.state === 'rest') w.lastLook = -9;
 }
 function tripEnd() {   // 宇宙から戻る：何事もなかったように続く
   endPre = null;
   if (endRoll) { endRoll.done = true; endRoll.el.remove(); endRoll = null; }   // v3.19：エンディングの画面を片づける
   for (const d of Object.values(dogX)) { delete d.trip; d.mode = 'walk'; d.t = 0; d.dur = 3; }   // 色の犬も、いつもどおりに
+  rocketA = null;   // 2026-12-11：飾りの出し入れは、戻った時の形から（飾りオフなら、すぐ元の事務所）
   tripDog = null; ascT = null; boostDone = false; dog.on = 'ground'; dog.hop = null; dog.goal = null; dog.fork = null; dog.x = OFFICE_C - 0.9; dog.dir = -1; dog.mode = 'sit'; dog.t = 0; dog.dur = 4;   // 犬も一緒に戻ってくる
   if (window.SND) SND.endMode(false);   // ふだんの音に戻す
   document.body.classList.remove('endMode');
@@ -4100,7 +4157,8 @@ function endStart() {
   if (endRoll) return;
   const now = performance.now(), e = (now - launchT) / 1000, P = launchPose(e), lift = P.lift, cell = cp;
   const tilt0 = Math.min(0.14, Math.max(0, lift - 1) * 0.012), sxR = Math.max(0, lift - 1) * 0.08;
-  const SW = Math.ceil(cell * 3), SH = Math.ceil(cell * 14), spr = document.createElement('canvas'); spr.width = SW; spr.height = SH;   // 事務所ロケットの絵（今の形のまま）
+  const rH = (0.72 * offFloors(S.office.lv) + 1.0) * cell;   // 2026-12-11：ロケットの高さ（地面〜▲の先）。事務所が高くなっても切れないように
+  const SW = Math.ceil(cell * 3), SH = Math.ceil(Math.max(cell * 14, rH + cell * 2.5)), spr = document.createElement('canvas'); spr.width = SW; spr.height = SH;   // 事務所ロケットの絵（今の形のまま）
   { const saved = [ctx, cp]; ctx = spr.getContext('2d'); try { ctx.translate(-(OFFICE_C - 0.5) * cell, SH - cell * 1.2 - (YARD_R + 1) * cell); drawOffice0(); } catch (er) { /* 描けなくても続ける */ } finally { [ctx, cp] = saved; } }
   const sky0 = /^#[0-9a-f]{6}$/i.test(THEME.skyTop || '') ? hexRgb(THEME.skyTop) : hexRgb(END_SKY[0][1]);   // ゲーム画面の空の色から、そのまま続ける
   const pre = endPre || endBuild(); endPre = null;   // ロールの文字と絵は「はい」の時に作っておく（ここで作ると重くて、画面が一瞬切れる）
@@ -4108,7 +4166,7 @@ function endStart() {
   document.body.append(el);
   const cv2 = el.firstChild, dpr = Math.min(2, window.devicePixelRatio || 1), W = window.innerWidth, H = window.innerHeight;
   cv2.width = Math.round(W * dpr); cv2.height = Math.round(H * dpr);
-  const R = endRoll = { el, cv: cv2, g: cv2.getContext('2d'), dpr, W, H, t0: now, last: now, cell, spr, SW, SH, sky0, e0: e,
+  const R = endRoll = { el, cv: cv2, g: cv2.getContext('2d'), dpr, W, H, t0: now, last: now, cell, spr, SW, SH, sky0, e0: e, rH,
     rx: offX + (OFFICE_C + 1 + P.sx + sxR - cam.x) * cell, ry: (YARD_R + 1 - lift - cam.y) * cell, tilt0,
     gv: Math.max(0.5, 0.12 + 0.64 * (e - (ascT ?? e))) * cell,   // その時の上がる速さ（煙が下へ流れる速さ）
     smoke: rocketSmoke.map(q => ({ x: offX + (q.x - cam.x) * cell, y: (q.y - cam.y) * cell, t0: q.t0, s: q.s })),   // 発射の煙も、ゲーム画面から引きつぐ
@@ -4248,9 +4306,13 @@ function endFrame() {
   let ry = R.ry + (H * 0.5 - R.ry) * km + (Math.sin(oT * 1.6) * 0.14 + Math.sin(oT * 5.3) * 0.04) * cell * km * (1 - pe);
   const rx = R.rx + (W / 2 - R.rx) * km + (Math.sin(oT * 0.9) * 0.22 + Math.sin(oT * 3.7) * 0.05) * cell * km;
   const tilt = R.tilt0 * (1 - km) + (Math.sin(oT * 1.1) * 0.035 + Math.sin(oT * 4.3) * 0.012) * km;
-  if (pe > 0) ry -= (ry + flMax + cell * 0.6) * pe * pe * pe;   // 最後だけ加速して、いっしょに上がっていたカメラが置いていかれる
-  if (ry + flMax > -cell) {
-    g.save(); g.translate(rx, ry); g.rotate(tilt); g.imageSmoothingEnabled = false;
+  /* 2026-12-11：曲が始まってから3秒かけて、ロケット全体（▲の先〜炎）が画面に入るように合わせる（キノメノ「エンディングのシーンで収まらないならスムーズに縮小してでも収める」
+     「縮尺を合わせるのは、音楽開始後で。それまでは100階のビルがはみ出ててもいい」）。入りきらない時だけ縮め、上がはみ出す時だけ下げる */
+  const fk = s === null ? 0 : ease2(Math.min(1, s / 3)), fit = Math.min(1, H * 0.84 / (R.rH + flMax)), fs = 1 + (fit - 1) * fk;
+  { const want = clamp(Math.max(H * 0.5, R.rH * fit + H * 0.08), H * 0.5, H - flMax * fit - H * 0.02); ry += (want - H * 0.5) * fk * km; }
+  if (pe > 0) ry -= (ry + flMax * fs + cell * 0.6) * pe * pe * pe;   // 最後だけ加速して、いっしょに上がっていたカメラが置いていかれる
+  if (ry + flMax * fs > -cell) {
+    g.save(); g.translate(rx, ry); g.rotate(tilt); if (fs !== 1) g.scale(fs, fs); g.imageSmoothingEnabled = false;
     g.drawImage(R.spr, -1.5 * cell, -(R.SH - 1.2 * cell));
     const w = cell * 1.92, x0 = -w / 2;
     g.fillStyle = '#f0a040'; g.beginPath(); g.moveTo(x0 + w * 0.15, 0); g.lineTo(0, fl); g.lineTo(x0 + w * 0.85, 0); g.closePath(); g.fill();
@@ -4299,6 +4361,7 @@ function updateResearch(dt) {
     finishResearch(r.id);
     const msg = tx().researchDone(name);
     say(msg, 3500, 'good', { c: labC(), r: YARD_R, open: () => togglePanel('skillPanel') }); addHist(msg);
+    if (r.id === 'sk:depart') setTimeout(() => { if (S && !inTitle && sk('depart')) say(tx().departReady, 8000, 'good', { c: OFFICE_C + 1, r: YARD_R, open: () => { if ($('office').hidden) togglePanel('office'); } }, 'sec'); }, 3800);   /* 2026-12-11 キノメノ「4完了後、メッセージで出発ボタンができたことを秘書が言う」：研究の知らせ（3.5秒）のあと。押すと事務所を開く */
   }
 }
 // 事務所のレベルアップ（レベル2で研究所が建つ）
@@ -6139,7 +6202,7 @@ function metrics() {
   const worldW = COLS * cp;
   if (worldW <= cw) { offX = (cw - worldW) / 2; cam.x = 0; camLim.x0 = camLim.x1 = 0; }
   else { offX = 0; camLim.x0 = 0; camLim.x1 = COLS - cw / cp; cam.x = clamp(cam.x, 0, camLim.x1); }
-  camLim.y0 = Math.min(camTop() - 0.7, SKY - ch / cp + 0.6);   // v1.23：地上の線が画面の下に来るくらいまで上を見られる
+  camLim.y0 = Math.min(camTop() - 0.7, SKY - ch / cp + 0.6, S ? YARD_R + 1 - 0.72 * offFloors(S.office.lv) - 1.6 - hdrH / cp : 0);   // v1.23：地上の線が画面の下に来るくらいまで上を見られる。2026-12-11：高い事務所のてっぺん（▲）まで
   camLim.y1 = Math.max(camLim.y0, S.deepest - hdrH / cp);   // いちばん深い所が、画面のいちばん上に見える所まで（v1.43：v1.23でこの行がコメントに飲まれ、下へ動かせなかった）
   if (!inTitle && !launchT) cam.y = clamp(cam.y, camLim.y0, camLim.y1);   // v3.19：発射の間は、ロケットを追いかけて上へ（制限なし）
 }
@@ -7297,7 +7360,7 @@ function renderPanel(id) {
       if (sk('depart')) { const b = document.createElement('button'); b.textContent = T.tripBtn; b.className = 'active'; b.disabled = tripGather || !!launchT; b.addEventListener('click', () => tripStart()); tBox.append(rowEl(T.tripBtn, T.tripBtnD, b)); }
       if (sk('build')) {   // v3.22.2：ロケットの飾りのオン・オフを、事務所にも（キノメノ「変形（ロケット状態を隠す）ボタン、事務所にも置く」）。設定の物と同じ S.opts.rocketDeco
         const on = S.opts.rocketDeco !== false, b = document.createElement('button'); b.textContent = on ? T.on : T.off; b.classList.toggle('active', on);
-        b.addEventListener('click', () => { S.opts.rocketDeco = !on; renderPanel('office'); });
+        b.addEventListener('click', () => { S.opts.rocketDeco = !on; closePanels(); updateUI(); });   // 2026-12-11：窓を閉じて、羽と屋根がスッと出入りする所を見せる
         tBox.append(rowEl(T.rocketOpt, T.rocketOptD, b));
       }
       const nt = document.createElement('div'); nt.className = 'sub'; nt.textContent = T.tripMatNote; tBox.append(nt);
@@ -8490,7 +8553,7 @@ function photoFork() {   // フォークリフトは会社の機材なので写�
   drawFork({ ...f0, x, load: [], moving: false, op: null, face: x > OFFICE_C ? -1 : 1 });
 }
 function photoRows() {   // 写す段：空（いちばん高い建物の上まで）〜 いちばん深い物の1段下まで
-  const fl = offFloors(S.office.lv), deco = sk('build') && S.opts.rocketDeco !== false ? 0.93 : 0;
+  const fl = offFloors(S.office.lv), deco = rocketK().top * 0.93;
   let top = Math.min(SKY - 2, YARD_R + 1 - 0.72 * fl - 0.2 - deco - 0.7);
   if (S.lab.built) top = Math.min(top, YARD_R + 1 - 0.95 - 0.42 * (labRooms() - 1) - 0.7);
   let bot = Math.max(SKY + 3, S.deepest + 1);
@@ -9020,7 +9083,13 @@ function drawBeltCell(x, y, s, speed, ghost, c, r) {
   if (!side || side[0] === 't') drawChevron(x, y, s.dir, THEME.arrow);
   if (s.type === 'sort' && s.filter && !photoMode) {   // v2.23：何も選んでいなければ印は出さない
     const sd = s.side === 'right' ? CW[s.dir] : CCW[s.dir], [sx, sy] = DIRS[sd];
-    drawItemShape({ k: s.filter === 'rare' ? 'ammonite' : s.filter }, x + cell / 2 + sx * cell * 0.3, y + cell / 2 + sy * cell * 0.3, 0.8);
+    const mx = x + cell / 2 + sx * cell * 0.3, my = y + cell / 2 + sy * cell * 0.3;
+    drawItemShape({ k: s.filter === 'rare' ? 'ammonite' : s.filter }, mx, my, 0.8);
+    if (s.inv) {   // 2026-12-11：「以外を通す」の時は、見本に赤い斜線（キノメノ「仕分け「以外を通す」の時、コンベア上の見本に斜線」）
+      const h = cell * 0.16; ctx.save(); ctx.lineCap = 'round';
+      ctx.strokeStyle = 'rgba(0,0,0,0.55)'; ctx.lineWidth = Math.max(2, cell * 0.075); ctx.beginPath(); ctx.moveTo(mx - h, my + h); ctx.lineTo(mx + h, my - h); ctx.stroke();
+      ctx.strokeStyle = '#e8463c'; ctx.lineWidth = Math.max(1, cell * 0.045); ctx.beginPath(); ctx.moveTo(mx - h, my + h); ctx.lineTo(mx + h, my - h); ctx.stroke(); ctx.restore();
+    }
   }
   if (s.type === 'sort2' && !photoMode) for (const [ab, sd] of [['a', CCW[s.dir]], ['b', CW[s.dir]]]) {   // v2.23：A口・B口の最初の1つを印に
     const k0 = (s[ab] || [])[0]; if (!k0) continue; const [sx, sy] = DIRS[sd];
@@ -9268,8 +9337,8 @@ function drawRoofBub() {
   if (inTitle && performance.now() - titleHi < 1800) { const fl = offFloors(S ? S.office.lv : 0); drawBubble((OFFICE_C + 1) * cp, (YARD_R + 1 - 0.72 * fl - 0.12) * cp, tx().titleHi); return; }
   if (!S || inTitle || launchT || endOn() || tripGather || S.tut || tut1On()) return;   /* 2026-12-08 キノメノ「エンディングモードで事務所上空の吹き出しを消す」：集合中・エンディング中も出さない */   /* v2.52：案内の後半（600をためる間）は出す */
   const c = coCost(S.office.lv); if (c == null || S.money < c) return;
-  const floors = offFloors(S.office.lv), deco = (sk('build') && S.opts.rocketDeco !== false) || tripTestOn;
-  const top = YARD_R + 1 - 0.03 - 0.72 * floors - 0.07 - (deco ? 0.93 : 0);
+  const floors = offFloors(S.office.lv), deco = rocketK().top;
+  const top = YARD_R + 1 - 0.03 - 0.72 * floors - 0.07 - deco * 0.93;
   const bob = Math.sin(performance.now() / 650) * 0.07;   /* ゆっくり上下（光らない） */
   const r = drawBubble((OFFICE_C + 1) * cp, (top - 0.05 + bob) * cp, tx().coUpBub);
   if (r) roofBub = { x0: r[0] / cp, x1: (r[0] + r[2]) / cp, y0: r[1] / cp, y1: (r[1] + r[3]) / cp + 0.15 };
@@ -9741,7 +9810,7 @@ function drawDrill(x, y, s) {
   }
 }
 // 事務所：レベルが上がるほど高く・立派に（レベル1＝小屋 → レベル5＝塔つきのビル）
-const offFloors = lv => (lv < 5 ? [1, 1.6, 2, 2.6, 3.2][lv] : Math.min(6, 3.2 + 0.3 * (lv - 4)));   // 事務所の高さ（階）。レベル5の先も少しずつ高く
+const offFloors = lv => (lv < 5 ? [1, 1.6, 2, 2.6, 3.2][lv] : 3.2 + 0.3 * (lv - 4));   // 事務所の高さ（階）。レベル5の先も少しずつ高く。2026-12-11：上限（Lv14で6）を外した（キノメノ「1レベル毎伸びてほしい」）
 // 事務所の見た目が入っているマス（上の方をタップしても選べるように）
 const officeTap = (c, r) => (c === OFFICE_C || c === OFFICE_C + 1) && r <= YARD_R && r >= YARD_R + 1 - Math.ceil(0.72 * offFloors(S.office.lv) + 0.1);
 // 発進の動き（e＝発進してからの秒）：lift＝上がった高さ（マス。マイナスは沈む）・sx＝横のゆれ・fl＝火の長さ
@@ -9858,7 +9927,7 @@ function dogFrame(mode, i, col) {   // 白いドット（1ドット＝1px）。�
 }
 // dog.on：'ground'＝地面／'roof'＝事務所の屋上／'fork'＝フォークリフトの屋根の上／'in'＝事務所の中（階段をのぼり下り中・見えない）
 const DOG_DOOR = () => OFFICE_C + 1.39, DOG_HATCH = () => OFFICE_C + 1.55;   // 事務所の出入り口・屋上の出入り口（マス）
-const dogRoofOk = () => !launchT && !((sk('build') && S.opts.rocketDeco !== false) || tripTestOn);   // 屋上にロケットの飾りがある時は、のぼらない
+const dogRoofOk = () => !launchT && !rocketK().on;   // 屋上にロケットの飾りがある時（建造の研究の間も）は、のぼらない
 function dogRange() { return dog.on === 'roof' ? [OFFICE_C + 0.3, OFFICE_C + 1.7] : [0.3, COLS - 0.3]; }   // 地上のはしからはしまで（敷地の外も。キノメノ「わりと自由に敷地の外も歩く」）・屋上は屋上の上だけ
 const DOG_LAST = new WeakMap();   // 車などの前の位置（セーブに入らないよう、物には書かない）
 const dogVel = obj => (DOG_LAST.get(obj) || {}).v || 0;
@@ -9879,7 +9948,7 @@ function dogFoot() {   // いま描く足もとの位置 [x（マス）, y（画
   }
   if (dog.on === 'fork' && dog.fork) { const p = dogForkTop(dog.fork); dog.x = p.x; return [p.x, p.y]; }
   if (dog.on === 'roof') return [dog.x, dogRoofY()];
-  return [dog.x, groundY() + cp * 0.05 * (dog.laneK || 0)];   // v3.22.3：手前の歩道は、ほんの少し下
+  return [dog.x, groundY()];   // 2026-12-11：手前の歩道でも高さは同じ（前後は描く順番だけ。キノメノ「奥や手前はあくまで設定上の表現」）。v3.22.3 では少し下だった
 }
 // v3.22.3：犬のそばに、車・フォークリフト・バス・走っているトラックがいるか（歩道を移るのは、いない時だけ。前後が急に入れかわって見えないように）
 function dogVehNear(d = dog) {
@@ -9989,8 +10058,8 @@ function tripDogStart() {
   if (followObj === dog0) followObj = null;
   tripDog = { ph: S.workers.some(w => w.dog) ? 'under' : 'toSide' };
   if (dog0.on !== 'ground' || dog0.hop || dog0.goal != null) { const p = dog0.on === 'fork' && dog0.fork ? dog0.fork.x : dog0.on === 'in' || dog0.on === 'roof' || dog0.goal != null ? DOG_DOOR() : dog0.x; dog0.on = 'ground'; dog0.hop = null; dog0.goal = null; dog0.fork = null; dog0.x = p; }
-  dog0.hold = 0; dog0.prize = null; dog0.dash = null; dog0.lane = 'back'; dog0.laneK = 0;   // v3.22.3
-  dogList().slice(1).forEach((d, i) => { const p = d.on === 'ground' && !d.hop && d.goal == null ? d.x : DOG_DOOR(); Object.assign(d, { on: 'ground', hop: null, goal: null, fork: null, hold: 0, prize: null, dash: null, lane: 'back', laneK: 0, x: p, mode: 'walk', t: 0, trip: { ph: 'toSide', i } }); });   // v3.20：色の犬も、事務所の右へ歩いていって待つ（キノメノ）
+  dog0.hold = 0; dog0.prize = null; dog0.dash = null; dog0.lane = 'front'; dog0.laneK = 1; dog0.laneT = 8;   // 2026-12-11：集合中は手前の歩道（キノメノ「犬たち、緊急連絡で集合中に手前の歩道へ」）。戻ってから8秒で奥へ
+  dogList().slice(1).forEach((d, i) => { const p = d.on === 'ground' && !d.hop && d.goal == null ? d.x : DOG_DOOR(); Object.assign(d, { on: 'ground', hop: null, goal: null, fork: null, hold: 0, prize: null, dash: null, lane: 'front', laneK: 1, laneT: 8, x: p, mode: 'walk', t: 0, trip: { ph: 'toSide', i } }); });   // v3.20：色の犬も、事務所の右へ歩いていって待つ（キノメノ）
 }
 function tripDogSide() {   // 「はい」：まだ事務所の横に着いていなければ、もう着いた事に
   const j = tripDog; if (!j) return;
@@ -10111,6 +10180,40 @@ function drawOffSign(lx, by, cell) {
     for (let c = 0; c < 17; c++) if (OFF_TEXT[r][c] === '#') ctx.fillRect(left + (6 + c) * p, top + r * p, q, q);
   }
 }
+/* 2026-12-11：建造の研究の間、事務所が少しずつロケットになる（期間の前3分の1で左の羽 ◀、次に右の羽 ▶、最後に屋根の ▲ が伸びる）。キノメノ「建造は期間中少しずつ変わってほしい」
+   L・R・top：0〜1（伸びた割合）。on：何か出ている（犬は屋上にのぼらない） */
+const ROCKET_FULL = { L: 1, R: 1, top: 1, on: true }, ROCKET_NONE = { L: 0, R: 0, top: 0, on: false };
+function rocketK() {
+  if (!S) return ROCKET_NONE;
+  if (sk('build')) { const a = rocketA === null ? rocketGoal().k : rocketA; if (a <= 0) return ROCKET_NONE; const e = ease(a); return { L: e, R: e, top: e, on: true }; }   // 2026-12-11：出し入れは動く
+  if (tripTestOn) return ROCKET_FULL;
+  const r = (S.researches || []).find(x => x.id === 'sk:build');
+  if (!r) return ROCKET_NONE;
+  const p = clamp(r.t / Math.max(1e-6, r.total), 0, 1) * 3;
+  return { L: clamp(p, 0, 1), R: clamp(p - 1, 0, 1), top: clamp(p - 2, 0, 1), on: true };
+}
+/* 2026-12-11：ロケットの飾りの出し入れ（キノメノ「変形ボタン、押すと事務所メニュー閉じ、羽根と三角屋根がスッとビルに収まる」
+   「収まった状態で緊急連絡で集めている時、羽根と屋根がじわじわ出てくる。すぐ集まった時は「はい」「いいえ」の段でスッと出切る。✕や「いいえ」の時はしゅっと戻る」）
+   rocketA：今出ている割合（0〜1・見た目だけ・セーブしない）。null＝まだ（読み込んだ時は、動かさずに今の形） */
+let rocketA = null, rocketS = null, rocketFastT = 0;
+function rocketGoal() {   // k：目標の割合・spd：1秒に動く割合
+  if (launchT || tripTestOn) return { k: 1, spd: 5 };
+  if (S.opts.rocketDeco !== false) return { k: 1, spd: 1 / 0.6 };
+  if (tripGather) {
+    if (tripAsked) return { k: 1, spd: 4 };   // そろった：スッと出切る
+    const m = S.workers.length, n = S.workers.filter(w => w.state === 'rest' || w.state === 'off').length;
+    return { k: m ? Math.min(0.95, n / m) : 0.95, spd: 0.35 };   // 集まった人数に合わせて、じわじわ
+  }
+  return { k: 0, spd: performance.now() < rocketFastT ? 4 : 1 / 0.6 };   // やめた時は、しゅっと戻る
+}
+function rocketTick(dt) {   // 画面の更新ごと（実時間）
+  if (rocketS !== S) { rocketS = S; rocketA = null; }
+  if (!S || !sk('build')) { rocketA = null; return; }
+  const g = rocketGoal();
+  if (rocketA === null) { rocketA = g.k; return; }
+  const d = g.k - rocketA, st = g.spd * Math.min(0.1, dt);
+  rocketA = Math.abs(d) <= st ? g.k : rocketA + Math.sign(d) * st;
+}
 function drawOffice0() {
   const cell = cp, T2 = THEME.office, lv = S.office.lv;
   const x = OFFICE_C * cell, base = groundY();   // v0.96：地面の線の上に建つ
@@ -10124,11 +10227,12 @@ function drawOffice0() {
   ctx.fillStyle = T2.wall; ctx.fillRect(x0, top, w, h);
   ctx.fillStyle = T2.wall2; ctx.fillRect(x0 + w * 0.82, top, w * 0.18, h);       // 影
   ctx.fillStyle = T2.roof; ctx.fillRect(x0 - cell * 0.04, top - cell * 0.07, w + cell * 0.08, cell * 0.09);   // 屋根（平ら）
-  if ((sk('build') && (S.opts.rocketDeco !== false || launchT)) || tripTestOn) {   // 建造：屋上に▲、左右に羽（テストの時も）。v2.22：設定で隠せる（発進の時は出す）
+  const rk = rocketK();
+  if (rk.on) {   // 建造：屋上に▲、左右に羽（テストの時も）。建造の研究の間は、少しずつ伸びる（羽は下の角から外へ・▲は屋根から上へ）
     ctx.fillStyle = '#c0392b';
-    ctx.beginPath(); ctx.moveTo(x0 - cell * 0.04, top - cell * 0.07); ctx.lineTo(x0 + w / 2, top - cell * 1.0); ctx.lineTo(x0 + w + cell * 0.04, top - cell * 0.07); ctx.closePath(); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(x0, base - h * 0.45); ctx.lineTo(x0 - cell * 0.42, base); ctx.lineTo(x0, base); ctx.closePath(); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(x0 + w, base - h * 0.45); ctx.lineTo(x0 + w + cell * 0.42, base); ctx.lineTo(x0 + w, base); ctx.closePath(); ctx.fill();
+    if (rk.top > 0) { ctx.beginPath(); ctx.moveTo(x0 - cell * 0.04, top - cell * 0.07); ctx.lineTo(x0 + w / 2, top - cell * (0.07 + 0.93 * rk.top)); ctx.lineTo(x0 + w + cell * 0.04, top - cell * 0.07); ctx.closePath(); ctx.fill(); }
+    if (rk.L > 0) { ctx.beginPath(); ctx.moveTo(x0, base - h * 0.45 * rk.L); ctx.lineTo(x0 - cell * 0.42 * rk.L, base); ctx.lineTo(x0, base); ctx.closePath(); ctx.fill(); }
+    if (rk.R > 0) { ctx.beginPath(); ctx.moveTo(x0 + w, base - h * 0.45 * rk.R); ctx.lineTo(x0 + w + cell * 0.42 * rk.R, base); ctx.lineTo(x0 + w, base); ctx.closePath(); ctx.fill(); }
   }
   // 窓（階ごと）
   const rows = Math.max(1, Math.round(floors * 1.4)), cols = 3;
@@ -10548,12 +10652,13 @@ function drawTruck(road) {   // road：false＝止まっているトラック（
 }
 function drawTruck1(t) {   // 1マスの小さなトラック。右からヤードに直接入ってきて、右へ出ていく
   const cell = cp, y = YARD_R * cell, bx = BED * cell;
-  let p = 0;
+  let p = 0, sx = 1;
   const k = t.phase === undefined ? 1 : truckK(t);   // v3.22.3：止まると少し小さく（挿絵など phase の無い物は止まった形）
   if (t.phase === 'leaving') p = ease(clamp((t.t - TRK_G) / Math.max(0.1, animSec() - TRK_G), 0, 1));   // v3.22.3：大きさが戻ってから走り出す（出ていく時間の合計は今までどおり）
-  else if (t.phase === 'returning') p = 1 - ease(t.t / backSec());
+  else if (t.phase === 'returning') ({ p, sx } = truckBackPose(t));   // 2026-12-11：前向きで帰ってきて、ヤードの前で反転
   ctx.save();
   ctx.translate(p * cell * (COLS + 2 - BED), groundY() - (y + cell * 0.92));   // v1.94：右の画面の外まで（薄くしない）   /* v2.52：タイヤの下を地面に（浮いていた） */
+  if (sx !== 1) { const ax = bx + cell * 0.5; ctx.translate(ax, 0); ctx.scale(Math.abs(sx) < 0.02 ? 0.02 * (sx < 0 ? -1 : 1) : sx, 1); ctx.translate(-ax, 0); }   // 紙のように：横の幅だけ -1→0→1
   if (k > 0) { const sc = 1 - TRK_S * k, ax = bx + cell * 0.5, ay = y + cell * 0.92; ctx.translate(ax, ay); ctx.scale(sc, sc); ctx.translate(-ax, -ay); }   // タイヤの下の真ん中を中心に縮める
   ctx.fillStyle = THEME.truck.body;
   ctx.fillRect(bx + cell * 0.04, y + cell * 0.52, cell * 0.6, cell * 0.24);              // 荷台
@@ -11198,7 +11303,7 @@ function pokeAt(wx, wy) {
 }
 function tapAt(p) {
   if (!S.tut && S.tut2 && S.tut2.step !== 'wait' && !$('tutNext').hidden && !tutInTarget(p.c, p.r)) { if (tutCell) tutShake(); tutPageNext(); return true; }   // v2.00：▼ が出ている時は、地図を押しても文字送り
-  if (!tutCellOk(p.c, p.r)) { tutShake(); if (tutLockOn() && !tutTarget()) tutLockSay(); return true; }   // v1.90
+  if (!tutCellOk(p.c, p.r)) { if (tutPageMode()) return true; tutShake(); if (tutLockOn() && !tutTarget()) tutLockSay(); return true; }   // v1.90。2026-12-11：文送りの段では何も言わない
   if (S.tut && tutTap(p)) return true;   // はじめの手順
   if (tool === 'none' && t3Def() && (t3Def().guide === 'hire' || t3Def().guide === 'coUp') && (isOffice(p.c, p.r) || officeTap(p.c, p.r))) { if ($('office').hidden) togglePanel('office'); return true; }   // v2.47：案内で事務所へ誘導中は、社長・リフト・資源が重なっていても事務所を開く
   if (p.wx !== undefined && tool === 'none' && dogHit(p.wx, p.wy) && dogUp(dogPick)) { dogTap(); return true; }   // v3.13：屋上・フォークリフトの上の犬は、吹き出しや事務所より先
@@ -12227,6 +12332,7 @@ function frame(now) {
   applyMove(dt);
   const tU = performance.now();
   tripTick();
+  rocketTick(dt);   // 2026-12-11：ロケットの飾りの出し入れ
   if (launchT && !endRoll) { const le2 = (performance.now() - launchT) / 1000; if ((ascT !== null && cam.y + ch / cp < SKY - 6.5) || le2 > 40) endStart(); }   // v3.19：地面が画面の下へ消えたら、エンディングへ
   updateUI();
   if (S.notice && !autoBusy) { showNotice(S.notice, 'good'); S.notice = null; }
