@@ -456,7 +456,17 @@ const TXT = {
       tired: '休んでいる人が多いです。福利厚生の研究で休憩が速くなります', tiredVend: '休んでいる人が多いです。坑道に自販機を置くと、一息つけます',
       newMach: n => `${n}がまだ置かれていません`, rich: 'お金に余裕があります。強化や研究に使っては？' }, on: 'オン', off: 'オフ',
     save: 'セーブ', load: 'ロード', saved: 'セーブしました', loaded: 'ロードしました',
-    confirmLoad: 'ロードしますか？（今の状態は消えます）', saveNG: 'この環境ではセーブできません', saveFail: io => `セーブできませんでした（ブラウザの保存場所がいっぱいかもしれません）。念のため、設定の「${io}」から書き出しておいてください。`,
+    confirmLoad: 'ロードしますか？（今の状態は消えます）', saveNG: 'この環境ではセーブできません', svTime: (h, m) => `${h}時${m}分`, svBarFail: t => `エラー：${t}から後がセーブできていません`, svBarPart: t => `セーブの置き場所に書けません（${t}から）。いまは別の場所に保存しています`, svBarStale: '別の画面でこのゲームが進んでいます。この画面はセーブを止めました',
+    svFixB: '対処', svRetryB: 'リトライ', svReloadB: '読み込み直す', svFailMsg: 'セーブできませんでした。ヘッダーの下の「対処」から、できることを確かめてください。', svRetryOk: 'セーブできました', svRetryNG: 'まだセーブできません。「対処」を試してください。', svReloaded: 'ほかの画面で進んだところを読み込みました',
+    svFixBrT: n => `対処${n}：ブラウザの設定を確かめる`, svFixBr: 'ブラウザの設定で「サイトのデータ（クッキー）をすべてブロック」にしていると、ゲームを保存できません。一部のプライベート（シークレット）モードでも保存できないことがあります。設定を変えるか、ふつうのモードで開いてください。',
+    svFixQT: n => `対処${n}：書き出しながら遊ぶ`, svFixQ: '保存できないまま遊ぶ時は、やめる前に毎回「書き出す」をしてください（次に遊ぶ時は「読み込む」から続けられます）。了解すると、エラー欄をたたんで、右上のセーブの印の赤い点だけで知らせます。', svFixQB: '了解（エラー欄をたたむ）',
+    svQuietSay: 'エラー欄をたたみました。やめる前に、セーブの印から書き出してください', svNowWarn: t => `いまは自動セーブできていません（${t}から）。やめる前に書き出してください。`, svUnquietB: 'エラー欄をまた出す',
+    svIOT: 'セーブ', svAutoT: '自動セーブ', svAutoNote: 'ふだんは、ゲームが自動でセーブしています（30秒ごと・閉じる時・タイトルに戻る時）。自分でセーブしなくても大丈夫です。', svNowB: '今すぐ保存', svNowOk: t => `保存しました（${t}）`, svNowNG: '保存できませんでした。ヘッダーの下の「対処」から、できることを確かめてください。',
+    svFixT: 'セーブできない時の対処', svFixLead: 'ブラウザの保存場所に、ゲームを書けませんでした。端末の空きが少ないか、ゲームの中の物が多すぎるのかもしれません。',
+    svFix1T: '対処1：資源を全部売る', svFix1: 'コンベアの上・地上の山・ヤードにある資源を、今の値段で全部売ります。セーブが小さくなります。', svSellB: '資源を全部売る',
+    svFix2T: '対処2：書き出しておく', svFix2: 'データが消えた時に備えて、今のゲームをファイルかカードに書き出しておきます。', svExB: '書き出す',
+    svFix3T: '対処3：端末の空きを増やす', svFix3: '写真や使っていないアプリを減らすと、書けるようになることがあります。', svRetryLong: 'セーブをリトライ',
+    svSellAsk: (n, v) => `資源 ${n}個を、全部売ります（約 +${v}）。よろしいですか？`, svSold: (n, v) => `資源 ${n}個を全部売りました（+${v}）`, svSellNone: '売る資源がありません', menuSave: 'セーブ', menuHide: '全画面', menuL: 'メニュー',
     officeLv: '事務所', capP: n => `定員${n}人`, restSp: '休憩の速さ', offGrow: '事務所を増築', full: '事務所の定員がいっぱいです', 
     build: '設置', works: '工事', grpName: { drill: 'ドリル', belt: 'コンベア', pipe: '管', machine: '機械', other: 'その他', deco: '飾り', fac: '施設', works: '掘削・撤去・しまう', keep: '保管庫', kset: '保管庫（セット）' }, dc_board: '説明板', dc_flag: '旗', dc_sign: '看板', dc_plant: '植木鉢', dc_bench: 'ベンチ', dc_photo: '社員の写真', dc_ore: '鉱石の標本棚', dc_cart: 'トロッコの飾り', dc_elight: '非常灯', dc_ladder: 'はしご', dc_fence: '柵', dc_fan: '送風機', decoStack: '重ねて置けます（掘ってあるマスなら、コンベアや機械の上にも）', fanEff: '効き目：まわり2マスで働く作業員の体力が、ほんの少し減りにくくなります（2%・いくつあっても同じ）。', boardEff: '効き目：まわり1マスの機械とコンベアが、少し速くなります（10%・いくつあっても同じ）。', decoEff: '効き目：まわり1マスで働く作業員の体力が、少し減りにくくなります（1つにつき5%・3つまで）。', decoFlav: { dc_board: '機械の使い方が書いてあるボード。読むと、手際がよくなる。', dc_flag: '会社の旗。地下でも、ここがうちの現場だと分かります。', dc_sign: '文字の無い看板。何を書くかは、見る人しだい。', dc_plant: '小さな植木鉢。地下でも、緑があると落ち着きます。', dc_bench: 'ひと休みできそうなベンチ。あるだけで、ほっとします。', dc_photo: '社員の集合写真。みんな、いい顔をしています。', dc_ore: '掘り当てた鉱石の見本。ぴかぴかに磨いてあります。', dc_cart: '昔のトロッコ。もう走らない、記念の品です。', dc_elight: '緑の非常灯。いつも静かについています。', dc_ladder: '飾りのはしご。登っても、どこにも行けません。', dc_fence: '木の柵。ここから先は、ていねいに。', dc_fan: '地下の空気をかき回す送風機。ぶーん。' },
     fdrill: '高速ドリル', adrill: '自動ドリル', tee: 'T字路', cross: '交差', tri: '三叉路', branch: 'ト字路', sort2: '仕分け（両側）', abLab: '振り分ける物', abPort: { a: 'A口（左）', b: 'B口（右）' }, abNone: '（なし）', sort2Info: 'A口に選んだ物は左へ、B口に選んだ物は右へ出します。他はまっすぐ進みます。', resTool: '設置物', toolRes: 'この設置物を置けるようになります。',
@@ -590,7 +600,17 @@ const TXT = {
       truck: 'ヤードに しげんが たまっています。トラックを つよく しては？', fork: 'ちじょうに しげんが たまっています。フォークリフトを ふやしては？',
       useRes: (a, b) => `${a}は、${b}で べつの ものに つくりかえられます`, next: 'つぎへ', none: 'いまは、ていあんは ありません', ok: 'OK', truckDrv: 'トラックに うんてんしゅが いません', forkDrv: n => `うんてんしゅの いない フォークリフトが ${n}だい あります`, drillOff: 'とめてある ドリルが あります', drillCap: n => `がんばん${n}を わるには、かいしゃ レベルを あげましょう`, drillUp: n => `ドリルを つよく すると、がんばん${n}が はやく われます`, drillStuck: 'ドリルが すすめません', machNo: n => `${n}に ひとが いません`, machOut: n => `${n}の でぐちが ふさがっています`, hire: 'ひとを やとう よゆうが あります', capFull: 'もう これいじょう やとえません', price: n => `${n}の ねだんを あげられます`, lab: 'けんきゅうしょを たてましょう', resFree: n => `けんきゅうしつが あいています`, auto: 'けんきゅう「じどうか」で、ひとの いない きかいも すこし うごきます', well: n => `${n}が パイプに つながっていません`, tank: 'おゆや せきゆが たまっています', museum: 'めずらしい ものが みつかりました', tired: 'やすんでいる ひとが おおいです', tiredVend: 'やすんでいる ひとが おおいです。じはんきを おいては？', newMach: n => `${n}が まだ おかれていません`, rich: 'おかねに よゆうが あります' }, on: 'オン', off: 'オフ',
     save: 'セーブ', load: 'ロード', saved: 'セーブ しました', loaded: 'ロード しました',
-    confirmLoad: 'ロード しますか？（いまの じょうたいは きえます）', saveNG: 'ここでは セーブ できません', saveFail: io => `セーブ できませんでした（ブラウザの ほぞんばしょが いっぱいかも しれません）。ねんのため、せっていの「${io}」から かきだして おいてください。`,
+    confirmLoad: 'ロード しますか？（いまの じょうたいは きえます）', saveNG: 'ここでは セーブ できません', svTime: (h, m) => `${h}:${String(m).padStart(2, '0')}`, svBarFail: t => `エラー：${t}から あとが セーブ できていません`, svBarPart: t => `セーブの おきばしょに かけません（${t}から）。いまは べつの ばしょに ほぞん しています`, svBarStale: 'べつの がめんで この ゲームが すすんでいます。この がめんは セーブを とめました',
+    svFixB: 'たいしょ', svRetryB: 'リトライ', svReloadB: 'よみこみなおす', svFailMsg: 'セーブ できませんでした。ヘッダーの したの「たいしょ」から、できることを たしかめてください。', svRetryOk: 'セーブ できました', svRetryNG: 'まだ セーブ できません。「たいしょ」を ためして ください。', svReloaded: 'ほかの がめんで すすんだ ところを よみこみました',
+    svFixBrT: n => `たいしょ${n}：ブラウザの せっていを たしかめる`, svFixBr: 'ブラウザの せっていで「サイトの データ（クッキー）を すべて ブロック」に していると、ゲームを ほぞん できません。プライベート（シークレット）モードでも ほぞん できない ことが あります。せっていを かえるか、ふつうの モードで ひらいて ください。',
+    svFixQT: n => `たいしょ${n}：かきだしながら あそぶ`, svFixQ: 'ほぞん できない まま あそぶ ときは、やめる まえに まいかい「かきだす」を して ください（つぎに あそぶ ときは「よみこむ」から つづけられます）。りょうかい すると、エラーの らんを たたんで、みぎうえの セーブの しるしの あかい てんだけで しらせます。', svFixQB: 'りょうかい（エラーの らんを たたむ）',
+    svQuietSay: 'エラーの らんを たたみました。やめる まえに、セーブの しるしから かきだして ください', svNowWarn: t => `いまは じどう セーブ できていません（${t}から）。やめる まえに かきだして ください。`, svUnquietB: 'エラーの らんを また だす',
+    svIOT: 'セーブ', svAutoT: 'じどう セーブ', svAutoNote: 'ふだんは、ゲームが じどうで セーブ しています（30びょうごと・とじる とき・タイトルに もどる とき）。じぶんで セーブ しなくても だいじょうぶです。', svNowB: 'いますぐ ほぞん', svNowOk: t => `ほぞん しました（${t}）`, svNowNG: 'ほぞん できませんでした。ヘッダーの したの「たいしょ」から、できることを たしかめてください。',
+    svFixT: 'セーブ できない ときの たいしょ', svFixLead: 'ブラウザの ほぞんばしょに、ゲームを かけませんでした。スマホの あきが すくないか、ゲームの なかの ものが おおすぎるのかも しれません。',
+    svFix1T: 'たいしょ1：しげんを ぜんぶ うる', svFix1: 'コンベアの うえ・ちじょうの やま・ヤードに ある しげんを、いまの ねだんで ぜんぶ うります。セーブが ちいさく なります。', svSellB: 'しげんを ぜんぶ うる',
+    svFix2T: 'たいしょ2：かきだして おく', svFix2: 'データが きえた ときの ために、いまの ゲームを ファイルか カードに かきだして おきます。', svExB: 'かきだす',
+    svFix3T: 'たいしょ3：スマホの あきを ふやす', svFix3: 'しゃしんや つかっていない アプリを へらすと、かけるように なることが あります。', svRetryLong: 'セーブを リトライ',
+    svSellAsk: (n, v) => `しげん ${n}こを、ぜんぶ うります（やく +${v}）。いいですか？`, svSold: (n, v) => `しげん ${n}こを ぜんぶ うりました（+${v}）`, svSellNone: 'うる しげんが ありません', menuSave: 'セーブ', menuHide: 'ぜんがめん', menuL: 'メニュー',
     officeLv: 'じむしょ', capP: n => `やとえる かず ${n}にん`, restSp: 'やすむ はやさ', offGrow: 'じむしょを たてまし', full: 'じむしょが いっぱい です', 
     build: 'おく', works: 'こうじ', grpName: { drill: 'ドリル', belt: 'コンベア', pipe: 'くだ', machine: 'きかい', other: 'そのほか', deco: 'かざり', fac: 'しせつ', works: 'ほる・どける・しまう', keep: 'ほかんこ', kset: 'ほかんこ（セット）' }, dc_board: 'せつめいばん', dc_flag: 'はた', dc_sign: 'かんばん', dc_plant: 'うえきばち', dc_bench: 'ベンチ', dc_photo: 'しゃいんの しゃしん', dc_ore: 'こうせきの ひょうほんだな', dc_cart: 'トロッコの かざり', dc_elight: 'ひじょうとう', dc_ladder: 'はしご', dc_fence: 'さく', dc_fan: 'せんぷうき', decoStack: 'かさねて おけます（ほってある マスなら、コンベアや きかいの うえにも）', fanEff: 'ききめ：まわり2ますで はたらく さぎょういんが、ほんの すこし つかれにくく なります。', boardEff: 'ききめ：まわり1ますの きかいと コンベアが、すこし はやく なります。', decoEff: 'ききめ：まわり1ますで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（1つで 5%・3つまで）。', decoFlav: { dc_board: 'きかいの つかいかたが かいてある ボード。よむと、てぎわが よくなる。', dc_flag: 'かいしゃの はた。ちかでも、ここが うちの げんばだと わかります。', dc_sign: 'もじの ない かんばん。なにを かくかは、みる ひと しだい。', dc_plant: 'ちいさな うえきばち。みどりが あると おちつきます。', dc_bench: 'ひとやすみ できそうな ベンチ。あるだけで、ほっとします。', dc_photo: 'しゃいんの しゅうごう しゃしん。みんな、いい かおを しています。', dc_ore: 'ほりあてた こうせきの みほん。ぴかぴかに みがいて あります。', dc_cart: 'むかしの トロッコ。もう はしらない、きねんの しなです。', dc_elight: 'みどりの ひじょうとう。いつも しずかに ついています。', dc_ladder: 'かざりの はしご。のぼっても、どこにも いけません。', dc_fence: 'きの さく。ここから さきは、ていねいに。', dc_fan: 'ちかの くうきを かきまぜる せんぷうき。ぶーん。' },
     fdrill: 'はやい ドリル', adrill: 'じどう ドリル', tee: 'Tじろ', cross: 'こうさ', tri: 'さんさろ', branch: 'トじろ', sort2: 'しわけ（りょうがわ）', abLab: 'ふりわける もの', abPort: { a: 'Aぐち（ひだり）', b: 'Bぐち（みぎ）' }, abNone: '（なし）', sort2Info: 'Aぐちに えらんだ ものは ひだりへ、Bぐちに えらんだ ものは みぎへ だします。ほかは まっすぐ すすみます。', resTool: 'おく もの', toolRes: 'これを おけるように なります。',
@@ -724,7 +744,17 @@ const TXT = {
       truck: 'Resources are piling up in the yard. Upgrade the truck?', fork: 'Resources are piling up on the surface. Buy more forklifts?',
       useRes: (a, b) => `${a} can be processed in the ${b}`, next: 'Next', none: 'No tips right now', ok: 'OK', truckDrv: 'The truck has no driver. Hire someone?', forkDrv: n => `${n} forklift(s) have no driver`, drillOff: 'A drill is switched off', drillCap: n => `To break bedrock ${n}, raise the company level and upgrade the drill`, drillUp: n => `Upgrade the drill to break bedrock ${n} sooner`, drillStuck: 'A drill cannot go on. Turn it?', machNo: n => `No one works the ${n} (it stops)`, machOut: n => `The ${n} output is blocked`, hire: 'You can afford to hire', capFull: 'Staff limit reached; raise the company level', price: n => `You can raise the ${n} price`, lab: 'Build a Lab (Build → Facilities)', resFree: n => `A lab room is free (${n} to research)`, auto: 'The Automation research keeps unstaffed machines moving a little', well: n => `The ${n} is not piped up`, tank: 'Hot water or oil is piling up; build a surface facility?', museum: 'You found a rarity; a museum can show it', tired: 'Many workers are resting; welfare research speeds up breaks', tiredVend: 'Many workers are resting; a vending corner in a tunnel helps', newMach: n => `The ${n} is not placed yet`, rich: 'You have money to spare; upgrade or research?' }, on: 'On', off: 'Off',
     save: 'Save', load: 'Load', saved: 'Saved', loaded: 'Loaded',
-    confirmLoad: 'Load this save? (current game will be lost)', saveNG: 'Saving is not available here', saveFail: io => `Could not save (the browser's storage may be full). Just in case, export your game from "${io}" in Settings.`,
+    confirmLoad: 'Load this save? (current game will be lost)', saveNG: 'Saving is not available here', svTime: (h, m) => `${h}:${String(m).padStart(2, '0')}`, svBarFail: t => `Error: not saved since ${t}`, svBarPart: t => `Can't write to the usual save place (since ${t}). Saving to another place for now`, svBarStale: 'This game is running in another window. Saving is stopped here',
+    svFixB: 'Fix', svRetryB: 'Retry', svReloadB: 'Reload', svFailMsg: 'Could not save. Check "Fix" below the header for what you can do.', svRetryOk: 'Saved', svRetryNG: "Still can't save. Try one of the fixes.", svReloaded: 'Loaded the progress from the other window',
+    svFixBrT: n => `Fix ${n}: Check your browser settings`, svFixBr: 'If the browser is set to block all site data (cookies), the game cannot be saved. Some private (incognito) modes cannot save either. Change the setting or open the game in a normal window.',
+    svFixQT: n => `Fix ${n}: Play and export each time`, svFixQ: 'If you keep playing without saving, export the game every time before you stop (next time, continue with Import). Once you confirm, the error bar folds away and only a red dot on the save icon at the top right remains.', svFixQB: 'OK (fold the error bar)',
+    svQuietSay: 'The error bar is folded. Export from the save icon before you stop', svNowWarn: t => `Autosave is not working right now (since ${t}). Export before you stop.`, svUnquietB: 'Show the error bar again',
+    svIOT: 'Save', svAutoT: 'Autosave', svAutoNote: "The game normally saves by itself (every 30s, when closing, and when returning to the title). You don't need to save by hand.", svNowB: 'Save now', svNowOk: t => `Saved (${t})`, svNowNG: 'Could not save. Check "Fix" below the header for what you can do.',
+    svFixT: "When the game can't save", svFixLead: "The game could not be written to the browser's storage. The device may be low on space, or the game may hold too many things.",
+    svFix1T: 'Fix 1: Sell all resources', svFix1: 'Sells every resource on conveyors, in ground piles and in the yard at current prices. This makes the save smaller.', svSellB: 'Sell all resources',
+    svFix2T: 'Fix 2: Export a backup', svFix2: 'In case the data is lost, export this game to a file or a card.', svExB: 'Export',
+    svFix3T: 'Fix 3: Free up space on the device', svFix3: 'Removing photos or unused apps may let the game save again.', svRetryLong: 'Retry saving',
+    svSellAsk: (n, v) => `Sell all ${n} resources (about +${v})?`, svSold: (n, v) => `Sold all ${n} resources (+${v})`, svSellNone: 'No resources to sell', menuSave: 'Save', menuHide: 'Full screen', menuL: 'Menu',
     officeLv: 'Office', capP: n => `${n} staff max`, restSp: 'Rest speed', offGrow: 'bigger office', full: 'The office is full', 
     build: 'Build', works: 'Works', grpName: { drill: 'Drills', belt: 'Conveyors', pipe: 'Pipes', machine: 'Machines', other: 'Other', deco: 'Decor', fac: 'Facilities', works: 'Dig / Remove / Store', keep: 'Storage', kset: 'Storage (sets)' }, dc_board: 'Instruction board', dc_flag: 'Flag', dc_sign: 'Signboard', dc_plant: 'Potted plant', dc_bench: 'Bench', dc_photo: 'Staff photo', dc_ore: 'Ore display shelf', dc_cart: 'Mine cart (decor)', dc_elight: 'Emergency light', dc_ladder: 'Ladder', dc_fence: 'Fence', dc_fan: 'Fan', decoStack: 'Can be stacked (on any dug cell, even over conveyors and machines)', fanEff: 'Effect: workers within 2 cells tire very slightly more slowly (2%, does not stack).', boardEff: 'Effect: machines and conveyors within 1 cell run a little faster (10%, does not stack).', decoEff: 'Effect: workers within 1 cell lose stamina a little more slowly (5% each, up to 3).', decoFlav: { dc_board: 'A board that explains how the machines work. Reading it makes everyone a bit handier.', dc_flag: 'The company flag. Even underground, it shows whose site this is.', dc_sign: 'A signboard with no words. What it says is up to you.', dc_plant: 'A small potted plant. A bit of green helps underground.', dc_bench: 'A bench for a short break. Just having it is a relief.', dc_photo: 'A group photo of the staff. Everyone looks happy.', dc_ore: 'Samples of ore you dug up, polished to a shine.', dc_cart: 'An old mine cart. It no longer runs; it is a keepsake.', dc_elight: 'A green emergency light, always quietly on.', dc_ladder: 'A decorative ladder. Climbing it leads nowhere.', dc_fence: 'A wooden fence. Careful beyond this point.', dc_fan: 'A fan that stirs the air underground. Whirr.' },
     fdrill: 'Fast drill', adrill: 'Auto drill', tee: 'T-junction', cross: 'Crossing', tri: '3-way splitter', branch: 'Side splitter', sort2: 'Sorter (both sides)', abLab: 'Sort', abPort: { a: 'Exit A (left)', b: 'Exit B (right)' }, abNone: '(none)', sort2Info: 'Items picked for A go left, items picked for B go right. Everything else goes straight.', resTool: 'Equipment', toolRes: 'Lets you place this equipment.',
@@ -4392,17 +4422,96 @@ const SAVE_KEY = n => `digfactory.save.${n}`;
    ・コンベアの資源の pop（ドリルから押し出される動き。画面に映らないと消えず、1個に約170字残っていた）は書かない
    ・小数は5けたまで（セーブカードは前から3けた）。形は今までと同じなので、前の版でも読める */
 const saveNum = (k, v) => (typeof v === 'number' && !Number.isInteger(v) && isFinite(v) && Math.abs(v) < 1e9 ? (Math.abs(v) >= 1e-3 ? Math.round(v * 1e5) / 1e5 : +v.toPrecision(4)) : v);
-function serialize() {
+/* v3.22.5：資源を詰めて書く（キノメノ「根本的にセーブデータ自体の単純化（資源のマス内でのばらけ方をデータに残さず、読み込み時にばらけさせる）」）
+   詰めた物はセーブのいちばん外の P に入れ、S の中の items・dock・yard・ホッパーの hold は空にする（前の版で読むと、資源が無いだけで、ほかはそのまま読める）。
+   P.ks：種類の名前の表（下の数字はこの表の番号）
+   P.it：コンベアなどの上の資源 [種類, x×100, y×100, 印, 元の種類(-1＝無し), 値]（後ろの3つは要る時だけ）。印：1＝機械の中を通り抜け中・2〜8＝交差のマスで進む向き
+   P.dk：地上の山 { 列: [[種類, 個数, 元の種類, 値], …] }　P.yd：ヤード [[種類, 個数, …], …]（山の中の並びは読む時に混ぜ直す）
+   P.hd：ホッパーの中身 [[マスの番号, [[種類, 個数, …], …]], …]（並び順のまま）
+   左右のずれ・速さのばらつき・溜まる時の位置は、読む時に作り直す（セーブカードと同じ）。書き出すファイル・カードは前と同じ形（serialize(true)） */
+const PK_D = ['up', 'right', 'down', 'left'];
+const pkXY = v => { const c = Math.floor(v), q = Math.round(v * 100); return Math.floor(q / 100) === c ? q : c * 100 + (q < c * 100 ? 0 : 99); };   // 0.01 刻み。丸めても同じマスの中に残す
+function savePack(X) {   // X：書く直前の S の写し。詰めた物 P を返す（X は変えない。失敗したら throw → 詰めずに書く）
+  const ks = [], ki = new Map(), kix = k => { let i = ki.get(k); if (i === undefined) { i = ks.length; ks.push(k); ki.set(k, i); } return i; };
+  const ofIx = o => (o.of === undefined || o.of === null || o.of === 0 ? -1 : kix(o.of)), hasV = o => o.v !== undefined && o.v !== null;
+  const stM = new Map(X.st), it = [];
+  for (const o of X.items || []) {
+    if (!o || o.rm || typeof o.k !== 'string' || !Number.isFinite(o.x) || !Number.isFinite(o.y)) continue;
+    const s = stM.get(key(Math.floor(o.x), Math.floor(o.y))), di = s && s.type === 'cross' ? PK_D.indexOf(o.cd) : -1;
+    const f = (o.thru ? 1 : 0) | (di >= 0 ? (di + 1) << 1 : 0), oi = ofIx(o), a = [kix(o.k), pkXY(o.x), pkXY(o.y)];
+    if (f || oi >= 0 || hasV(o)) a.push(f);
+    if (oi >= 0 || hasV(o)) a.push(oi);
+    if (hasV(o)) a.push(o.v);
+    it.push(a);
+  }
+  const count = list => {   // 種類ごとの数（並びは問わない山）
+    const m = new Map();
+    for (const o of list || []) { if (!o || typeof o.k !== 'string') continue; const oi = ofIx(o), v = hasV(o) ? o.v : undefined, g = kix(o.k) + '|' + oi + '|' + v; const e = m.get(g); if (e) e[1]++; else m.set(g, v !== undefined ? [kix(o.k), 1, oi, v] : oi >= 0 ? [kix(o.k), 1, oi] : [kix(o.k), 1]); }
+    return [...m.values()];
+  };
+  const runs = list => {   // 並び順のまま、同じ物の続きをまとめる（ホッパー）
+    const out = []; let last = '';
+    for (const o of list || []) { if (!o || typeof o.k !== 'string') continue; const oi = ofIx(o), v = hasV(o) ? o.v : undefined, g = kix(o.k) + '|' + oi + '|' + v; if (g === last) { out[out.length - 1][1]++; continue; } last = g; out.push(v !== undefined ? [kix(o.k), 1, oi, v] : oi >= 0 ? [kix(o.k), 1, oi] : [kix(o.k), 1]); }
+    return out;
+  };
+  const dk = {}; for (const c of Object.keys(X.dock || {})) { const r = count(X.dock[c]); if (r.length) dk[c] = r; }
+  const hd = []; for (const [k, s] of X.st) if (s && s.type === 'machine' && Array.isArray(s.hold) && s.hold.length) hd.push([k, runs(s.hold)]);
+  const yd = count(X.yard);
+  // 全部できてから X を詰めた形にする（途中で失敗しても、X は元のまま）
+  if (hd.length) { const hk = new Set(hd.map(h => h[0])); X.st = X.st.map(e => (hk.has(e[0]) ? [e[0], { ...e[1], hold: [] }] : e)); }
+  X.items = []; X.dock = {}; X.yard = [];
+  return { ks, it, dk, yd, hd };
+}
+function saveUnpack(d) {   // 読んだセーブ（JSON を読んだ物）に P があれば、S の items・dock・yard・hold を元の形に戻す。こわれた所は飛ばす（資源が減っても、セーブ全体は読めるように）
+  const P = d && d.P, X = d && d.S; if (!P || typeof P !== 'object' || !X || typeof X !== 'object') return d;
+  delete d.P;
+  const ks = Array.isArray(P.ks) ? P.ks : [], kOf = i => (Number.isInteger(i) && i >= 0 && i < ks.length && typeof ks[i] === 'string' ? ks[i] : null);
+  const num = (v, lo, hi) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : null);
+  let budget = 3e6;   // こわれた数で固まらないよう、戻す資源は全部で300万個まで
+  const one = a => { const k = kOf(a[0]); if (!k) return null; const o = { k }; const of = a[2] === undefined ? null : kOf(a[2]); if (of) o.of = of; if (typeof a[3] === 'number' && Number.isFinite(a[3])) o.v = a[3]; return o; };
+  const many = (a, out) => { if (!Array.isArray(a)) return; const n = Math.floor(num(a[1], 0, budget) || 0), b = one([a[0], 0, a[2], a[3]]); if (!b || !n) return; budget -= n; for (let i = 0; i < n; i++) out.push({ ...b }); };
+  const mix = arr => { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = arr[i]; arr[i] = arr[j]; arr[j] = t; } return arr; };
+  const pile = list => { const out = []; for (const a of Array.isArray(list) ? list : []) many(a, out); for (const o of out) { o.rx = Math.random(); o.ry = Math.random(); } return mix(out); };
+  try {
+    const stM = new Map(Array.isArray(X.st) ? X.st.filter(e => Array.isArray(e)) : []), items = [];
+    for (const a of Array.isArray(P.it) ? P.it : []) {
+      if (!Array.isArray(a) || budget-- <= 0) continue;
+      const k = kOf(a[0]), x = num(a[1], -1e7, 1e7), y = num(a[2], -1e7, 1e7); if (!k || x === null || y === null) continue;
+      const o = { k, x: x / 100, y: y / 100, vy: 0, lane: rand(-0.22, 0.22), spd: rand(0.8, 1.2), ox: rand(-0.28, 0.28), oy: rand(-0.28, 0.28), tk: -1 };
+      const f = Number.isInteger(a[3]) ? a[3] : 0, di = (f >> 1) - 1;
+      if (f & 1) o.thru = true;
+      if (di >= 0 && di < 4) o.cd = PK_D[di];
+      const of = a[4] === undefined ? null : kOf(a[4]); if (of) o.of = of;
+      if (typeof a[5] === 'number' && Number.isFinite(a[5])) o.v = a[5];
+      const c = Math.floor(o.x), r = Math.floor(o.y), s = stM.get(key(c, r)), dir = s && (isBelt(s) || s.type === 'machine') ? (s.type === 'cross' && o.cd ? o.cd : s.dir) : null;
+      if (dir && DIRS[dir]) o.lane = clamp(DIRS[dir][0] ? o.y - r - 0.5 : o.x - c - 0.5, -0.22, 0.22);   // コンベアの上は、今の位置のずれをそのまま（読んだ直後に横へ動かない）
+      items.push(o);
+    }
+    X.items = items;
+  } catch (e) { console.warn('unpack items', e); X.items = []; }
+  try { const dk = {}; if (P.dk && typeof P.dk === 'object') for (const c of Object.keys(P.dk)) { const a = pile(P.dk[c]); if (a.length) dk[c] = a; } X.dock = dk; } catch (e) { console.warn('unpack dock', e); X.dock = {}; }
+  try { if (P.yd !== undefined) X.yard = pile(P.yd); } catch (e) { console.warn('unpack yard', e); X.yard = []; }
+  try {
+    if (Array.isArray(P.hd) && Array.isArray(X.st)) {
+      const byK = new Map(); for (const e of X.st) if (Array.isArray(e) && e[1] && typeof e[1] === 'object') byK.set(e[0], e[1]);
+      for (const h of P.hd) { if (!Array.isArray(h)) continue; const s = byK.get(h[0]); if (!s) continue; const out = []; for (const a of Array.isArray(h[1]) ? h[1] : []) many(a, out); s.hold = out; }
+    }
+  } catch (e) { console.warn('unpack hold', e); }
+  return d;
+}
+function serialize(plain) {   // plain：詰めずに書く（ファイル・カードの書き出し。前の版でも資源まで読める）
   const keyOf = new Map(); for (const [k, v] of S.st) keyOf.set(v, k);
   const data = { ...S, rows: [...S.rows], st: [...S.st], pops: [], items: (S.items || []).map(it => { if (!it.pop) return it; const { pop, ...o } = it; return o; }),
     workers: S.workers.map(w => ({ ...w, lx: 0, leftFrom: null, target: !w.target ? null : w.target.type === 'lab' ? 'lab'
       : w.target.type === 'fork' ? 'f' + S.forks.indexOf(w.target) : w.target.type === 'truck' ? 't' + S.fleet.indexOf(w.target)
       : w.target.type === 'fac' ? 'a' + S.fac.indexOf(w.target)
       : keyOf.has(w.target) ? keyOf.get(w.target) : null })) };
-  return JSON.stringify({ v: VERSION, at: Date.now(), S: data }, saveNum);
+  let P = null;
+  if (!plain) { try { P = savePack(data); } catch (e) { console.warn('savePack', e); P = null; } }
+  return JSON.stringify(P ? { v: VERSION, at: Date.now(), sl: curSlot(), S: data, P } : { v: VERSION, at: Date.now(), sl: curSlot(), S: data }, saveNum);
 }
 function deserialize(json) {
-  const d = JSON.parse(json).S;
+  const d = saveUnpack(JSON.parse(json)).S;
   d.rows = new Map(d.rows); d.st = new Map(d.st); d.pops = [];
   for (const [r, row] of d.rows) for (const b of row || []) if (b && b.mat !== 'rock' && b.d === undefined) b.d = r - SKY;   // v2.23：前のセーブのマスにも深さを付ける
   for (const w of d.workers || []) w.bub = null;   // v2.22：吹き出しは持ち越さない（読み込み後に「ぷはー」などが2時間近く残っていた）
@@ -4551,14 +4660,61 @@ const SLOTS_KEY = 'digfactory.slots', SLOT_KEY = 'digfactory.slot';   /* v2.60�
 const SLOT_N = 3;   /* v3.05（試作）：セーブは最初から3つ（研究「セーブスロット増設」はやめた。キノメノ「初めからスロット２個～３個ある（研究を廃止する）」） */
 const slotsOn = () => true;
 const curSlot = () => { try { const n = +localStorage.getItem(SLOT_KEY); return n >= 2 && n <= SLOT_N ? n : 1; } catch (e) { return 1; } };
-const slotKey = n => (n >= 2 ? 'digfactory.auto' + n : 'digfactory.auto');
+const slotKey = n => (n >= 2 ? 'digfactory.auto' + n : 'digfactory.auto');   // v3.22.4 までの置き場所（localStorage・スロットごと）
 const autoKey = () => slotKey(curSlot());
-/* v3.22.4：自動セーブが書けなかった時の控え（IndexedDB：localStorage より大きく入る）。スロット → セーブの文字（起動の時に読んでおく）。読む時は、書かれた時刻（at）の新しい方 */
-const emergJ = {}, emergKey = n => 'emerg' + n; let emergReady = Promise.resolve();
+/* v3.22.5：セーブの置き場所（キノメノ「予備の場所…をメインにし、オートセーブ（現いつもの場所（に１スロット分））→ゲームの裏で…コピー。…新しい方から始める」）
+   本体：IndexedDB の emerg1〜3（大きく入る。名前は v3.22.4 の控えと同じ＝前の版でも、このセーブが見える）
+   すぐ書ける控え：localStorage の digfactory.quick（今遊んでいるスロット1つ分だけ。中の sl がスロットの札。閉じる直前に書いても書き終わる）
+   読む時は、本体・控え（札が同じスロットの時だけ）・前の版の置き場所（digfactory.auto*）のうち、書いた時刻 at のいちばん新しい物。
+   起動の時、いちばん新しい物を本体に写し、読み直して同じと確かめてから、前の版の置き場所を空ける（確かめられない時は残す）。
+   IndexedDB が使えない時（一部のプライベートブラウズなど）は、前の版と同じく digfactory.auto* に書く
+   別の画面：ゲームに入る時に digfactory.own（スロットごと）に「この画面の印＋時刻」を書く。あとから別の画面が書いたら、この画面はセーブを止める */
+const DB_SLOT = n => 'emerg' + n, QUICK_KEY = 'digfactory.quick', OWN_KEY = n => 'digfactory.own' + n;
 const saveAt = s => { const m = typeof s === 'string' && /"at":(\d+)/.exec(s.slice(0, 80)); return m ? +m[1] : 0; };
-function slotRaw(n) {
-  let a = null; try { a = n >= 2 ? localStorage.getItem(slotKey(n)) : localStorage.getItem(slotKey(1)) || localStorage.getItem(SAVE_KEY(1)); } catch (e) { }
-  const b = emergJ[n]; return b && saveAt(b) > saveAt(a) ? b : a;
+const saveSl = s => { const m = typeof s === 'string' && /"sl":(\d)/.exec(s.slice(0, 100)); return m ? +m[1] : 0; };
+const SV = { db: null, mem: {}, state: '', err: '', stale: false, told: false, quiet: false, okWall: 0, qOkWall: 0, calmWall: 0, claimT: 0, claimOk: false, inst: Math.random().toString(36).slice(2, 10) + Date.now().toString(36) };
+let storeReady = Promise.resolve();
+const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const legRaw = n => (n >= 2 ? lsGet(slotKey(n)) : lsGet(slotKey(1)) || lsGet(SAVE_KEY(1)));
+const quickRaw = n => { const q = lsGet(QUICK_KEY); return q && saveSl(q) === n ? q : null; };
+function slotRaw(n) {   // そのスロットの、いちばん新しいセーブ（文字）
+  let best = null;
+  for (const s of [SV.mem[n], quickRaw(n), legRaw(n)]) if (typeof s === 'string' && s && (!best || saveAt(s) > saveAt(best))) best = s;
+  return best;
+}
+async function storeInit() {   // 起動の時：本体を読み、いちばん新しい物を本体へ写す
+  let ok = false;
+  try { ok = await Promise.race([kvDB.ok(), new Promise(r => setTimeout(() => r(false), 6000))]); } catch (e) { ok = false; }   // 開けない・返事が無い（古い iPhone の不具合）→ 前の版と同じ置き場所
+  if (!ok) { SV.db = false; return; }
+  for (const n of [1, 2, 3]) { const v = await kvDB.get(DB_SLOT(n)); if (typeof v === 'string' && v) SV.mem[n] = v; }
+  SV.db = true;
+  for (const n of [1, 2, 3]) await storeMove(n);
+}
+async function storeMove(n) {
+  const best = slotRaw(n); if (!best) return;
+  if (best !== SV.mem[n]) {
+    if (!(await kvDB.put(DB_SLOT(n), best))) return;              // 写せなければ、前の置き場所はそのまま
+    if ((await kvDB.get(DB_SLOT(n))) !== best) return;            // 読み直して同じでなければ、そのまま
+    SV.mem[n] = best;
+  }
+  const leg = lsGet(slotKey(n)); if (leg !== null && saveAt(leg) <= saveAt(best)) { try { localStorage.removeItem(slotKey(n)); } catch (e) { } }   // 本体に入ったことを確かめてから空ける
+}
+async function storeRefresh() {   // 本体を読み直す（別の画面が書いたかもしれない時：つづきから・読み込み直す・タイトル）
+  await storeReady; if (!SV.db) return;
+  for (const n of [1, 2, 3]) { const v = await kvDB.get(DB_SLOT(n)); if (typeof v === 'string' && v && saveAt(v) >= saveAt(SV.mem[n])) SV.mem[n] = v; }
+}
+function claimSlot(n) {   // この画面で、このスロットのゲームを始めた
+  SV.stale = false; SV.claimT = Date.now();
+  try { localStorage.setItem(OWN_KEY(n), SV.inst + ' ' + SV.claimT); SV.claimOk = true; } catch (e) { SV.claimOk = false; }
+}
+function ownLost(n) {   // あとから別の画面が、同じスロットのゲームを始めた
+  if (!SV.claimOk) return false;
+  const v = lsGet(OWN_KEY(n)); if (!v) return false;
+  const [who, t] = v.split(' ');
+  return who !== SV.inst && +t >= SV.claimT;
+}
+function enterGame() {   // ゲームに入った（はじめから・つづきから・読み込み・読み込み直す）
+  claimSlot(curSlot()); SV.okWall = SV.calmWall = Date.now(); SV.state = ''; SV.err = ''; SV.told = false; SV.quiet = false; saveBarUI();
 }
 /* v3.07：サウンドテスト（はじめは管理メニュー）。v3.20.8：研究「サウンドテスト」（エンディングのあと）で、♪の窓からも開ける。3つの言葉・くり返し・音量
    項目は [音の名前, 漢字, かな, 英語] */
@@ -4639,7 +4795,7 @@ function tLoadOpen() {   /* v3.04（試作）：タイトルからセーブを�
   const to = document.createElement('div'); to.className = 'tLoadTo'; to.textContent = T.tLoadTo(curSlot(), $('tContInfo') && savedJson() ? (contInfoUI(), $('tContInfo').textContent) : '')   /* v3.18：セーブを切り替えた直後（切り替えの動きの途中）に開くと、前のセーブの中身を出していた */; b.append(to);   /* v3.05（試作）：どのセーブに入るか（キノメノ「どのスロットに読み込まれるか分かるように」） */
   const p = document.createElement('p'); p.className = 'sub'; p.textContent = T.card.imNote; b.append(p);
   const file = document.createElement('input'); file.type = 'file'; file.accept = '.horihori,application/json,text/plain,image/png,image/jpeg,image/webp'; file.hidden = true;
-  file.addEventListener('change', () => { const f = file.files && file.files[0]; if (!f) return; if (f.size > 30e6) { say(T.badSave); return; } box.hidden = true; if (/^image\//.test(f.type) || /\.(png|jpe?g|webp)$/i.test(f.name)) cardImport(f); else f.text().then(importSave, () => say(T.badSave)); });
+  file.addEventListener('change', () => { const f = file.files && file.files[0]; if (!f) return; if (f.size > 30e6) { sayErr(T.badSave); return; } box.hidden = true; if (/^image\//.test(f.type) || /\.(png|jpe?g|webp)$/i.test(f.name)) cardImport(f); else f.text().then(importSave, () => sayErr(T.badSave)); });
   const fb = document.createElement('button'); fb.className = 'active'; fb.textContent = T.tLoadFile; fb.addEventListener('click', () => file.click());
   const ta = document.createElement('textarea'); ta.className = 'saveText'; ta.rows = 3; ta.placeholder = T.imTextPh;
   const go = document.createElement('button'); go.textContent = T.imGo; go.addEventListener('click', () => { if (!ta.value.trim()) { ta.focus(); return; } box.hidden = true; importSave(ta.value); });
@@ -4761,19 +4917,38 @@ function contBtnUI() {   /* v3.05（試作）：どれかのセーブにデー�
   if (!has && $('tContInfo')) { $('tContInfo').textContent = tx().slotNone; $('tContInfo').hidden = false; }
 }
 let inTitle = true;
-let saveFailT = -1e9;
-function autoSave() {
-  if (inTitle || !S || catchBusy) return;   // v2.29：放置の計算中は書かない（途中の状態を書くと、残りの放置時間が消える。閉じられても前のセーブから計算し直せる）
-  const n = curSlot(); let j = null;
-  try { j = serialize(); localStorage.setItem(slotKey(n), j); }
-  catch (e) {   /* v3.22.4：前は黙っていた（書けないまま遊び続けて、あとで古いセーブが出てきた）。控えを IndexedDB に書き、2分に1回知らせる */
-    console.warn('autoSave', e);
-    if (j) { emergJ[n] = j; kvDB.set(emergKey(n), j); }
-    if (!document.hidden && performance.now() - saveFailT > 120000) { saveFailT = performance.now(); const T = tx(); say(T.saveFail(T.saveIO) + (adminMode() ? `（${(e && e.name) || e}・${j ? Math.round(j.length / 1000) + 'K' : '-'}）` : ''), 9000, 'bad'); }
-    return;
+function autoSave() {   // 結果を返す（Promise）：'ok'・'part'（いつもの所には書けないが、別の所に書けた）・'fail'・'stale'（別の画面が進んでいる）・'skip'
+  if (inTitle || !S || catchBusy) return Promise.resolve('skip');   // v2.29：放置の計算中は書かない（途中の状態を書くと、残りの放置時間が消える。閉じられても前のセーブから計算し直せる）
+  const n = curSlot();
+  if (SV.stale || ownLost(n)) { staleOn(); return Promise.resolve('stale'); }   // v3.22.5：別の画面のセーブを、古い画面で上書きしない
+  let j = null;
+  try { j = serialize(); } catch (e) { console.warn('serialize', e); return Promise.resolve(saveRes('fail', e)); }
+  if (SV.db !== true) {   // IndexedDB が使えない：前の版と同じ置き場所
+    try { localStorage.setItem(slotKey(n), j); return Promise.resolve(saveRes('ok')); } catch (e) { console.warn('autoSave', e); return Promise.resolve(saveRes('fail', e)); }
   }
-  if (emergJ[n]) { delete emergJ[n]; kvDB.del(emergKey(n)); }   // 書けたら控えは要らない
+  let q = false; try { localStorage.setItem(QUICK_KEY, j); q = true; SV.qOkWall = Date.now(); } catch (e) { try { localStorage.removeItem(QUICK_KEY); } catch (e2) { } }   // 古い控えは残さない（入りきらない大きさでも、本体には書く）
+  SV.mem[n] = j;
+  return kvDB.put(DB_SLOT(n), j).then(ok => {
+    if (ok) { if (lsGet(slotKey(n)) !== null) { try { localStorage.removeItem(slotKey(n)); } catch (e) { } } return saveRes('ok'); }
+    let leg = false; try { localStorage.setItem(slotKey(n), j); leg = true; } catch (e) { }   // 本体に書けない：スロットごとの前の置き場所へ
+    return saveRes(leg || q ? 'part' : 'fail', SV.dbErr || 'idb');
+  });
 }
+function saveRes(r, e) {   // セーブの結果を、ヘッダーの3段目と知らせに
+  const was = SV.state;
+  if (r === 'ok') { SV.okWall = Date.now(); SV.state = ''; SV.err = ''; SV.told = false; SV.quiet = false; if (was) saveBarUI(); return r; }
+  SV.state = r; SV.err = (e && (e.name || e.message)) || String(e || '');
+  if (was !== r) saveBarUI();
+  if (r === 'fail' && !SV.told && !document.hidden) { SV.told = true; sayErr(tx().svFailMsg); }   // 最初の1回だけ、OK を押すまで消えない知らせも
+  return r;
+}
+function staleOn() { if (SV.stale) return; SV.stale = true; saveBarUI(); }
+window.addEventListener('storage', e => { if (e.key && e.key.startsWith('digfactory.own') && !inTitle && S && ownLost(curSlot())) staleOn(); });
+setInterval(() => {   // 見張り：書いているはずなのに、しばらく書けていない（どんな理由でも）→ 3段目に出す
+  if (inTitle || !S || catchBusy || document.hidden || SV.stale || SV.db === null || SV.state) return;
+  const now = Date.now(); if (now - SV.calmWall < 60000 || now - SV.okWall < 150000) return;
+  saveRes(now - SV.qOkWall < 60000 ? 'part' : 'fail', 'nosave');
+}, 15000);
 function savedJson() { return slotRaw(curSlot()); }
 // 放置できる時間（秒）：最初は1時間、研究「放置時間延長」で2時間ずつ、最大1日（v2.27〜）
 const awayLimit = () => Math.min(86400, 3600 * (1 + 2 * sk('away')));   // v2.27：放置できる時間：1時間＋研究ごとに2時間（最大1日）
@@ -4858,7 +5033,7 @@ async function catchUp(sec) {
   }
   if ((parseFloat($('awayBar').style.width) || 0) < 100) { const w0 = parseFloat($('awayBar').style.width) || 0, tf = performance.now(), dur = Math.max(120, AB_MIN - (tf - r0)); for (;;) { const q = Math.min(1, (performance.now() - tf) / dur); $('awayBar').style.width = (w0 + (100 - w0) * q) + '%'; if (q >= 1) break; await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))); } }   /* v2.59：短い留守（全部きちんと計算）でも、伸びるのを見せる */
   $('awayBar').parentNode.classList.add('done');   /* v2.58：できたら、バーの色が液体のように青へ変わる（消さない） */
-  simStep = SUB_SEC; S.pops = []; catchBusy = false; if (window.SND && SND.busy) SND.busy(false);   /* v2.98：終わったら曲を頭からフェードイン */ box.classList.remove('calc'); $('awayEta').textContent = ''; last = performance.now();
+  simStep = SUB_SEC; S.pops = []; catchBusy = false; SV.calmWall = Date.now(); if (window.SND && SND.busy) SND.busy(false);   /* v2.98：終わったら曲を頭からフェードイン */ box.classList.remove('calc'); $('awayEta').textContent = ''; last = performance.now();
   sfxAway(); $('awayMsg').textContent = T.awayDone(fmtDur(sec), S.stats.saleTotal - s0, S.money - m0) + (cushion ? String.fromCharCode(10) + T.awayCushion(fmt(BAL.awayCushion)) : '');
   $('awayOk').hidden = false;
   addHist(T.hAway(fmtDur(sec)));
@@ -7480,7 +7655,7 @@ function renderPanel(id) {
 }
 // ---- v1.79 セーブの書き出し・読み込み（機種変更などの救済用。設定の中だけに置く） ----
 // ファイルは「.horihori」（中身は JSON）。文字のコピー・貼り付けでも同じ物を受け渡せる。読み込む前に、中身の形を確かめる
-function exportSave() { const d = JSON.parse(serialize()); d.app = 'horihori'; d.sum = saveSum(d.S); return JSON.stringify(d); }   /* v2.64：中身の印（書きかえ・こわれの検出） */
+function exportSave() { const d = JSON.parse(serialize(true)); d.app = 'horihori'; d.sum = saveSum(d.S); return JSON.stringify(d); }   /* v2.64：中身の印（書きかえ・こわれの検出） */
 const saveSum = x => crc32(new TextEncoder().encode(JSON.stringify(x)));
 /* v2.64：外から来たセーブ（ファイル・貼り付け・カード）の点検。JSON なのでプログラムとしては動かないが、
    おかしな値（大きすぎる数・巨大な配列・深すぎる入れ子・特別な名前のキー・知らない種類）で固まったり落ちたりしないよう、読む前に取り除く */
@@ -7524,6 +7699,7 @@ function checkSave(text) {   // ほりほり工場のセーブの形をしてい
   let d; try { d = JSON.parse(text.trim()); } catch (e) { return null; }
   if (!d || typeof d !== 'object' || d.app !== 'horihori' || !d.S || typeof d.S !== 'object' || Array.isArray(d.S)) return null;
   if (d.sum !== undefined && d.sum !== saveSum(d.S)) return 'sum';   /* v2.64：書き出した後に書きかえられた・こわれた（印の無い前のファイルは、点検だけ） */
+  saveUnpack(d);   // v3.22.5：詰めた形でも読める（書き出しのファイルは詰めない形）
   const x = d.S;
   if (!Array.isArray(x.rows) || !Array.isArray(x.st) || !Array.isArray(x.workers) || typeof x.money !== 'number' || !isFinite(x.money) || typeof x.time !== 'number' || !x.office || typeof x.office.lv !== 'number') return null;
   const y0 = YARD_C;
@@ -7537,10 +7713,11 @@ function checkSave(text) {   // ほりほり工場のセーブの形をしてい
 const kvDB = (() => {
   let p = null; const open = () => p || (p = new Promise((res, rej) => { try { const q = indexedDB.open('horihori', 1); q.onupgradeneeded = () => q.result.createObjectStore('kv'); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); } catch (e) { rej(e); } }));
   const run = (mode, f) => open().then(db => new Promise((res, rej) => { const t = db.transaction('kv', mode), r = f(t.objectStore('kv')); t.oncomplete = () => res(r.result); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error); }));
-  return { get: k => run('readonly', o => o.get(k)).catch(() => undefined), set: (k, v) => run('readwrite', o => o.put(v, k)).catch(() => { }), del: k => run('readwrite', o => o.delete(k)).catch(() => { }) };
+  return { ok: () => open().then(() => true, () => false), get: k => run('readonly', o => o.get(k)).catch(() => undefined), set: (k, v) => run('readwrite', o => o.put(v, k)).catch(() => { }), del: k => run('readwrite', o => o.delete(k)).catch(() => { }),
+    put: (k, v) => run('readwrite', o => o.put(v, k)).then(() => true, e => { SV.dbErr = (e && e.name) || 'idb'; return false; }) };   // v3.22.5：書けたかどうかを返す
 })();
 const preKey = () => 'preload' + curSlot();
-emergReady = Promise.all([1, 2, 3].map(n => kvDB.get(emergKey(n)).then(v => { if (typeof v === 'string' && !emergJ[n]) emergJ[n] = v; }))).then(() => { if (inTitle && Object.keys(emergJ).length) slotUI(); });   // v3.22.4：自動セーブの控え（あればタイトルの表示を新しい方に）
+storeReady = storeInit().catch(e => { console.warn('storeInit', e); if (SV.db === null) SV.db = false; }).then(() => { if (inTitle) slotUI(); });   // v3.22.5：セーブの本体（IndexedDB）を読み、前の版の置き場所から写す
 function applySave(st) {   // 読み込んだ状態に入れかえる（ヤードの列も合わせる）
   S = st; YARD_C = BED = CAB = S.yardC; resetCaches(); pathCache.ver = -1; digCache.ver = -1; speedIdx = 0; pipeVer++;
 }
@@ -7550,24 +7727,24 @@ function trialRun(json) {   // 試しに少し動かして描いてみる。失�
   catch (e) { console.error(e); S = old; YARD_C = BED = CAB = y0; resetCaches(); pathCache.ver = -1; digCache.ver = -1; pipeVer++; return false; }
 }
 function importSave(text) {
-  const json = checkSave(text); if (!json || json === 'sum') { say(json === 'sum' ? tx().sumNG : tx().badSave, 4500); return; }
+  const json = checkSave(text); if (!json || json === 'sum') { sayErr(json === 'sum' ? tx().sumNG : tx().badSave); return; }
   askConfirm(tx().confirmLoad, () => {
     let before = null; try { before = inTitle ? savedJson() : serialize(); } catch (e) { }
-    if (!trialRun(json)) { say(tx().trialNG, 5000); return; }
+    if (!trialRun(json)) { sayErr(tx().trialNG); return; }
     applySave(deserialize(json));   // 試しに動かした分を捨てて、読み込んだままの状態から
     if (before) kvDB.set(preKey(), { json: before, at: Date.now() });
     if (inTitle) leaveTitle();
-    closePop(); closePanels(); tutAfterLoad(); autoSave(); updateUI(); say(tx().loaded);
+    enterGame(); closePop(); closePanels(); tutAfterLoad(); autoSave(); updateUI(); say(tx().loaded);
   });
 }
 function undoImport() {   // v2.64：最後に読み込む前のゲームに戻す
   kvDB.get(preKey()).then(b => {
     if (!b || typeof b.json !== 'string') return;
     askConfirm(tx().undoAsk, () => {
-      let st; const y0 = YARD_C; try { st = deserialize(b.json); } catch (e) { YARD_C = BED = CAB = y0; say(tx().badSave); return; }
+      let st; const y0 = YARD_C; try { st = deserialize(b.json); } catch (e) { YARD_C = BED = CAB = y0; sayErr(tx().badSave); return; }
       applySave(st); kvDB.del(preKey());
       if (inTitle) leaveTitle();
-      closePop(); closePanels(); tutAfterLoad(); autoSave(); updateUI(); say(tx().undone);
+      enterGame(); closePop(); closePanels(); tutAfterLoad(); autoSave(); updateUI(); say(tx().undone);
     });
   });
 }
@@ -7586,7 +7763,7 @@ async function zipBytes(bytes, inflate) {
 }
 const CARD_WK = ['id', 'lv', 'exp', 'vs', 'vt', 'boss', 'lic', 'pf', 'sup', 'dog'];   /* v3.15：手伝いの犬 */   /* v2.77：監督も */   /* v2.70：プロフィールの番号も（前のカードは無いので、今までの決め方） */   // カードに残す作業員の値（ほかは、その場限りの値）
 function cardCompact(json, sell) {   // カード用に詰めたセーブ（文字）。sell：コンベアの上の資源を売った扱いにする
-  const d = JSON.parse(json), X = d.S; let sold = 0, n = 0; delete d.sum;   // v2.64：中身を詰めるので、ファイルの印は外す（カードには自分の CRC がある）
+  const d = saveUnpack(JSON.parse(json)), X = d.S; let sold = 0, n = 0; delete d.sum;   // v2.64：中身を詰めるので、ファイルの印は外す（カードには自分の CRC がある）
   if (sell) { for (const it of X.items || []) { try { sold += itemVal(it); } catch (e) { } n++; } X.items = []; sold = Math.round(sold); X.money += sold; if (X.stats) X.stats.saleTotal = (X.stats.saleTotal || 0) + sold; }
   else X.items = (X.items || []).map(it => [it.k, Math.round(it.x * 10) / 10, Math.round(it.y * 10) / 10, it.of || 0, it.v === undefined ? 0 : Math.round(it.v * 100) / 100]);
   X.workers = (X.workers || []).map(w => CARD_WK.map(k => k === 'exp' ? Math.round(w.exp || 0) : w[k] === undefined ? (k === 'pf' ? -1 : 0) : w[k]));   /* v2.56：持ち場・位置・道すじなどは残さない（読み込むと事務所の前から仕事を探す） */
@@ -7693,12 +7870,12 @@ function cardDraw(bytes) {   // カードの絵（canvas）を作る
 }
 async function cardExport() {
   const T = tx(), C = T.card, json = exportSave();
-  if (!window.CompressionStream) { say(C.noSupport, 4000); return; }
+  if (!window.CompressionStream) { sayErr(C.noSupport); return; }
   let pack = cardCompact(json, false), bytes = await zipBytes(new TextEncoder().encode(pack.text));
   const out = () => { const c = cardDraw(bytes); c.toBlob(b => { if (!b) return; const d = new Date(), p = n => String(n).padStart(2, '0'); const url = URL.createObjectURL(b); const a = document.createElement('a'); a.href = url; a.download = `horihori_card_${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}.png`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); say(C.done, 3500); }, 'image/png'); };
   if (bytes.length <= CARD_MAX) { out(); return; }
   pack = cardCompact(json, true); bytes = await zipBytes(new TextEncoder().encode(pack.text));
-  if (bytes.length > CARD_MAX) { say(C.tooBig, 6000); return; }
+  if (bytes.length > CARD_MAX) { sayErr(C.tooBig); return; }
   askConfirm(C.sellAsk(fmt(pack.n), fmt(pack.sold)), out);
 }
 async function cardImport(file) {   // 画像からセーブを読む
@@ -7746,15 +7923,20 @@ async function cardImport(file) {   // 画像からセーブを読む
     const { data } = got;
     const text = new TextDecoder().decode(await zipBytes(data, true));
     importSave(cardExpand(text));
-  } catch (e) { say(e === 1 ? C.broken : C.notCard, 5000); }
+  } catch (e) { sayErr(e === 1 ? C.broken : C.notCard); }
 }
-function saveIOSection(box) {
+const SV_ICO = {   // セーブの窓のコーナーの見出しのアイコン：自動セーブ＝フロッピー・書き出す＝下向き（端末へ）・読み込む＝上向き（端末から）
+  auto: '<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.6 2.6h8.4l2.4 2.4v8.4H2.6z"/><path d="M5.3 2.6v2.7h4.1V2.6"/><path d="M5 13.4V10h6v3.4"/></svg>',
+  ex: '<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.4v7.4M5.1 7 8 9.9 10.9 7"/><path d="M2.6 10.6v2.8h10.8v-2.8"/></svg>',
+  im: '<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9.9V2.5M5.1 5.4 8 2.5l2.9 2.9"/><path d="M2.6 10.6v2.8h10.8v-2.8"/></svg>',
+};
+function saveIOSection(box, now) {   // now：セーブの窓（ヘッダーのセーブ）では、いちばん上に自動セーブの説明と「今すぐ保存」
   const T = tx(), sec = document.createElement('div'); sec.className = 'saveIO';
   const h = document.createElement('div'); h.className = 'secT'; h.textContent = T.saveIO; sec.append(h);
   const note = document.createElement('div'); note.className = 'sub'; note.textContent = T.saveIONote; sec.append(note);
   const btn = (label, f) => { const b = document.createElement('button'); b.textContent = label; b.addEventListener('click', f); return b; };
     const file = document.createElement('input'); file.type = 'file'; file.accept = '.horihori,application/json,text/plain,image/png,image/jpeg,image/webp'; file.hidden = true;
-  file.addEventListener('change', () => { const f = file.files && file.files[0]; if (!f) return; if (f.size > 30e6) { say(T.badSave); return; } if (/^image\//.test(f.type) || /\.(png|jpe?g|webp)$/i.test(f.name)) cardImport(f); else f.text().then(importSave, () => say(T.badSave)); file.value = ''; });   /* v2.56：セーブカード（画像）も読める */
+  file.addEventListener('change', () => { const f = file.files && file.files[0]; if (!f) return; if (f.size > 30e6) { sayErr(T.badSave); return; } if (/^image\//.test(f.type) || /\.(png|jpe?g|webp)$/i.test(f.name)) cardImport(f); else f.text().then(importSave, () => sayErr(T.badSave)); file.value = ''; });   /* v2.56：セーブカード（画像）も読める */
   const exCard = btn(T.card.ex, () => { cardExport(); });   /* v2.56：書き出す・読み込むのコーナーに分ける */
   const exFileB = btn(T.exFile, () => {
     const d = new Date(), name = `horihori_${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}_${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}.horihori`;   /* v2.54：時刻も（同じ日のファイルが同じ名前にならない） */
@@ -7771,10 +7953,113 @@ function saveIOSection(box) {
   const imTextB = btn(T.imText, () => { ta.hidden = false; go.hidden = false; ta.value = ''; ta.focus(); });
   const corner = (title, note, ...els) => { const c = document.createElement('div'); c.className = 'saveCorner'; const t = document.createElement('div'); t.className = 'cornerT'; t.textContent = title; c.append(t); if (note) { const n = document.createElement('div'); n.className = 'sub'; n.textContent = note; c.append(n); } const r = document.createElement('div'); r.className = 'saveIOrow'; r.append(...els); c.append(r); return c; };
   const undoB = btn(T.undoB, () => undoImport()); undoB.hidden = true; kvDB.get(preKey()).then(b => { undoB.hidden = !(b && typeof b.json === 'string'); });   /* v2.64：読み込む前のゲームがあれば戻せる */
-  sec.append(corner(T.card.exT, T.card.exNote, exCard, exFileB, exTextB), corner(T.card.imT, T.card.imNote, imB, imTextB, undoB, file), ta, go);
+  const exC = corner(T.card.exT, T.card.exNote, exCard, exFileB, exTextB), imC = corner(T.card.imT, T.card.imNote, imB, imTextB, undoB, file);
+  sec.append(exC, imC, ta, go);
+  const ico = (c, svg) => { const i = document.createElement('i'); i.className = 'cIco'; i.innerHTML = svg; c.querySelector('.cornerT').prepend(i); };   // 2026-12-10 キノメノ「自動セーブ、書き出す、読み込む、行頭にそれぞれ適したアイコン」（絵は決まった文字だけ）
+  if (now) { ico(exC, SV_ICO.ex); ico(imC, SV_ICO.im); }
+  if (now) {   /* 2026-12-10 キノメノ「書き出しフロートの説明に、通常はオートセーブである旨書く。また「今すぐ保存」ボタン。さらに書き出しと読み込みコーナー」 */
+    const res = document.createElement('div'); res.className = 'sub svNowRes'; res.hidden = true;
+    const nb = btn(T.svNowB, async () => {
+      nb.disabled = true; let r = 'fail'; try { r = await autoSave(); } catch (e) { } nb.disabled = false;
+      const msg = r === 'ok' ? T.svNowOk(svClock(Date.now())) : r === 'stale' ? T.svBarStale : r === 'part' ? T.svBarPart(svClock(SV.okWall)) : r === 'fail' ? T.svNowNG : '';
+      res.textContent = msg; res.hidden = !msg; res.className = 'sub svNowRes ' + (r === 'ok' ? 'ok' : 'ng');
+    });
+    nb.className = 'active';
+    const warn = document.createElement('div'); warn.className = 'sub svNowRes ng';
+    const unq = btn(T.svUnquietB, () => { SV.quiet = false; saveBarUI(); warnUI(); });
+    const warnUI = () => { const on = SV.state === 'fail' && !SV.stale; warn.hidden = !on; if (on) warn.textContent = T.svNowWarn(svClock(SV.okWall)); unq.hidden = !(SV.quiet && SV.state && !SV.stale); };
+    nb.addEventListener('click', () => setTimeout(warnUI, 700));
+    const c = corner(T.svAutoT, T.svAutoNote, nb, unq); c.insertBefore(warn, c.querySelector('.saveIOrow')); c.append(res); ico(c, SV_ICO.auto); sec.insertBefore(c, note); warnUI();
+  }
   box.append(sec);
 }
 document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => { $(b.dataset.close).hidden = true; }));
+/* ===== v3.22.5：セーブのエラー欄（ヘッダー3段目）・対処の窓・セーブの窓・OK を押すまで消えない知らせ・狭い画面の「三」 =====
+   キノメノ「エラーあった場合のメッセージ欄を新たに作る…３段目は解決するまで消えない。「リトライ」ボタンで、もう一度セーブを試み、結果をメッセージで表示」
+   「対処ボタンで、対処フロート表示」「書き出すボタン押下で、データ保存・読み込みフロート」「フロートは全て移動できる」「ヘッダーに保存アイコン常駐」 */
+function sayErr(t) {   // エラーの知らせ：OK を押すまで消えない（ほかの所を押しても消えない。案内の途中でも出す）
+  if (!t) return; $('errMsgT').textContent = t; $('errMsg').hidden = false; try { sfx('bad'); } catch (e) { }
+}
+$('errMsgOk').addEventListener('click', () => { $('errMsg').hidden = true; });
+const sayAlways = (t, ms, mood) => { const o = tutSayOk; tutSayOk = true; try { say(t, ms, mood); } finally { tutSayOk = o; } };   // 案内の途中でも出す知らせ
+const svClock = ms => { const d = new Date(ms || Date.now()); return tx().svTime(d.getHours(), d.getMinutes()); };
+function saveBarUI() {
+  const el = $('saveBar'); if (!el) return;
+  const st = inTitle || !S ? '' : SV.stale ? 'stale' : SV.state, T = tx();
+  if (st) {
+    $('saveBarT').textContent = (st === 'stale' ? T.svBarStale : (st === 'fail' ? T.svBarFail : T.svBarPart)(svClock(SV.okWall))) + (adminMode() && SV.err && st !== 'stale' ? `（${SV.err}）` : '');
+    $('saveBarFix').textContent = T.svFixB; $('saveBarRetry').textContent = T.svRetryB; $('saveBarReload').textContent = T.svReloadB;
+    $('saveBarFix').hidden = $('saveBarRetry').hidden = st === 'stale'; $('saveBarReload').hidden = st !== 'stale';
+    el.className = st;
+  }
+  const quiet = !!st && st !== 'stale' && SV.quiet, show = !!st && !quiet;   /* 2026-12-10 キノメノ「毎回ファイルを書き出すことを選ぶ人のためにエラーを目立たなくさせる選択肢」：たたむと、セーブの印の赤い点だけ */
+  for (const b of [$('saveBtn'), $('hdrMenuBtn'), document.querySelector('#hdrMenu [data-m=saveBtn]')]) if (b && b.classList.contains('warn') !== quiet) b.classList.toggle('warn', quiet);
+  const sig = st + '|' + $('saveBarT').textContent;   // 2026-12-10：出たままで中身が変わった時（1行⇔2行・言葉）も、ヘッダーの高さを測り直す
+  if (el.hidden !== !show) { el.hidden = !show; el._sig = sig; fitHeader(); updateUI(); }
+  else if (show && el._sig !== sig) { el._sig = sig; fitHeader(); }
+}
+async function saveRetry() {
+  if (SV.stale) { saveBarUI(); return; }
+  const r = await autoSave();
+  if (r === 'ok') sayAlways(tx().svRetryOk, 3000, 'good'); else if (r === 'part' || r === 'fail') sayErr(tx().svRetryNG);
+  return r;
+}
+async function saveReload() {   // 別の画面で進んだところを読み込み直す（この画面でまた続ける）
+  await storeRefresh(); const j = savedJson(); if (!j) return;
+  let st; try { st = deserialize(j); } catch (e) { console.warn('saveReload', e); sayErr(tx().saveNG); return; }
+  closePop(); closePanels(); applySave(st); enterGame(); tutAfterLoad(); updateUI(); sayAlways(tx().svReloaded, 4000, 'good');
+  const at = saveAt(j), gone = at ? Math.min((Date.now() - at) / 1000, awayLimit()) : 0;
+  if (gone >= 10) catchUp(gone); else autoSave();
+}
+function sellAllRes() {   // 対処1：コンベアの上・地上の山・ヤードの資源を、今の値段で全部売る
+  const T = tx(), tally = () => { let n = 0, v = 0; const add = it => { n++; try { v += itemVal(it); } catch (e) { } }; for (const it of S.items) add(it); for (const c in S.dock) for (const it of S.dock[c]) add(it); for (const it of S.yard) add(it); return { n, v: Math.round(v) }; };
+  const t0 = tally(); if (!t0.n) { sayAlways(T.svSellNone, 3000); return; }
+  askConfirm(T.svSellAsk(fmt(t0.n), fmt(t0.v)), async () => {
+    const t = tally();   // 確かめている間に増えた分も
+    if (followObj && S.items.includes(followObj)) followObj = null;
+    S.items = []; S.dock = {}; S.yard = [];
+    S.money += t.v; if (S.stats.cur) S.stats.cur.sale += t.v; S.stats.saleTotal += t.v; addHist(T.svSold(fmt(t.n), fmt(t.v)));
+    updateUI();
+    const r = await autoSave();
+    sayAlways(T.svSold(fmt(t.n), fmt(t.v)) + (r === 'ok' ? '\n' + T.svRetryOk : ''), 6000, 'good');
+    if (r === 'part' || r === 'fail') sayErr(T.svRetryNG);
+  });
+}
+function svFixOpen() {   // 対処の窓
+  const T = tx(), body = $('svFixBody'); body.replaceChildren();
+  const p = (cls, t) => { const e = document.createElement('p'); if (cls) e.className = cls; e.textContent = t; return e; };
+  const mk = (label, f, cls) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (cls) b.className = cls; b.addEventListener('click', f); return b; };
+  const step = (title, text, btn) => { const d = document.createElement('div'); d.className = 'svStep'; const b = document.createElement('b'); b.textContent = title; d.append(b, p('', text)); if (btn) d.append(btn); body.append(d); };
+  body.append(p('svLead', T.svFixLead));
+  step(T.svFix1T, T.svFix1, mk(T.svSellB, sellAllRes));
+  step(T.svFix2T, T.svFix2, mk(T.svExB, () => svIOOpen(true)));
+  step(T.svFix3T, T.svFix3);
+  let n = 4;   /* 2026-12-10 キノメノ「対処に「サイトのデータ（クッキー）をすべてブロック」しないよう促す項目」「毎回書き出すことにして了解的なボタン（エラー表示を消すOR畳む）」 */
+  if (SV.db === false) step(T.svFixBrT(n++), T.svFixBr);   // 新しい保存場所が使えない時だけ（ブラウザの設定かもしれない）
+  step(T.svFixQT(n++), T.svFixQ, mk(T.svFixQB, () => { SV.quiet = true; saveBarUI(); $('svFix').hidden = true; say(T.svQuietSay); }));
+  const bt = document.createElement('div'); bt.className = 'svBtns'; bt.append(mk(T.svRetryLong, saveRetry), mk('OK', () => { $('svFix').hidden = true; }, 'active')); body.append(bt);
+  $('svFix').hidden = false;
+}
+function svIOOpen(keep) {   // セーブの書き出し・読み込みだけの窓（設定の中の同じ部分）
+  if (!keep && !$('svIO').hidden) { $('svIO').hidden = true; return; }
+  const body = $('svIOBody'); body.replaceChildren(); saveIOSection(body, true); $('svIO').hidden = false;
+}
+$('saveBarFix').addEventListener('click', svFixOpen);
+$('saveBarRetry').addEventListener('click', saveRetry);
+$('saveBarReload').addEventListener('click', saveReload);
+$('saveBtn').addEventListener('click', () => svIOOpen());
+makeDraggable($('svFix')); makeDraggable($('svIO'));
+function hdrMenuShow(on) {   // 狭い画面の「三」
+  const m = $('hdrMenu'), b = $('hdrMenuBtn'); if (!m || !b) return;
+  if (on) { const r = b.getBoundingClientRect(); m.style.top = Math.round(r.bottom + 4) + 'px'; m.style.right = Math.max(6, Math.round(window.innerWidth - r.right)) + 'px'; }
+  m.hidden = !on; b.setAttribute('aria-expanded', String(on)); b.classList.toggle('active', on);
+}
+$('hdrMenuBtn').addEventListener('click', () => hdrMenuShow($('hdrMenu').hidden));
+$('hdrMenu').querySelectorAll('[data-m]').forEach(b => {
+  const i = b.querySelector('i'), src = $(b.dataset.m); if (i && !i.firstChild && src && src.querySelector('svg')) i.append(src.querySelector('svg').cloneNode(true));   // 絵はヘッダーのボタンと同じ
+  b.addEventListener('click', () => { hdrMenuShow(false); $(b.dataset.m).click(); });
+});
+document.addEventListener('pointerdown', e => { const m = $('hdrMenu'); if (m && !m.hidden && !m.contains(e.target) && !$('hdrMenuBtn').contains(e.target)) hdrMenuShow(false); }, true);
 document.addEventListener('click', e => { const b = e.target && e.target.closest && e.target.closest('button'); if (!b || !window.SND || !SND.on()) return; if (b.dataset.itab) { SND.se('tab'); return; } sndClickT = performance.now(); }, true);   /* v2.89・v2.90：メニューが開け閉めした時は「しゃっ／しゅん」だけ */
 let tSndT = 0;   /* v2.94：右上の♪を押すとスイッチがふわっと出る。切り替えたら閉じる・何もしなければ少しして消える */
 const tSndShow = open => { const el = $('tSnd'); if (!el) return; clearTimeout(tSndT); el.classList.toggle('open', open); $('tSndNote').setAttribute('aria-expanded', String(open)); if (open) tSndT = setTimeout(() => tSndShow(false), 3500); };
@@ -11145,7 +11430,7 @@ function admDotUpd() { let d = $('admDot'); if (!d) { d = document.createElement
 // タイトルを押すと「タイトルにもどりますか？」（自動でセーブしてから）
 document.querySelector('#hdr .brand').addEventListener('click', () => askConfirm(tx().confirmTitle, () => { autoSave(); showTitle(); }));
 $('resetBtn').addEventListener('click', () => askConfirm(tx().confirmReset, () => {
-  closePop(); closePanels(); newGame(); resetCam(); updateUI(); autoSave();
+  closePop(); closePanels(); newGame(); resetCam(); enterGame(); updateUI(); autoSave();
 }));
 window.addEventListener('keydown', e => {
   if (!$('confirm').hidden || inTitle) return;
@@ -11168,9 +11453,19 @@ function fitHeader() {
   try { document.documentElement.style.setProperty('--mb', moneyBot() + 'px'); } catch (e) { }   // v2.39：資金の行の下（窓・メッセージはここより下）
   const h = $('hdr'), rows = [...h.querySelectorAll('.hrow')];
   if (document.body.classList.contains('hideUI') || h.offsetParent === null && getComputedStyle(h).display === 'none') return;   // v2.16：隠れている間は測らない（測れずに詰めた形が外れ、戻った瞬間ずれていた）
+  h.classList.toggle('cm', window.innerWidth < 600);   // v3.22.5：狭い画面では、遊び方・コレクション・セーブ・全画面を「三」の中へ（キノメノ「三にするのは狭い画面の時だけ」）
+  if (!h.classList.contains('cm')) hdrMenuShow(false);
   const over = () => rows.some(r => r.scrollWidth > r.clientWidth + 1);
   h.classList.remove('c1', 'c2', 'c3', 'c4', 'c5', 'c6');
-  for (const c of ['c1', 'c2', 'c3', 'c4', 'c5', 'c6']) { if (!over()) break; h.classList.add(c); }   // c4：「ズーム」の字と区切りを消す・c5：さらに詰める・c6：タイトルを小さく（v2.27：ひらがな＋幅320で足りなかった）
+  for (const c of ['c1', 'c2', 'c3', 'c4', 'c5', 'c6']) { if (!over()) break; h.classList.add(c); }
+  { const sb = $('saveBar'), rs = document.documentElement.style, was = rs.getPropertyValue('--sbH'); let px = '0px';   // v3.22.5：3段目の高さだけ、ヘッダーを高く
+    if (sb && !sb.hidden) {   /* 2026-12-10 キノメノ「3段目、エラーの赤や黄色の枠が下にはみ出ています」：2段目のボタンがもともと下の線まであるので、3段目の枠が下の線に重なっていた。
+      測って、下の線との間を5px空ける（下の余白を足した分だけヘッダーも高くするので、1段目・2段目は動かない。たたんだ時も同じ空き） */
+      sb.style.marginBottom = '0px'; const base = sb.offsetHeight + 4; rs.setProperty('--sbH', base + 'px');
+      const gap = h.getBoundingClientRect().bottom - 1 - sb.getBoundingClientRect().bottom, m = Math.max(0, Math.ceil(5 - gap));
+      sb.style.marginBottom = m + 'px'; px = (base + m) + 'px';
+    }
+    rs.setProperty('--sbH', px); if (was !== px) resize(); }   // c4：「ズーム」の字と区切りを消す・c5：さらに詰める・c6：タイトルを小さく（v2.27：ひらがな＋幅320で足りなかった）
 }
 window.addEventListener('resize', fitHeader);
 for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, e => e.preventDefault(), { passive: false });   // iOS：ページ全体の拡大を止める
@@ -11690,7 +11985,7 @@ wakeOn();
 function showTitle() {
   tripCancel(); inTitle = true; if (window.SND) (SND.restart || SND.refresh)();   /* v2.98：タイトルに戻ったら曲を頭からフェードイン */ document.body.classList.add('title'); $('title').hidden = false;
   closePop(); closePanels(); $('info').hidden = true; $('mapPanel').hidden = true;   /* v2.60：地図を出したままトップに戻ると、地図だけ残っていた */  tool = 'none'; openCat = null; renderSub();
-  slotUI();
+  slotUI(); saveBarUI(); hdrMenuShow(false); storeRefresh().then(() => { if (inTitle) slotUI(); });   // v3.22.5：別の画面が書いたかもしれないので、本体を読み直して出し直す
   document.body.classList.remove('tut');
   $('tutMsg').hidden = true; $('tutSkip').hidden = true; $('tutArrow').setAttribute('hidden', '');   // 案内の物は残さない
   document.querySelectorAll('.tutPulse2, .tutPulse').forEach(el => el.classList.remove('tutPulse2', 'tutPulse'));
@@ -11713,17 +12008,17 @@ function leaveTitle() {
   fitHeader(); resize(); resetCam(); updateUI();
 }
 $('tNew').addEventListener('click', () => {
-  const go = () => sndWait(() => { newGame(); leaveTitle(); startTutorial(); autoSave(); ura.start('new'); });   // v2.90：曲が間に合わなければ読みこみ画面
-  if (savedJson()) askConfirm(tx().confirmNew, go); else go();
+  const go = () => sndWait(() => { newGame(); leaveTitle(); enterGame(); startTutorial(); autoSave(); ura.start('new'); });   // v2.90：曲が間に合わなければ読みこみ画面
+  storeRefresh().then(() => { if (savedJson()) askConfirm(tx().confirmNew, go); else go(); });   // v3.22.5：本体を読み終えてから（読む前に押すと、セーブが無いと思って上書きの確認を出さなかった）
 });
-$('tCont').addEventListener('click', () => { sndWait(() => emergReady.then(contGame)); });   // v3.22.4：控えを読み終えてから（開いた直後に押しても、新しい方を読む）
+$('tCont').addEventListener('click', () => { sndWait(() => storeRefresh().then(() => contGame())); });   // v3.22.5：本体を読み終えてから（開いた直後に押しても・別の画面が書いた後でも、新しい方を読む）
 function contGame() {
   const j = savedJson(); if (!j) return;
   let at = 0;
-  try { S = deserialize(j); at = JSON.parse(j).at || 0; } catch (e) { say(tx().saveNG); return; }
+  try { S = deserialize(j); at = JSON.parse(j).at || 0; } catch (e) { console.warn('contGame', e); sayErr(tx().saveNG); return; }
   resetCaches();   // v2.32
   pathCache.ver = -1; digCache.ver = -1; speedIdx = 0;
-  leaveTitle(); ura.start('cont');
+  leaveTitle(); enterGame(); ura.start('cont');
   const gone = at ? Math.min((Date.now() - at) / 1000, awayLimit()) : 0;
   if (gone >= 10) catchUp(gone);
 }
@@ -11769,8 +12064,10 @@ $('noticeOk').addEventListener('click', () => { $('notice').hidden = true; });
 window.addEventListener('pagehide', autoSave);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { autoSave(); hiddenAt = Date.now(); return; }
-  const gone = hiddenAt ? (Date.now() - hiddenAt) / 1000 : 0; hiddenAt = 0;
+  const gone = hiddenAt ? (Date.now() - hiddenAt) / 1000 : 0; hiddenAt = 0; SV.calmWall = Date.now();
   last0 = last = performance.now(); lastWall = Date.now();   // 画面のすき間の検出と、二重に計算しないように
+  if (inTitle) storeRefresh().then(() => { if (inTitle) slotUI(); });
+  if (!inTitle && S && ownLost(curSlot())) { staleOn(); return; }   // v3.22.5：別の画面で進んでいる → 留守の計算もしない
   if (gone >= AWAY_MIN && !inTitle && S && !autoBusy) catchUp(Math.min(gone, awayLimit()));
 });
 setInterval(autoSave, 30000);
@@ -11889,7 +12186,7 @@ function frame(now) {
   const wall = Date.now(), gapW = wall - lastWall; lastWall = wall;
   const gap0 = Math.max(now - last0, gapW); last0 = now;   // v2.31：描画の時刻と実際の時刻の、大きい方のすき間
   if (catchBusy) { requestAnimationFrame(frame); return; }   // 放置の計算中は、何も描かない（バーだけ）
-  if (gap0 > AWAY_MIN * 1000 && !inTitle && !autoBusy && !document.hidden) { catchUp(Math.min(gap0 / 1000, awayLimit())); requestAnimationFrame(frame); return; }   // スリープ解除など
+  if (gap0 > AWAY_MIN * 1000 && !inTitle && !autoBusy && !document.hidden && !SV.stale && !(ownLost(curSlot()) && (staleOn(), true))) { catchUp(Math.min(gap0 / 1000, awayLimit())); requestAnimationFrame(frame); return; }   // スリープ解除など
   if (noDraw || autoBusy) { requestAnimationFrame(frame); return; }   // 画面表示カット
   fpsTick(dt);
   camGlideStep();

@@ -1,6 +1,6 @@
 /* ほりほり工場：見た目（デザイン）はこのファイルの変数で決める。ゲームの機能（main.js）とは分けてある */
 :root {
-  --hdr: 68px; --edge: 26px; --dash: 0px;   /* v2.06：80→68（2段のボタンの高さ＋上下2px）*/
+  --hdr: calc(68px + var(--sbH, 0px)); --edge: 26px; --dash: 0px;   /* v2.06：80→68（2段のボタンの高さ＋上下2px）。v3.22.5：セーブのエラー欄（3段目）が出ている間は、その高さ（--sbH）を足す */
   /* 明るい配色：白とグレーが基本。色は「お金（アクセント）」と「選択」だけ */
   --bg: #e6e6e3;
   --glass: rgba(250, 250, 248, .84);     /* ヘッダー・メニューの背景（半透明） */
@@ -272,7 +272,7 @@ html[lang=en] #dHandle i { display: none; }
 body.dash .panel.bottom > .head { display: none; }   /* 名前は取っ手に出ている。閉じるのはタブをもう一度押す */
 
 /* ヘッダー2段目を畳む（▴▾ボタン） */
-body.hfold { --hdr: 42px; }
+body.hfold { --hdr: calc(42px + var(--sbH, 0px)); }
 body.hfold #timeGroup { display: none; }
 #hdr .fold { font-size: 11px; padding: 4px 8px; color: var(--sub); }
 #unfoldBtn {   /* 畳んだ2段目の右端に、ヘッダーから垂れたつまみ */
@@ -1301,3 +1301,52 @@ body.dash #zoneBar { bottom: calc(var(--dash) + var(--edge) + 48px); }
 .panel .secT.fold.special::after { background: #b8901a; }
 .foldBody.special { border: 2px solid #c9a227; border-top: 0; border-radius: 0 0 var(--radius) var(--radius); padding: 2px 8px 6px; margin-top: -2px; background: rgba(251,243,217,.45); }
 .panel .secT.fold.special.open { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+
+/* ===== v3.22.5：セーブ（キノメノ「ヘッダー3段目（縦サイズは細い）…エラー内容を表示し続けるメッセージ欄」「三にするのは狭い画面の時だけ」） ===== */
+#saveBar { display: flex; align-items: center; gap: 6px; flex: none; min-width: 0; padding: 2px 3px 2px 8px; border-radius: 4px; font-size: 11.5px; line-height: 1.35; white-space: normal;
+  background: #fbf1dc; color: #5e4510; border: 1px solid #d9b46a; }
+#saveBar[hidden] { display: none; }
+#saveBar.fail { background: #fbe4e1; color: #7d1d15; border-color: #d0675d; }
+#saveBar.stale { background: #e6ecf4; color: #26364f; border-color: #8ea3c2; }
+#saveBarT { flex: 1; min-width: 0; }
+#hdr #saveBar button { flex: none; height: 22px; padding: 0 9px; font-size: 11.5px; line-height: 1; }
+#hdr #saveBar button[hidden] { display: none; }
+#hdr #hdrMenuBtn { display: none; }
+#hdr.cm #hdrMenuBtn { display: inline-flex; }
+#hdr.cm #colBtn, #hdr.cm #helpBtn, #hdr.cm #saveBtn, #hdr.cm #hideBtn { display: none !important; }
+#hdrMenu { position: fixed; z-index: 36; min-width: 176px; padding: 4px; background: var(--glass2, #fbfaf7); border: 1px solid var(--line2, rgba(0,0,0,.18)); border-radius: 6px; box-shadow: 0 6px 18px rgba(0,0,0,.16); display: flex; flex-direction: column; gap: 2px; }
+#hdrMenu[hidden] { display: none; }
+#hdrMenu button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 12px 9px 8px; text-align: left; font-size: 14px; border: 0; background: transparent; border-radius: 4px; }
+#hdrMenu button:active, #hdrMenu button:hover { background: rgba(0,0,0,.06); }
+#hdrMenu i { width: 22px; height: 18px; display: inline-flex; align-items: center; justify-content: center; flex: none; color: #4a4a50; }
+#hdrMenu i svg { display: block; }
+#svFix, #svIO { z-index: 25; width: min(380px, calc(100vw - 16px)); }
+#svIO { top: calc(var(--hdr) + var(--edge) + 40px); right: 22px; z-index: 26; }
+@media (max-width: 599px) { #svIO { right: 8px; top: calc(var(--hdr) + var(--edge) + 24px); } }
+#svIO .saveIO > .secT:first-child { display: none; }   /* 見出しは窓の名前と同じ */
+#svIO .saveIO { margin-top: 0; }
+#svIO .saveIO > .saveCorner:first-of-type { margin-top: 2px; }
+.svNowRes { margin-top: 6px; font-weight: 600; }
+.svNowRes.ok { color: #2f6b3a; }
+.svNowRes.ng { color: #a0281d; }
+.saveCorner .cornerT .cIco { display: inline-flex; vertical-align: -3px; margin-right: 6px; }   /* セーブの窓：見出しの頭のアイコン */
+.saveCorner .cornerT .cIco svg { width: 16px; height: 16px; }
+.svNowRes[hidden] { display: none; }
+#hdr #saveBtn.warn, #hdr #hdrMenuBtn.warn, #hdrMenu button.warn i { position: relative; }   /* エラー欄をたたんだ時：セーブの印に赤い点 */
+#hdr #saveBtn.warn::after, #hdr #hdrMenuBtn.warn::after, #hdrMenu button.warn i::after { content: ''; position: absolute; top: 3px; right: 3px; width: 7px; height: 7px; border-radius: 50%; background: #d0473b; }
+#hdrMenu button.warn i::after { top: -2px; right: -3px; }
+#svFixBody .svLead { margin: 2px 0 8px; font-size: 13px; line-height: 1.55; }
+#svFixBody .svStep { border: 1px solid var(--line, rgba(0,0,0,.12)); border-radius: 8px; padding: 8px 10px; margin: 8px 0; }
+#svFixBody .svStep b { display: block; font-size: 13px; margin-bottom: 3px; }
+#svFixBody .svStep p { margin: 0 0 6px; font-size: 12.5px; line-height: 1.5; color: #4a4a50; }
+#svFixBody .svStep p:last-child { margin-bottom: 0; }
+#svFixBody .svBtns { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; position: sticky; bottom: -10px; margin-bottom: -10px; padding: 8px 0 10px; background: rgba(247, 246, 242, .97); border-top: 1px solid var(--line, rgba(0,0,0,.12)); }   /* 2026-12-10：対処が増えて長くなったので、リトライ・OK は窓の下にいつも見える */
+#svFixBody .svBtns button { min-width: 84px; padding: 8px 12px; }
+#errMsg { position: fixed; z-index: 47; top: calc(var(--hdr) + 6px); left: 50%; transform: translateX(-50%); width: max-content; max-width: min(92vw, 460px);
+  display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 12px; border-radius: 6px; font-size: 13.5px; line-height: 1.5;
+  background: #fbe4e1; color: #6e1a13; border: 1px solid #d0675d; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+#errMsg[hidden] { display: none; }
+#errMsgT { white-space: pre-line; }
+#errMsg button { flex: none; min-width: 56px; padding: 6px 12px; }
+body.title #errMsg { top: 14px; }
+
