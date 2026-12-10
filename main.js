@@ -456,7 +456,7 @@ const TXT = {
       tired: '休んでいる人が多いです。福利厚生の研究で休憩が速くなります', tiredVend: '休んでいる人が多いです。坑道に自販機を置くと、一息つけます',
       newMach: n => `${n}がまだ置かれていません`, rich: 'お金に余裕があります。強化や研究に使っては？' }, on: 'オン', off: 'オフ',
     save: 'セーブ', load: 'ロード', saved: 'セーブしました', loaded: 'ロードしました',
-    confirmLoad: 'ロードしますか？（今の状態は消えます）', saveNG: 'この環境ではセーブできません',
+    confirmLoad: 'ロードしますか？（今の状態は消えます）', saveNG: 'この環境ではセーブできません', saveFail: io => `セーブできませんでした（ブラウザの保存場所がいっぱいかもしれません）。念のため、設定の「${io}」から書き出しておいてください。`,
     officeLv: '事務所', capP: n => `定員${n}人`, restSp: '休憩の速さ', offGrow: '事務所を増築', full: '事務所の定員がいっぱいです', 
     build: '設置', works: '工事', grpName: { drill: 'ドリル', belt: 'コンベア', pipe: '管', machine: '機械', other: 'その他', deco: '飾り', fac: '施設', works: '掘削・撤去・しまう', keep: '保管庫', kset: '保管庫（セット）' }, dc_board: '説明板', dc_flag: '旗', dc_sign: '看板', dc_plant: '植木鉢', dc_bench: 'ベンチ', dc_photo: '社員の写真', dc_ore: '鉱石の標本棚', dc_cart: 'トロッコの飾り', dc_elight: '非常灯', dc_ladder: 'はしご', dc_fence: '柵', dc_fan: '送風機', decoStack: '重ねて置けます（掘ってあるマスなら、コンベアや機械の上にも）', fanEff: '効き目：まわり2マスで働く作業員の体力が、ほんの少し減りにくくなります（2%・いくつあっても同じ）。', boardEff: '効き目：まわり1マスの機械とコンベアが、少し速くなります（10%・いくつあっても同じ）。', decoEff: '効き目：まわり1マスで働く作業員の体力が、少し減りにくくなります（1つにつき5%・3つまで）。', decoFlav: { dc_board: '機械の使い方が書いてあるボード。読むと、手際がよくなる。', dc_flag: '会社の旗。地下でも、ここがうちの現場だと分かります。', dc_sign: '文字の無い看板。何を書くかは、見る人しだい。', dc_plant: '小さな植木鉢。地下でも、緑があると落ち着きます。', dc_bench: 'ひと休みできそうなベンチ。あるだけで、ほっとします。', dc_photo: '社員の集合写真。みんな、いい顔をしています。', dc_ore: '掘り当てた鉱石の見本。ぴかぴかに磨いてあります。', dc_cart: '昔のトロッコ。もう走らない、記念の品です。', dc_elight: '緑の非常灯。いつも静かについています。', dc_ladder: '飾りのはしご。登っても、どこにも行けません。', dc_fence: '木の柵。ここから先は、ていねいに。', dc_fan: '地下の空気をかき回す送風機。ぶーん。' },
     fdrill: '高速ドリル', adrill: '自動ドリル', tee: 'T字路', cross: '交差', tri: '三叉路', branch: 'ト字路', sort2: '仕分け（両側）', abLab: '振り分ける物', abPort: { a: 'A口（左）', b: 'B口（右）' }, abNone: '（なし）', sort2Info: 'A口に選んだ物は左へ、B口に選んだ物は右へ出します。他はまっすぐ進みます。', resTool: '設置物', toolRes: 'この設置物を置けるようになります。',
@@ -590,7 +590,7 @@ const TXT = {
       truck: 'ヤードに しげんが たまっています。トラックを つよく しては？', fork: 'ちじょうに しげんが たまっています。フォークリフトを ふやしては？',
       useRes: (a, b) => `${a}は、${b}で べつの ものに つくりかえられます`, next: 'つぎへ', none: 'いまは、ていあんは ありません', ok: 'OK', truckDrv: 'トラックに うんてんしゅが いません', forkDrv: n => `うんてんしゅの いない フォークリフトが ${n}だい あります`, drillOff: 'とめてある ドリルが あります', drillCap: n => `がんばん${n}を わるには、かいしゃ レベルを あげましょう`, drillUp: n => `ドリルを つよく すると、がんばん${n}が はやく われます`, drillStuck: 'ドリルが すすめません', machNo: n => `${n}に ひとが いません`, machOut: n => `${n}の でぐちが ふさがっています`, hire: 'ひとを やとう よゆうが あります', capFull: 'もう これいじょう やとえません', price: n => `${n}の ねだんを あげられます`, lab: 'けんきゅうしょを たてましょう', resFree: n => `けんきゅうしつが あいています`, auto: 'けんきゅう「じどうか」で、ひとの いない きかいも すこし うごきます', well: n => `${n}が パイプに つながっていません`, tank: 'おゆや せきゆが たまっています', museum: 'めずらしい ものが みつかりました', tired: 'やすんでいる ひとが おおいです', tiredVend: 'やすんでいる ひとが おおいです。じはんきを おいては？', newMach: n => `${n}が まだ おかれていません`, rich: 'おかねに よゆうが あります' }, on: 'オン', off: 'オフ',
     save: 'セーブ', load: 'ロード', saved: 'セーブ しました', loaded: 'ロード しました',
-    confirmLoad: 'ロード しますか？（いまの じょうたいは きえます）', saveNG: 'ここでは セーブ できません',
+    confirmLoad: 'ロード しますか？（いまの じょうたいは きえます）', saveNG: 'ここでは セーブ できません', saveFail: io => `セーブ できませんでした（ブラウザの ほぞんばしょが いっぱいかも しれません）。ねんのため、せっていの「${io}」から かきだして おいてください。`,
     officeLv: 'じむしょ', capP: n => `やとえる かず ${n}にん`, restSp: 'やすむ はやさ', offGrow: 'じむしょを たてまし', full: 'じむしょが いっぱい です', 
     build: 'おく', works: 'こうじ', grpName: { drill: 'ドリル', belt: 'コンベア', pipe: 'くだ', machine: 'きかい', other: 'そのほか', deco: 'かざり', fac: 'しせつ', works: 'ほる・どける・しまう', keep: 'ほかんこ', kset: 'ほかんこ（セット）' }, dc_board: 'せつめいばん', dc_flag: 'はた', dc_sign: 'かんばん', dc_plant: 'うえきばち', dc_bench: 'ベンチ', dc_photo: 'しゃいんの しゃしん', dc_ore: 'こうせきの ひょうほんだな', dc_cart: 'トロッコの かざり', dc_elight: 'ひじょうとう', dc_ladder: 'はしご', dc_fence: 'さく', dc_fan: 'せんぷうき', decoStack: 'かさねて おけます（ほってある マスなら、コンベアや きかいの うえにも）', fanEff: 'ききめ：まわり2ますで はたらく さぎょういんが、ほんの すこし つかれにくく なります。', boardEff: 'ききめ：まわり1ますの きかいと コンベアが、すこし はやく なります。', decoEff: 'ききめ：まわり1ますで はたらく さぎょういんの たいりょくが、すこし へりにくく なります（1つで 5%・3つまで）。', decoFlav: { dc_board: 'きかいの つかいかたが かいてある ボード。よむと、てぎわが よくなる。', dc_flag: 'かいしゃの はた。ちかでも、ここが うちの げんばだと わかります。', dc_sign: 'もじの ない かんばん。なにを かくかは、みる ひと しだい。', dc_plant: 'ちいさな うえきばち。みどりが あると おちつきます。', dc_bench: 'ひとやすみ できそうな ベンチ。あるだけで、ほっとします。', dc_photo: 'しゃいんの しゅうごう しゃしん。みんな、いい かおを しています。', dc_ore: 'ほりあてた こうせきの みほん。ぴかぴかに みがいて あります。', dc_cart: 'むかしの トロッコ。もう はしらない、きねんの しなです。', dc_elight: 'みどりの ひじょうとう。いつも しずかに ついています。', dc_ladder: 'かざりの はしご。のぼっても、どこにも いけません。', dc_fence: 'きの さく。ここから さきは、ていねいに。', dc_fan: 'ちかの くうきを かきまぜる せんぷうき。ぶーん。' },
     fdrill: 'はやい ドリル', adrill: 'じどう ドリル', tee: 'Tじろ', cross: 'こうさ', tri: 'さんさろ', branch: 'トじろ', sort2: 'しわけ（りょうがわ）', abLab: 'ふりわける もの', abPort: { a: 'Aぐち（ひだり）', b: 'Bぐち（みぎ）' }, abNone: '（なし）', sort2Info: 'Aぐちに えらんだ ものは ひだりへ、Bぐちに えらんだ ものは みぎへ だします。ほかは まっすぐ すすみます。', resTool: 'おく もの', toolRes: 'これを おけるように なります。',
@@ -724,7 +724,7 @@ const TXT = {
       truck: 'Resources are piling up in the yard. Upgrade the truck?', fork: 'Resources are piling up on the surface. Buy more forklifts?',
       useRes: (a, b) => `${a} can be processed in the ${b}`, next: 'Next', none: 'No tips right now', ok: 'OK', truckDrv: 'The truck has no driver. Hire someone?', forkDrv: n => `${n} forklift(s) have no driver`, drillOff: 'A drill is switched off', drillCap: n => `To break bedrock ${n}, raise the company level and upgrade the drill`, drillUp: n => `Upgrade the drill to break bedrock ${n} sooner`, drillStuck: 'A drill cannot go on. Turn it?', machNo: n => `No one works the ${n} (it stops)`, machOut: n => `The ${n} output is blocked`, hire: 'You can afford to hire', capFull: 'Staff limit reached; raise the company level', price: n => `You can raise the ${n} price`, lab: 'Build a Lab (Build → Facilities)', resFree: n => `A lab room is free (${n} to research)`, auto: 'The Automation research keeps unstaffed machines moving a little', well: n => `The ${n} is not piped up`, tank: 'Hot water or oil is piling up; build a surface facility?', museum: 'You found a rarity; a museum can show it', tired: 'Many workers are resting; welfare research speeds up breaks', tiredVend: 'Many workers are resting; a vending corner in a tunnel helps', newMach: n => `The ${n} is not placed yet`, rich: 'You have money to spare; upgrade or research?' }, on: 'On', off: 'Off',
     save: 'Save', load: 'Load', saved: 'Saved', loaded: 'Loaded',
-    confirmLoad: 'Load this save? (current game will be lost)', saveNG: 'Saving is not available here',
+    confirmLoad: 'Load this save? (current game will be lost)', saveNG: 'Saving is not available here', saveFail: io => `Could not save (the browser's storage may be full). Just in case, export your game from "${io}" in Settings.`,
     officeLv: 'Office', capP: n => `${n} staff max`, restSp: 'Rest speed', offGrow: 'bigger office', full: 'The office is full', 
     build: 'Build', works: 'Works', grpName: { drill: 'Drills', belt: 'Conveyors', pipe: 'Pipes', machine: 'Machines', other: 'Other', deco: 'Decor', fac: 'Facilities', works: 'Dig / Remove / Store', keep: 'Storage', kset: 'Storage (sets)' }, dc_board: 'Instruction board', dc_flag: 'Flag', dc_sign: 'Signboard', dc_plant: 'Potted plant', dc_bench: 'Bench', dc_photo: 'Staff photo', dc_ore: 'Ore display shelf', dc_cart: 'Mine cart (decor)', dc_elight: 'Emergency light', dc_ladder: 'Ladder', dc_fence: 'Fence', dc_fan: 'Fan', decoStack: 'Can be stacked (on any dug cell, even over conveyors and machines)', fanEff: 'Effect: workers within 2 cells tire very slightly more slowly (2%, does not stack).', boardEff: 'Effect: machines and conveyors within 1 cell run a little faster (10%, does not stack).', decoEff: 'Effect: workers within 1 cell lose stamina a little more slowly (5% each, up to 3).', decoFlav: { dc_board: 'A board that explains how the machines work. Reading it makes everyone a bit handier.', dc_flag: 'The company flag. Even underground, it shows whose site this is.', dc_sign: 'A signboard with no words. What it says is up to you.', dc_plant: 'A small potted plant. A bit of green helps underground.', dc_bench: 'A bench for a short break. Just having it is a relief.', dc_photo: 'A group photo of the staff. Everyone looks happy.', dc_ore: 'Samples of ore you dug up, polished to a shine.', dc_cart: 'An old mine cart. It no longer runs; it is a keepsake.', dc_elight: 'A green emergency light, always quietly on.', dc_ladder: 'A decorative ladder. Climbing it leads nowhere.', dc_fence: 'A wooden fence. Careful beyond this point.', dc_fan: 'A fan that stirs the air underground. Whirr.' },
     fdrill: 'Fast drill', adrill: 'Auto drill', tee: 'T-junction', cross: 'Crossing', tri: '3-way splitter', branch: 'Side splitter', sort2: 'Sorter (both sides)', abLab: 'Sort', abPort: { a: 'Exit A (left)', b: 'Exit B (right)' }, abNone: '(none)', sort2Info: 'Items picked for A go left, items picked for B go right. Everything else goes straight.', resTool: 'Equipment', toolRes: 'Lets you place this equipment.',
@@ -4388,14 +4388,18 @@ function buyFork() {
 
 // ---- セーブ／ロード（ブラウザに保存。枠はスキルで増える） ----
 const SAVE_KEY = n => `digfactory.save.${n}`;
+/* v3.22.4：セーブを小さく（キノメノ「重大な読み込みバグの可能性」：大きな工場で自動セーブがブラウザの保存の上限を超え、書けないまま黙っていた。約1時間ぶんが残らず、古いセーブから留守の間の計算をした）
+   ・コンベアの資源の pop（ドリルから押し出される動き。画面に映らないと消えず、1個に約170字残っていた）は書かない
+   ・小数は5けたまで（セーブカードは前から3けた）。形は今までと同じなので、前の版でも読める */
+const saveNum = (k, v) => (typeof v === 'number' && !Number.isInteger(v) && isFinite(v) && Math.abs(v) < 1e9 ? (Math.abs(v) >= 1e-3 ? Math.round(v * 1e5) / 1e5 : +v.toPrecision(4)) : v);
 function serialize() {
   const keyOf = new Map(); for (const [k, v] of S.st) keyOf.set(v, k);
-  const data = { ...S, rows: [...S.rows], st: [...S.st], pops: [],
+  const data = { ...S, rows: [...S.rows], st: [...S.st], pops: [], items: (S.items || []).map(it => { if (!it.pop) return it; const { pop, ...o } = it; return o; }),
     workers: S.workers.map(w => ({ ...w, lx: 0, leftFrom: null, target: !w.target ? null : w.target.type === 'lab' ? 'lab'
       : w.target.type === 'fork' ? 'f' + S.forks.indexOf(w.target) : w.target.type === 'truck' ? 't' + S.fleet.indexOf(w.target)
       : w.target.type === 'fac' ? 'a' + S.fac.indexOf(w.target)
       : keyOf.has(w.target) ? keyOf.get(w.target) : null })) };
-  return JSON.stringify({ v: VERSION, at: Date.now(), S: data });
+  return JSON.stringify({ v: VERSION, at: Date.now(), S: data }, saveNum);
 }
 function deserialize(json) {
   const d = JSON.parse(json).S;
@@ -4549,6 +4553,13 @@ const slotsOn = () => true;
 const curSlot = () => { try { const n = +localStorage.getItem(SLOT_KEY); return n >= 2 && n <= SLOT_N ? n : 1; } catch (e) { return 1; } };
 const slotKey = n => (n >= 2 ? 'digfactory.auto' + n : 'digfactory.auto');
 const autoKey = () => slotKey(curSlot());
+/* v3.22.4：自動セーブが書けなかった時の控え（IndexedDB：localStorage より大きく入る）。スロット → セーブの文字（起動の時に読んでおく）。読む時は、書かれた時刻（at）の新しい方 */
+const emergJ = {}, emergKey = n => 'emerg' + n; let emergReady = Promise.resolve();
+const saveAt = s => { const m = typeof s === 'string' && /"at":(\d+)/.exec(s.slice(0, 80)); return m ? +m[1] : 0; };
+function slotRaw(n) {
+  let a = null; try { a = n >= 2 ? localStorage.getItem(slotKey(n)) : localStorage.getItem(slotKey(1)) || localStorage.getItem(SAVE_KEY(1)); } catch (e) { }
+  const b = emergJ[n]; return b && saveAt(b) > saveAt(a) ? b : a;
+}
 /* v3.07：サウンドテスト（はじめは管理メニュー）。v3.20.8：研究「サウンドテスト」（エンディングのあと）で、♪の窓からも開ける。3つの言葉・くり返し・音量
    項目は [音の名前, 漢字, かな, 英語] */
 const SND_TEST = [
@@ -4636,7 +4647,7 @@ function tLoadOpen() {   /* v3.04（試作）：タイトルからセーブを�
   b.append(fb, file, or, ta, go); box.hidden = false;
 }
 function slotInfo(n) {   // v2.86：スロットの中身の一言（年月・会社レベル）。読めなければ null
-  try { const raw = n >= 2 ? localStorage.getItem(slotKey(n)) : localStorage.getItem(slotKey(1)) || localStorage.getItem(SAVE_KEY(1)); if (!raw) return null;
+  try { const raw = slotRaw(n); if (!raw) return null;
     const j = JSON.parse(raw), d = j && j.S ? (typeof j.S === 'string' ? JSON.parse(j.S) : j.S) : j, mo = Math.floor((d.time || 0) / TUNE.month); return { y: Math.floor(mo / 12) + 1, m: mo % 12 + 1, lv: (d.office && d.office.lv) || 0 }; } catch (e) { return null; }
 }
 /* v2.91：音の窓（ヘッダーの音のボタン）。曲はカセットのドット絵。動きはつまみと棒の高さだけ（明るさは変えない） */
@@ -4750,13 +4761,20 @@ function contBtnUI() {   /* v3.05（試作）：どれかのセーブにデー�
   if (!has && $('tContInfo')) { $('tContInfo').textContent = tx().slotNone; $('tContInfo').hidden = false; }
 }
 let inTitle = true;
+let saveFailT = -1e9;
 function autoSave() {
   if (inTitle || !S || catchBusy) return;   // v2.29：放置の計算中は書かない（途中の状態を書くと、残りの放置時間が消える。閉じられても前のセーブから計算し直せる）
-  try { localStorage.setItem(autoKey(), serialize()); } catch (e) { /* 保存できない環境 */ }
+  const n = curSlot(); let j = null;
+  try { j = serialize(); localStorage.setItem(slotKey(n), j); }
+  catch (e) {   /* v3.22.4：前は黙っていた（書けないまま遊び続けて、あとで古いセーブが出てきた）。控えを IndexedDB に書き、2分に1回知らせる */
+    console.warn('autoSave', e);
+    if (j) { emergJ[n] = j; kvDB.set(emergKey(n), j); }
+    if (!document.hidden && performance.now() - saveFailT > 120000) { saveFailT = performance.now(); const T = tx(); say(T.saveFail(T.saveIO) + (adminMode() ? `（${(e && e.name) || e}・${j ? Math.round(j.length / 1000) + 'K' : '-'}）` : ''), 9000, 'bad'); }
+    return;
+  }
+  if (emergJ[n]) { delete emergJ[n]; kvDB.del(emergKey(n)); }   // 書けたら控えは要らない
 }
-function savedJson() {
-  try { return curSlot() >= 2 ? localStorage.getItem(autoKey()) : localStorage.getItem(autoKey()) || localStorage.getItem(SAVE_KEY(1)); } catch (e) { return null; }
-}
+function savedJson() { return slotRaw(curSlot()); }
 // 放置できる時間（秒）：最初は1時間、研究「放置時間延長」で2時間ずつ、最大1日（v2.27〜）
 const awayLimit = () => Math.min(86400, 3600 * (1 + 2 * sk('away')));   // v2.27：放置できる時間：1時間＋研究ごとに2時間（最大1日）
 const fmtDur = sec => { const m = Math.round(sec / 60), T = tx(); return T.dur(Math.floor(m / 60), m % 60); };
@@ -7522,6 +7540,7 @@ const kvDB = (() => {
   return { get: k => run('readonly', o => o.get(k)).catch(() => undefined), set: (k, v) => run('readwrite', o => o.put(v, k)).catch(() => { }), del: k => run('readwrite', o => o.delete(k)).catch(() => { }) };
 })();
 const preKey = () => 'preload' + curSlot();
+emergReady = Promise.all([1, 2, 3].map(n => kvDB.get(emergKey(n)).then(v => { if (typeof v === 'string' && !emergJ[n]) emergJ[n] = v; }))).then(() => { if (inTitle && Object.keys(emergJ).length) slotUI(); });   // v3.22.4：自動セーブの控え（あればタイトルの表示を新しい方に）
 function applySave(st) {   // 読み込んだ状態に入れかえる（ヤードの列も合わせる）
   S = st; YARD_C = BED = CAB = S.yardC; resetCaches(); pathCache.ver = -1; digCache.ver = -1; speedIdx = 0; pipeVer++;
 }
@@ -11697,7 +11716,7 @@ $('tNew').addEventListener('click', () => {
   const go = () => sndWait(() => { newGame(); leaveTitle(); startTutorial(); autoSave(); ura.start('new'); });   // v2.90：曲が間に合わなければ読みこみ画面
   if (savedJson()) askConfirm(tx().confirmNew, go); else go();
 });
-$('tCont').addEventListener('click', () => { sndWait(contGame); });
+$('tCont').addEventListener('click', () => { sndWait(() => emergReady.then(contGame)); });   // v3.22.4：控えを読み終えてから（開いた直後に押しても、新しい方を読む）
 function contGame() {
   const j = savedJson(); if (!j) return;
   let at = 0;
