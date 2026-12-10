@@ -8172,7 +8172,9 @@ function makeDraggable(el) {
   hd.addEventListener('pointermove', e => {
     if (!drag) return;
     el.style.left = clamp(e.clientX - drag.dx, 0, window.innerWidth - 60) + 'px';
-    el.style.top = clamp(e.clientY - drag.dy, 0, window.innerHeight - 40) + 'px';
+    const top = clamp(e.clientY - drag.dy, 0, window.innerHeight - 40);
+    el.style.top = top + 'px';
+    if (el.classList.contains('panel')) el.style.maxHeight = Math.max(160, window.innerHeight - top - 76) + 'px';   // 2026-12-11：下へ動かしても、下の帯（設置・研究…）にかからないように縮める（元の位置と同じく、下に76px空ける）
     el.style.right = 'auto'; el.style.transform = 'none';
   });
   const end = () => { drag = null; };
@@ -8395,6 +8397,7 @@ $('mapBtn').addEventListener('click', () => { const el = $('mapPanel'); el.hidde
 makeDraggable($('mapPanel'));
 makeDraggable($('sndPanel'));   // v2.91：音の窓も動かせる
 makeDraggable($('office'));   // v3.22.1：事務所の窓も、見出しをつかんで動かせる（広い画面用）
+makeDraggable($('help')); makeDraggable($('colPanel')); makeDraggable($('settings'));   // 2026-12-11：遊び方・コレクション・設定も（キノメノ「遊び方フロートも移動できるようにする。（他に移動できないフロートがあるか探す）」）
 
 // 確認画面（ブラウザ標準の確認窓は環境によって出ないので、自前で出す）
 let confirmYes = null;

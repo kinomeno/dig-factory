@@ -34,7 +34,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;600&display=swap">
 <style>/* v3.21.1：読み込み中は空の色だけ（前は、ゲームの画面の部品が一瞬むき出しで出ていた。キノメノ「アプリ読み込み時一瞬表示される」） */ body.boot { background: linear-gradient(#6fa9d6, #b9d7ec) fixed; } body.boot > * { visibility: hidden !important; }</style>
-<link rel="stylesheet" href="style.css?v=3.22.6">
+<link rel="stylesheet" href="style.css?v=3.22.7">
 <!-- 広告（準備だけ。まだ動かしていない）：Google の H5 ゲーム広告を使う時に、下のコメントを外し、ca-pub-XXXX を自分の番号にする。main.js の AD_ON も true に
 <script async data-ad-client="ca-pub-8328461906614341" data-adbreak-test="on" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js" crossorigin="anonymous"></script>
 <script>window.adsbygoogle = window.adsbygoogle || []; var adBreak = adConfig = function (o) { adsbygoogle.push(o); }; adConfig({ preloadAdBreaks: 'on', sound: 'on' });</script>
@@ -208,26 +208,26 @@
 </div>
 
 <!-- コレクション（見た物が格子に並ぶ） -->
-<div id="sndPanel" class="float panel" hidden>
+<div id="sndPanel" class="float panel drag" hidden>
   <div class="head handle"><b data-t="sndPanelT">音</b><button class="x" data-close="sndPanel">✕</button></div>
   <div id="sndBody"></div>
 </div>
-<div id="colPanel" class="float panel" hidden>
-  <div class="head"><b><span data-t="colTitle">コレクション</span>　<small id="colCount"></small></b><button class="x" data-close="colPanel">✕</button></div>
+<div id="colPanel" class="float panel drag" hidden>
+  <div class="head handle"><b><span data-t="colTitle">コレクション</span>　<small id="colCount"></small></b><button class="x" data-close="colPanel">✕</button></div>
   <div id="colName" class="sub"></div>
   <div id="colBody"></div>
 </div>
 
 <!-- 遊び方 -->
-<div id="help" class="float panel" hidden>
-  <div class="head"><b data-t="help">遊び方</b><button class="x" data-close="help">✕</button></div>
+<div id="help" class="float panel drag" hidden>
+  <div class="head handle"><b data-t="help">遊び方</b><button class="x" data-close="help">✕</button></div>
   <div class="help2"><nav id="helpNav"></nav><div id="helpBody"></div></div>
   <div class="credit"></div>
 </div>
 
 <!-- 設定 -->
-<div id="settings" class="float panel" hidden>
-  <div class="head"><b data-t="settings">設定</b><button class="x" data-close="settings">✕</button></div>
+<div id="settings" class="float panel drag" hidden>
+  <div class="head handle"><b data-t="settings">設定</b><button class="x" data-close="settings">✕</button></div>
   <div class="prow labeled"><span class="lab" data-t="lang">表示</span>
     <span class="opts">
       <button data-lang="hira">ひらがな</button><button data-lang="kanji">漢字</button><button data-lang="en">English</button>
@@ -366,7 +366,7 @@
 <script src="sprites.js?v=3.13"></script>
 <script src="profiles.js?v=3.13"></script>
 <script src="sound.js?v=3.21.0"></script>
-<script src="main.js?v=3.22.6"></script>
+<script src="main.js?v=3.22.7"></script>
 <noscript><p>ほりほり工場（Dig Factory Tycoon）は、ドリルで掘って、コンベアで運び、機械で加工して売る、無料のブラウザ採掘・工場経営ゲームです。遊ぶには JavaScript を有効にしてください。<a href="guide/">遊び方ガイド</a> / <a href="en/guide/">English guide</a></p></noscript>
 <script src="js/pv.js?v=1" defer></script>
 </body>
