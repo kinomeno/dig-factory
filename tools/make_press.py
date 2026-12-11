@@ -15,6 +15,7 @@ SITE = 'https://horihori.kinomeno.com'
 VERSION = re.search(r"const VERSION = '([^']+)'", open(os.path.join(APP, 'main.js'), encoding='utf-8').read()).group(1)
 X_URL = 'https://x.com/kinome_no'
 NOTE_URL = 'https://note.com/kinomeno'
+MAIL = 'press@kinomeno.com'   # 2026-12-11：載せる用の住所（迷惑メールが増えたら、この住所だけ作り直す。実況者に送る horihori@ とは別）
 
 # （元の名前の頭, 置く名前, 日本語の説明, 英語の説明）
 SHOTS = [
@@ -127,7 +128,7 @@ T = {
                'ゲームのファイルを別の場所に上げ直して配ったり、ご自分の作品として出したりはしないでください。'],
    playTail='動画や記事を作ったら、X で #ほりほり工場 を付けて教えてもらえると、見に行きます。',
    hCredit='クレジット', credit=[('作者', 'キノメノ'), ('曲', '志村ユリカ'), ('制作の手伝い', 'Claude（AI）：プログラム・効果音・ドット絵・文')],
-   hContact='連絡先', contact=f'X：<a href="{X_URL}">@kinome_no</a>（DM でどうぞ）／ note：<a href="{NOTE_URL}">キノメノ</a>',
+   hContact='連絡先', contact=f'メール：<a href="mailto:{MAIL}">{MAIL}</a>／ X：<a href="{X_URL}">@kinome_no</a>（DM でどうぞ）／ note：<a href="{NOTE_URL}">キノメノ</a>',
    foot='キノメノ（Kinomeno）が作っています。', more='ほかのゲーム（kinomeno.com）', diary='制作日誌', privacy='プライバシーポリシー'),
  'en': dict(
    lang='en', path='/en/press/', other='/press/', otherName='日本語', game='Dig Factory Tycoon',
@@ -174,7 +175,7 @@ T = {
                'Please do not re-upload the game files elsewhere or present the game as your own.'],
    playTail='If you make a video or article, tell us on X with #DigFactoryTycoon or #ほりほり工場 and we will check it out.',
    hCredit='Credits', credit=[('Developer', 'Kinomeno'), ('Music', 'Yurika Shimura'), ('Made with', 'Claude (AI): code, sound effects, pixel art, text')],
-   hContact='Contact', contact=f'X: <a href="{X_URL}">@kinome_no</a> (DMs open) / note: <a href="{NOTE_URL}">Kinomeno</a> (Japanese)',
+   hContact='Contact', contact=f'Email: <a href="mailto:{MAIL}">{MAIL}</a> / X: <a href="{X_URL}">@kinome_no</a> (DMs open) / note: <a href="{NOTE_URL}">Kinomeno</a> (Japanese)',
    foot='Made by Kinomeno.', more='More games (kinomeno.com)', diary='Dev diary (Japanese)', privacy='Privacy policy'),
 }
 
