@@ -1396,3 +1396,43 @@ html.nolink .tPressW { display: none; }
    ボタン・地図・窓の見出し（ドラッグで窓を動かす所）・案内の枠は今のまま選べない */
 .panel > :not(.head):not(.handle), #popInfo, #popLevel, #msg, #unlockList, #secAdvT, #saveBarT, #errMsgT { -webkit-user-select: text; user-select: text; }
 .panel button, .panel canvas, .panel nav, .panel .secT.fold, .panel .pfHead, #msg button, #unlockList button { -webkit-user-select: none; user-select: none; }
+
+/* 2026-12-12：遊び方＝まとまり（PC は左・スマホは上）→ 項目（PC は右の上・スマホは中）→ 本文。PC は窓を大きく（キノメノ）。本文だけスクロール */
+#help { width: min(980px, calc(100vw - 32px)); height: 760px; display: flex; flex-direction: column; overflow: hidden; }
+#help > .head, #help > .credit { flex: none; }
+#help .help2 { flex: 1; min-height: 0; display: grid; grid-template-columns: 10.5em 1fr; gap: 16px; }
+#helpNav { position: static; top: auto; align-self: stretch; margin: 0; padding: 2px 12px 0 0; border-right: 1px solid var(--line); background: none; box-shadow: none; overflow-y: auto; }
+#helpMain { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+#helpItems { flex: none; padding: 2px 0 10px; margin-bottom: 12px; border-bottom: 1px solid var(--line); }
+#helpBody { flex: 1; min-height: 0; overflow-y: auto; padding-right: 6px; }
+#help .hrow { display: flex; align-items: center; gap: 4px; }
+#help .hrowIn { position: relative; display: flex; gap: 5px; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+#help .hrowIn::-webkit-scrollbar { display: none; }
+#help .hsc { display: none; flex: none; padding: 6px 7px; font-size: 11px; line-height: 1; color: #55555a; background: #fff; border: 1px solid rgba(0,0,0,.2); }
+#help .hrow.over .hsc { display: block; }
+#help .hsc:disabled { opacity: .3; }
+#help .hrowIn button { flex: none; white-space: nowrap; font-size: 13px; padding: 7px 13px; color: var(--text); background: #fff; border: 1px solid rgba(0,0,0,.14); }
+#help .hrowIn button.active { background: var(--selbg); border-color: var(--selbg); color: #fff; }
+#helpNav .hrowIn { flex-direction: column; overflow: visible; gap: 4px; }
+#helpNav .hrowIn button { text-align: left; font-size: 14px; padding: 11px 12px; }
+#helpItems .hrowIn { flex-wrap: wrap; overflow: visible; }
+@media (max-width: 560px) {
+  #help { height: 100vh; }   /* 窓の高さの上限（.panel の max-height・動かした時の高さ）まで */
+  #help .help2 { display: flex; flex-direction: column; gap: 8px; }
+  #helpNav { flex: none; border-right: 0; padding: 0; overflow: visible; }
+  #helpNav .hrowIn { flex-direction: row; overflow-x: auto; }
+  #helpNav .hrowIn button { font-size: 13px; padding: 8px 12px; }
+  #helpItems { padding: 0 0 8px; margin-bottom: 8px; }
+  #helpItems .hrowIn { flex-wrap: nowrap; overflow-x: auto; }
+  #helpMain { flex: 1; }
+}
+/* ごあいさつ：短い文を真ん中に */
+#helpBody .hgreet { text-align: center; padding: 14px 8px 4px; }
+#helpBody .hgreet p { font-size: 16px; line-height: 1.9; margin: 0 0 18px; }
+#helpBody .hgreet .hgflow { display: inline-block; font-size: 18px; font-weight: 700; letter-spacing: .08em; padding: 8px 20px; background: #f1efe9; border-radius: 6px; }
+/* 2026-12-12：おねがい（見出しごとに文とボタン・プライバシーポリシーは下に小さく） */
+#helpBody .pleaseBtns { margin: 0 0 6px; }
+#helpBody .hpriv { margin: 22px 0 0; padding-top: 10px; border-top: 1px solid rgba(0,0,0,.1); font-size: 12px; }
+#helpBody .hpriv a { color: #6a6a70; }
+#helpBody .hgreet .hgw { display: inline-block; white-space: nowrap; }
+@media (max-width: 560px) { #helpBody .hgreet .hgflow { font-size: 16px; padding: 8px 14px; } #helpBody .hgreet p { font-size: 15px; } }
