@@ -8870,13 +8870,15 @@ function draw() {
   }
   drawLand(g0, r1);
   drawBridges();
-  drawOffice();
+  const lnch = !!launchT;   /* 2026-12-12：発射の間は、事務所（ロケット）を施設・ヤードのあとに描き、その間に煙（煙は施設の前・事務所の後ろ） */
+  if (!lnch) drawOffice();
   drawLab();
   drawFacs();
   /* v3.22.3：地上は「道の並び」で描く（キノメノ「奥から 建物（ヤード（駐車中のトラック）含む）→歩道→車道（車類（走行中のトラック含む））→反対側の歩道、工場への入り口（作業員）」「歩道に犬がいる」「奥行、多少の矛盾は許容」）
      建物・ヤードの山・止まっているトラック → 奥の歩道の犬 → 車道（社長の車・お客さんの車・バス・走るトラック・地上の山・フォークリフト）→ 手前（屋上・リフトの上・手前の歩道の犬、作業員はもっと後で） */
   drawYard();
   drawTruck(false);   // ヤードに止まっているトラック（建物の並び）
+  if (lnch) { drawOffice('smoke'); drawOffice('body'); }
   drawDog();   // v3.13：犬。v3.20.8：建物（施設）より手前に（キノメノ「犬たち、全ての建物の前に」）。v3.22.3：奥の歩道（車・フォークリフトより奥）
   drawRoad();   // 車道：車・お客さん・バス
   drawTruck(true);   // 走っているトラック
@@ -10010,12 +10012,14 @@ function launchPose(e) {
   return { lift: HOV + 0.12 * u + 0.32 * u * u, sx: Math.sin(e * 70) * 0.03 / (1 + u), fl: 0.9 + 0.35 * Math.sin(e * 33) };   // ぐぐーん！
 }
 const launchShake = e => { if (e > 0.45 && e < 1.3) return 1; if (e < 1.7) return 0; if (ascT === null || e < ascT) return 0.45; const u = e - ascT; return u < 2.45 ? 1 - Math.max(0, u - 1.05) / 1.4 : 0; };   // どどど（画面のゆれの強さ）
-function drawOffice() {
+function drawOffice(part) {   /* 2026-12-12：発射の間は2回に分けて描く。part＝'smoke'：煙だけ（地上の施設・ヤードより手前）、'body'：事務所（ロケット）だけ（煙より手前）。キノメノ「エンディング、煙は地上施設の前（事務所の後ろ）」 */
   const e = launchT ? (performance.now() - launchT) / 1000 : -1;
-  if (e < 0) { drawOffice0(); return; }
-  if (ascT === null && e > END_TL.dog.giveUp) { ascT = e; if (tripDog) tripDog.ph = 'in'; }   // 念のため：犬が来なくても上がる
+  if (e < 0) { if (part !== 'smoke') drawOffice0(); return; }
+  if (part !== 'body' && ascT === null && e > END_TL.dog.giveUp) { ascT = e; if (tripDog) tripDog.ph = 'in'; }   // 念のため：犬が来なくても上がる
   const P = launchPose(e), lift = P.lift;
   const cell = cp, x0 = OFFICE_C * cell + cell * 0.04, w = cell * 1.92, base = (YARD_R + 1) * cell;
+  const now = e, tiltA = Math.min(0.14, Math.max(0, lift - 1) * 0.012), sxR = Math.max(0, lift - 1) * 0.08;   // 少し右に傾いて上がる
+  if (part !== 'body') {
   if (window.SND && !endRoll) {   // v3.19：ごおお（浮いて待つ間も鳴り続ける）と、上がり始めの どおおん
     const u = ascT === null ? -1 : e - ascT;
     SND.roar(e < 0.45 ? 0.35 : e < 1.7 ? 0.6 : u < 0 ? 0.7 : 1, u > 1 ? Math.min(1, (u - 1) / 3) * 0.6 : 0);
@@ -10032,10 +10036,11 @@ function drawOffice() {
     }
   }
   // ノズルの煙：出てから少しずつ左右へ流れ、古い（下の）物から順に消える
-  const now = e, tiltA = Math.min(0.14, Math.max(0, lift - 1) * 0.012), sxR = Math.max(0, lift - 1) * 0.08;   // 少し右に傾いて上がる
   if (e > 1.7 && lift < 9 && now - smokeT > 0.06) { smokeT = now; rocketSmoke.push({ x: (x0 + w / 2) / cell + P.sx + sxR + (Math.random() - 0.5) * 0.3, y: (base / cell) - lift + 0.2, t0: now, s: Math.random() < 0.5 ? -1 : 1 }); }   // 上昇の半分くらいまで
   rocketSmoke = rocketSmoke.filter(q => now - q.t0 < 4.2);
   for (const q of rocketSmoke) { const a2 = now - q.t0; const al = Math.max(0, 0.55 - a2 * 0.13); ctx.fillStyle = `rgba(160,160,165,${al.toFixed(3)})`; ctx.beginPath(); ctx.arc((q.x + q.s * a2 * 0.25) * cell, q.y * cell, cell * (0.28 + a2 * 0.12), 0, Math.PI * 2); ctx.fill(); }
+  }
+  if (part === 'smoke') return;
   ctx.save(); ctx.translate(P.sx * cell + sxR * cell, -lift * cell); ctx.translate(x0 + w / 2, base); ctx.rotate(tiltA); ctx.translate(-(x0 + w / 2), -base); drawOffice0();
   drawRideArm(x0, base, cell, e);   // v3.19：窓のふち（謎の棒）と、窓から手を伸ばす作業員
   rocketRide = { wx: x0 / cell + P.sx + sxR, by: base - lift * cell };   // 事務所の左のかべ（マス）・床（画面の y）
