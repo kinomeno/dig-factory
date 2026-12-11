@@ -1350,3 +1350,12 @@ body.dash #zoneBar { bottom: calc(var(--dash) + var(--edge) + 48px); }
 #errMsg button { flex: none; min-width: 56px; padding: 6px 12px; }
 body.title #errMsg { top: 14px; }
 
+
+/* 2026-12-11：セーブカードを作った後の窓（カードの上の部分だけ見せる。データの部分は見せない） */
+.modal .box.cardOut { width: min(360px, calc(100vw - 32px)); }
+.cardOutImg { aspect-ratio: 1080 / 720; overflow: hidden; border: 1px solid var(--line2); border-radius: 6px; margin: 0 0 14px; background: #f4f2ec; }
+.cardOutImg img { display: block; width: 100%; height: auto; }
+.cardOut .btns { flex-wrap: wrap; }
+
+html.nolink .tPressW { display: none; }
+@media (max-width: 420px) { #title .tfoot { letter-spacing: 0; } }   /* 足元を1行に収める（2行だと「読み込む」と重なる） */

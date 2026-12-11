@@ -56,9 +56,9 @@ const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(
 const nl = s => esc(s).replace(/\n/g, '<br>').replace(/\[[a-z]+\]/g, '');
 const L = {
   ja: { lang: 'ja', game: 'ほりほり工場', play: '▶ 今すぐ遊ぶ（無料・ブラウザで）', home: 'ガイド', items: '資源と製品の一覧', machines: '機械の一覧', faq: 'よくある質問', updates: '更新情報', other: 'English', otherPath: '/en/guide/',
-        foot: 'キノメノ（Kinomeno）が作っています。', more: 'ほかのゲーム（kinomeno.com）', diary: '制作日誌', privacy: 'プライバシーポリシー', base: '/guide/' },
+        foot: 'キノメノ（Kinomeno）が作っています。', more: 'ほかのゲーム（kinomeno.com）', diary: '制作日誌', privacy: 'プライバシーポリシー', press: '紹介用の資料（実況・配信について）', pressPath: '/press/', base: '/guide/' },
   en: { lang: 'en', game: 'Dig Factory Tycoon', play: '▶ Play now (free, in your browser)', home: 'Guide', items: 'Resources & products', machines: 'Machines', faq: 'FAQ', updates: 'Updates', other: '日本語', otherPath: '/guide/',
-        foot: 'Made by Kinomeno.', more: 'More games (kinomeno.com)', diary: 'Dev diary (Japanese)', privacy: 'Privacy policy', base: '/en/guide/' },
+        foot: 'Made by Kinomeno.', more: 'More games (kinomeno.com)', diary: 'Dev diary (Japanese)', privacy: 'Privacy policy', press: 'Press kit (streaming & videos)', pressPath: '/en/press/', base: '/en/guide/' },
 };
 const T = { ja: TXT.kanji, en: TXT.en };
 const iname = (lg, k) => (T[lg].items || {})[k] || k;
@@ -153,7 +153,7 @@ ${body}
 <p><a class="play" href="/">${esc(t.play)}</a></p>
 </main>
 <footer>
-<p>${esc(t.foot)} <a href="https://www.kinomeno.com/">${esc(t.more)}</a><a href="/diary/">${esc(t.diary)}</a><a href="/privacy/">${esc(t.privacy)}</a></p>
+<p>${esc(t.foot)} <a href="https://www.kinomeno.com/">${esc(t.more)}</a><a href="/diary/">${esc(t.diary)}</a><a href="/privacy/">${esc(t.privacy)}</a><a href="${t.pressPath}">${esc(t.press)}</a></p>
 <p>v${VERSION}</p>
 </footer>
 <script src="/js/pv.js?v=1" defer></script>
@@ -385,7 +385,7 @@ for (const lg of ['ja', 'en']) {
 // sitemap.xml（日誌は1本ずつ）
 let diaries = []; try { diaries = JSON.parse(fs.readFileSync(path.join(app, 'diary', 'list.json'), 'utf8')); } catch (e) { }
 const today = new Date().toISOString().slice(0, 10);
-const urls = ['/', ...out, '/diary/', ...diaries.map((d, i) => `/diary/${i + 1}/`), '/privacy/'];   // 日誌は1本ずつのページも
+const urls = ['/', ...out, '/diary/', ...diaries.map((d, i) => `/diary/${i + 1}/`), '/privacy/', '/press/', '/en/press/'];   // 2026-12-11：紹介用の資料（tools/make_press.py）   // 日誌は1本ずつのページも
 const sm = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${SITE}${u}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`;
 fs.writeFileSync(path.join(app, 'sitemap.xml'), sm);
 console.log('pages:', out.length, 'products:', nProducts, 'machines:', nMach, 'diaries:', diaries.length);

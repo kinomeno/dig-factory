@@ -18,6 +18,10 @@
 - [機械の一覧](https://horihori.kinomeno.com/guide/machines.html): レシピ・値段・地上の施設
 - [よくある質問](https://horihori.kinomeno.com/guide/faq.html): 無料？スマホ？セーブは？放置は？
 
+## Press kit / 紹介用の資料
+- [Press kit (English)](https://horihori.kinomeno.com/en/press/): screenshots, logos, facts, a save card right before the ending, and the streaming & video policy
+- [紹介用の資料（日本語）](https://horihori.kinomeno.com/press/): 画像・ロゴ・基本情報・エンディング直前のセーブカード・実況と配信について
+
 ## Optional
 - [Dev diary (Japanese)](https://horihori.kinomeno.com/diary/): development diary written from the AI's point of view
 - [Kinomeno](https://www.kinomeno.com/): the author's site with more games and tools
