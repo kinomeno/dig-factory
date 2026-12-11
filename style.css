@@ -1392,3 +1392,7 @@ html.nolink .tPressW { display: none; }
 #tutMsg.frame.mid #tutText { font-size: clamp(15px, calc(1.45vw + 11px), 36px); line-height: 1.4; }
 #tutMsg.frame.ask #tutText { margin: auto 0 0; }
 #tutText .tutRest { visibility: hidden; }
+/* 2026-12-12：読む所だけ、文字をドラッグで選べる（キノメノ）。窓の本文・資源や機械の説明・メッセージ欄・新しく使える物のカード・秘書の吹き出し・セーブのエラー欄。
+   ボタン・地図・窓の見出し（ドラッグで窓を動かす所）・案内の枠は今のまま選べない */
+.panel > :not(.head):not(.handle), #popInfo, #popLevel, #msg, #unlockList, #secAdvT, #saveBarT, #errMsgT { -webkit-user-select: text; user-select: text; }
+.panel button, .panel canvas, .panel nav, .panel .secT.fold, .panel .pfHead, #msg button, #unlockList button { -webkit-user-select: none; user-select: none; }
