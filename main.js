@@ -783,7 +783,7 @@ const TXT_ADD = {
       kp: ['レンガ焼成機は、土からレンガを作ります（石は使えません）', '向きは合わせてあります（あとで変えられます）', '「設置する」を押してください'],
       sp: ['「土」を選んでください', '出す側（機械のある方）も合わせてあります', '機械がいっぱいの時は、土もそのまま上へ流れます', '「設置する」を押してください'],
       soilP: ['ドリルから土が出ました'], stoneP: ['灰色の資源は石です（土より少し高く売れます）'], convP: ['ドリルが掘った所には、上へ運ぶコンベアが自動で敷かれます', 'この縦の道を「本線」と呼びます'],
-      lock: '案内が終わると使えます（スキップもできます）', n: n => `案内 ${n}/7`, recL: '作れる物', co3: '会社レベル1になりました！\n新しく使える物が増えました（見たら ✕ で閉じてください）', lgStone: '石の道（そのまま上へ）', lgSoil: '土の道（機械でレンガに）', goalT: '会社レベル２に上げよう', goalM: (c, r) => `目標資金 ${c}（あと ${r}）`, goalOk: '事務所で上げられます', mWait: '機械を置くために、ドリルがもう少し掘り進むのを待ちましょう（早送り中）', watch: 'しばらく見守りましょう', m2: 'ちょっと試してみましょう',
+      lock: 'チュートリアルが終わると使えます（スキップもできます）', n: n => `${n}/7`, badge: 'チュートリアル中', recL: '作れる物', co3: '会社レベル1になりました！\n新しく使える物が増えました（見たら ✕ で閉じてください）', lgStone: '石の道（そのまま上へ）', lgSoil: '土の道（機械でレンガに）', goalT: '会社レベル２に上げよう', goalM: (c, r) => `目標資金 ${c}（あと ${r}）`, goalOk: '事務所で上げられます', mWait: '機械を置くために、ドリルがもう少し掘り進むのを待ちましょう（早送り中）', watch: 'しばらく見守りましょう', m2: 'ちょっと試してみましょう',
       m3: ['ばっちりです！ 土が機械を通るとレンガになって、高く売れます', '石は機械を通らず、本線をそのまま上へ流れます', '機械やコンベアは、タップしてレベルアップできます。レベルによってレンガの値段も、コンベアのスピードもアップしますよ！', 'それでは、がんばってくださいね！\n次は会社レベル2を目指すといいですね（あと{need}）'],
       r1: ['あ、すいません', '大事なことを忘れていました', 'このレベルから、研究ができます'], r2: 'やってみましょう（研究所 →「ドリル自動」）',
       r3: ['研究が完了しました。', 'これで、人が乗っていなくても、', 'ドリルが自動で動くようになりました！', 'うれしい！', '便利な研究も施設もたくさんあります。お楽しみに！', '今度こそ説明は終わりです。', 'それでは！'] },
@@ -796,7 +796,7 @@ const TXT_ADD = {
     landBought: '土地を買収した（1列広がった）', landHint: 'よその土地です。研究「土地買収」で、1列ずつ（左→右→左…）広げられます',
     companyLv: '会社レベル', placeDo: '設置する', pendNote: '掘る向きを選んで「設置する」', pendNote2: '向き（仕分けは選ぶ資源・出す側も）を選んで「設置する」',
     drillStop: n => `ドリル${n}が停止しています`, drillNoConv: n => `ドリル${n}：コンベア代が足りず、止まっています`, convFixed: n => `途切れていたコンベアを${n}マス、つなぎ直しました`, monthNet: '今月', avgHud: v => `平均（24ヶ月）　${v}/月`,
-    matSoil: '土のマス：土が出る', matStone: '石のマス：石が多く出る（少し硬い）', matRock: '岩盤',
+    matSoil: '土のマス：ドリルで掘ると土が出る', matStone: '石のマス：ドリルで掘ると石が多く出る（少し硬い）', digNote: '手で掘ると穴があくだけで、資源は出ません（資源はドリルで）', matRock: '岩盤',
     catalog: 'カタログ', catNote: '今つくれる・売れる物の一覧（売値は今の値段）。', 
     priceSec: '売値アップ', priceName: n => `${n}の売値`, priceSpec: (m, list) => `売値 ×${m}` + (list ? `（${list}にも掛かる）` : ''),
     priceNote: '売ったことのある資源だけ出ます。加工した物・袋詰めにも同じ倍率が掛かります。', yardHas: 'ヤードの中身',
@@ -808,7 +808,7 @@ const TXT_ADD = {
     aiRemove: '掘れないドリルを撤去した', aiRebuild: '使わなくなった機械を撤去した', aiUnsort: 'もっと良い使い道があるので、仕分けを外した', valueUp: '作った物の売値', beltCapT: '1マスに乗る数', tutHello: 'ほるぞ！', tutTired: 'つらすぎる…', tutGanbaru: 'がんばるぞ！', 
     tutPick: 'どこを掘りますか？（光っているマスをタップ）', tutBuy: 'ドリルを買ってみましょう！\n（「設置」→ドリル）', tutEasy: 'これで楽になりましたね。', tutYes: '・・・ですよね',
     tut2: { kiln: '機械を置いてみましょう。土を焼くとレンガになって、高く売れます。\nまず、土だけを横へ出す「仕分けコンベア」を置きます。光っている所を順に押してください。', hire: '社長ひとりで、掘って・運んで・出荷するのは大変ですね。\n人を雇うと、手分けして働きます。事務所をタップして「雇う」', drillDir: 'ドリルをタップすると、掘る向きを変えられます。\n横にも掘れます。', lvup: '地上に資源がたまってきました。\nフォークリフトをタップして強化しましょう（一度に多く運べます）。', office: 'お金がたまったら、事務所で会社レベルを上げましょう。\n雇える人数や、強化できる上限が増えます。', lab: '研究所を建てましょう（「設置」→施設→研究所）。\n研究すると、新しい機械や便利な力が手に入ります。' , kiln2: '次に、仕分けコンベアの横に「レンガ焼成機」を置きます。光っている所を押してください。', kilnDone: 'これでレンガが作れます。\n会社レベルを上げると、新しい機械も使えるようになりますよ。', resAuto: '研究所ができました。研究「ドリル自動」を選んでみましょう。\n無料で、すぐ終わります。人がいなくても、ドリルが動くようになります。', bedrock: 'ドリルが岩盤に当たりました。岩盤はとても硬い層です。\nドリルをタップしてレベルを上げると、早く掘り抜けます。', final: '研究すると、こうして会社が便利になります。新しい機械も出てきましたね。使ってみましょう。\nこれからは自由に、どんどん会社を大きくしてくださいね！'},
-    tutDone: 'ドリルやコンベアを置いて、土を出荷しましょう', tutSkipB: 'スキップ', skipAsk: '案内をとばしますか？ とばすと、このあとの案内は出なくなります。', skipGo: 'とばす', skipKeep: '案内を続ける', adReady: '広告を見ると、特典がもらえます', adWatch: '広告を見る', adCancel: 'やめる', adSkip: '最後まで見なかったので、特典はありません', brandUp: (n, p) => `会社レベル${n}！ブランド力が上がりました（売値 +${p}%）`, resOnly: '未取得のみ', resAllB: 'すべて',
+    tutDone: 'ドリルやコンベアを置いて、土を出荷しましょう', tutSkipB: 'スキップ', ctStop: 'やめる', ctRc: '右クリックでもやめられます', hintT: 'ヒント', hint: { truck: 'トラックを強化できます（一度にたくさん運べる）', fork: 'フォークリフトを強化できます（速く運べる）', jam: 'コンベアを強化できます（速く流れる）' }, hintGo: '押すと強化の窓が開きます', pendSame: '向きだけ変えます（設定とレベルはそのまま・無料）', dirDo: '向きを変える', pendSwap: '今ある物は保管庫に入ります（入れかえ）', skipAsk: '本当にチュートリアルを終了しますか？ 終了すると、もう出ません。', skipGo: '終了する', skipKeep: '続ける', adReady: '広告を見ると、特典がもらえます', adWatch: '広告を見る', adCancel: 'やめる', adSkip: '最後まで見なかったので、特典はありません', brandUp: (n, p) => `会社レベル${n}！ブランド力が上がりました（売値 +${p}%）`, resOnly: '未取得のみ', resAllB: 'すべて',
     yardNone: 'トラックヤードがありません（設置→その他から置いてください）', labNone: '研究所をたたみました（設置→施設から建て直せます。研究は続きから）',
     hBasic: '基本操作', hDig: '掘る・運ぶ', hMake: '加工と売る', hLevel: 'レベルアップと研究', hItems: '施設・設置物・資源', pleaseT: 'おねがい',
     levelHelp: '強化（下のタブ）：お金で、ドリル・機械・コンベア・トラック・フォークリフトのレベルや、資源の売値を上げます。置いた物をタップしても強化できます。\n研究（研究所）：時間をかけて、深く掘る力（掘削レベル）・高級な機械・地上の施設・会社の力（スキル）を手に入れます。研究員がいると速く進みます。\n機械や道具の多くは、段階が上がると自動で使えるようになります（研究はいりません）。',
@@ -892,7 +892,7 @@ const TXT_ADD = {
       kp: ['レンガやきは、つちから レンガを つくります（いしは つかえません）', 'むきは あわせて あります（あとで かえられます）', '「おく」を おしてください'],
       sp: ['「つち」を えらんで ください', 'だす がわ（きかいの ある ほう）も あわせて あります', 'きかいが いっぱいの ときは、つちも そのまま うえへ ながれます', '「おく」を おしてください'],
       soilP: ['ドリルから つちが でました'], stoneP: ['はいいろの しげんは いしです（つちより すこし たかく うれます）'], convP: ['ドリルが ほった ところには、うえへ はこぶ コンベアが じどうで しかれます', 'この たての みちを「ほんせん」と よびます'],
-      lock: 'あんないが おわると つかえます（スキップも できます）', n: n => `あんない ${n}/7`, recL: 'つくれるもの', co3: 'かいしゃレベル1に なりました！\nあたらしく つかえるものが ふえました（みたら ✕ で とじてください）', lgStone: 'いしの みち（そのまま うえへ）', lgSoil: 'つちの みち（きかいで レンガに）', goalT: 'かいしゃレベル２に あげよう', goalM: (c, r) => `もくひょう しきん ${c}（あと ${r}）`, goalOk: 'じむしょで あげられます', mWait: 'きかいを おくために、ドリルが もうすこし ほりすすむのを まちましょう（はやおくり ちゅう）', watch: 'しばらく みまもりましょう', m2: 'ちょっと ためして みましょう',
+      lock: 'チュートリアルが おわると つかえます（スキップも できます）', n: n => `${n}/7`, badge: 'チュートリアルちゅう', recL: 'つくれるもの', co3: 'かいしゃレベル1に なりました！\nあたらしく つかえるものが ふえました（みたら ✕ で とじてください）', lgStone: 'いしの みち（そのまま うえへ）', lgSoil: 'つちの みち（きかいで レンガに）', goalT: 'かいしゃレベル２に あげよう', goalM: (c, r) => `もくひょう しきん ${c}（あと ${r}）`, goalOk: 'じむしょで あげられます', mWait: 'きかいを おくために、ドリルが もうすこし ほりすすむのを まちましょう（はやおくり ちゅう）', watch: 'しばらく みまもりましょう', m2: 'ちょっと ためして みましょう',
       m3: ['ばっちりです！ つちが きかいを とおると レンガに なって、たかく うれます', 'いしは きかいを とおらず、ほんせんを そのまま うえへ ながれます', 'きかいや コンベアは、タップして レベルアップ できます。レベルで レンガの ねだんも、コンベアの はやさも あがりますよ！', 'それでは、がんばって くださいね！\nつぎは かいしゃ レベル2を めざすと いいですね（あと{need}）'],
       r1: ['あ、すいません', 'だいじな ことを わすれていました', 'この レベルから、けんきゅうが できます'], r2: 'やって みましょう（けんきゅうじょ →「ドリル じどう」）',
       r3: ['けんきゅうが おわりました。', 'これで、ひとが のっていなくても、', 'ドリルが じどうで うごくように なりました！', 'うれしい！', 'べんりな けんきゅうも しせつも たくさん あります。おたのしみに！', 'こんどこそ せつめいは おわりです。', 'それでは！'] },
@@ -912,7 +912,7 @@ const TXT_ADD = {
     landBought: 'とちを かった（1れつ ひろがった）', landHint: 'よその とち です。けんきゅう「とちを かう」で ひろげられます',
     companyLv: 'かいしゃ レベル', placeDo: 'おく', pendNote: 'ほる むきを えらんで「おく」', pendNote2: 'むき（しわけは えらぶ もの・だす ほうも）を えらんで「おく」',
     drillStop: n => `ドリル${n}が とまっています`, drillNoConv: n => `ドリル${n}：コンベアの おかねが たりなくて とまっています`, convFixed: n => `とぎれていた コンベアを ${n}マス つなぎなおしました`, monthNet: 'こんげつ', avgHud: v => `へいきん（24かげつ）　${v}/つき`,
-    matSoil: 'つちの マス：つちが でる', matStone: 'いしの マス：いしが おおく でる（すこし かたい）', matRock: 'がんばん',
+    matSoil: 'つちの マス：ドリルで ほると つちが でる', matStone: 'いしの マス：ドリルで ほると いしが おおく でる（すこし かたい）', digNote: 'てで ほると あなが あくだけで、しげんは でません（しげんは ドリルで）', matRock: 'がんばん',
     catalog: 'カタログ', catNote: 'いま つくれる・うれる ものの いちらん（ねだんは いまの ねだん）。', 
     priceSec: 'ねだん アップ', priceName: n => `${n}の ねだん`, priceSpec: (m, list) => `ねだん ×${m}` + (list ? `（${list}にも かかる）` : ''),
     priceNote: 'うった ことの ある ものだけ でます。つくった ものも、おなじように ねだんが あがります。', yardHas: 'おきばの なかみ',
@@ -969,7 +969,7 @@ const TXT_ADD = {
     chipRooms: 'けんきゅうしつ', chipRes: 'けんきゅうちゅう', chipStaff: 'けんきゅういん',
     tutHello: 'ほるぞ！', tutTired: 'つらすぎる…', tutGanbaru: 'がんばるぞ！', tutPick: 'どこを ほりますか？（ひかっている マスを タップ）',
     tutYes: '・・・ですよね',
-    tut2: { kiln: 'きかいを おいて みましょう。つちを やくと レンガに なって、たかく うれます。\nまず、つちだけを よこへ だす「しわけコンベア」を おきます。ひかって いる ところを じゅんばんに おしてね。', hire: 'しゃちょう ひとりで、ほって・はこんで・うりに だすのは たいへんですね。\nひとを やとうと、てわけして はたらきます。じむしょを タップして「やとう」', drillDir: 'ドリルを タップすると、ほる むきを かえられます。\nよこにも ほれます。', lvup: 'ちじょうに しげんが たまって きました。\nフォークリフトを タップして つよく しましょう。', office: 'おかねが たまったら、じむしょで かいしゃ レベルを あげましょう。\nやとえる にんずうや、つよく できる さいだいが ふえます。', lab: 'けんきゅうしょを たてましょう（「おく」→しせつ→けんきゅうしょ）。\nけんきゅう すると、あたらしい きかいが つかえます。' , kiln2: 'つぎは、しわけコンベアの よこに「レンガやき」を おきます。ひかって いる ところを おしてね。', kilnDone: 'これで レンガが つくれるよ。\nかいしゃ レベルを あげると、あたらしい きかいも つかえるように なるよ。', resAuto: 'けんきゅうじょが できたよ。けんきゅう「ドリル じどう」を えらんで みよう。\nただで、すぐ おわるよ。ひとが いなくても、ドリルが うごくように なるよ。', bedrock: 'ドリルが がんばんに あたったよ。がんばんは とても かたい いしの そうだよ。\nドリルを タップして レベルを あげると、はやく ほれるよ。', final: 'けんきゅう すると、こうやって かいしゃが べんりに なるよ。あたらしい きかいも でてきたね。つかって みよう。\nこれからは じゆうに、どんどん かいしゃを おおきく してね！'}, tutBuy: 'ドリルを かって みましょう！\n（「おく」→ドリル）', tutEasy: 'これで らくに なりましたね。', tutDone: 'ドリルや コンベアを おいて、つちを うりに だしましょう', tutSkipB: 'スキップ', skipAsk: 'あんないを とばしますか？ とばすと、このあとの あんないは でなくなります。', skipGo: 'とばす', skipKeep: 'あんないを つづける',
+    tut2: { kiln: 'きかいを おいて みましょう。つちを やくと レンガに なって、たかく うれます。\nまず、つちだけを よこへ だす「しわけコンベア」を おきます。ひかって いる ところを じゅんばんに おしてね。', hire: 'しゃちょう ひとりで、ほって・はこんで・うりに だすのは たいへんですね。\nひとを やとうと、てわけして はたらきます。じむしょを タップして「やとう」', drillDir: 'ドリルを タップすると、ほる むきを かえられます。\nよこにも ほれます。', lvup: 'ちじょうに しげんが たまって きました。\nフォークリフトを タップして つよく しましょう。', office: 'おかねが たまったら、じむしょで かいしゃ レベルを あげましょう。\nやとえる にんずうや、つよく できる さいだいが ふえます。', lab: 'けんきゅうしょを たてましょう（「おく」→しせつ→けんきゅうしょ）。\nけんきゅう すると、あたらしい きかいが つかえます。' , kiln2: 'つぎは、しわけコンベアの よこに「レンガやき」を おきます。ひかって いる ところを おしてね。', kilnDone: 'これで レンガが つくれるよ。\nかいしゃ レベルを あげると、あたらしい きかいも つかえるように なるよ。', resAuto: 'けんきゅうじょが できたよ。けんきゅう「ドリル じどう」を えらんで みよう。\nただで、すぐ おわるよ。ひとが いなくても、ドリルが うごくように なるよ。', bedrock: 'ドリルが がんばんに あたったよ。がんばんは とても かたい いしの そうだよ。\nドリルを タップして レベルを あげると、はやく ほれるよ。', final: 'けんきゅう すると、こうやって かいしゃが べんりに なるよ。あたらしい きかいも でてきたね。つかって みよう。\nこれからは じゆうに、どんどん かいしゃを おおきく してね！'}, tutBuy: 'ドリルを かって みましょう！\n（「おく」→ドリル）', tutEasy: 'これで らくに なりましたね。', tutDone: 'ドリルや コンベアを おいて、つちを うりに だしましょう', tutSkipB: 'スキップ', ctStop: 'やめる', ctRc: 'みぎクリックでも やめられます', hintT: 'ヒント', hint: { truck: 'トラックを きょうか できます（いちどに たくさん はこべる）', fork: 'フォークリフトを きょうか できます（はやく はこべる）', jam: 'コンベアを きょうか できます（はやく ながれる）' }, hintGo: 'おすと きょうかの まどが ひらきます', pendSame: 'むきだけ かえます（せっていと レベルは そのまま・むりょう）', dirDo: 'むきを かえる', pendSwap: 'いま ある ものは ほかんこに はいります（いれかえ）', skipAsk: 'ほんとうに チュートリアルを おわりに しますか？ おわりに すると、もう でません。', skipGo: 'おわりにする', skipKeep: 'つづける',
     hBasic: 'きほんの そうさ', hDig: 'ほる・はこぶ', hMake: 'つくって うる', hLevel: 'レベルアップと けんきゅう', hItems: 'しせつ・おくもの・しげん', pleaseT: 'おねがい',
     hFacs: 'ちじょうの しせつ', hTools: 'おくもの', hMachs: 'きかい', hRes: 'しげん・せいひん（いま てに はいる もの）',
     please: 'ごいけん・ごかんそうを おまちして います（X や note へ どうぞ）。\nこの ゲームは むりょうで あそべます。きに いって もらえたら、おうえん して もらえると うれしいです。',
@@ -996,7 +996,7 @@ const TXT_ADD = {
       kp: ['The brick kiln turns dirt into bricks (it cannot use stone)', 'The direction is already set (you can change it later)', 'Press "Place"'],
       sp: ['Pick "Dirt"', 'The output side (toward the machine) is already set too', 'When the machine is full, dirt just keeps going up', 'Press "Place"'],
       soilP: ['Dirt came out of the drill'], stoneP: ['The gray resource is stone (it sells for a bit more than dirt)'], convP: ['Where the drill digs, a conveyor going up is laid automatically', 'We call this vertical path the "main line"'],
-      lock: 'Available after the guide (you can also Skip)', n: n => `Guide ${n}/7`, recL: 'Makes', co3: 'Company Lv1 reached!\nNew things are unlocked (close with ✕ when done)', lgStone: 'Stone route (straight up)', lgSoil: 'Dirt route (into bricks)', goalT: 'Raise the company to Lv2', goalM: (c, r) => `Goal: ${c} (${r} to go)`, goalOk: 'You can raise it at the office', mWait: 'To make room for the machine, let the drill dig a little deeper (fast-forwarding)', watch: "Let's watch for a while", m2: "Let's give it a try",
+      lock: 'Available after the tutorial (you can also Skip)', n: n => `${n}/7`, badge: 'Tutorial', recL: 'Makes', co3: 'Company Lv1 reached!\nNew things are unlocked (close with ✕ when done)', lgStone: 'Stone route (straight up)', lgSoil: 'Dirt route (into bricks)', goalT: 'Raise the company to Lv2', goalM: (c, r) => `Goal: ${c} (${r} to go)`, goalOk: 'You can raise it at the office', mWait: 'To make room for the machine, let the drill dig a little deeper (fast-forwarding)', watch: "Let's watch for a while", m2: "Let's give it a try",
       m3: ['Perfect! Dirt that goes through the machine becomes bricks, which sell for more', 'Stone skips the machine and goes straight up the main line', 'Tap machines and conveyors to level them up. Bricks sell for more and conveyors get faster!', 'Good luck!\nNext, aim for company level 2 ({need} to go)'],
       r1: ['Oh, sorry', 'I forgot something important', 'From this level, you can do research'], r2: 'Give it a try (Lab > "Drill auto")',
       r3: ['Research complete.', 'Now, even with nobody on board,', 'drills run on their own!', 'Nice!', 'There are lots of handy research items and facilities. Look forward to them!', 'Now the guide really is over.', 'Good luck!'] },
@@ -1009,7 +1009,7 @@ const TXT_ADD = {
     landBought: 'Bought land (one more column)', landHint: "Someone else's land. Research Land purchase to widen your land",
     companyLv: 'Company level', placeDo: 'Place', pendNote: 'Pick a direction, then Place', pendNote2: 'Pick the direction (and item/side for a sorter), then Place',
     drillStop: n => `Drill ${n} has stopped`, drillNoConv: n => `Drill ${n}: stopped, not enough money for conveyors`, convFixed: n => `Reconnected ${n} missing conveyor tiles`, monthNet: 'This month', avgHud: v => `Avg (24 mo)　${v}/mo`,
-    matSoil: 'Soil cell: gives soil', matStone: 'Stone cell: gives mostly stone (a bit harder)', matRock: 'Bedrock',
+    matSoil: 'Soil cell: a drill gets soil', matStone: 'Stone cell: a drill gets mostly stone (a bit harder)', digNote: 'Digging by hand only makes a hole (no resources). Use a drill to get resources.', matRock: 'Bedrock',
     catalog: 'Catalog', catNote: 'Everything you can make and sell now (current prices).', 
     priceSec: 'Price up', priceName: n => `${n} price`, priceSpec: (m, list) => `Price ×${m}` + (list ? ` (also ${list})` : ''),
     priceNote: 'Only resources you have sold are shown. The same rate applies to products made from them and to bags.', yardHas: 'In the yard',
@@ -1021,7 +1021,7 @@ const TXT_ADD = {
     aiRemove: 'Removed a drill that could not dig', aiRebuild: 'Removed an unused machine', aiUnsort: 'Removed a sorter (found a better use)', valueUp: 'Product value', beltCapT: 'Items per cell', tutHello: "Let's dig!", tutTired: 'This is too hard...', tutGanbaru: "Let's do this!", 
     tutPick: 'Where do you want to dig? (tap a glowing cell)', tutBuy: 'Try buying a drill!\n(Build → Drill)', tutEasy: 'That makes it easier.', tutYes: '...I bet it is.',
     tut2: { kiln: 'Let\'s place a machine. Baked soil becomes bricks, which sell for more.\nFirst, place a Sorting conveyor that sends only soil to the side. Tap the glowing spots in order.', hire: 'Digging, hauling and shipping all by yourself is hard work.\nHire people to share the jobs. Tap the office and press Hire.', drillDir: 'Tap a drill to change its digging direction.\nIt can dig sideways too.', lvup: 'Resources are piling up on the surface.\nTap the forklift and upgrade it to carry more.', office: 'When you have the money, raise the company level at the office.\nYou can hire more and upgrade further.', lab: 'Build a Lab (Build → Facilities → Lab).\nResearch unlocks new machines and handy skills.' , kiln2: 'Next, place a Brick kiln beside the sorting conveyor. Tap the glowing spot.', kilnDone: 'Now you can make bricks.\nRaise your company level to unlock new machines too.', resAuto: 'Your lab is ready. Choose the research "Auto drill".\nIt is free and finishes at once. Drills will work even with nobody on them.', bedrock: 'Your drill hit bedrock. Bedrock is a very hard layer.\nTap the drill and raise its level to break through faster.', final: 'Research makes your company handier like this. New machines have appeared too; try them out.\nFrom now on, play freely and grow your company!'},
-    tutDone: 'Place drills and conveyors, and ship the soil', tutSkipB: 'Skip', skipAsk: 'Skip the guide? If you skip, the rest of the guide will not be shown.', skipGo: 'Skip', skipKeep: 'Keep the guide', adReady: 'Watch an ad to get the reward', adWatch: 'Watch ad', adCancel: 'Cancel', adSkip: 'The ad was skipped, so no reward this time', brandUp: (n, p) => `Company level ${n}! Brand power up (prices +${p}%)`, resOnly: 'Not yet', resAllB: 'All',
+    tutDone: 'Place drills and conveyors, and ship the soil', tutSkipB: 'Skip', ctStop: 'Cancel', ctRc: 'Right-click also cancels', hintT: 'Hint', hint: { truck: 'You can upgrade the truck (carries more at once)', fork: 'You can upgrade the forklift (moves faster)', jam: 'You can upgrade the conveyor (flows faster)' }, hintGo: 'Tap to open the upgrade window', pendSame: 'Only the direction changes (settings and level stay, free)', dirDo: 'Change direction', pendSwap: 'The one here goes into Storage (swap)', skipAsk: 'End the tutorial? Once ended, it will not come back.', skipGo: 'End tutorial', skipKeep: 'Continue', adReady: 'Watch an ad to get the reward', adWatch: 'Watch ad', adCancel: 'Cancel', adSkip: 'The ad was skipped, so no reward this time', brandUp: (n, p) => `Company level ${n}! Brand power up (prices +${p}%)`, resOnly: 'Not yet', resAllB: 'All',
     yardNone: 'No truck yard (place one from Build > Other)', labNone: 'The Lab was taken down (rebuild it from Build > Facilities; research resumes)',
     hBasic: 'Basics', hDig: 'Dig & carry', hMake: 'Make & sell', hLevel: 'Upgrades & research', hItems: 'Buildings & items', pleaseT: 'A request',
     levelHelp: 'Upgrades (bottom tab): spend money to level up drills, machines, conveyors, the truck and forklifts, and raise prices. You can also tap a building to upgrade it.\nResearch (Lab): takes time; gives Dig level, advanced machines, surface facilities and company skills. Faster with a researcher.\nMost machines and tools unlock by themselves as you reach new stages.',
@@ -2223,15 +2223,22 @@ function dockCol(c) {   // v2.05：荷おろし場に使える列（自分の土
 function dockFix() {   // v2.04：前の版で自分の土地の外に積まれた山は、近くの荷おろし場へ移す
   for (const k of Object.keys(S.dock)) { const c = +k; if (owned(c) && c !== YARD_C) continue; const c2 = dockCol(c); if (c2 === c) continue; (S.dock[c2] || (S.dock[c2] = [])).push(...S.dock[c]); delete S.dock[c]; }
 }
+/* 2026-12-11：コンベア・ドリルから地上に出た資源が、山まで跳んで見える（実況で、ヤードの下から上げると消えたように見えた。ヤードには直接入らず、近くの荷おろし場へ行く） */
+const surfFly = new Map();
+function surfHop(it, p, c) {
+  if (it.y === undefined || noDraw || autoBusy || catchBusy || fpsCtl.lite >= 2 || surfFly.size > 80) return;
+  const dx = Math.abs(c + 0.5 - it.x); surfFly.set(p, { x0: it.x, y0: it.y, c, t0: performance.now(), d: Math.min(900, 320 + dx * 130), hgt: 0.45 + Math.min(1.2, dx * 0.18) });
+}
 function toSurface(it) {
   if (it === followObj) { followObj = null; followWait = { up: S.time, x: it.x, y: it.y }; }   // v2.41：地上に着いたら、少し見せて終わり
   const c = clamp(Math.floor(it.x), 0, COLS - 1);
   if ((c === OFFICE_C || c === OFFICE_C + 1) && S.trip && tripAdd(it.k === 'bag' || it.k === 'crate' ? it.of : it.k, it.k === 'bag' ? 5 : it.k === 'crate' ? 25 : 1)) return;   // 事務所の真下：足りない材料は倉庫へ
   if (c === YARD_C || !owned(c)) {   // ヤードには直接上げられない：近くの荷おろし場へ（事務所・研究所の列はさける）。v2.04：自分の土地の外には積まない（作業員が行けず、リフトに乗れなくて詰む）
-    const c2 = dockCol(c);
-    (S.dock[c2] || (S.dock[c2] = [])).push({ k: it.k, v: it.v, of: it.of, rx: Math.random(), ry: Math.random() }); return;
+    const c2 = dockCol(c), p2 = { k: it.k, v: it.v, of: it.of, rx: Math.random(), ry: Math.random() };
+    (S.dock[c2] || (S.dock[c2] = [])).push(p2); surfHop(it, p2, c2); return;
   }
-  (S.dock[c] || (S.dock[c] = [])).push({ k: it.k, v: it.v, of: it.of, rx: Math.random(), ry: Math.random() });
+  const p = { k: it.k, v: it.v, of: it.of, rx: Math.random(), ry: Math.random() };
+  (S.dock[c] || (S.dock[c] = [])).push(p); surfHop(it, p, c);
 }
 // 次に取りに行く荷おろし場（他の車が向かっていない、いちばん近い所）
 function pickDock(f) {
@@ -2645,7 +2652,8 @@ function autoDepts0() {
 // 段：hello（ほるぞ！）→ pick（どこを掘る？）→ walk → dig（スコップ）→ carry（ヤードへ）→ load（トラックに積む）→ away（出荷）
 //     → tired（つらすぎる）→ buy（ドリルを買ってみましょう）→ easy（楽になりましたね）→ ganbaru（がんばるぞ！）→ 終わり
 const TUT_SOIL = 2;
-const TUT_DIG = 1.25;   /* v2.51：1つ掘る秒数（前は2.5。せかせか掘る） */   // 社長が掘って出す土の数（最初のトラックが積める数）
+const TUT_SW = 22;   /* 2026-12-11：スコップを振る速さ（前は16）。振り下ろすたびに音 */
+const TUT_DIG = 0.8;   /* 2026-12-11：もっと速く（前は1.25） */   /* v2.51：1つ掘る秒数（前は2.5。せかせか掘る） */   // 社長が掘って出す土の数（最初のトラックが積める数）
 let tutBubble = null, tutBubbleT = 0;
 function startTutorial() {
   // 最初から置いてあるドリルは外して、土に戻す（社長が手で掘るところから）
@@ -3028,6 +3036,52 @@ function t3Tap() {   // ▼・OK
   if (t.step === 'co1') { const need = coCost(S.office.lv) - S.money; if (need > 0) { S.money += need; pop('+' + fmt(need), OFFICE_C + 1, YARD_R, 'sale'); addHist(tx().t3.pocket + ' ' + fmt(need)); } }   // 秘書のポケットマネー
   t3Go(d.then);
 }
+/* 2026-12-11：詰まった所のヒント（実況で、トラックやリフトを強化できることに長く気づかなかった）。
+   トラック（ヤードに溜まる）・フォークリフト（地上の山が溜まる）・コンベア（詰まる）。種類ごとに最初の1回だけ（S.hintSeen）。
+   続けて8秒詰まっていて、その場所が画面に見えている時だけ出す。チュートリアルの間・秘書の提案がある人には出さない。点滅はしない（ふわっと出るだけ） */
+let hintCur = null, hintChk = 0, hintAt0 = 0;
+const hintAcc = { truck: 0, fork: 0, jam: 0 };
+function hintFind() {   // 今、詰まっている所（種類ごとに1つ）
+  const out = {};
+  if (YARD_C >= 0 && S.yard.length > valOf('truck') * 2) out.truck = { c: YARD_C, r: YARD_R, open: () => openPop('truck') };
+  let big = -1, bn = 0; for (const c of Object.keys(S.dock)) { const n = S.dock[c].length; if (n > bn) { bn = n; big = +c; } }
+  if (S.forks.length && bn >= 15 && S.forks.some(f => opOf(f))) out.fork = { c: big, r: YARD_R, open: () => openPop(S.forks[0]) };
+  let jam = null; for (const st of S.st.values()) { if (!isBelt(st)) continue; const k = stationKey(st); if (k < 0) continue; if ((beltN.get(k) || 0) >= BELT_CAP[st.lv || 0] && (jam === null || rOf(k) < rOf(jam))) jam = k; }
+  if (jam !== null) out.jam = { c: cOf(jam), r: rOf(jam), open: () => { const s2 = S.st.get(jam); if (s2) openPop(s2); } };
+  return out;
+}
+function hintOk() { return !!S && !inTitle && !tut1On() && !tutFrameOn() && !advOn() && !endOn() && !photoMode; }   // チュートリアルの文が出ている間だけ止める（前半と後半の間は出す）
+function hintClose(seen) { const el = $('hintBub'); if (el) el.remove(); if (hintCur && seen) (S.hintSeen || (S.hintSeen = {}))[hintCur.id] = 1; hintCur = null; }
+function hintTick(dt) {
+  if (!hintOk()) { if (hintCur) { const el = $('hintBub'); if (el) el.hidden = true; } return; }
+  const seen = S.hintSeen || {};
+  if (!hintCur) {
+    if (seen.truck && seen.fork && seen.jam) return;
+    hintChk += dt; if (hintChk < 0.5) return; const step = hintChk; hintChk = 0;
+    const f = hintFind();
+    for (const id of ['jam', 'truck', 'fork']) {
+      if (seen[id] || !f[id]) { hintAcc[id] = 0; continue; }
+      hintAcc[id] += step; if (hintAcc[id] < 8) continue;
+      const b = cellRect(f[id].c, f[id].r); if (b.right < 0 || b.left > innerWidth || b.bottom < hdrH || b.top > innerHeight - 60) continue;   // 見えている時だけ
+      hintCur = { id, ...f[id] }; hintAt0 = performance.now(); (S.hintSeen || (S.hintSeen = {}))[id] = 1; hintAcc[id] = 0;
+      const T = tx(), el = document.createElement('div'); el.id = 'hintBub'; el.className = 'hintBub';
+      el.innerHTML = '<svg class="hbulb" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 1.5a4.6 4.6 0 0 0-2.7 8.3c.5.4.8 1 .8 1.6v.6h3.8v-.6c0-.6.3-1.2.8-1.6A4.6 4.6 0 0 0 8 1.5z" fill="#f6d55c" stroke="#a87b12" stroke-width="1"/><rect x="6" y="12.6" width="4" height="1.3" rx=".4" fill="#8a8f98"/><rect x="6.5" y="14.2" width="3" height="1" rx=".4" fill="#8a8f98"/></svg>';
+      const tx1 = document.createElement('span'); tx1.className = 'hbody'; const h = document.createElement('b'); h.textContent = T.hintT + '：'; tx1.append(h, document.createTextNode(T.hint[id])); const sm = document.createElement('small'); sm.textContent = T.hintGo; tx1.append(sm);
+      const x = document.createElement('button'); x.type = 'button'; x.className = 'hx'; x.textContent = '✕'; x.setAttribute('aria-label', 'close');
+      el.append(tx1, x); document.body.append(el);
+      x.addEventListener('click', e => { e.stopPropagation(); hintClose(true); });
+      el.addEventListener('click', () => { const o = hintCur && hintCur.open; hintClose(true); if (o) { o(); updateUI(); } });
+      break;
+    }
+    if (!hintCur) return;
+  }
+  const el = $('hintBub'); if (!el) { hintCur = null; return; }
+  if (performance.now() - hintAt0 > 45000) { hintClose(true); return; }   // 45秒で消える
+  const b = cellRect(hintCur.c, hintCur.r), vis = !(b.right < 0 || b.left > innerWidth || b.bottom < hdrH || b.top > innerHeight);
+  if (el.hidden === vis) el.hidden = !vis; if (!vis) return;
+  const w = el.offsetWidth, hh = el.offsetHeight, cx = b.left + b.width / 2, lx = Math.max(6, Math.min(innerWidth - w - 6, cx - w / 2)), ty = Math.max(hdrH + 4, b.top - hh - 10 - (hintCur.r === YARD_R ? cp * 0.3 : 0));   // 地上の物は、山の数（×〇〇）にかからないよう少し上
+  el.style.left = lx + 'px'; el.style.top = ty + 'px'; el.style.setProperty('--tail', (cx - lx) + 'px');
+}
 let t3Frames = null;   // 5の説明で、機械とコンベアに付ける枠（マス）
 let tutEzAt = 0;   // 2026-12-10：「これでどんどん掘れますね」が出た時刻（セーブには入れない）
 function t3Poll() {   // 毎フレーム（時間を止めていても）：できたら次へ
@@ -3112,7 +3166,7 @@ function t3Render() {   // 案内の枠（上に固定。ヘッダーの上に�
     else { const st = S.t3.step; text = st === 'carry' || st === 'sellW' ? (S.t3.watch ? X.watch : '') : st === 'hire1b' ? X.hire1[0] : st === 'hire2' ? X.hire2 : st === 'sell2' ? X.sell2 : st === 'co2' ? X.co2 : st === 'co3' ? X.co3 : st === 'm2' ? X.m2 : st === 'r2' ? X.r2 : st === 'm1' ? t3MText(X) : ['soilW', 'stoneW', 'convW'].includes(st) ? X.watch : ''; if (st === 'm1') { const q = t3MP(); next = !!(q && !q.p.go && !q.p.pick); } }
     if (text.includes('{need}')) { const need = coCost(S.office.lv) - S.money; text = need > 0 ? text.replace('{need}', fmt(need)) : text.replace(/[（(][^（(]*\{need\}[^）)]*[）)]/, ''); }
   }
-  $('tutTitle').textContent = sec === undefined || !X.sec[sec] ? ' ' : `${X.n(sec)}　${X.sec[sec]}`;   /* v3.11：あとどれくらいか（案内 2/7） */   // 0 は題なし（行は残す）
+  { const tt = $('tutTitle'); tt.textContent = ''; const bd = document.createElement('span'); bd.className = 'tutBadge'; bd.textContent = X.badge; tt.append(bd); if (sec !== undefined && X.sec[sec]) tt.append(document.createTextNode(`${X.n(sec)}　${X.sec[sec]}`)); }   /* 2026-12-11：チュートリアルの間は、いつも左上に「チュートリアル中」（実況で、案内だと分からずスキップされた） */   /* v3.11：あとどれくらいか（案内 2/7） */   // 0 は題なし（行は残す）
   setTutText(text);
   $('tutNext').hidden = !next; $('tutOk').hidden = !ok; $('tutX').hidden = true;
   m.hidden = false; $('tutSkip').hidden = false;
@@ -3201,6 +3255,7 @@ function tutUpdate(dt) {
   if (t.step === 'walk') { b.y = YARD_R + 0.5; if (walkTo(t.c + 0.5)) tutSet('dig'); }
   else if (t.step === 'dig') {   // スコップで掘る（ゆっくり）。少しずつ土が出る
     b.carry = Math.min(TUT_SOIL, Math.floor(t.t / TUT_DIG));
+    { const sw = Math.floor((t.t * TUT_SW - Math.PI) / (2 * Math.PI)); if (sw >= 0 && sw !== t.sw) { t.sw = sw; sfx('shovel', b.x, b.y); } }   /* 2026-12-11：振り下ろすたびに「ざっ」 */
     if (t.t >= TUT_DIG * TUT_SOIL + 0.25) { const gb = blk(t.c, SKY); if (gb) { gb.left = Math.max(1, gb.left - TUT_SOIL); gb.scraped = true; } tutSet('carry'); }   // v1.30：穴はできない（少し削れるだけ）
   }
   else if (t.step === 'carry') { if (walkTo(YARD_C + 0.5)) { for (let i = 0; i < b.carry; i++) S.yard.push({ k: 'soil', rx: Math.random(), ry: Math.random() }); b.carry = 0; tutSet('load'); } }
@@ -3220,7 +3275,7 @@ function drawTutBoss() {
   const b = bossOf(); if (!b || !S.tut || b.state === 'drive') return;
   const cell = cp, x = b.x * cell, y = b.y * cell;
   if (S.tut.step === 'dig') {   // スコップを上下に
-    const a = Math.sin(S.tut.t * 16) * 0.7;   /* v2.51：早送りのように、せかせか */
+    const a = Math.sin(S.tut.t * TUT_SW) * 0.7;   /* v2.51：早送りのように、せかせか */
     ctx.save(); ctx.translate(x + cell * 0.12, y + cell * 0.1); ctx.rotate(a);
     ctx.strokeStyle = '#7a5a3a'; ctx.lineWidth = Math.max(1.5, cell * 0.04); ctx.beginPath(); ctx.moveTo(0, -cell * 0.18); ctx.lineTo(0, cell * 0.12); ctx.stroke();
     ctx.fillStyle = '#9aa0a8'; ctx.fillRect(-cell * 0.05, cell * 0.12, cell * 0.1, cell * 0.08); ctx.restore();
@@ -4783,8 +4838,8 @@ function enterGame() {   // ゲームに入った（はじめから・つづき�
 /* v3.07：サウンドテスト（はじめは管理メニュー）。v3.20.8：研究「サウンドテスト」（エンディングのあと）で、♪の窓からも開ける。3つの言葉・くり返し・音量
    項目は [音の名前, 漢字, かな, 英語] */
 const SND_TEST = [
-  [['操作', 'そうさ', 'Controls'], [['click', 'ボタンを押す：とん', 'ボタンを おす：とん', 'Button: tap'], ['open', 'メニューを開く：しゃー', 'メニューを ひらく：しゃー', 'Open a menu'], ['close', 'メニューを閉じる：しゅー', 'メニューを とじる：しゅー', 'Close a menu'], ['tab', 'タブを切り替える：ぴっ', 'タブを かえる：ぴっ', 'Switch tabs'], ['detail', '物の詳細を開く：すわっ', 'くわしく みる：すわっ', 'Open details'], ['deny', 'できない操作', 'できない そうさ', 'Not allowed'], ['tick', '案内の ▼', 'あんないの ▼', 'Guide ▼'], ['type', '案内の文字：ぷぷぷ', 'あんないの もじ：ぷぷぷ', 'Guide text'], ['place', '物を置く：どしゃ', 'ものを おく：どしゃ', 'Place'], ['remove', '撤去：ぽこっ', 'かたづける：ぽこっ', 'Remove'], ['build', '工事：とんかん・ぎゅいん', 'こうじ：とんかん・ぎゅいん', 'Construction']]],
-  [['掘る・運ぶ', 'ほる・はこぶ', 'Digging and hauling'], [['drill', 'ドリルで掘る', 'ドリルで ほる', 'Drill'], ['rock', '硬い岩', 'かたい いわ', 'Hard rock'], ['truck', 'トラックが出る：ごー', 'トラックが でる：ごー', 'Truck leaves'], ['truckBack', 'トラックが戻る', 'トラックが もどる', 'Truck returns'], ['horn', '車：ぷっぷー', 'くるま：ぷっぷー', 'Car horn'], ['beep', 'フォークリフトのバック：ぴっぴっ', 'フォークリフトの バック：ぴっぴっ', 'Forklift reversing'], ['elev', 'エレベーター：うぃーん・ちん', 'エレベーター：うぃーん・ちん', 'Elevator']]],
+  [['操作', 'そうさ', 'Controls'], [['click', 'ボタンを押す：とん', 'ボタンを おす：とん', 'Button: tap'], ['open', 'メニューを開く：しゃー', 'メニューを ひらく：しゃー', 'Open a menu'], ['close', 'メニューを閉じる：しゅー', 'メニューを とじる：しゅー', 'Close a menu'], ['tab', 'タブを切り替える：ぴっ', 'タブを かえる：ぴっ', 'Switch tabs'], ['detail', '物の詳細を開く：すわっ', 'くわしく みる：すわっ', 'Open details'], ['deny', 'できない操作', 'できない そうさ', 'Not allowed'], ['tick', 'チュートリアルの ▼', 'チュートリアルの ▼', 'Tutorial ▼'], ['type', 'チュートリアルの文字：ぷぷぷ', 'チュートリアルの もじ：ぷぷぷ', 'Tutorial text'], ['place', '物を置く：どしゃ', 'ものを おく：どしゃ', 'Place'], ['remove', '撤去：ぽこっ', 'かたづける：ぽこっ', 'Remove'], ['build', '工事：とんかん・ぎゅいん', 'こうじ：とんかん・ぎゅいん', 'Construction']]],
+  [['掘る・運ぶ', 'ほる・はこぶ', 'Digging and hauling'], [['drill', 'ドリルで掘る', 'ドリルで ほる', 'Drill'], ['shovel', '社長のスコップ：ざっ', 'しゃちょうの スコップ：ざっ', "Boss's shovel"], ['rock', '硬い岩', 'かたい いわ', 'Hard rock'], ['truck', 'トラックが出る：ごー', 'トラックが でる：ごー', 'Truck leaves'], ['truckBack', 'トラックが戻る', 'トラックが もどる', 'Truck returns'], ['horn', '車：ぷっぷー', 'くるま：ぷっぷー', 'Car horn'], ['beep', 'フォークリフトのバック：ぴっぴっ', 'フォークリフトの バック：ぴっぴっ', 'Forklift reversing'], ['elev', 'エレベーター：うぃーん・ちん', 'エレベーター：うぃーん・ちん', 'Elevator']]],
   [['お金・会社', 'おかね・かいしゃ', 'Money and company'], [['sell', '売れた（収入）', 'うれた（しゅうにゅう）', 'Sold (income)'], ['pay', '給料', 'きゅうりょう', 'Wages'], ['gift', '会長からのお金', 'かいちょうからの おかね', 'Money from the chairman'], ['bonus', 'ボーナス', 'ボーナス', 'Bonus'], ['good', 'よい知らせ', 'よい しらせ', 'Good news'], ['bad', 'わるい知らせ', 'わるい しらせ', 'Bad news'], ['levelup', '会社のレベルアップ', 'かいしゃの レベルアップ', 'Company level up'], ['lvup', '機械のレベルアップ', 'きかいの レベルアップ', 'Machine level up'], ['hire', '雇う', 'やとう', 'Hire'], ['quit', '作業員がやめた', 'さぎょういんが やめた', 'A worker quit'], ['research', '研究を始める：ぽこぽこ', 'けんきゅうを はじめる：ぽこぽこ', 'Start research'], ['rare', '珍しい物が出た', 'めずらしい ものが でた', 'Rare find'], ['done', '留守の計算が終わった', 'るすの けいさんが おわった', 'Away time done']]],
   [['人・建物', 'ひと・たてもの', 'People and buildings'], [['mumble', '作業員の詳細：もごもご', 'さぎょういんの しょうさい：もごもご', 'Worker details: mumble'], ['puha', '休憩：ぷはー', 'きゅうけい：ぷはー', 'Break: phew'], ['talk', '断面図の吹き出し（人）', 'だんめんずの ふきだし（ひと）', 'Room speech bubble'], ['empty', '断面図の吹き出し（無人）：ひゅう', 'だんめんずの ふきだし（だれもいない）：ひゅう', 'Empty room: whoosh'], ['bossPop', '会長をつつく：ぽん', 'かいちょうを つつく：ぽん', 'Poke the chairman'], ['ouch', '会長をつつきすぎ：いたいいたい', 'かいちょうを つつきすぎ：いたいいたい', 'Poke too much: ouch'], ['gashan', '自販機：がしゃん', 'じはんき：がしゃん', 'Vending machine'], ['win', '自販機の当たり', 'じはんきの あたり', 'Vending machine win'], ['shopOpen', '開店：からんころん', 'かいてん：からんころん', 'Shop opens'], ['zabu', '温泉に入る：ざぶん', 'おんせんに はいる：ざぶん', 'Into the hot spring'], ['wan', '犬：わんわん', 'いぬ：わんわん', 'Dog: woof']]],
   [['空', 'そら', 'Sky'], [['crow', '鳥：かーかー', 'とり：かーかー', 'Crow'], ['whoosh', '飛行機：しゅわー', 'ひこうき：しゅわー', 'Airplane'], ['pop', 'ぷっ', 'ぷっ', 'Pop']]],
@@ -5701,9 +5756,10 @@ function apply(c, r, dragging, p) {
     if (s.dir !== ed) { s.dir = ed; S.stVer++; }
     return;
   }
-  if (sameAs(s, dragging, ed)) return;
+  const pendT = tool === 'machine' || tool === 'sort' || tool === 'sort2' || tool === 'tee' || tool === 'cross' || tool === 'tri' || tool === 'branch', sameT = !!s && !dragging && pendT && idOfSt(s) === toolId();
+  if (sameAs(s, dragging, ed) && !sameT) return;   /* 2026-12-11：同じ種類をタップした時は、何もしないのではなく仮置きの窓を出す（向きを変える・保管庫からなら入れかえ。実況で「上書きできない」） */
   const cost = placeCost(toolId());
-  if (S.money < cost) { if (!dragging) say(tx().noMoney); return; }
+  if (S.money < cost && !sameT) { if (!dragging) say(tx().noMoney); return; }
   if (isDrillTool(tool) && !dragging) { openPop({ type: 'pend', c, r, dir: 'down', tid: tool }); return; }   // ドリル：仮置き → 向きを選んで「設置する」
   if (!dragging && (tool === 'machine' || tool === 'sort' || tool === 'sort2' || tool === 'tee' || tool === 'cross' || tool === 'tri' || tool === 'branch')) {   // 機械・仕分けなども：仮置き → 向き・選ぶ資源 → 「設置する」
     const pdir0 = s && s.dir && s.type !== 'drill' ? s.dir : ed;
@@ -5744,6 +5800,9 @@ function placePend2(pd) {
   const keep = tool; tool = pd.tid.startsWith('m:') ? 'machine' : pd.tid; const keepM = machSel; if (pd.tid.startsWith('m:')) machSel = pd.tid.slice(2);
   const ok = canPlaceAt(pd.c, pd.r); tool = keep; machSel = keepM;
   if (!ok) { say(tx().cantPlace); return false; }
+  { const ex = pendSameEx(pd);
+    if (ex && !keepOn(pd.tid)) { ex.dir = pd.dir; if ((ex.type === 'sort' || ex.type === 'branch') && pd.side) ex.side = pd.side; S.stVer++; dir = pd.dir; memSet(pd.tid, pd.dir); sfx('place', pd.c + 0.5, pd.r + 0.5); if (pd.tid.startsWith('m:') && tool === 'machine') tool = 'none'; return true; }   // 向きだけ（出す側も向きのうち）
+    if (ex && keepOn(pd.tid)) storeAt(key(pd.c, pd.r)); }   // 保管庫から：下の物は保管庫へ
   const cost = placeCost(pd.tid);
   if (S.money < cost) { say(tx().noMoney); return false; }
   const k = key(pd.c, pd.r);
@@ -5872,6 +5931,9 @@ const keepList = () => S.keep || (S.keep = []);
 let keepSel = null;   // 保管庫から選んでいる物 { id, lv }（セーブしない）
 const keepOn = id => !!(keepSel && keepSel.id === id && keepList().some(e => e.id === id && e.lv === keepSel.lv));
 const placeCost = id => (keepOn(id) ? 0 : buildCost(id));
+/* 2026-12-11：同じ種類の物の上に置く時。新しく置く＝向きだけ変える（無料・確認なし。うっかり押して設定やレベルが消えないように）。保管庫から置く＝入れかえ（下の物は保管庫へ） */
+const pendSameEx = t => { const e = t && t.type === 'pend' && t.tid ? S.st.get(key(t.c, t.r)) : null; return e && idOfSt(e) === t.tid ? e : null; };
+const pendOnlyDir = t => !!pendSameEx(t) && !keepOn(t.tid);
 function keepTake(k) {   // 置いたばかりの物を、保管庫の1つに置きかえる（レベルを戻す）
   const st = S.st.get(k); if (!st) return;
   const id = idOfSt(st); if (!keepOn(id)) return;
@@ -6412,11 +6474,12 @@ function buildPop() {
       buildFilterBox($('popFilters'), t);
     }
     if (t.tid === 'sort2') buildABBox($('popFilters'), t);
-    $('popDirs').hidden = false; tutDirHide(); $('popInfo').hidden = false; $('popInfo').innerText = drillP ? T.pendNote : T.pendNote2;
+    const onlyDir = pendOnlyDir(t), swap = !!pendSameEx(t) && keepOn(t.tid); if (onlyDir) $('popFilterRow').hidden = true;   /* 2026-12-11 */
+    $('popDirs').hidden = false; tutDirHide(); $('popInfo').hidden = false; $('popInfo').innerText = onlyDir ? T.pendSame : swap ? T.pendSwap : drillP ? T.pendNote : T.pendNote2;
     document.querySelector('#pop [data-pdir=up]').hidden = false;   // ドリルも上向きに置ける
     const a = $('popAction'); a.hidden = false; a.innerHTML = '';
-    a.append(document.createTextNode(T.placeDo + ' ')); const sm = document.createElement('small'); sm.textContent = placeCost(t.tid) ? fmt(placeCost(t.tid)) : T.keepFree; a.append(sm);
-    a.disabled = S.money < placeCost(t.tid);
+    a.append(document.createTextNode((onlyDir ? T.dirDo : T.placeDo) + ' ')); const sm = document.createElement('small'); sm.textContent = !onlyDir && placeCost(t.tid) ? fmt(placeCost(t.tid)) : T.keepFree; a.append(sm);
+    a.disabled = !onlyDir && S.money < placeCost(t.tid);
     updatePop();
     return;
   }
@@ -6425,7 +6488,7 @@ function buildPop() {
     $('popTitle').textContent = T.dig;
     for (const id of ['popDirs', 'popFilterRow', 'popSideRow', 'popLevel', 'popLvUp', 'popRemove', 'popPrioRow']) $(id).hidden = true;
     const bb = blk(t.c, t.r); $('popInfo').hidden = false; const vn = bb.mat !== 'rock' && S.veins && S.veins.length ? veinAt(t.c, t.r) : null, vLine = vn && (vn[2].found || sk('vein')) ? (vn[2].found ? T.veinIs(T.items[vn[0]]) : T.veinGray) + '\n' : '';   /* v2.57：鉱脈のマスは「〇〇の鉱脈」（割合は鉱脈の分も入った値） */
-    $('popInfo').innerText = vLine + (bb.mat === 'stone' ? T.matStone : bb.mat === 'rock' ? T.matRock : T.matSoil) + '\n' + cellMix(bb);   // 45：中の資源の割合
+    $('popInfo').innerText = vLine + (bb.mat === 'stone' ? T.matStone : bb.mat === 'rock' ? T.matRock : T.matSoil) + '\n' + cellMix(bb) + (t.look ? '' : '\n' + T.digNote);   // 45：中の資源の割合   /* 2026-12-11：手で掘っても資源は出ない（実況で「土が出ると書いてあるのに出ない」） */
     const a = $('popAction'); a.hidden = !!t.look; a.innerHTML = ''; if (t.look) { $('popTitle').textContent = T.cellLook; return; }   // 掘れない所は見るだけ
     a.append(document.createTextNode(T.digDo + ' ')); const sm = document.createElement('small'); sm.textContent = fmt(digCost(blk(t.c, t.r))); a.append(sm);
     a.disabled = S.money < digCost(blk(t.c, t.r));
@@ -6563,7 +6626,7 @@ function updatePop() {
     $('popHopRow').hidden = $('popHopNRow').hidden = !on;
     if (on) { const T = tx(), fill = (id, arr, attr, f, cur) => { const el = $(id), sig = lang + arr.join(); if (el.dataset.sig !== sig) { el.dataset.sig = sig; el.replaceChildren(...arr.map(v => { const b = document.createElement('button'); b.dataset[attr] = v; b.textContent = f(v); return b; })); } el.querySelectorAll('button').forEach(b => b.classList.toggle('active', +b.dataset[attr] === cur)); };
       fill('popHopT', HOP_T, 'ht', T.hopSec, t.hopT || 5); fill('popHopN', HOP_N, 'hn', T.hopPcs, t.hopN || 0); } }
-  { const t = popTarget, on = !!(t && t !== 'truck' && (t.type === 'sort' || (t.type === 'pend' && t.tid === 'sort')) && sk('sortPlus2'));   // 68：のみ／以外
+  { const t = popTarget, on = !!(t && t !== 'truck' && (t.type === 'sort' || (t.type === 'pend' && t.tid === 'sort' && !pendOnlyDir(t))) && sk('sortPlus2'));   // 68：のみ／以外
     $('popInvRow').hidden = !on; if (on) document.querySelectorAll('#pop [data-pinv]').forEach(b => b.classList.toggle('active', (b.dataset.pinv === '1') === !!t.inv)); }
   if (!popTarget || popTarget.type === 'digcell' || popTarget.type === 'item' || popTarget.type === 'worker' || popTarget.type === 'dog' || popTarget.type === 'pick' || popTarget.type === 'elev' || popTarget.type === 'elevPlace' || popTarget.type === 'lid' || popTarget.type === 'lamp' || popTarget.type === 'deco') return;   // v1.81：飾りも（前は説明がすぐ上書きされて消えた）
   const t = popTarget, T = tx();
@@ -6571,7 +6634,7 @@ function updatePop() {
     document.querySelectorAll('#pop [data-pdir]').forEach(b => b.classList.toggle('active', b.dataset.pdir === t.dir));
     document.querySelectorAll('#pop [data-pf]').forEach(b => b.classList.toggle('active', b.dataset.pf === t.filter || (t.filters || []).includes(b.dataset.pf)));
     document.querySelectorAll('#pop [data-ps]').forEach(b => b.classList.toggle('active', b.dataset.ps === t.side));
-    $('popAction').disabled = S.money < placeCost(t.tid); return;
+    $('popAction').disabled = !pendOnlyDir(t) && S.money < placeCost(t.tid); return;
   }
   if (t.type === 'fac' || t.type === 'well' || t.type === 'pipe') {
     document.querySelectorAll('#pop [data-pp]').forEach(b => b.classList.toggle('active', +b.dataset.pp === (t.prio === undefined ? 1 : t.prio)));
@@ -10618,7 +10681,7 @@ function drawDock() {
     const pile = S.dock[c]; if (!pile.length) continue;
     const x0 = +c * cell, h = Math.min(0.5, 0.08 + pile.length * 0.02);
     for (let i = 0; i < Math.min(pile.length, 25); i++) {
-      const it = pile[i];
+      const it = pile[i]; if (surfFly.has(it)) continue;   // 跳んでいる間は、下で描く
       const px = x0 + cell * (0.25 + it.rx * 0.5), py = y + cell * (0.885 - it.ry * h), f = endFly(it, px, py, y + cell * 0.885);
       drawItemShape(it, px + f[0], py + f[1], 0.7);   // v0.96：地面に置く（絵の下の余白ぶん）
     }
@@ -10627,6 +10690,14 @@ function drawDock() {
       ctx.font = `bold ${Math.round(cell * 0.24)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
       const t = '×' + pile.length, ty = y + cell * (0.8 - h);
       ctx.strokeText(t, x0 + cell / 2, ty); ctx.fillText(t, x0 + cell / 2, ty);
+    }
+  }
+  if (surfFly.size) {   /* 2026-12-11：地上に出た資源が、山まで跳ぶ */
+    const now = performance.now();
+    for (const [p, f] of surfFly) {
+      const q = (now - f.t0) / f.d; if (q >= 1 || photoMode) { surfFly.delete(p); continue; }
+      const pile = S.dock[f.c] || [], h = Math.min(0.5, 0.08 + pile.length * 0.02), x1 = f.c * cell + cell * (0.25 + p.rx * 0.5), y1 = y + cell * (0.885 - p.ry * h), e = q < 0 ? 0 : q;
+      drawItemShape(p, f.x0 * cell + (x1 - f.x0 * cell) * e, f.y0 * cell + (y1 - f.y0 * cell) * e - f.hgt * cell * 4 * e * (1 - e), 1 - 0.3 * e);
     }
   }
   if (photoMode) { photoFork(); return; }   // v3.16 全景写真：フォークリフトは事務所の横に1台だけ
@@ -11178,8 +11249,9 @@ function updateUI() {
     const txt = `${curName}${cost ? '　' + fmt(cost) : ''}`;   // 向きは、すぐ右の向きのバーに出る
     if (ct.dataset.txt !== txt) {   // 変わった時だけ作り直す（押している間に作り直すと、押せない）
       ct.dataset.txt = txt; ct.textContent = '';
-      const xb = document.createElement('span'); xb.className = 'ctx'; xb.textContent = '✕';
+      const xb = document.createElement('span'); xb.className = 'ctx'; xb.textContent = '✕ ' + T.ctStop;   /* 2026-12-11：「✕ やめる」と字で（実況で、やめ方が分からなかった） */
       const nm = document.createElement('span'); nm.textContent = txt; ct.append(xb, nm);   // ✕ を左に
+      if (window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches) { const h = document.createElement('small'); h.className = 'cth'; h.textContent = T.ctRc; ct.append(h); }   // PC だけ：右クリックでもやめられる
     }
   } else ct.dataset.txt = '';
   document.querySelectorAll('.dir').forEach(b => b.classList.toggle('active', b.dataset.dir === dir));
@@ -11490,6 +11562,7 @@ function endPtr(e) {
     clearTimeout(gesture.tm); const g = gesture; gesture = null;
     if (!g.hadPop && !g.eat && e.type === 'pointerup') { const p = g.p; if (!(tool !== 'dig' && (!isBuildTool() || p.r < SKY) && tapAt(p))) apply(p.c, p.r, false, p); }
   }
+  if (gesture && gesture.type === 'pan' && !gesture.moved && e.button === 2 && tool !== 'none' && tool !== 'pan') { tool = 'none'; closePop(); updateUI(); }   /* 2026-12-11：PC は右クリックで置くのをやめる（右ドラッグは今までどおり画面を動かす） */
   if (gesture && gesture.type === 'pan' && !gesture.moved && e.button === 0 && q && !gesture.hadPop && !gesture.eat) { const p = cellAtXY(q.x, q.y); if (gesture.tap) tapPlace(p); else tapAt(p); }
   if (ptrs.size === 0) gesture = null;
   else if (gesture && gesture.type === 'pinch') gesture = null;
@@ -12346,6 +12419,7 @@ function frame(now) {
   }
   const sp = speeds(); if (speedIdx >= sp.length) speedIdx = sp.length - 1;
   try { t3Poll(); } catch (e) { }
+  try { hintTick(dt); } catch (e) { }   /* 2026-12-11：詰まった所のヒント */
   drawDt = 0;   /* v2.52：時間が止まっている時（停止・案内・メニュー）は、コンベアや機械の動きも止める */
   if (running && !inTitle && !launchT && !(tripGather && tripAsked) && !endPhotoOn && !adBusy && $('away').hidden && (!$('sndPanel') || $('sndPanel').hidden) && !tutHold() && !(popTarget && !popLive(popTarget))) {   // v2.21：機械・ドリル・施設・自販機コーナーのメニューでは止めない（中の様子と数字がそのまま動く）   // 16：タップメニューを開いている間は止める（閉じると再開）   // 発進〜宇宙の間・広告の間（56）は、ゲームを止める
     const gdt = dt * sp[speedIdx] * (Date.now() < S.boost.speedUntil ? 10 : 1) * (t3FfOn() ? 6 : 1);   /* v2.51：案内でドリルを待つ間は早送り */

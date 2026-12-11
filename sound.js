@@ -40,7 +40,7 @@
   let solo = false, soloPass = false, duckMul = 1, tVol = 1;   /* v3.20.8：tVol＝サウンドテストの音量（サウンドテストの間だけ効果音・環境音に掛ける） */
     // duckMul：v3.08 案内の文が出ている間、曲を少し小さく   // v3.08：サウンドテストの間は、テストで押した音だけ鳴らす
   const last = {};         // 効果音ごとの最後に鳴らした時刻（間引き）
-  const GAP = { click: 0.04, type: 0.05, sell: 0.25, drill: 0.16, rock: 0.5, good: 0.6, bad: 0.6, levelup: 1.5, deny: 0.15,
+  const GAP = { click: 0.04, type: 0.05, sell: 0.25, drill: 0.16, shovel: 0.1, rock: 0.5, good: 0.6, bad: 0.6, levelup: 1.5, deny: 0.15,
     open: 0.15, close: 0.15, detail: 0.1, mumble: 0.8, place: 0.09, build: 0.6, lvup: 0.12, crow: 0.6, whoosh: 0.8,
     pop: 0.12, horn: 1, truck: 1, knock: 0.7, out: 0.25, puha: 1.2, zabu: 4, wan: 0.6,
     tab: 0.05, remove: 0.09, hire: 0.3, research: 0.5, pay: 1, gift: 1, bonus: 0.8, truckBack: 1, win: 1, rare: 1, ouch: 0.5, bossPop: 0.2,
@@ -386,6 +386,7 @@
     deny() { tone(190, 0, 0.09, 'square', 0.1); },
     sell() { tone(1568, 0, 0.06, 'square', 0.06); tone(2093, 0.055, 0.2, 'square', 0.06); },
     drill() { noise(0, 0.06, 0.18, 700); tone(95, 0, 0.05, 'square', 0.06); },
+    shovel() { noise(0, 0.07, 0.13, 0, { type: 'bandpass', f: 1100, f2: 520, q: 1.1 }); tone(150, 0.01, 0.05, 'sine', 0.08, 95); },   // 2026-12-11：社長のスコップ（ざっ）
     rock() { for (let i = 0; i < 3; i++) { tone(110, i * 0.11, 0.14, 'sine', 0.55, 45); noise(i * 0.11, 0.1, 0.2, 400); } },
     good() { [784, 988, 1319].forEach((f, i) => tone(f, i * 0.07, 0.16, 'triangle', 0.16)); },
     bad() { tone(440, 0, 0.13, 'square', 0.07); tone(330, 0.12, 0.2, 'square', 0.08); },

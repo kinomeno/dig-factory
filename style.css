@@ -357,7 +357,10 @@ body.title .panel { z-index: 45; }
 .msg { white-space: normal; width: max-content; max-width: calc(100vw - 24px); text-align: center; line-height: 1.5; text-overflow: clip; }
 /* 選択中の道具（左下）：押すと選択が外れる */
 #curTool { pointer-events: auto; cursor: pointer; display: flex; align-items: center; gap: 8px; padding-right: 4px; }
-#curTool .ctx { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border: 1px solid var(--line2); border-radius: var(--radius); background: #fff; font-size: 11px; color: var(--sub); }
+#curTool .ctx { display: inline-flex; align-items: center; justify-content: center; height: 28px; padding: 0 10px; border: 1px solid var(--line2); border-radius: var(--radius); background: #fff; font-size: 13px; color: var(--text); white-space: nowrap; }   /* 2026-12-11：「✕ やめる」と字で・大きく */
+#curTool { font-size: 14px !important; }
+#curTool .cth { font-size: 11px; color: var(--sub); white-space: nowrap; }
+.tutBadge { display: inline-block; background: #d0661f; color: #fff; border-radius: 3px; padding: 1px 8px; margin-right: 10px; font-weight: 600; letter-spacing: .06em; }   /* 2026-12-11：チュートリアル中 */
 /* ▼の帯は、下のタブと少し離す（押し間違い防止） */
 body.dash #mvDown { bottom: calc(var(--dash) + 14px); }
 body.dash #mvLeft, body.dash #mvRight { bottom: calc(var(--dash) + var(--edge) + 14px); }
@@ -1359,3 +1362,13 @@ body.title #errMsg { top: 14px; }
 
 html.nolink .tPressW { display: none; }
 @media (max-width: 420px) { #title .tfoot { letter-spacing: 0; } }   /* 足元を1行に収める（2行だと「読み込む」と重なる） */
+
+/* 2026-12-11：詰まった所のヒント（電球の絵・ふわっと出る。点滅しない） */
+.hintBub { position: fixed; z-index: 16; display: flex; align-items: flex-start; gap: 6px; max-width: min(300px, calc(100vw - 12px)); padding: 7px 8px 7px 9px; background: #fffaf0; border: 1px solid #e3c36a; border-radius: 6px; box-shadow: 0 2px 8px rgba(0,0,0,.18); font-size: 13px; line-height: 1.45; color: var(--text); cursor: pointer; animation: hintIn .5s ease-out; }
+.hintBub[hidden] { display: none; }
+.hintBub::after { content: ''; position: absolute; left: calc(var(--tail, 50%) - 7px); bottom: -7px; border: 7px solid transparent; border-bottom: 0; border-top-color: #e3c36a; }
+.hintBub .hbulb { flex: none; margin-top: 1px; }
+.hintBub .hbody b { color: #9a6a00; }
+.hintBub .hbody small { display: block; font-size: 11px; color: var(--sub); }
+.hintBub .hx { flex: none; border: 0; background: none; color: var(--sub); font-size: 12px; padding: 0 2px; cursor: pointer; }
+@keyframes hintIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
