@@ -16,6 +16,11 @@ VERSION = re.search(r"const VERSION = '([^']+)'", open(os.path.join(APP, 'main.j
 X_URL = 'https://x.com/kinome_no'
 NOTE_URL = 'https://note.com/kinomeno'
 MAIL = 'press@kinomeno.com'   # 2026-12-11：載せる用の住所（迷惑メールが増えたら、この住所だけ作り直す。実況者に送る horihori@ とは別）
+# 紹介動画（YouTube・30秒）：(言葉, URL, 見本のコマ, 日本語の名前, 英語の名前)。見本は自分の所に置く（YouTube の埋め込みは使わない＝ページを開いただけで外へ読みに行かない）
+VIDEOS = [
+    ('ja', 'https://youtu.be/up6YNirVX7s', os.path.join(WORK, '宣伝', '動画', '紹介動画_2026-12-11', '見本_13秒_1920x1080.png'), '日本語版', 'Japanese version'),
+    ('en', 'https://youtu.be/rZb3gkVSVxc', os.path.join(WORK, '宣伝', '動画', '紹介動画_英語_2026-12-11', '見本_13秒_1920x1080.png'), '英語版', 'English version'),
+]
 
 # （元の名前の頭, 置く名前, 日本語の説明, 英語の説明）
 SHOTS = [
@@ -55,6 +60,14 @@ shutil.copy2(CARD, os.path.join(OUT, 'savecard_before_ending.png'))
 cim = Image.open(CARD); card_size = cim.size
 w0, h0 = cim.size; t = cim.convert('RGB').crop((0, 0, w0, min(h0, int(w0 * 0.63))))   # 見本はカードの表（上の部分）だけ。下はデータの模様
 t.thumbnail((360, 360)); t.save(os.path.join(OUT, 'thumb', 'savecard_before_ending.jpg'), quality=85)
+from PIL import ImageDraw
+for vl, _, vsrc, _, _ in VIDEOS:   # 紹介動画の見本：動画の1コマに、まん中の再生の印（丸と三角）を重ねる
+    v = Image.open(vsrc).convert('RGB').resize((1280, 720), Image.LANCZOS)
+    ov = Image.new('RGBA', v.size, (0, 0, 0, 0)); d = ImageDraw.Draw(ov); cx, cy, r = 640, 360, 92
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(32, 24, 18, 175))
+    d.polygon([(cx - 30, cy - 46), (cx - 30, cy + 46), (cx + 50, cy)], fill=(255, 255, 255, 240))
+    v = Image.alpha_composite(v.convert('RGBA'), ov).convert('RGB').resize((640, 360), Image.LANCZOS)
+    v.save(os.path.join(OUT, 'thumb', f'trailer_{vl}.jpg'), quality=84)
 
 zp = os.path.join(OUT, 'horihori_presskit.zip')
 with zipfile.ZipFile(zp, 'w', zipfile.ZIP_DEFLATED) as z:
@@ -107,6 +120,7 @@ T = {
          'オリジナル曲（志村ユリカ）と、機械ごとの作業の音',
          '閉じている間も少しだけ工場が進む。セーブは自動で、画像の「セーブカード」にして別の機器へ移せる',
          'ひらがなだけの表示があり、子どもも遊べる'],
+   hVid='紹介動画（30秒）', vidNote='押すと YouTube が開きます。ネタバレはありません。曲はメインテーマ「4%」（志村ユリカ）。',
    hShots='画面写真', shotsNote='押すと原寸（1920×1080・PNG）が開きます。',
    hLogo='ロゴ・メイン画像・アイコン',
    zip=lambda mb: f'まとめてダウンロード（zip・約{mb:.1f}MB）',
@@ -154,6 +168,7 @@ T = {
          'Original music by Yurika Shimura and a different work sound for each machine',
          'Keeps running a little while you are away. Autosaves, and you can export your save as an image card',
          'A hiragana-only mode so kids can play too'],
+   hVid='Trailer (30s)', vidNote='Opens on YouTube. No spoilers. Music: the main theme "4%" by Yurika Shimura.',
    hShots='Screenshots', shotsNote='Click for full size (1920x1080 PNG).',
    hLogo='Logos, key art and icon',
    zip=lambda mb: f'Download everything (zip, about {mb:.1f} MB)',
@@ -189,6 +204,9 @@ def page(lg):
     steps = ''.join(f'<li>{E(x)}</li>' for x in t['cardSteps'])
     rules = ''.join(f'<li>{E(x)}</li>' for x in t['play_rules'])
     credit = ''.join(f'<tr><th>{E(k)}</th><td>{E(v)}</td></tr>' for k, v in t['credit'])
+    vids = sorted(VIDEOS, key=lambda x: x[0] != lg)   # そのページの言葉の動画を先に
+    vids = ''.join(f'<a href="{u}" target="_blank" rel="noopener"><img src="{f}thumb/trailer_{vl}.jpg" alt="{E(t["hVid"] + " " + (ja if g else en))}" loading="lazy" width="640" height="360">{E(ja if g else en)}（YouTube）</a>' if g else
+                   f'<a href="{u}" target="_blank" rel="noopener"><img src="{f}thumb/trailer_{vl}.jpg" alt="{E(t["hVid"] + " - " + en)}" loading="lazy" width="640" height="360">{E(en)} (YouTube)</a>' for vl, u, _, ja, en in vids)
     url = SITE + t['path']
     return f'''<!doctype html>
 <html lang="{t['lang']}">
@@ -230,6 +248,9 @@ def page(lg):
 <ul>{feat}</ul>
 </article>
 <article>
+<h2 id="trailer">{E(t['hVid'])}</h2>
+<p class="sub">{E(t['vidNote'])}</p>
+<div class="gal">{vids}</div>
 <h2 id="shots">{E(t['hShots'])}</h2>
 <p class="sub">{E(t['shotsNote'])}</p>
 <div class="gal">{shots}</div>
