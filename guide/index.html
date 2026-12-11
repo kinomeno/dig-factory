@@ -55,6 +55,7 @@ ol.steps { list-style: none; padding: 0; counter-reset: st; } ol.steps li { coun
 ol.steps li::before { content: counter(st); position: absolute; left: 0; top: 8px; width: 24px; height: 24px; line-height: 24px; text-align: center; border-radius: 50%; background: var(--text); color: var(--paper); font-size: 13px; font-weight: 700; }
 ol.steps li b { display: block; }
 dl.rows { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 6px 0 12px; font-size: 14.5px; } dl.rows dt { font-weight: 700; } dl.rows dd { margin: 0; }
+.hico { display: inline-flex; gap: 2px; vertical-align: middle; margin-right: 8px; } dl.rows dt.hasIco .hico { width: 62px; flex: none; } .hico img { width: 30px; height: 30px; margin: 0; image-rendering: pixelated; } dl.rows dt.hasIco, li.hasIco { display: flex; align-items: center; } dl.rows { align-items: center; }
 p.note { font-size: 13px; color: var(--sub); }
 td .nm { display: inline-flex; align-items: center; } td .nm img { flex: none; }
 article > figure.shot { max-width: 340px; margin-left: auto; margin-right: auto; }
@@ -119,19 +120,19 @@ article > figure.shot { max-width: 340px; margin-left: auto; margin-right: auto;
 <ul><li>岩盤1より下から、新しい資源が増えていきます</li><li>1マスから出る数は決まっているので、深く掘るほど新しい資源に出会えます</li></ul></section>
 <section class="topic two" id="carry"><h2>運ぶ</h2><figure class="shot"><img src="/guide/img/carry.jpg" alt="運ぶ" loading="lazy"></figure><div class="strip"><img class="pic" src="/guide/img/s/t_conv.png" alt="" width="48" height="48" loading="lazy"><img class="pic" src="/guide/img/s/t_sort.png" alt="" width="48" height="48" loading="lazy"><img class="pic" src="/guide/img/s/t_tee.png" alt="" width="48" height="48" loading="lazy"><img class="pic" src="/guide/img/s/t_tri.png" alt="" width="48" height="48" loading="lazy"><img class="pic" src="/guide/img/s/t_cross.png" alt="" width="48" height="48" loading="lazy"><img class="pic" src="/guide/img/s/t_elev.png" alt="" width="48" height="48" loading="lazy"></div><p class="lead">コンベアで地上へ運び、フォークリフトとトラックで売りに出します。</p>
 <h3>コンベアの種類</h3>
-<dl class="rows"><dt>コンベア</dt><dd>資源を前へ運ぶ</dd><dt>仕分け</dt><dd>選んだ資源を横へ（改良すると「以外」も選べる）</dd><dt>T字路</dt><dd>左右へ分ける</dd><dt>三叉路・ト字路</dt><dd>順番に均等に分ける</dd><dt>交差</dt><dd>2つの流れを交差させる</dd></dl>
+<dl class="rows"><dt class="hasIco"><span class="hico"><img class="ico" src="/guide/img/s/t_conv.png" alt="" width="48" height="48" loading="lazy"></span>コンベア</dt><dd>資源を前へ運ぶ</dd><dt class="hasIco"><span class="hico"><img class="ico" src="/guide/img/s/t_sort.png" alt="" width="48" height="48" loading="lazy"></span>仕分け</dt><dd>選んだ資源を横へ（改良すると「以外」も選べる）</dd><dt class="hasIco"><span class="hico"><img class="ico" src="/guide/img/s/t_tee.png" alt="" width="48" height="48" loading="lazy"></span>T字路</dt><dd>左右へ分ける</dd><dt class="hasIco"><span class="hico"><img class="ico" src="/guide/img/s/t_tri.png" alt="" width="48" height="48" loading="lazy"><img class="ico" src="/guide/img/s/t_branch.png" alt="" width="48" height="48" loading="lazy"></span>三叉路・ト字路</dt><dd>順番に均等に分ける</dd><dt class="hasIco"><span class="hico"><img class="ico" src="/guide/img/s/t_cross.png" alt="" width="48" height="48" loading="lazy"></span>交差</dt><dd>2つの流れを交差させる</dd></dl>
 <h3>地上</h3>
-<ul><li>地上に出た資源は、その場に積もります</li><li>フォークリフト（運転手が必要）が、ヤードへ運びます</li><li>トラックはヤードの荷を積んで出発し、帰ってくると売上になります</li></ul></section>
+<ul><li class="hasIco"><span class="hico"><img class="ico" src="/guide/img/s/i_soil.png" alt="" width="48" height="48" loading="lazy"></span>地上に出た資源は、その場に積もります</li><li class="hasIco"><span class="hico"><img class="ico" src="/guide/img/s/v_fork.png" alt="" width="48" height="48" loading="lazy"></span>フォークリフト（運転手が必要）が、ヤードへ運びます</li><li class="hasIco"><span class="hico"><img class="ico" src="/guide/img/s/v_truck.png" alt="" width="48" height="48" loading="lazy"></span>トラックはヤードの荷を積んで出発し、帰ってくると売上になります</li></ul></section>
 <section class="topic two" id="make"><h2>加工する</h2><figure class="shot"><img src="/guide/img/make.jpg" alt="加工する" loading="lazy"></figure><div class="strip"><img class="pic" src="/guide/img/s/m_kiln.png" alt="" width="48" height="48" loading="lazy"><img class="pic" src="/guide/img/s/m_crusher.png" alt="" width="48" height="48" loading="lazy"><img class="pic" src="/guide/img/s/m_smelter.png" alt="" width="48" height="48" loading="lazy"><img class="pic" src="/guide/img/s/m_polisher.png" alt="" width="48" height="48" loading="lazy"><img class="pic" src="/guide/img/s/m_assembler.png" alt="" width="48" height="48" loading="lazy"></div><p class="lead">機械で資源を作りかえると、高く売れます。</p>
 <h3>機械の決まり</h3>
-<ul><li>前以外の方向から材料を入れると、前に製品を出します</li><li>作り方がいくつもある機械は、材料のそろった物から並行して作ります</li><li>材料は種類ごとに500個まで中で待ちます。いっぱいの材料は通り抜けます</li><li>メニューの「材料を排出」で、中の材料を出せます</li></ul>
+<ul><li>運び込んだ材料から製品を作り、機械の「向き」の方へ出します</li><li>作り方がいくつもある機械は、材料のそろった物から並行して作ります</li><li>材料は種類ごとに500個まで中で待ちます</li><li>メニューの「材料を排出」で、中の材料を出せます</li></ul>
 <h3>高く売るには</h3>
-<ul><li>加工の段が増えるほど高く売れます（最後の段は組立機）</li><li>強化（下のタブ）で、資源の売値も上げられます</li></ul></section>
+<ul><li>できた製品を、さらに別の機械で作りかえるほど高く売れます（いちばん最後は組立機）</li><li>強化（下のタブ）で、資源の売値も上げられます</li></ul></section>
 <section class="topic two" id="worker"><h2>作業員</h2><figure class="shot"><img src="/guide/img/office.jpg" alt="作業員" loading="lazy"></figure><div class="strip"><img class="pic" src="/guide/img/s/t_vend.png" alt="" width="48" height="48" loading="lazy"><img class="pic" src="/guide/img/s/m_shower.png" alt="" width="48" height="48" loading="lazy"></div><p class="lead">作業員は、ドリルや機械へ歩いて行って働きます。</p>
 <h3>雇う・育てる</h3>
-<ul><li>事務所で雇います（定員は会社レベルで増えます）</li><li>仕事をするほどレベルが上がります（暇な時は上がりません）</li><li>給料は毎月。上級ほど・会社が大きいほど高くなります</li></ul>
+<ul><li>事務所で雇います</li><li>仕事をするほどレベルが上がります</li><li>給料は毎月。上級ほど・会社が大きいほど高くなります</li><li>気が向いたらボーナスも上げましょう。やる気が出ます。</li></ul>
 <h3>人がいないと</h3>
-<ul><li>機械とフォークリフトは止まります（研究「自動化」で、わずかに動きます）</li><li>ドリルも、研究「ドリル自動」をするまでは止まります</li></ul>
+<ul><li>機械とフォークリフトは止まります<br>（研究「自動化」で、わずかに動きます）</li></ul>
 <h3>疲れたら</h3>
 <ul><li>疲れると、事務所の休憩室で休みます</li><li>自販機コーナーやシャワー室があると、その場で一息つけます</li></ul></section>
 <section class="topic" id="grow"><h2>会社を大きく</h2><div class="strip"><img class="pic" src="/guide/img/s/t_lab.png" alt="" width="48" height="48" loading="lazy"></div><p class="lead">会社レベル・強化・研究の3つで、会社を大きくします。</p>

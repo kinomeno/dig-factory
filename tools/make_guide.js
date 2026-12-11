@@ -126,6 +126,7 @@ ol.steps { list-style: none; padding: 0; counter-reset: st; } ol.steps li { coun
 ol.steps li::before { content: counter(st); position: absolute; left: 0; top: 8px; width: 24px; height: 24px; line-height: 24px; text-align: center; border-radius: 50%; background: var(--text); color: var(--paper); font-size: 13px; font-weight: 700; }
 ol.steps li b { display: block; }
 dl.rows { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 6px 0 12px; font-size: 14.5px; } dl.rows dt { font-weight: 700; } dl.rows dd { margin: 0; }
+.hico { display: inline-flex; gap: 2px; vertical-align: middle; margin-right: 8px; } dl.rows dt.hasIco .hico { width: 62px; flex: none; } .hico img { width: 30px; height: 30px; margin: 0; image-rendering: pixelated; } dl.rows dt.hasIco, li.hasIco { display: flex; align-items: center; } dl.rows { align-items: center; }
 p.note { font-size: 13px; color: var(--sub); }
 td .nm { display: inline-flex; align-items: center; } td .nm img { flex: none; }
 article > figure.shot { max-width: 340px; margin-left: auto; margin-right: auto; }
@@ -236,15 +237,16 @@ const HOW_SHOT = { dig: 'dig', carry: 'carry', make: 'make', worker: 'office', o
 function hmd(text) {   // ゲームと同じ決まり：>ひとこと #小見出し ・箇条書き 1.手順 ※注 「項目：本文」
   const out = []; let list = null, rows = null;
   const flush = () => { if (list) out.push(list.tag === 'ul' ? `<ul>${list.a.join('')}</ul>` : `<ol class="steps">${list.a.join('')}</ol>`); if (rows) out.push(`<dl class="rows">${rows.join('')}</dl>`); list = null; rows = null; };
-  const t = x => esc(x).replace(/\[[a-z]+\]/g, '');
+  const t = x => esc(x).replace(/\[br\]/g, '<br>').replace(/\[[a-z]+\]/g, '');
   for (const ln0 of text.split('\n')) {
-    const ln = ln0.trim(); let m; if (!ln) { flush(); continue; }
+    let ln = ln0.trim(), m, ic = ''; if (!ln) { flush(); continue; }
+    if ((m = ln.match(/^((?:・|- )?)\[\[([^\]]+)\]\]\s*/))) { ic = `<span class="hico">${m[2].split(',').map(id => ico(id.includes(':') ? id.replace(':', '_') : 't_' + id, '', 'ico')).join('')}</span>`; ln = m[1] + ln.slice(m[0].length); }   // 2026-12-12：行の頭の絵
     if (ln[0] === '>') { flush(); out.push(`<p class="lead">${t(ln.slice(1).trim())}</p>`); continue; }
     if (ln[0] === '#') { flush(); out.push(`<h3>${t(ln.replace(/^#\s*/, ''))}</h3>`); continue; }
     if ((m = ln.match(/^(?:※|Note:\s*)(.+)$/))) { flush(); out.push(`<p class="note">${t(m[1])}</p>`); continue; }
-    if ((m = ln.match(/^(?:・|- )(.+)$/))) { if (rows || (list && list.tag !== 'ul')) flush(); list = list || { tag: 'ul', a: [] }; list.a.push(`<li>${t(m[1])}</li>`); continue; }
+    if ((m = ln.match(/^(?:・|- )(.+)$/))) { if (rows || (list && list.tag !== 'ul')) flush(); list = list || { tag: 'ul', a: [] }; list.a.push(`<li${ic ? ' class="hasIco"' : ''}>${ic}${t(m[1])}</li>`); continue; }
     if ((m = ln.match(/^\d+\.\s*(.+)$/))) { if (rows || (list && list.tag !== 'ol')) flush(); list = list || { tag: 'ol', a: [] }; const mm = m[1].match(/^([^：:]{1,14})[：:]\s*(.+)$/); list.a.push(mm ? `<li><b>${t(mm[1])}</b>${t(mm[2])}</li>` : `<li>${t(m[1])}</li>`); continue; }
-    if ((m = ln.match(/^([^：:。、.!?]{1,22})[：:](.+)$/))) { if (list) flush(); rows = rows || []; rows.push(`<dt>${t(m[1])}</dt><dd>${t(m[2].trim())}</dd>`); continue; }
+    if ((m = ln.match(/^([^：:。、.!?]{1,22})[：:](.+)$/))) { if (list) flush(); rows = rows || []; rows.push(`<dt${ic ? ' class="hasIco"' : ''}>${ic}${t(m[1])}</dt><dd>${t(m[2].trim())}</dd>`); continue; }
     flush(); out.push(`<p>${t(ln)}</p>`);
   }
   flush(); return out.join('\n');

@@ -1436,3 +1436,11 @@ html.nolink .tPressW { display: none; }
 #helpBody .hpriv a { color: #6a6a70; }
 #helpBody .hgreet .hgw { display: inline-block; white-space: nowrap; }
 @media (max-width: 560px) { #helpBody .hgreet .hgflow { font-size: 16px; padding: 8px 14px; } #helpBody .hgreet p { font-size: 15px; } }
+/* 2026-12-12：遊び方の行の頭の小さな絵 */
+#helpBody .hico { display: inline-flex; gap: 2px; flex: none; vertical-align: middle; }
+#helpBody .hico canvas { width: 30px; height: 30px; image-rendering: pixelated; }
+#helpBody .helpRow .hl.hasIco { display: flex; align-items: center; gap: 8px; }
+#helpBody .helpRows:has(.hasIco) { align-items: center; }
+#helpBody .hul li.hasIco { display: flex; align-items: center; gap: 8px; padding-left: 0; }
+#helpBody .hul li.hasIco::before { display: none; }
+#helpBody .helpRow .hl.hasIco .hico { width: 62px; }   /* 絵が1つでも2つでも、名前の位置をそろえる */

@@ -1164,9 +1164,9 @@ const HELP3 = {
       flow: ['遊びの流れ', '>掘る → 運ぶ → 加工する → 売る。このくり返しで、会社を大きくしていきます。\n# ひと回り\n1. 掘る：地下に置いたドリルが、土や石などの資源を掘り出します\n1. 運ぶ：コンベアで地上へ。地上に積もった資源は、フォークリフトがヤードへ運びます\n1. 加工する：途中に機械を置くと、資源が製品に変わって、高く売れます\n1. 売る：トラックがヤードの荷を積んで出発し、帰ってくると売上が入ります\n1. 大きくする：お金で強化・会社レベル・研究。もっと深く掘れるようになります\n# 最初の目標\n・土を焼いてレンガを作り、売ってみる\n・トラックとフォークリフトを強化して、たくさん運べるようにする\n・会社レベルを2にして、深さ15mの岩盤0を破る（新しい資源が出てきます）\n※困った時は、画面に出るお知らせやカードも見てみてください。'],
       ctrl: ['操作', '>画面はなぞって動かし、下のタブから物を置きます。\n動かす：指（マウス）でなぞる\n拡大・縮小：2本指・Ctrl＋ホイール・虫眼鏡のボタン\n全体を見る：地図のボタン\n置く：下のタブ（設置・研究・強化・情報）で引き出しを開いて、道具を選ぶ。もう一度押すと解除\n置いた物：タップすると、向き・レベルアップ・撤去\n画面を広く：右上のボタンで、ヘッダーと下のメニューを隠す'],
       dig: ['掘る', '# ドリル\n・地下に置きます。坑道の隣の土なら、上書きして置けます\n・掘った資源は、ドリルの後ろの出口から出ます\n・地面は1マス3mです\n# 資源\n・岩盤1より下から、新しい資源が増えていきます\n・1マスから出る数は決まっているので、深く掘るほど新しい資源に出会えます'],
-      carry: ['運ぶ', '>コンベアで地上へ運び、フォークリフトとトラックで売りに出します。\n# コンベアの種類\nコンベア：資源を前へ運ぶ\n仕分け：選んだ資源を横へ（改良すると「以外」も選べる）\nT字路：左右へ分ける\n三叉路・ト字路：順番に均等に分ける\n交差：2つの流れを交差させる\n# 地上\n・地上に出た資源は、その場に積もります\n・フォークリフト（運転手が必要）が、ヤードへ運びます\n・トラックはヤードの荷を積んで出発し、帰ってくると売上になります'],
-      make: ['加工する', '>機械で資源を作りかえると、高く売れます。\n# 機械の決まり\n・前以外の方向から材料を入れると、前に製品を出します\n・作り方がいくつもある機械は、材料のそろった物から並行して作ります\n・材料は種類ごとに500個まで中で待ちます。いっぱいの材料は通り抜けます\n・メニューの「材料を排出」で、中の材料を出せます\n# 高く売るには\n・加工の段が増えるほど高く売れます（最後の段は組立機）\n・強化（下のタブ）で、資源の売値も上げられます'],
-      worker: ['作業員', '>作業員は、ドリルや機械へ歩いて行って働きます。\n# 雇う・育てる\n・事務所で雇います（定員は会社レベルで増えます）\n・仕事をするほどレベルが上がります（暇な時は上がりません）\n・給料は毎月。上級ほど・会社が大きいほど高くなります\n# 人がいないと\n・機械とフォークリフトは止まります（研究「自動化」で、わずかに動きます）\n・ドリルも、研究「ドリル自動」をするまでは止まります\n# 疲れたら\n・疲れると、事務所の休憩室で休みます\n・自販機コーナーやシャワー室があると、その場で一息つけます'],
+      carry: ['運ぶ', '>コンベアで地上へ運び、フォークリフトとトラックで売りに出します。\n# コンベアの種類\n[[conv]]コンベア：資源を前へ運ぶ\n[[sort]]仕分け：選んだ資源を横へ（改良すると「以外」も選べる）\n[[tee]]T字路：左右へ分ける\n[[tri,branch]]三叉路・ト字路：順番に均等に分ける\n[[cross]]交差：2つの流れを交差させる\n# 地上\n・[[i:soil]]地上に出た資源は、その場に積もります\n・[[v:fork]]フォークリフト（運転手が必要）が、ヤードへ運びます\n・[[v:truck]]トラックはヤードの荷を積んで出発し、帰ってくると売上になります'],
+      make: ['加工する', '>機械で資源を作りかえると、高く売れます。\n# 機械の決まり\n・運び込んだ材料から製品を作り、機械の「向き」の方へ出します\n・作り方がいくつもある機械は、材料のそろった物から並行して作ります\n・材料は種類ごとに500個まで中で待ちます\n・メニューの「材料を排出」で、中の材料を出せます\n# 高く売るには\n・できた製品を、さらに別の機械で作りかえるほど高く売れます（いちばん最後は組立機）\n・強化（下のタブ）で、資源の売値も上げられます'],
+      worker: ['作業員', '>作業員は、ドリルや機械へ歩いて行って働きます。\n# 雇う・育てる\n・事務所で雇います\n・仕事をするほどレベルが上がります\n・給料は毎月。上級ほど・会社が大きいほど高くなります\n・気が向いたらボーナスも上げましょう。やる気が出ます。\n# 人がいないと\n・機械とフォークリフトは止まります[br]（研究「自動化」で、わずかに動きます）\n# 疲れたら\n・疲れると、事務所の休憩室で休みます\n・自販機コーナーやシャワー室があると、その場で一息つけます'],
       grow: ['会社を大きく', '>会社レベル・強化・研究の3つで、会社を大きくします。\n会社レベル：事務所で上げます。新しい機械や研究が出てきて（カードで知らせます）、定員・フォークリフトの台数・ドリルの強化の上限も上がります\n強化：下のタブ。お金で、ドリル・機械・コンベア・トラック・フォークリフトのレベルや、資源の売値を上げます。置いた物をタップしても強化できます\n研究：研究所で、時間をかけて、高級な機械・地上の施設・会社の力を手に入れます。研究員がいると速く進みます\n# 研究所\n・会社レベル2から建てられます（設置 → 施設）\n・研究室は最大6室まで増やせます\n※機械や道具の多くは、会社レベルが上がると研究なしで使えるようになります。'],
       money: ['お金', '>売上は、トラックが帰ってきた時に入ります。\n・お金が少なく売上も無い時は、銀行が融資してくれます（売上から少しずつ返します）\n・資金の横に小さく出る「+〇〇」「-〇〇」で、お金の出入りが分かります\n・「情報」のタブで、経営の様子をグラフで見られます\n・ゲームは自動でセーブされます'],
       oil: ['石油と温泉', '>深い所を掘り抜くと、温泉や石油が湧くことがあります。\n# 湧く所\n・岩盤3より深い所で温泉、岩盤4より深い所で石油も\n・湧き口の上には何も置けません\n# パイプでつなぐ\n・湧き口の角から、使う施設の下の角まで、パイプ（マスの辺の上に引く管）をつなぎます\n・掘ってあるマスの辺なら、コンベアや機械と重ねて置けます\n・1本の管には、お湯か石油の片方だけ（横切る時は「パイプの交差」）\n・温泉・発電所・製油所のどれかを研究すると使えます\n# 地上の施設\n温泉：お湯を使う\n発電所：お湯か石油を使う\n製油所：石油を使う\n※地上の施設は、作業員がいると速く動きます。土地が足りなければ、研究「土地買収」で広げられます。'],
@@ -1183,9 +1183,9 @@ const HELP3 = {
       flow: ['あそびの ながれ', '>ほる → はこぶ → つくる → うる。この くりかえしで、かいしゃを おおきく します。\n# ひとまわり\n1. ほる：ちかに おいた ドリルが、つちや いしを ほりだします\n1. はこぶ：コンベアで ちじょうへ。フォークリフトが ヤードへ はこびます\n1. つくる：とちゅうに きかいを おくと、たかく うれる ものに かわります\n1. うる：トラックが にもつを つんで でかけ、かえって くると おかねが はいります\n1. おおきく する：おかねで つよく したり、けんきゅう したり。もっと ふかく ほれます\n# さいしょの もくひょう\n・つちを やいて レンガを つくって、うってみる\n・トラックと フォークリフトを つよく する\n・かいしゃ レベルを 2に して、ふかさ 15mの がんばん0を わる'],
       ctrl: ['そうさ', '>がめんは なぞって うごかし、したの タブから ものを おきます。\nうごかす：ゆびで なぞる\nおおきく・ちいさく：2ほんゆび・むしめがねの ボタン\nぜんたい：ちずの ボタン\nおく：したの タブで ひきだしを ひらいて えらぶ。もういちど おすと やめる\nおいた もの：タップすると、むき・レベルアップ・どける'],
       dig: ['ほる', '# ドリル\n・ちかに おきます\n・ほった ものは、ドリルの うしろから でます\n・じめんは 1マス 3mです\n# しげん\n・がんばん1より したから、あたらしい しげんが ふえて いきます'],
-      carry: ['はこぶ', '>コンベアで ちじょうへ はこび、トラックで うりに いきます。\n# コンベア\nコンベア：まえへ はこぶ\nしわけ：えらんだ ものを よこへ\nTじろ：さゆうへ わける\nさんさろ・トじろ：じゅんばんに わける\nこうさ：2つの ながれを まじわらせる\n# ちじょう\n・ちじょうに でた ものは、その ばに つもります\n・フォークリフト（うんてんしゅが いる）が ヤードへ はこびます\n・トラックが つんで でかけ、かえって くると うりあげに なります'],
-      make: ['つくる', '>きかいで つくりかえると、たかく うれます。\n・まえ いがいから ざいりょうを いれると、まえに せいひんを だします\n・つくりかたが いくつも ある きかいは、いっしょに つくります\n・「ざいりょうを だす」で なかの ものを だせます\n・つくりかえを かさねるほど、たかく うれます'],
-      worker: ['さぎょういん', '>さぎょういんは、ドリルや きかいへ あるいて いって はたらきます。\n・じむしょで やといます\n・しごとを するほど レベルが あがります\n・きかいと フォークリフトは、ひとが いないと とまります（けんきゅう「じどうか」で すこし うごきます）\n・ドリルも、けんきゅう「ドリル じどう」を するまでは とまります\n・つかれると やすみます'],
+      carry: ['はこぶ', '>コンベアで ちじょうへ はこび、トラックで うりに いきます。\n# コンベア\n[[conv]]コンベア：まえへ はこぶ\n[[sort]]しわけ：えらんだ ものを よこへ\n[[tee]]Tじろ：さゆうへ わける\n[[tri,branch]]さんさろ・トじろ：じゅんばんに わける\n[[cross]]こうさ：2つの ながれを まじわらせる\n# ちじょう\n・[[i:soil]]ちじょうに でた ものは、その ばに つもります\n・[[v:fork]]フォークリフト（うんてんしゅが いる）が ヤードへ はこびます\n・[[v:truck]]トラックが つんで でかけ、かえって くると うりあげに なります'],
+      make: ['つくる', '>きかいで つくりかえると、たかく うれます。\n・はこびこんだ ざいりょうで つくり、きかいの「むき」の ほうへ だします\n・つくりかたが いくつも ある きかいは、いっしょに つくります\n・「ざいりょうを だす」で なかの ものを だせます\n・できた ものを、さらに べつの きかいで つくりかえるほど、たかく うれます'],
+      worker: ['さぎょういん', '>さぎょういんは、ドリルや きかいへ あるいて いって はたらきます。\n・じむしょで やといます\n・しごとを するほど レベルが あがります\n・きが むいたら ボーナスも あげましょう。やるきが でます。\n・きかいと フォークリフトは、ひとが いないと とまります[br]（けんきゅう「じどうか」で すこし うごきます）\n・つかれると やすみます'],
       grow: ['かいしゃを おおきく', '>かいしゃ レベル・つよくする・けんきゅう の 3つで おおきく します。\nかいしゃ レベル：じむしょで あげます。あたらしい きかいや けんきゅうが でて きます\nつよくする：したの タブ。おかねで、ドリルや きかいの レベル、ねだんを あげます\nけんきゅう：けんきゅうしょで、じかんを かけて あたらしい きかいや ちからを てに いれます\n※きかいや どうぐの おおくは、かいしゃ レベルが あがると つかえるように なります。'],
       money: ['おかね', '>うりあげは トラックが かえって きた ときに はいります。\n・おかねが たりない ときは、ぎんこうが かして くれます\n・しきんの よこの「+〇〇」「-〇〇」で、おかねの でいりが わかります\n・ゲームは じどうで セーブされます'],
       oil: ['せきゆと おんせん', '>ふかい ところを ほりぬくと、おんせんや せきゆが わくことが あります。\n・がんばん3より ふかいと おんせん、がんばん4より ふかいと せきゆも\n・わきぐちの かどから、つかう しせつの したの かどまで パイプ（ますの へりに ひく くだ）を つなぎます\n・1ぽんの くだには、おゆか せきゆの どちらかだけ\n・ちじょうには おんせん・はつでんしょ などを たてられます'],
@@ -1202,9 +1202,9 @@ const HELP3 = {
       flow: ['How to play', '>Dig → carry → process → sell. Repeat this loop to grow your company.\n# The loop\n1. Dig: drills placed underground mine soil, stone and more\n1. Carry: conveyors bring items to the surface; forklifts take them to the yard\n1. Process: machines on the way turn items into products that sell for more\n1. Sell: the truck loads the yard, leaves, and you get paid when it returns\n1. Grow: spend money on upgrades, company level and research, and dig deeper\n# First goals\n- Bake soil into bricks and sell them\n- Upgrade the truck and forklift so they carry more\n- Raise the company to level 2 and break bedrock 0 at 15m (new resources appear)\nNote: When stuck, check the messages and cards that appear on screen.'],
       ctrl: ['Controls', '>Drag to move around; place things from the bottom tabs.\nMove: drag with a finger or the mouse\nZoom: two fingers, Ctrl+wheel or the zoom buttons\nOverview: the Map button\nPlace: open a drawer from the bottom tabs (Build, Research, Upgrade, Info) and pick a tool; tap it again to put it down\nPlaced things: tap to turn, upgrade or remove\nMore room: the top-right button hides the header and menu'],
       dig: ['Digging', '# Drills\n- Place them underground; they can replace soil next to a tunnel\n- Mined items come out at the back\n- One cell is 3m\n# Resources\n- New resources appear below bedrock 1\n- Each cell holds a fixed number of items, so dig deeper to find more'],
-      carry: ['Moving', '>Conveyors bring items up; forklifts and the truck take them to market.\n# Conveyor types\nConveyor: carries items forward\nSorter: sends picked items sideways (or everything else, after research)\nT-junction: splits left and right\n3-way, side splitter: share evenly in turn\nCrossing: lets two flows cross\n# On the surface\n- Items reaching the surface pile up there\n- Forklifts (they need a driver) bring them to the yard\n- The truck loads the yard, leaves, and you get paid when it returns'],
-      make: ['Processing', '>Machines turn items into products that sell for more.\n# Machine rules\n- Materials go in from any side but the front; products come out of the front\n- Machines with several recipes work on them in parallel\n- Up to 500 of each material wait inside; extra ones pass through\n- "Eject materials" in the menu empties a machine\n# Selling higher\n- The more steps of processing, the higher the price (the Assembler is the last step)\n- Upgrades (bottom tab) also raise resource prices'],
-      worker: ['Workers', '>Workers walk to drills and machines and run them.\n# Hire and grow\n- Hire at the office (the staff limit rises with company level)\n- They level up by working (not while idle)\n- Wages are monthly, higher for senior staff and bigger companies\n# Without a worker\n- Machines and forklifts stop (the Automation research lets them move a little)\n- Drills also stop until you research Auto drill\n# When tired\n- Tired workers rest in the office break room\n- A vending corner or shower room lets them take a break on the spot'],
+      carry: ['Moving', '>Conveyors bring items up; forklifts and the truck take them to market.\n# Conveyor types\n[[conv]]Conveyor: carries items forward\n[[sort]]Sorter: sends picked items sideways (or everything else, after research)\n[[tee]]T-junction: splits left and right\n[[tri,branch]]3-way, side splitter: share evenly in turn\n[[cross]]Crossing: lets two flows cross\n# On the surface\n- [[i:soil]]Items reaching the surface pile up there\n- [[v:fork]]Forklifts (they need a driver) bring them to the yard\n- [[v:truck]]The truck loads the yard, leaves, and you get paid when it returns'],
+      make: ['Processing', '>Machines turn items into products that sell for more.\n# Machine rules\n- Machines make products from the materials brought in, and send them out the way the machine faces\n- Machines with several recipes work on them in parallel\n- Up to 500 of each material wait inside\n- "Eject materials" in the menu empties a machine\n# Selling higher\n- The more times a product is remade by another machine, the higher it sells (the Assembler comes last)\n- Upgrades (bottom tab) also raise resource prices'],
+      worker: ['Workers', '>Workers walk to drills and machines and run them.\n# Hire and grow\n- Hire at the office\n- They level up by working\n- Wages are monthly, higher for senior staff and bigger companies\n- Raise their bonus when you feel like it. It lifts their spirits.\n# Without a worker\n- Machines and forklifts stop[br](the Automation research lets them move a little)\n# When tired\n- Tired workers rest in the office break room\n- A vending corner or shower room lets them take a break on the spot'],
       grow: ['Growing', '>Grow your company with company level, upgrades and research.\nCompany level: raise it at the office. New machines and research appear (a card shows them), and the staff limit, forklift count and drill upgrade limit go up\nUpgrades: the bottom tab. Spend money to level up drills, machines, conveyors, the truck and forklifts, and raise prices. You can also tap a placed thing\nResearch: at the Lab. Takes time; gives advanced machines, surface facilities and company skills. Faster with researchers\n# The Lab\n- You can build it from company level 2 (Build → Facilities)\n- Up to 6 lab rooms\nNote: Many machines and tools become available as the company level rises, without research.'],
       money: ['Money', '>You get paid when the truck returns.\n- If you are short of money with no sales, the bank lends you some (repaid from sales)\n- The small "+..." and "-..." next to your funds show money coming in and going out\n- Info shows charts of your business\n- The game saves automatically'],
       oil: ['Oil & hot springs', '>Digging out deep cells may reveal hot springs or oil.\n# Where\n- Hot springs below bedrock 3, oil also below bedrock 4\n- Nothing can be built on a source\n# Pipes\n- Run pipe along cell edges from a corner of the source to a bottom corner of the facility that uses it\n- Any edge of a dug cell works, even next to conveyors and machines\n- One network carries only hot water or only oil (use a Pipe crossing to cross)\n- Pipes unlock with the hot spring, power plant or refinery research\n# Surface facilities\nHot spring: uses hot water\nPower plant: uses either\nRefinery: uses oil\nNote: Surface facilities run faster with workers. Short of land? The Buy land research makes room.'],
@@ -7686,12 +7686,13 @@ function renderPanel(id) {
       let list = null, rows = null;
       const end = () => { list = null; rows = null; };
       for (const ln0 of text.split('\n')) {
-        const ln = ln0.trim(); if (!ln) { end(); continue; }
-        let m;
+        let ln = ln0.trim(); if (!ln) { end(); continue; }
+        let m, ico = null;
+        if ((m = ln.match(/^((?:・|- )?)\[\[([^\]]+)\]\]\s*/))) { ico = helpIco(m[2].split(',')); ln = m[1] + ln.slice(m[0].length); }   /* 2026-12-12：行の頭の [[conv]] などで、左に絵（キノメノ「絵を付ける」） */
         if (ln[0] === '>') { end(); body.append(para(Object.assign(document.createElement('p'), { className: 'hlead' }), ln.slice(1).trim())); continue; }
         if (ln[0] === '#') { end(); const h = document.createElement('h4'); h.textContent = ln.replace(/^#\s*/, ''); body.append(h); continue; }
         if ((m = ln.match(/^(?:※|Note:\s*)(.+)$/))) { end(); body.append(para(Object.assign(document.createElement('p'), { className: 'hnote' }), m[1])); continue; }
-        if ((m = ln.match(/^(?:・|- )(.+)$/))) { rows = null; if (!list || list.tagName !== 'UL') { list = document.createElement('ul'); list.className = 'hul'; body.append(list); } list.append(para(document.createElement('li'), m[1])); continue; }
+        if ((m = ln.match(/^(?:・|- )(.+)$/))) { rows = null; if (!list || list.tagName !== 'UL') { list = document.createElement('ul'); list.className = 'hul'; body.append(list); } const li = para(document.createElement('li'), m[1]); if (ico) { li.classList.add('hasIco'); li.prepend(ico); } list.append(li); continue; }
         if ((m = ln.match(/^\d+\.\s*(.+)$/))) {
           rows = null; if (!list || list.tagName !== 'OL') { list = document.createElement('ol'); list.className = 'hol'; body.append(list); }
           const li = document.createElement('li'), mm = m[1].match(/^([^：:]{1,14})[：:]\s*(.+)$/);
@@ -7700,7 +7701,7 @@ function renderPanel(id) {
         }
         if ((m = ln.match(/^([^：:。、.!?]{1,22})[：:](.+)$/))) {
           list = null; if (!rows) { rows = document.createElement('div'); rows.className = 'helpRows'; body.append(rows); }
-          const row = document.createElement('div'); row.className = 'helpRow'; const hl = document.createElement('b'); hl.className = 'hl'; hl.textContent = m[1];
+          const row = document.createElement('div'); row.className = 'helpRow'; const hl = document.createElement('b'); hl.className = 'hl'; hl.textContent = m[1]; if (ico) { hl.classList.add('hasIco'); hl.prepend(ico); }
           row.append(hl, para(document.createElement('span'), m[2].trim())); rows.append(row); continue;
         }
         end(); body.append(para(document.createElement('p'), ln));
@@ -10881,6 +10882,14 @@ function helpFig(k) {
   }
   return box;
 }
+function helpIco(ids) {   /* 2026-12-12：遊び方の行の頭の小さな絵（ゲームの絵を写す。colPic は使い回すので写しを作る） */
+  const box = document.createElement('span'); box.className = 'hico';
+  for (const id of ids) {
+    const src = id === 'yard' ? thumb(id) : colPic(id), c = document.createElement('canvas'); c.width = c.height = 48;
+    const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(src, 0, 0); box.append(c);
+  }
+  return box;
+}
 // 挿絵用のトラック（止まっている形）
 function drawTruckAt(col) {
   const cell = cp, y = YARD_R * cell, bx = col * cell;
@@ -12336,9 +12345,10 @@ const STEP_ICON = {
   menu: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="3.2" r="1.35" fill="currentColor"/><circle cx="8" cy="8" r="1.35" fill="currentColor"/><circle cx="8" cy="12.8" r="1.35" fill="currentColor"/></svg>',
 };
 function fillIcons(el, text) {
-  for (const part of String(text).split(/(\[(?:share|menu)\])/)) {
-    const m = /^\[(share|menu)\]$/.exec(part);
-    if (m) { const sp = document.createElement('span'); sp.className = 'stepIco'; sp.innerHTML = STEP_ICON[m[1]]; sp.setAttribute('role', 'img'); sp.setAttribute('aria-label', m[1]); el.append(sp); }
+  for (const part of String(text).split(/(\[(?:share|menu|br)\])/)) {
+    const m = /^\[(share|menu|br)\]$/.exec(part);
+    if (m && m[1] === 'br') el.append(document.createElement('br'));   /* 2026-12-12：行の中の改行 */
+    else if (m) { const sp = document.createElement('span'); sp.className = 'stepIco'; sp.innerHTML = STEP_ICON[m[1]]; sp.setAttribute('role', 'img'); sp.setAttribute('aria-label', m[1]); el.append(sp); }
     else if (part) el.append(document.createTextNode(part));
   }
   return el;
