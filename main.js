@@ -382,7 +382,7 @@ const TXT = {
     loanPop: '銀行から融資',
     unitN: '台', unitP: '人', unitK: '個', unitT: '回',
     gMoney: '資金の動き', gMonth: '月ごとの収支（緑＝プラス・赤＝マイナス）',
-    adm: { ura: 'うらがわ（遊び方の記録）を開く', m1: '資金 ＋1000', m10: '資金 ＋10000', maxLv: '全部レベル最大', ace: '優秀な作業員を雇う',
+    adm: { m1: '資金 ＋1000', m10: '資金 ＋10000', maxLv: '全部レベル最大', ace: '優秀な作業員を雇う',
       month: '1か月進める', fast: '速さ ×16', clear: '地中を見る（切替）', allSk: 'スキル全部取得', finRes: '研究を即完了', tune: '調整',
       stageUp: '段階ジャンプ（次の岩盤を突破）', auto10: '自動プレイ 10分', auto60: '自動プレイ 60分', tripTest: '社員旅行（テスト・回数に数えない）', pixel: 'ドット編集ツール', colReset: 'コレクションをリセット',
       liveOn: '自動プレイ（見る）開始', liveOff: '自動プレイ（見る）終了', liveOnMsg: '自動プレイ中：AIが3秒ごとに考えて動かします', liveTag: '自動プレイ中' },
@@ -535,7 +535,7 @@ const TXT = {
     loanPop: 'ぎんこうから かりた',
     unitN: 'だい', unitP: 'にん', unitK: 'こ', unitT: 'かい',
     gMoney: 'おかねの うごき', gMonth: 'つきごとの もうけ（みどり＝プラス・あか＝マイナス）',
-    adm: { ura: 'うらがわ（あそびかたの きろく）', m1: 'おかね ＋1000', m10: 'おかね ＋10000', maxLv: 'ぜんぶ レベル さいだい', ace: 'すごい さぎょういんを やとう',
+    adm: { m1: 'おかね ＋1000', m10: 'おかね ＋10000', maxLv: 'ぜんぶ レベル さいだい', ace: 'すごい さぎょういんを やとう',
       month: '1かげつ すすめる', fast: 'はやさ ×16', clear: 'つちの なかを みる（きりかえ）', allSk: 'スキル ぜんぶ', finRes: 'けんきゅうを すぐ おわらせる', tune: 'ちょうせい', stageUp: 'だんかい ジャンプ', auto10: 'じどう プレイ 10ぷん', auto60: 'じどう プレイ 60ぷん', tripTest: 'しゃいん りょこう（テスト）', pixel: 'ドット へんしゅう', colReset: 'コレクションを リセット' },
     tuneInfo: 'バーを うごかすと すぐ かわります。「けっかを コピー」で チャットに はれます。',
     tuneCopy: 'けっかを コピー', tuneCopied: 'コピー しました', tuneReset: 'はじめの あたいに もどす', tuneT: 'ちょうせい',
@@ -679,7 +679,7 @@ const TXT = {
     loanPop: 'Bank loan',
     unitN: '', unitP: '', unitK: '', unitT: '',
     gMoney: 'Money over time', gMonth: 'Monthly net (green = profit, red = loss)',
-    adm: { ura: 'Open the back room (play records)', m1: 'Money +1000', m10: 'Money +10000', maxLv: 'Max all levels', ace: 'Hire an ace worker',
+    adm: { m1: 'Money +1000', m10: 'Money +10000', maxLv: 'Max all levels', ace: 'Hire an ace worker',
       month: 'Skip 1 month', fast: 'Speed ×16', clear: 'Reveal underground (toggle)', allSk: 'All skills', finRes: 'Finish research now', tune: 'Tuning', stageUp: 'Stage jump', auto10: 'Auto play 10 min', auto60: 'Auto play 60 min', tripTest: 'Company trip (test, not counted)', pixel: 'Pixel editor', colReset: 'Reset collection' },
     tuneInfo: 'Changes apply right away (starting money, ore and hardness after Restart). Copy the result to paste in chat.',
     tuneCopy: 'Copy result', tuneCopied: 'Copied', tuneReset: 'Reset to defaults', tuneT: 'Tuning',
@@ -779,10 +779,10 @@ const TXT_ADD = {
       hire1: ['一人だと大変ですよね'], hire2: '事務所で人を雇えます',
       sell1: ['満タンのトラックが荷物を売りに出発しました'], sell2: '戻りを待ちましょう', sell3: ['やりました！なかなかの売り上げですね！'],
       co1: ['ではこのお金で会社レベルを上げましょう', '足りないようなので、私がポケットマネーで補填してあげます'], co2: 'ではこのお金で会社レベルを上げましょう', co4: ['お祝いに、私からおこづかいをあげますね。', '順調です、これで新しい機械が手に入りました'], gift: '秘書からおこづかい', pocket: '秘書のポケットマネー',
-      m0: 'スペースができましたので、置いてみましょう。', hi: 'こんにちは！', ask: 'チュートリアルを見ますか？', intro: '地面を掘って、資源をうりましょう！', askYes: 'はい', askNo: 'いいえ', askNote: 'はじめての方は「はい」がおすすめです', lvBub: 'レベルアップできます', mSort: '次に、土だけを機械へ回す分かれ道を作ります（仕分けコンベア）', mKiln: 'まず、機械を置きます（レンガ焼成機）', mConv: '最後に、戻り道を作ります（コンベア）。レンガはここから本線に合流して、地上へ運ばれます',
+      m0: 'スペースができましたので、置いてみましょう。', hi: 'こんにちは！', ask: 'チュートリアルを見ますか？', noTut: ['チュートリアルなしで始めます。\n会社レベル1からです。\n説明は「遊び方」でいつでも見られます'], intro: '地面を掘って、資源をうりましょう！', askYes: 'はい', askNo: 'いいえ', askNote: 'はじめての方は「はい」がおすすめです', lvBub: 'レベルアップできます', mSort: '次に、土だけを機械へ回す分かれ道を作ります（仕分けコンベア）', mKiln: 'まず、機械を置きます（レンガ焼成機）', mConv: '最後に、戻り道を作ります（コンベア）。レンガはここから本線に合流して、地上へ運ばれます',
       kp: ['レンガ焼成機は、土からレンガを作ります（石は使えません）', '向きは合わせてあります（あとで変えられます）', '「設置する」を押してください'],
       sp: ['「土」を選んでください', '出す側（機械のある方）も合わせてあります', '機械がいっぱいの時は、土もそのまま上へ流れます', '「設置する」を押してください'],
-      soilP: ['土がでました。', '掘ったものはドリルから出ます。'], ez: ['これでどんどん掘れるはずです'], stoneP: ['灰色の資源は石です（土より少し高く売れます）'], convP: ['ドリルが掘った所には、上へ運ぶコンベアが自動で敷かれます', 'この縦の道を「本線」と呼びます'],
+      soilP: ['さっそく土がでました。', '掘ったものはドリルから出ます。'], ez: ['これでどんどん掘れるはずです', '社長、機械の操作をお願いします！'], stoneP: ['灰色の資源は石です（土より少し高く売れます）'], convP: ['ドリルが掘った所には、上へ運ぶコンベアが自動で敷かれます', 'この縦の道を「本線」と呼びます'],
       lock: 'チュートリアルが終わると使えます（スキップもできます）', n: n => `${n}/7`, badge: 'チュートリアル中', recL: '作れる物', co3: '会社レベル1になりました！\n新しく使える物が増えました（見たら ✕ で閉じてください）', lgStone: '石の道（そのまま上へ）', lgSoil: '土の道（機械でレンガに）', goalT: '会社レベル２に上げよう', goalM: (c, r) => `目標資金 ${c}（あと ${r}）`, goalOk: '事務所で上げられます', mWait: '機械を置くために、ドリルがもう少し掘り進むのを待ちましょう（早送り中）', watch: 'しばらく見守りましょう', m2: 'ちょっと試してみましょう',
       m3: ['ばっちりです！ 土が機械を通るとレンガになって、高く売れます', '石は機械を通らず、本線をそのまま上へ流れます', '機械やコンベアは、タップしてレベルアップできます。レベルによってレンガの値段も、コンベアのスピードもアップしますよ！', 'それでは、がんばってくださいね！\n次は会社レベル2を目指すといいですね（あと{need}）'],
       r1: ['あ、すいません', '大事なことを忘れていました', 'このレベルから、研究ができます'], r2: 'やってみましょう（研究所 →「ドリル自動」）',
@@ -808,7 +808,7 @@ const TXT_ADD = {
     aiRemove: '掘れないドリルを撤去した', aiRebuild: '使わなくなった機械を撤去した', aiUnsort: 'もっと良い使い道があるので、仕分けを外した', valueUp: '作った物の売値', beltCapT: '1マスに乗る数', tutHello: 'ほるぞ！', tutTired: 'つらすぎる…', tutGanbaru: 'がんばるぞ！', 
     tutPick: 'どこを掘りますか？（光っているマスをタップ）', tutBuy: 'ドリルを買ってみましょう！\n（「設置」→ドリル）', tutEasy: 'これで楽になりましたね。', tutYes: '・・・ですよね',
     tut2: { kiln: '機械を置いてみましょう。土を焼くとレンガになって、高く売れます。\nまず、土だけを横へ出す「仕分けコンベア」を置きます。光っている所を順に押してください。', hire: '社長ひとりで、掘って・運んで・出荷するのは大変ですね。\n人を雇うと、手分けして働きます。事務所をタップして「雇う」', drillDir: 'ドリルをタップすると、掘る向きを変えられます。\n横にも掘れます。', lvup: '地上に資源がたまってきました。\nフォークリフトをタップして強化しましょう（一度に多く運べます）。', office: 'お金がたまったら、事務所で会社レベルを上げましょう。\n雇える人数や、強化できる上限が増えます。', lab: '研究所を建てましょう（「設置」→施設→研究所）。\n研究すると、新しい機械や便利な力が手に入ります。' , kiln2: '次に、仕分けコンベアの横に「レンガ焼成機」を置きます。光っている所を押してください。', kilnDone: 'これでレンガが作れます。\n会社レベルを上げると、新しい機械も使えるようになりますよ。', resAuto: '研究所ができました。研究「ドリル自動」を選んでみましょう。\n無料で、すぐ終わります。人がいなくても、ドリルが動くようになります。', bedrock: 'ドリルが岩盤に当たりました。岩盤はとても硬い層です。\nドリルをタップしてレベルを上げると、早く掘り抜けます。', final: '研究すると、こうして会社が便利になります。新しい機械も出てきましたね。使ってみましょう。\nこれからは自由に、どんどん会社を大きくしてくださいね！'},
-    tutDone: 'ドリルやコンベアを置いて、土を出荷しましょう', tutSkipB: 'スキップ', ctStop: 'やめる', ctRc: '右クリックでもやめられます', skipLv1: 'チュートリアルを終了しました。会社レベル1から始めます（事務所が少し大きくなりました）', askNoMsg: 'チュートリアルなしで始めます。会社レベル1からです（事務所が少し大きくなりました）。説明は「遊び方」でいつでも見られます', hintT: 'ヒント', hint: { truck: 'トラックを強化できます', fork: 'フォークリフトを強化できます', jam: 'コンベアを強化できます' }, hintGo: '押すと強化の窓が開きます', pendSame: '向きだけ変えます（設定とレベルはそのまま・無料）', dirDo: '向きを変える', pendSwap: '今ある物は保管庫に入ります（入れかえ）', skipAsk: '本当にチュートリアルを終了しますか？', skipGo: '終了する', skipKeep: '続ける', adReady: '広告を見ると、特典がもらえます', adWatch: '広告を見る', adCancel: 'やめる', adSkip: '最後まで見なかったので、特典はありません', brandUp: (n, p) => `会社レベル${n}！ブランド力が上がりました（売値 +${p}%）`, resOnly: '未取得のみ', resAllB: 'すべて',
+    tutDone: 'ドリルやコンベアを置いて、土を出荷しましょう', tutSkipB: 'スキップ', ctStop: 'やめる', ctRc: '右クリックでもやめられます', skipLv1: 'チュートリアルを終了しました。会社レベル1から始めます（事務所が少し大きくなりました）', askNoMsg: 'チュートリアルなしで始めます。会社レベル1からです。説明は「遊び方」でいつでも見られます', hintT: 'ヒント', hint: { truck: 'トラックを強化できます', fork: 'フォークリフトを強化できます', jam: 'コンベアを強化できます' }, hintGo: '押すと強化の窓が開きます', pendSame: '向きだけ変えます（設定とレベルはそのまま・無料）', dirDo: '向きを変える', pendSwap: '今ある物は保管庫に入ります（入れかえ）', skipAsk: '本当にチュートリアルを終了しますか？', skipGo: '終了する', skipKeep: '続ける', adReady: '広告を見ると、特典がもらえます', adWatch: '広告を見る', adCancel: 'やめる', adSkip: '最後まで見なかったので、特典はありません', brandUp: (n, p) => `会社レベル${n}！ブランド力が上がりました（売値 +${p}%）`, resOnly: '未取得のみ', resAllB: 'すべて',
     yardNone: 'トラックヤードがありません（設置→その他から置いてください）', labNone: '研究所をたたみました（設置→施設から建て直せます。研究は続きから）',
     hBasic: '基本操作', hDig: '掘る・運ぶ', hMake: '加工と売る', hLevel: 'レベルアップと研究', hItems: '施設・設置物・資源', pleaseT: 'おねがい',
     levelHelp: '強化（下のタブ）：お金で、ドリル・機械・コンベア・トラック・フォークリフトのレベルや、資源の売値を上げます。置いた物をタップしても強化できます。\n研究（研究所）：時間をかけて、深く掘る力（掘削レベル）・高級な機械・地上の施設・会社の力（スキル）を手に入れます。研究員がいると速く進みます。\n機械や道具の多くは、段階が上がると自動で使えるようになります（研究はいりません）。',
@@ -888,10 +888,10 @@ const TXT_ADD = {
       hire1: ['ひとりだと たいへんですよね'], hire2: 'じむしょで ひとを やとえます',
       sell1: ['まんたんの トラックが にもつを うりに しゅっぱつしました'], sell2: 'もどりを まちましょう', sell3: ['やりました！ なかなかの うりあげですね！'],
       co1: ['では この おかねで かいしゃの レベルを あげましょう', 'たりないようなので、わたしが ポケットマネーで たしてあげます'], co2: 'では この おかねで かいしゃの レベルを あげましょう', co4: ['おいわいに、わたしから おこづかいを あげますね。', 'じゅんちょうです。これで あたらしい きかいが てに はいりました'], gift: 'ひしょから おこづかい', pocket: 'ひしょの ポケットマネー',
-      m0: 'スペースが できましたので、おいて みましょう。', hi: 'こんにちは！', ask: 'チュートリアルを みますか？', intro: 'じめんを ほって、しげんを うりましょう！', askYes: 'はい', askNo: 'いいえ', askNote: 'はじめての かたは「はい」が おすすめです', lvBub: 'レベルアップ できます', mSort: 'つぎに、つちだけを きかいへ まわす わかれみちを つくります（しわけコンベア）', mKiln: 'まず、きかいを おきます（レンガやき）', mConv: 'さいごに、もどりみちを つくります（コンベア）。レンガは ここから ほんせんに あわさって、ちじょうへ はこばれます',
+      m0: 'スペースが できましたので、おいて みましょう。', hi: 'こんにちは！', ask: 'チュートリアルを みますか？', noTut: ['チュートリアル なしで はじめます。\nかいしゃ レベル1からです。\nせつめいは「あそびかた」で いつでも みられます'], intro: 'じめんを ほって、しげんを うりましょう！', askYes: 'はい', askNo: 'いいえ', askNote: 'はじめての かたは「はい」が おすすめです', lvBub: 'レベルアップ できます', mSort: 'つぎに、つちだけを きかいへ まわす わかれみちを つくります（しわけコンベア）', mKiln: 'まず、きかいを おきます（レンガやき）', mConv: 'さいごに、もどりみちを つくります（コンベア）。レンガは ここから ほんせんに あわさって、ちじょうへ はこばれます',
       kp: ['レンガやきは、つちから レンガを つくります（いしは つかえません）', 'むきは あわせて あります（あとで かえられます）', '「おく」を おしてください'],
       sp: ['「つち」を えらんで ください', 'だす がわ（きかいの ある ほう）も あわせて あります', 'きかいが いっぱいの ときは、つちも そのまま うえへ ながれます', '「おく」を おしてください'],
-      soilP: ['つちが でました。', 'ほった ものは ドリルから でます。'], ez: ['これで どんどん ほれる はずです'], stoneP: ['はいいろの しげんは いしです（つちより すこし たかく うれます）'], convP: ['ドリルが ほった ところには、うえへ はこぶ コンベアが じどうで しかれます', 'この たての みちを「ほんせん」と よびます'],
+      soilP: ['さっそく つちが でました。', 'ほった ものは ドリルから でます。'], ez: ['これで どんどん ほれる はずです', 'しゃちょう、きかいの そうさを おねがいします！'], stoneP: ['はいいろの しげんは いしです（つちより すこし たかく うれます）'], convP: ['ドリルが ほった ところには、うえへ はこぶ コンベアが じどうで しかれます', 'この たての みちを「ほんせん」と よびます'],
       lock: 'チュートリアルが おわると つかえます（スキップも できます）', n: n => `${n}/7`, badge: 'チュートリアルちゅう', recL: 'つくれるもの', co3: 'かいしゃレベル1に なりました！\nあたらしく つかえるものが ふえました（みたら ✕ で とじてください）', lgStone: 'いしの みち（そのまま うえへ）', lgSoil: 'つちの みち（きかいで レンガに）', goalT: 'かいしゃレベル２に あげよう', goalM: (c, r) => `もくひょう しきん ${c}（あと ${r}）`, goalOk: 'じむしょで あげられます', mWait: 'きかいを おくために、ドリルが もうすこし ほりすすむのを まちましょう（はやおくり ちゅう）', watch: 'しばらく みまもりましょう', m2: 'ちょっと ためして みましょう',
       m3: ['ばっちりです！ つちが きかいを とおると レンガに なって、たかく うれます', 'いしは きかいを とおらず、ほんせんを そのまま うえへ ながれます', 'きかいや コンベアは、タップして レベルアップ できます。レベルで レンガの ねだんも、コンベアの はやさも あがりますよ！', 'それでは、がんばって くださいね！\nつぎは かいしゃ レベル2を めざすと いいですね（あと{need}）'],
       r1: ['あ、すいません', 'だいじな ことを わすれていました', 'この レベルから、けんきゅうが できます'], r2: 'やって みましょう（けんきゅうじょ →「ドリル じどう」）',
@@ -969,7 +969,7 @@ const TXT_ADD = {
     chipRooms: 'けんきゅうしつ', chipRes: 'けんきゅうちゅう', chipStaff: 'けんきゅういん',
     tutHello: 'ほるぞ！', tutTired: 'つらすぎる…', tutGanbaru: 'がんばるぞ！', tutPick: 'どこを ほりますか？（ひかっている マスを タップ）',
     tutYes: '・・・ですよね',
-    tut2: { kiln: 'きかいを おいて みましょう。つちを やくと レンガに なって、たかく うれます。\nまず、つちだけを よこへ だす「しわけコンベア」を おきます。ひかって いる ところを じゅんばんに おしてね。', hire: 'しゃちょう ひとりで、ほって・はこんで・うりに だすのは たいへんですね。\nひとを やとうと、てわけして はたらきます。じむしょを タップして「やとう」', drillDir: 'ドリルを タップすると、ほる むきを かえられます。\nよこにも ほれます。', lvup: 'ちじょうに しげんが たまって きました。\nフォークリフトを タップして つよく しましょう。', office: 'おかねが たまったら、じむしょで かいしゃ レベルを あげましょう。\nやとえる にんずうや、つよく できる さいだいが ふえます。', lab: 'けんきゅうしょを たてましょう（「おく」→しせつ→けんきゅうしょ）。\nけんきゅう すると、あたらしい きかいが つかえます。' , kiln2: 'つぎは、しわけコンベアの よこに「レンガやき」を おきます。ひかって いる ところを おしてね。', kilnDone: 'これで レンガが つくれるよ。\nかいしゃ レベルを あげると、あたらしい きかいも つかえるように なるよ。', resAuto: 'けんきゅうじょが できたよ。けんきゅう「ドリル じどう」を えらんで みよう。\nただで、すぐ おわるよ。ひとが いなくても、ドリルが うごくように なるよ。', bedrock: 'ドリルが がんばんに あたったよ。がんばんは とても かたい いしの そうだよ。\nドリルを タップして レベルを あげると、はやく ほれるよ。', final: 'けんきゅう すると、こうやって かいしゃが べんりに なるよ。あたらしい きかいも でてきたね。つかって みよう。\nこれからは じゆうに、どんどん かいしゃを おおきく してね！'}, tutBuy: 'ドリルを かって みましょう！\n（「おく」→ドリル）', tutEasy: 'これで らくに なりましたね。', tutDone: 'ドリルや コンベアを おいて、つちを うりに だしましょう', tutSkipB: 'スキップ', ctStop: 'やめる', ctRc: 'みぎクリックでも やめられます', skipLv1: 'チュートリアルを おわりに しました。かいしゃ レベル1から はじめます（じむしょが すこし おおきく なりました）', askNoMsg: 'チュートリアル なしで はじめます。かいしゃ レベル1からです（じむしょが すこし おおきく なりました）。せつめいは「あそびかた」で いつでも みられます', hintT: 'ヒント', hint: { truck: 'トラックを きょうか できます', fork: 'フォークリフトを きょうか できます', jam: 'コンベアを きょうか できます' }, hintGo: 'おすと きょうかの まどが ひらきます', pendSame: 'むきだけ かえます（せっていと レベルは そのまま・むりょう）', dirDo: 'むきを かえる', pendSwap: 'いま ある ものは ほかんこに はいります（いれかえ）', skipAsk: 'ほんとうに チュートリアルを おわりに しますか？', skipGo: 'おわりにする', skipKeep: 'つづける',
+    tut2: { kiln: 'きかいを おいて みましょう。つちを やくと レンガに なって、たかく うれます。\nまず、つちだけを よこへ だす「しわけコンベア」を おきます。ひかって いる ところを じゅんばんに おしてね。', hire: 'しゃちょう ひとりで、ほって・はこんで・うりに だすのは たいへんですね。\nひとを やとうと、てわけして はたらきます。じむしょを タップして「やとう」', drillDir: 'ドリルを タップすると、ほる むきを かえられます。\nよこにも ほれます。', lvup: 'ちじょうに しげんが たまって きました。\nフォークリフトを タップして つよく しましょう。', office: 'おかねが たまったら、じむしょで かいしゃ レベルを あげましょう。\nやとえる にんずうや、つよく できる さいだいが ふえます。', lab: 'けんきゅうしょを たてましょう（「おく」→しせつ→けんきゅうしょ）。\nけんきゅう すると、あたらしい きかいが つかえます。' , kiln2: 'つぎは、しわけコンベアの よこに「レンガやき」を おきます。ひかって いる ところを おしてね。', kilnDone: 'これで レンガが つくれるよ。\nかいしゃ レベルを あげると、あたらしい きかいも つかえるように なるよ。', resAuto: 'けんきゅうじょが できたよ。けんきゅう「ドリル じどう」を えらんで みよう。\nただで、すぐ おわるよ。ひとが いなくても、ドリルが うごくように なるよ。', bedrock: 'ドリルが がんばんに あたったよ。がんばんは とても かたい いしの そうだよ。\nドリルを タップして レベルを あげると、はやく ほれるよ。', final: 'けんきゅう すると、こうやって かいしゃが べんりに なるよ。あたらしい きかいも でてきたね。つかって みよう。\nこれからは じゆうに、どんどん かいしゃを おおきく してね！'}, tutBuy: 'ドリルを かって みましょう！\n（「おく」→ドリル）', tutEasy: 'これで らくに なりましたね。', tutDone: 'ドリルや コンベアを おいて、つちを うりに だしましょう', tutSkipB: 'スキップ', ctStop: 'やめる', ctRc: 'みぎクリックでも やめられます', skipLv1: 'チュートリアルを おわりに しました。かいしゃ レベル1から はじめます（じむしょが すこし おおきく なりました）', askNoMsg: 'チュートリアル なしで はじめます。かいしゃ レベル1からです。せつめいは「あそびかた」で いつでも みられます', hintT: 'ヒント', hint: { truck: 'トラックを きょうか できます', fork: 'フォークリフトを きょうか できます', jam: 'コンベアを きょうか できます' }, hintGo: 'おすと きょうかの まどが ひらきます', pendSame: 'むきだけ かえます（せっていと レベルは そのまま・むりょう）', dirDo: 'むきを かえる', pendSwap: 'いま ある ものは ほかんこに はいります（いれかえ）', skipAsk: 'ほんとうに チュートリアルを おわりに しますか？', skipGo: 'おわりにする', skipKeep: 'つづける',
     hBasic: 'きほんの そうさ', hDig: 'ほる・はこぶ', hMake: 'つくって うる', hLevel: 'レベルアップと けんきゅう', hItems: 'しせつ・おくもの・しげん', pleaseT: 'おねがい',
     hFacs: 'ちじょうの しせつ', hTools: 'おくもの', hMachs: 'きかい', hRes: 'しげん・せいひん（いま てに はいる もの）',
     please: 'ごいけん・ごかんそうを おまちして います（X や note へ どうぞ）。\nこの ゲームは むりょうで あそべます。きに いって もらえたら、おうえん して もらえると うれしいです。',
@@ -992,10 +992,10 @@ const TXT_ADD = {
       hire1: ['Doing it alone is hard, right?'], hire2: 'You can hire people at the office',
       sell1: ['A full truck has left to sell the load'], sell2: "Let's wait for it to come back", sell3: ['We did it! Nice sales!'],
       co1: ["Let's use this money to raise the company level", "Looks like it's not enough, so I'll chip in from my own pocket"], co2: "Let's use this money to raise the company level", co4: ["To celebrate, here's a little allowance from me.", 'Going well. You have a new machine now'], gift: 'Allowance from the secretary', pocket: "Secretary's pocket money",
-      m0: "There's room now, so let's place it.", hi: 'Hello!', ask: 'Would you like to see the tutorial?', intro: "Let's dig the ground and sell what we find!", askYes: 'Yes', askNo: 'No', askNote: 'First time? We recommend "Yes".', lvBub: 'Can level up', mSort: 'Next, make a fork that sends only dirt to the machine (Sorting conveyor)', mKiln: 'First, place the machine (Brick kiln)', mConv: 'Last, make the way back (Conveyor). Bricks join the main line here and go up to the surface',
+      m0: "There's room now, so let's place it.", hi: 'Hello!', ask: 'Would you like to see the tutorial?', noTut: ['Starting without the tutorial, at company level 1.\nYou can read How to play any time.'], intro: "Let's dig the ground and sell what we find!", askYes: 'Yes', askNo: 'No', askNote: 'First time? We recommend "Yes".', lvBub: 'Can level up', mSort: 'Next, make a fork that sends only dirt to the machine (Sorting conveyor)', mKiln: 'First, place the machine (Brick kiln)', mConv: 'Last, make the way back (Conveyor). Bricks join the main line here and go up to the surface',
       kp: ['The brick kiln turns dirt into bricks (it cannot use stone)', 'The direction is already set (you can change it later)', 'Press "Place"'],
       sp: ['Pick "Dirt"', 'The output side (toward the machine) is already set too', 'When the machine is full, dirt just keeps going up', 'Press "Place"'],
-      soilP: ['Dirt came out.', 'Whatever you dig comes out of the drill.'], ez: ['Now we should be able to dig and dig'], stoneP: ['The gray resource is stone (it sells for a bit more than dirt)'], convP: ['Where the drill digs, a conveyor going up is laid automatically', 'We call this vertical path the "main line"'],
+      soilP: ['Dirt is already coming out.', 'Whatever you dig comes out of the drill.'], ez: ['Now we should be able to dig and dig', 'Boss, please run the machine!'], stoneP: ['The gray resource is stone (it sells for a bit more than dirt)'], convP: ['Where the drill digs, a conveyor going up is laid automatically', 'We call this vertical path the "main line"'],
       lock: 'Available after the tutorial (you can also Skip)', n: n => `${n}/7`, badge: 'Tutorial', recL: 'Makes', co3: 'Company Lv1 reached!\nNew things are unlocked (close with ✕ when done)', lgStone: 'Stone route (straight up)', lgSoil: 'Dirt route (into bricks)', goalT: 'Raise the company to Lv2', goalM: (c, r) => `Goal: ${c} (${r} to go)`, goalOk: 'You can raise it at the office', mWait: 'To make room for the machine, let the drill dig a little deeper (fast-forwarding)', watch: "Let's watch for a while", m2: "Let's give it a try",
       m3: ['Perfect! Dirt that goes through the machine becomes bricks, which sell for more', 'Stone skips the machine and goes straight up the main line', 'Tap machines and conveyors to level them up. Bricks sell for more and conveyors get faster!', 'Good luck!\nNext, aim for company level 2 ({need} to go)'],
       r1: ['Oh, sorry', 'I forgot something important', 'From this level, you can do research'], r2: 'Give it a try (Lab > "Drill auto")',
@@ -1021,7 +1021,7 @@ const TXT_ADD = {
     aiRemove: 'Removed a drill that could not dig', aiRebuild: 'Removed an unused machine', aiUnsort: 'Removed a sorter (found a better use)', valueUp: 'Product value', beltCapT: 'Items per cell', tutHello: "Let's dig!", tutTired: 'This is too hard...', tutGanbaru: "Let's do this!", 
     tutPick: 'Where do you want to dig? (tap a glowing cell)', tutBuy: 'Try buying a drill!\n(Build → Drill)', tutEasy: 'That makes it easier.', tutYes: '...I bet it is.',
     tut2: { kiln: 'Let\'s place a machine. Baked soil becomes bricks, which sell for more.\nFirst, place a Sorting conveyor that sends only soil to the side. Tap the glowing spots in order.', hire: 'Digging, hauling and shipping all by yourself is hard work.\nHire people to share the jobs. Tap the office and press Hire.', drillDir: 'Tap a drill to change its digging direction.\nIt can dig sideways too.', lvup: 'Resources are piling up on the surface.\nTap the forklift and upgrade it to carry more.', office: 'When you have the money, raise the company level at the office.\nYou can hire more and upgrade further.', lab: 'Build a Lab (Build → Facilities → Lab).\nResearch unlocks new machines and handy skills.' , kiln2: 'Next, place a Brick kiln beside the sorting conveyor. Tap the glowing spot.', kilnDone: 'Now you can make bricks.\nRaise your company level to unlock new machines too.', resAuto: 'Your lab is ready. Choose the research "Auto drill".\nIt is free and finishes at once. Drills will work even with nobody on them.', bedrock: 'Your drill hit bedrock. Bedrock is a very hard layer.\nTap the drill and raise its level to break through faster.', final: 'Research makes your company handier like this. New machines have appeared too; try them out.\nFrom now on, play freely and grow your company!'},
-    tutDone: 'Place drills and conveyors, and ship the soil', tutSkipB: 'Skip', ctStop: 'Cancel', ctRc: 'Right-click also cancels', skipLv1: 'Tutorial ended. You start at company level 1 (the office got a little bigger).', askNoMsg: 'Starting without the tutorial, at company level 1 (the office got a little bigger). You can read How to play any time.', hintT: 'Hint', hint: { truck: 'You can upgrade the truck', fork: 'You can upgrade the forklift', jam: 'You can upgrade the conveyor' }, hintGo: 'Tap to open the upgrade window', pendSame: 'Only the direction changes (settings and level stay, free)', dirDo: 'Change direction', pendSwap: 'The one here goes into Storage (swap)', skipAsk: 'End the tutorial?', skipGo: 'End tutorial', skipKeep: 'Continue', adReady: 'Watch an ad to get the reward', adWatch: 'Watch ad', adCancel: 'Cancel', adSkip: 'The ad was skipped, so no reward this time', brandUp: (n, p) => `Company level ${n}! Brand power up (prices +${p}%)`, resOnly: 'Not yet', resAllB: 'All',
+    tutDone: 'Place drills and conveyors, and ship the soil', tutSkipB: 'Skip', ctStop: 'Cancel', ctRc: 'Right-click also cancels', skipLv1: 'Tutorial ended. You start at company level 1 (the office got a little bigger).', askNoMsg: 'Starting without the tutorial, at company level 1. You can read How to play any time.', hintT: 'Hint', hint: { truck: 'You can upgrade the truck', fork: 'You can upgrade the forklift', jam: 'You can upgrade the conveyor' }, hintGo: 'Tap to open the upgrade window', pendSame: 'Only the direction changes (settings and level stay, free)', dirDo: 'Change direction', pendSwap: 'The one here goes into Storage (swap)', skipAsk: 'End the tutorial?', skipGo: 'End tutorial', skipKeep: 'Continue', adReady: 'Watch an ad to get the reward', adWatch: 'Watch ad', adCancel: 'Cancel', adSkip: 'The ad was skipped, so no reward this time', brandUp: (n, p) => `Company level ${n}! Brand power up (prices +${p}%)`, resOnly: 'Not yet', resAllB: 'All',
     yardNone: 'No truck yard (place one from Build > Other)', labNone: 'The Lab was taken down (rebuild it from Build > Facilities; research resumes)',
     hBasic: 'Basics', hDig: 'Dig & carry', hMake: 'Make & sell', hLevel: 'Upgrades & research', hItems: 'Buildings & items', pleaseT: 'A request',
     levelHelp: 'Upgrades (bottom tab): spend money to level up drills, machines, conveyors, the truck and forklifts, and raise prices. You can also tap a building to upgrade it.\nResearch (Lab): takes time; gives Dig level, advanced machines, surface facilities and company skills. Faster with a researcher.\nMost machines and tools unlock by themselves as you reach new stages.',
@@ -1836,9 +1836,16 @@ function earn(v, wx, wy) {
 // ---- 機械 ----
 const BUF_MAX = 500;   // 機械の中に溜められる数（材料ごと）
 // v2.22：分かれ道の出口の先が「受け取れない機械」（いっぱい・材料でない）か
-function outBlocked(c, r, dir, it) {
-  const [dx, dy] = DIRS[dir], nc = c + dx, nr = r + dy; if (!inB(nc, nr)) return false;
-  const t = S.st.get(key(nc, nr)); return !!t && t.type === 'machine' && !!MACHINES[t.m] && !accepts(t, it);
+function outBlocked(c, r, dir, it) {   /* 2026-12-12：すぐ隣だけでなく、ふつうのコンベアをたどった先の機械まで見る（12マスまで）。ト字路と化学プラントの間にコンベアがあると、受け取れない粘土・鉄を流して詰まっていた（キノメノ） */
+  let [dx, dy] = DIRS[dir], nc = c + dx, nr = r + dy;
+  for (let n = 0; n < 12; n++) {
+    if (!inB(nc, nr)) return false;
+    const t = S.st.get(key(nc, nr)); if (!t) return false;
+    if (t.type === 'machine') return !!MACHINES[t.m] && !accepts(t, it);
+    if (t.type !== 'conv' || !DIRS[t.dir]) return false;
+    [dx, dy] = DIRS[t.dir]; nc += dx; nr += dy;
+  }
+  return false;
 }
 function accepts(m, it) {
   const def = MACHINES[m.m];
@@ -2227,7 +2234,7 @@ function dockFix() {   // v2.04：前の版で自分の土地の外に積まれ�
 const surfFly = new Map();
 function surfHop(it, p, c) {
   if (it.y === undefined || noDraw || autoBusy || catchBusy || fpsCtl.lite >= 2 || surfFly.size > 80) return;
-  const dx = Math.abs(c + 0.5 - it.x); surfFly.set(p, { x0: it.x, y0: it.y, c, t0: performance.now(), d: Math.min(900, 320 + dx * 130), hgt: 0.45 + Math.min(1.2, dx * 0.18) });
+  const dx = Math.abs(c + 0.5 - it.x); surfFly.set(p, { x0: it.x, y0: it.y, c, t0: performance.now(), d: Math.min(750, 280 + dx * 110), hgt: 0.2 + Math.min(0.45, dx * 0.07) });   /* 2026-12-12：低く（キノメノ「ぴょんの高さ、もっと低くていい」） */
 }
 function toSurface(it) {
   if (it === followObj) { followObj = null; followWait = { up: S.time, x: it.x, y: it.y }; }   // v2.41：地上に着いたら、少し見せて終わり
@@ -2871,30 +2878,43 @@ const tutWait = () => S.tut && (S.tut.step === 'hi' || S.tut.step === 'intro' ||
 function tutGo() { const b = bossOf(); tutEnd(); if (b) b.bub = { text: tx().tutGanbaru, until: performance.now() + 2600 }; }   // v1.90：「がんばるぞ」と言いながら、すぐ動き出す
 let tutTyping = null;   /* v2.54：案内の文を1文字ずつ（0.02秒ずつ。下の絵を見ている人に、新しい文が出たことを動きで知らせる） */
 let tutClearT = 0;
+let tutShown = '';   /* 2026-12-12：今見えている文（残りは見えない字 .tutRest で場所を取るので、textContent は全文になる） */
+function tutPaint(t, i) { const el = $('tutText'); tutShown = t.slice(0, i); el.textContent = tutShown; if (i < t.length) { const sp = document.createElement('span'); sp.className = 'tutRest'; sp.textContent = t.slice(i); el.appendChild(sp); } }
 function setTutText(t) {   /* v2.55：同じ文は打ち直さない。続きの文は続きから。一瞬だけ空になる時はすぐ消さない（段の切り替わりで2回出ていた） */
   const el = $('tutText'); t = t || '';
-  if (!t) { if (!tutClearT && (el.textContent || tutTyping)) tutClearT = setTimeout(() => { tutClearT = 0; if (tutTyping) { clearInterval(tutTyping.id); tutTyping = null; } el.textContent = ''; }, 150); return; }
+  if (!t) { if (!tutClearT && (tutShown || tutTyping)) tutClearT = setTimeout(() => { tutClearT = 0; if (tutTyping) { clearInterval(tutTyping.id); tutTyping = null; } el.textContent = ''; tutShown = ''; }, 150); return; }
   if (tutClearT) { clearTimeout(tutClearT); tutClearT = 0; }
   if (tutTyping && tutTyping.full === t) return;
-  if (!tutTyping && el.textContent === t) return;
-  const shown = el.textContent, from = t.startsWith(shown) ? shown.length : 0;
+  if (!tutTyping && tutShown === t) return;
+  const shown = tutShown, from = t.startsWith(shown) ? shown.length : 0;
   if (tutTyping) clearInterval(tutTyping.id);
   tutBigFit(t);
   const o = { full: t, i: from }; tutTyping = o;
-  const step = () => { o.i = Math.min(t.length, o.i + 1); el.textContent = t.slice(0, o.i); if (o.i % 3 === 1 && !/[s、。，．！？!?.,…「」『』（）()・ー〜]/.test(t[o.i - 1] || ' ')) sfx('type');   /* v3.08：文字が出る音（3文字に1回・記号や空白では鳴らさない） */ if (o.i >= t.length) { clearInterval(o.id); if (tutTyping === o) tutTyping = null; } };
+  const step = () => { o.i = Math.min(t.length, o.i + 1); tutPaint(t, o.i); if (o.i % 3 === 1 && !/[s、。，．！？!?.,…「」『』（）()・ー〜]/.test(t[o.i - 1] || ' ')) sfx('type');   /* v3.08：文字が出る音（3文字に1回・記号や空白では鳴らさない） */ if (o.i >= t.length) { clearInterval(o.id); if (tutTyping === o) tutTyping = null; } };
   o.id = setInterval(step, 20); step();
 }
-function tutBigFit(t) {   /* 2026-12-11：2行までの文は大きな字で、枠の中央に（キノメノ）。3行以上・入りきらない文は今までどおり左上から。打っている間に横へずれないよう、全文の幅を先に取っておく */
-  const m = $('tutMsg'), el = $('tutText');
-  if (!m.classList.contains('frame') || !t) { m.classList.remove('big'); el.style.minWidth = ''; return; }
-  const keep = el.textContent; m.classList.add('big'); el.style.minWidth = ''; el.textContent = t;
-  const r = el.getBoundingClientRect(), lh = parseFloat(getComputedStyle(el).lineHeight) || 24, lines = Math.round(r.height / lh);
-  const ok = lines <= 2 && m.scrollHeight <= m.clientHeight + 1;
-  if (ok) el.style.minWidth = Math.ceil(r.width) + 'px'; else m.classList.remove('big');
-  el.textContent = keep;
+function tutBigFit(t) {   /* 2026-12-12：枠の文はいつも縦横の中央。入る範囲で大きく（big → mid → ふつう）。キノメノ「中央になっていない文、中央にする。字も大きくする」 */
+  const m = $('tutMsg'), el = $('tutText'), body = $('tutBody');
+  m.classList.remove('big', 'mid'); el.style.minWidth = ''; el.style.width = '';
+  if (!m.classList.contains('frame') || !t) return;
+  el.textContent = t;
+  const btns = ['tutNext', 'tutOk'].map(id => $(id)).filter(b => b && !b.hidden && b.getClientRects().length);
+  const hit = () => { const rg = document.createRange(); rg.selectNodeContents(el); const rs = [...rg.getClientRects()]; return btns.some(b => { const br = b.getBoundingClientRect(); return rs.some(q => q.width > 0 && q.right > br.left + 1 && q.left < br.right - 1 && q.bottom > br.top + 1 && q.top < br.bottom - 1); }); };   /* 2026-12-12：▼・OK と字が重なるなら一段小さく（スマホで長い行の終わりが OK にかかっていた） */
+  const center = () => {   /* 2026-12-12：中央揃えではなく、左揃えの文字の固まりを中央に（キノメノ）。いちばん長い行の幅にする */
+    const lh = parseFloat(getComputedStyle(el).lineHeight) || 24, n0 = Math.round(el.getBoundingClientRect().height / lh), x0 = el.getBoundingClientRect().left, rg = document.createRange(); rg.selectNodeContents(el); let w = 0; for (const q of rg.getClientRects()) w = Math.max(w, q.right - x0);
+    if (w > 0) { el.style.width = Math.ceil(w + 1) + 'px'; if (Math.round(el.getBoundingClientRect().height / lh) > n0) el.style.width = ''; }
+  };
+  for (const c of ['big', 'mid', '']) {
+    if (c) m.classList.add(c);
+    if (c && body.scrollHeight > body.clientHeight + 1) { m.classList.remove(c); continue; }
+    center();
+    if (!c || !hit()) break;
+    el.style.width = ''; m.classList.remove(c);
+  }
+  if (tutTyping) tutPaint(tutTyping.full, tutTyping.i); else el.textContent = tutShown;
 }
 addEventListener('resize', () => { try { if (S && $('tutMsg').classList.contains('frame')) { const full = tutTyping ? tutTyping.full : $('tutText').textContent; tutBigFit(full); } } catch (e) { } });
-function tutTypeSkip() { if (!tutTyping) return false; clearInterval(tutTyping.id); $('tutText').textContent = tutTyping.full; tutTyping = null; return true; }   /* 出ている途中で押したら、まず全文を出す */
+function tutTypeSkip() { if (!tutTyping) return false; clearInterval(tutTyping.id); tutPaint(tutTyping.full, tutTyping.full.length); tutTyping = null; return true; }   /* 出ている途中で押したら、まず全文を出す */
 function tutNext() {   // タップ待ちの段で押した
   sfx('tick');
   if (tutTypeSkip()) return;
@@ -2976,7 +2996,7 @@ const T3 = {
   sellW: { sec: 4 }, sell1: { sec: 4, pages: 'sell1', hold: 1, then: 'sell2' }, sell2: { sec: 4 }, sell3: { sec: 4, pages: 'sell3', ok: 1, hold: 1, then: 'co1' },
   co1: { sec: 5, pages: 'co1', hold: 1, then: 'co2' }, co2: { sec: 5, hold: 1, guide: 'coUp' }, co3: { sec: 5, hold: 1 }, co4: { sec: 5, pages: 'co4', hold: 1, then: 'm1' },
   m1: { sec: 6, hold: 1, guide: 'mach' }, m2: { sec: 6 }, m3: { sec: 6, pages: 'm3', ok: 1, hold: 1, then: 'end1' },
-  w600: {}, wMsg: { hold: 1 }, wLv: {},
+  w600: {}, wMsg: { hold: 1 }, wLv: {}, noTut: { pages: 'noTut', ok: 1, hold: 1, then: 'end0' },   /* 2026-12-12：いいえ の知らせ */
   r1: { sec: 7, pages: 'r1', hold: 1, then: 'r2' }, r2: { sec: 7, hold: 1, guide: 'resAuto' }, r3: { sec: 7, pages: 'r3', ok: 1, hold: 1, then: 'end2' },
 };
 let t3Item = null;   /* v3.11：案内で枠を付ける資源（流れている実物） */
@@ -3026,6 +3046,7 @@ const t3Def = () => (S && S.t3 && !S.tut ? T3[S.t3.step] : null);
 function t3Go(step) {
   const t = S.t3; if (!t) return;
   if (step === 'end1') { S.tutDone = true; S.goalOff = true; ura.add('tu', 'end'); try { if (window.knTrack) window.knTrack('goal'); } catch (e) { } S.t3 = { p: 2, step: 'w600', at: performance.now() }; t3Frames = null; tutShow(); updateUI(); return; }
+  if (step === 'end0') { S.t3 = null; tutShow(); co0Up(''); updateUI(); return; }   /* 2026-12-12：いいえ の知らせの OK → ふつうのレベルアップ（紙吹雪・音・カード） */
   if (step === 'end2') { try { ura.tu('end2'); } catch (e) { } S.t3 = null; tutShow(); updateUI(); return; }
   t.yes = 0; t.watch = 0;
   t.step = step; t.pg = 0; t.at = performance.now(); t.hold = !!(T3[step] && T3[step].hold); t.paid = 0; t.brickT = 0; t.mp = 0;
@@ -3042,6 +3063,7 @@ function t3Go(step) {
 function t3Tap() {   // ▼・OK
   if (tutTypeSkip()) return;
   if (S.t3 && S.t3.step === 'm1') { const q = t3MP(); if (q && !q.p.go && !q.p.pick) { S.t3.mp = q.i + 1; tutShow(); } return; }   /* v3.11：置く窓の中の説明（▼で次へ） */
+  if (S.t3 && S.t3.step === 'hire1b') { if (S.t3.yes) t3Go('hire2'); return; }   // 2026-12-12
   const t = S.t3, d = t3Def(); if (!d || !d.pages) return;
   const pg = tx().t3[d.pages];
   if (t.step === 'co4' && t.pg === 0 && !t.gift) { t.gift = 1; const g = BAL.co0Cost; S.money += g; sfx('sell', OFFICE_C + 1, YARD_R); pop('+' + fmt(g), OFFICE_C + 1, YARD_R, 'sale'); addHist(tx().t3.gift + ' ' + fmt(g)); }   // v2.47：会社レベル0→1のお祝いに、秘書から300（払った分がすぐ戻る）
@@ -3056,11 +3078,11 @@ let hintCur = null, hintChk = 0, hintAt0 = 0;
 const hintAcc = { truck: 0, fork: 0, jam: 0 };
 function hintFind() {   // 今、詰まっている所（種類ごとに1つ）
   const out = {};
-  if (YARD_C >= 0 && S.yard.length > valOf('truck') * 2) out.truck = { c: YARD_C, r: YARD_R, open: () => openPop('truck') };
+  if (YARD_C >= 0 && S.yard.length > valOf('truck') * 2) out.truck = { c: YARD_C, r: YARD_R, open: () => openPop('truck'), lv: () => S.fleet.length * 1000 + S.fleet.reduce((a, x) => a + (x.lv || 0), 0) };
   let big = -1, bn = 0; for (const c of Object.keys(S.dock)) { const n = S.dock[c].length; if (n > bn) { bn = n; big = +c; } }
-  { const fo = S.forks.find(f => opOf(f)); if (fo && bn >= 15) out.fork = { c: Math.floor(fo.x), r: YARD_R, pos: () => { const f2 = S.forks.includes(fo) ? fo : S.forks[0]; return f2 ? { c: Math.floor(f2.x), r: YARD_R } : { c: big, r: YARD_R }; }, open: () => openPop(S.forks.includes(fo) ? fo : S.forks[0]) }; }   /* 2026-12-11：吹き出しと赤枠はフォークリフトに（押す所） */
+  { const fo = S.forks.find(f => opOf(f)); if (fo && bn >= 15) out.fork = { c: Math.floor(fo.x), r: YARD_R, pos: () => { const f2 = S.forks.includes(fo) ? fo : S.forks[0]; return f2 ? { c: Math.floor(f2.x), r: YARD_R } : { c: big, r: YARD_R }; }, open: () => openPop(S.forks.includes(fo) ? fo : S.forks[0]), lv: () => S.forks.length * 1000 + S.forks.reduce((a, x) => a + (x.lv || 0), 0) }; }   /* 2026-12-11：吹き出しと赤枠はフォークリフトに（押す所） */
   let jam = null; for (const st of S.st.values()) { if (!isBelt(st)) continue; const k = stationKey(st); if (k < 0) continue; if ((beltN.get(k) || 0) >= BELT_CAP[st.lv || 0] && (jam === null || rOf(k) < rOf(jam))) jam = k; }
-  if (jam !== null) out.jam = { c: cOf(jam), r: rOf(jam), open: () => { const s2 = S.st.get(jam); if (s2) openPop(s2); } };
+  if (jam !== null) out.jam = { c: cOf(jam), r: rOf(jam), open: () => { const s2 = S.st.get(jam); if (s2) openPop(s2); }, lv: () => { const s2 = S.st.get(jam); return s2 ? (s2.lv || 0) : -1; } };
   return out;
 }
 const hintPos = h => (h.pos ? h.pos() : { c: h.c, r: h.r });   // ヒントを付ける所（フォークリフトは動く）
@@ -3077,7 +3099,7 @@ function hintTick(dt) {
       if (seen[id] || !f[id]) { hintAcc[id] = 0; continue; }
       hintAcc[id] += step; if (hintAcc[id] < 8) continue;
       const b = cellRect(f[id].c, f[id].r); if (b.right < 0 || b.left > innerWidth || b.bottom < hdrH || b.top > innerHeight - 60) continue;   // 見えている時だけ
-      hintCur = { id, ...f[id] }; hintAt0 = performance.now(); (S.hintSeen || (S.hintSeen = {}))[id] = 1; hintAcc[id] = 0;
+      hintCur = { id, ...f[id] }; hintCur.lv0 = hintCur.lv ? hintCur.lv() : 0; hintAt0 = performance.now(); (S.hintSeen || (S.hintSeen = {}))[id] = 1; hintAcc[id] = 0;
       const T = tx(), el = document.createElement('div'); el.id = 'hintBub'; el.className = 'hintBub';
       /* 2026-12-11：電球と「押すと強化の窓が開きます」は外す（キノメノ「ヒント：〇〇を強化できます のみでいい」）。押す所は赤枠で見せる */
       const tx1 = document.createElement('span'); tx1.className = 'hbody'; const h = document.createElement('b'); h.textContent = T.hintT + '：'; tx1.append(h, document.createTextNode(T.hint[id]));
@@ -3091,19 +3113,18 @@ function hintTick(dt) {
   }
   const el = $('hintBub'); if (!el) { hintCur = null; return; }
   if (performance.now() - hintAt0 > 45000) { hintClose(true); return; }   // 45秒で消える
+  if (hintCur.lv && hintCur.lv() > hintCur.lv0) { hintClose(true); return; }   /* 2026-12-12：その物を強化（トラック・フォークリフトは台数を増やしても）したら消える（キノメノ） */
   const hp = hintPos(hintCur), b = cellRect(hp.c, hp.r), vis = !(b.right < 0 || b.left > innerWidth || b.bottom < hdrH || b.top > innerHeight);
   if (el.hidden === vis) el.hidden = !vis; if (!vis) return;
   const w = el.offsetWidth, hh = el.offsetHeight, cx = b.left + b.width / 2, lx = Math.max(6, Math.min(innerWidth - w - 6, cx - w / 2)), ty = Math.max(hdrH + 4, b.top - hh - 10 - (hintCur.r === YARD_R ? cp * 0.3 : 0));   // 地上の物は、山の数（×〇〇）にかからないよう少し上
   el.style.left = lx + 'px'; el.style.top = ty + 'px'; el.style.setProperty('--tail', (cx - lx) + 'px');
 }
 let t3Frames = null;   // 5の説明で、機械とコンベアに付ける枠（マス）
-let tutTrAt = 0;   // 2026-12-11：しんどいが出た時刻（セーブには入れない）
 const tutAskOn = () => !!(S && S.tut && (S.tut.step === 'hi' || S.tut.step === 'ask'));   /* 2026-12-11：はじめの2枚 */
 const t3BossOn = () => { const b = bossOf(), k = firstDrillKey(), d = k >= 0 && S.st.get(k); return !!(b && d && opOf(d) === b); };   /* 2026-12-11：社長がドリルに乗っている */
 const t3DrillHold = () => !!(S && S.t3 && !S.tut && (S.t3.step === 'ez' || (S.t3.step === 'soilW' && !S.t3.soilGo)));
 let tutEzAt = 0;   // 2026-12-10：「これでどんどん掘れますね」が出た時刻（セーブには入れない）
 function t3Poll() {   // 毎フレーム（時間を止めていても）：できたら次へ
-  if (S && S.tut && S.tut.step === 'tired') { const now = performance.now(); if (!tutTrAt) tutTrAt = now; else if (now - tutTrAt > 2200 && !inTitle) { tutTrAt = 0; tutSet('yes'); } } else tutTrAt = 0;   /* 2026-12-11：「しんどい」は社長の吹き出しだけなので、押さなくても少しで「ですよね」へ */
   if (S && S.tut && S.tut.step === 'easy') { const now = performance.now(); if (!tutEzAt) tutEzAt = now; else if (now - tutEzAt > 2200 && !tutTyping) { tutEzAt = 0; tutGo(); } } else tutEzAt = 0;   /* 2026-12-10：時間は止めず、ドリルはすぐ掘り始める。セリフは2秒ほどで消えて次へ */
   if (S && S.tut && S.co0 && S.tut.step === 'buy') { const d = isDrillTool(tool); if (d !== !!S.tut.dsel) { S.tut.dsel = d; tutShow(); } }   // ドリルを選んだら「光っているところに置いてください」
   if (S && S.tut && S.co0 && S.tut.step === 'buy' && !inTitle && [...S.st.values()].some(x => x.type === 'drill')) { closePop(); tool = 'none'; openCat = null; renderSub(); tutGo(); }   /* 2026-12-11：置いたらすぐ社長が「がんばるぞ！」と動き出す（文は t3 の ez） */   // ドリルを置いた（時間を止めているので、ここで見る）
@@ -3113,8 +3134,8 @@ function t3Poll() {   // 毎フレーム（時間を止めていても）：で�
   const t = S && S.t3; if (!t || S.tut || inTitle) return;
   const now = performance.now(), age = now - (t.at || 0);
   const st = t.step;
-  if (st === 'hire1b') { if (!t.yes && age > 600) t.yes = 1; if (age > 1900) t3Go('hire2'); }   // v2.47：▼のあと、ひと呼吸おいて社長が「はい」→ 文と同時に消える
-  if (st === 'ez' && !t.on && (t3BossOn() || age > 12000)) { t.on = 1; tutShow(); }   /* 2026-12-11：社長がドリルに乗ったら ▼ */
+  if (st === 'hire1b' && !t.yes && age > 600) { t.yes = 1; tutShow(); }   /* 2026-12-12：社長の「はい」のあと、枠に ▼（押して次へ。キノメノ） */   // v2.47：▼のあと、ひと呼吸おいて社長が「はい」→ 文と同時に消える
+  if (st === 'ez' && !t.on && (t3BossOn() || age > 12000)) { t.on = 1; if (t3BossOn()) t.hold = 1; tutShow(); }   /* 2026-12-12：乗ったら時間を止める（「社長、機械の操作を…」を送ると流れ出す） */   /* 2026-12-11：社長がドリルに乗ったら ▼ */
   if (st === 'hire1' && !tutTyping) { if (!t.h1At || Math.abs(now - t.h1At) > 60000) t.h1At = now; if (now - t.h1At > 1200) t3Go('hire1b'); }   /* 2026-12-11：「一人だと大変ですよね」→ 少し間 → 社長「はい」（▼を押さなくても。キノメノ） */
   if (st === 'm3') {   /* 2026-12-11：土→機械→レンガ→地上が一巡したら ▼（念のため40秒で出す）。石は地上に着いたら ▼（念のため30秒） */
     if (t.pg === 0 && !t.flow0 && ((t3Demo && t3Demo.done && t3Item && t3Item.k === 'brick' && !S.items.includes(t3Item)) || age > 40000)) { t.flow0 = 1; tutShow(); }
@@ -3165,11 +3186,17 @@ function tut3Plan() {   // 5の置き場所：ドリルの列の地下2段目に
 const t3Phase = () => { const pl = S.t3 && S.t3.plan; if (!pl) return 'wait'; const a = S.st.get(key(pl.sc, pl.sr)), b = S.st.get(key(pl.mc, pl.sr)), c2 = S.st.get(key(pl.rc, pl.rr)); return !(b && b.type === 'machine') ? 'kiln' : !(a && a.type === 'sort') ? 'sort' : !(c2 && c2.type === 'conv') ? 'conv' : 'done'; };   /* v3.11：機械 → 分かれ道 → 戻り道の順（「機械は土しか使えない」から「土だけを分ける」へ） */
 let co0Why = '';   // 2026-12-11：'no'＝はじめに「いいえ」を選んだ（知らせの文を変える）
 function co0Free() {   // スキップした時：会社レベル0なら、レベル1に（焼成機・仕分けが使える）
-  if (S.co0 && S.office.lv === 0) {
-    S.office.lv = 1; grantCheck(true); addHist(tx().hOffice(1));
-    const why = co0Why; co0Why = '';
-    if (!autoBusy && !autoLive && !inTitle) setTimeout(() => { if (!S || S.tut) return; confetti(); sfx('levelup'); say(why === 'no' ? tx().askNoMsg : tx().skipLv1, why === 'no' ? 9000 : 7000, 'good', { c: OFFICE_C, r: YARD_R }); }, 250);   /* 2026-12-11：前は知らせなしで事務所が急に高くなり、バグに見えた（キノメノ）。ふつうの会社レベルアップと同じに紙吹雪と音・知らせ */
-  }
+  if (!(S.co0 && S.office.lv === 0)) return;
+  const why = co0Why; co0Why = '';
+  if (why === 'no' && !autoBusy && !autoLive && !inTitle) { setTimeout(() => { if (!S || S.tut || S.office.lv !== 0) return; S.t3 = { p: 1, step: 'noTut', pg: 0, at: performance.now(), hold: true }; tutShow(); updateUI(); }, 250); return; }   /* 2026-12-12：いいえ は案内の枠に「チュートリアルなしで始めます…」と OK だけ（紙吹雪なし）。OK のあと、ふつうのレベルアップ（t3Go の end0 → co0Up）。キノメノ */
+  co0Up(why === 'no' ? '' : 'skip');
+}
+function co0Up(msg) {   /* 会社レベル0 → 1。ふつうの会社レベルアップと同じく、紙吹雪・音・新しく使える物のカード（キノメノ「スキップでのレベルアップでレベルアップカードが出ない」） */
+  if (!(S.co0 && S.office.lv === 0)) return;
+  const u0 = new Set(Object.keys(S.unlock).filter(k => S.unlock[k]));
+  S.office.lv = 1; grantCheck(true); addHist(tx().hOffice(1));
+  const gIds = Object.keys(S.unlock).filter(k => S.unlock[k] && !u0.has(k)).map(k => (MACHINES[k] ? 'm:' + k : k)); gIds.push(...DECO_IDS.filter(d => DECO_LV[d] === 1)); if (FAN_LV === 1) gIds.push('dc_fan'); if (BOARD_LV === 1) gIds.push('dc_board');
+  if (!autoBusy && !autoLive && !inTitle) setTimeout(() => { if (!S || S.tut) return; confetti(); sfx('levelup'); if (gIds.length && !catchBusy && !autoBusy) unlockCard(gIds, []); if (msg === 'skip') say(tx().skipLv1, 7000, 'good', { c: OFFICE_C, r: YARD_R }); }, msg === 'skip' ? 250 : 0);   /* 2026-12-11：前は知らせなしで事務所が急に高くなり、バグに見えた */
 }
 function t3SkipQuiet() { if (S.tut) { tutSkipped = true; S.goalOff = true; tutEnd(); } co0Free(); S.t3 = null; S.tutDone = true; S.goalOff = true; tutShow(); }
 function t3Skip() {   // 案内をとばす（案内1・案内2とも）
@@ -3185,27 +3212,28 @@ function t3Render() {   // 案内の枠（上に固定。ヘッダーの上に�
   const was = document.body.classList.contains('tutFrame');
   document.body.classList.toggle('tutFrame', on); m.classList.toggle('frame', on);
   if (was !== on) setTimeout(() => { fitHeader(); }, 0);
-  if (!on) { m.classList.remove('big', 'ask'); $('tutText').style.minWidth = ''; $('tutAsk').hidden = true; $('tutTitle').textContent = ''; if (S && S.t3 && !S.tut) { m.hidden = true; $('tutSkip').hidden = true; } return; }
+  if (!on) { m.classList.remove('big', 'mid', 'ask'); $('tutText').style.minWidth = ''; $('tutText').style.width = ''; $('tutAsk').hidden = true; $('tutTitle').textContent = ''; if (S && S.t3 && !S.tut) { m.hidden = true; $('tutSkip').hidden = true; } return; }
   const X = tx().t3; let sec = 0, text = '', next = false, ok = false;
   if (S.tut) {
     const st = S.tut.step; sec = st === 'buy' || st === 'easy' ? 1 : 0;
     text = st === 'hi' ? X.hi : st === 'ask' ? X.ask : st === 'intro' ? X.intro : st === 'pick' ? X.pick : st === 'yes' ? X.yes : st === 'buy' ? X.buy + (isDrillTool(tool) ? '\n' + X.buy2 : '') : st === 'easy' ? X.easy
       : st === 'hello' ? X.hello2 : st === 'walk' || st === 'dig' ? X.walk : st === 'carry' || st === 'load' ? X.carry0 : st === 'away' ? X.away : '';   /* 2026-12-11。「しんどい」は社長の吹き出しだけ（枠の文はキノメノの希望で消す。押さなくても少しで次へ＝t3Poll） */
-    next = st === 'hi' || st === 'intro' || st === 'hello' || st === 'yes'; ok = false;   /* 押すのを待つ段は ▼ を出す */   /* 2026-12-10：「これでどんどん掘れますね」は OK を待たず、少しで次へ（t3Poll）。ここで止まってやめる人が多かった */
+    next = st === 'hi' || st === 'intro' || st === 'hello' || st === 'yes' || st === 'tired'; ok = false;   /* 2026-12-12：「しんどい」も ▼ で送る（キノメノ） */   /* 押すのを待つ段は ▼ を出す */   /* 2026-12-10：「これでどんどん掘れますね」は OK を待たず、少しで次へ（t3Poll）。ここで止まってやめる人が多かった */
   } else {
     const d = t3Def(); sec = d ? d.sec : 0;
     if (d && d.pages) { const pg = X[d.pages], last = S.t3.pg >= pg.length - 1; text = pg[Math.min(S.t3.pg, pg.length - 1)]; next = !(last && d.ok); ok = !!(last && d.ok); }
-    else { const st = S.t3.step; text = st === 'carry' || st === 'sellW' ? (S.t3.watch ? X.watch : '') : st === 'hire1b' ? X.hire1[0] : st === 'hire2' ? X.hire2 : st === 'sell2' ? X.sell2 : st === 'co2' ? X.co2 : st === 'co3' ? X.co3 : st === 'm2' ? X.m2 : st === 'r2' ? X.r2 : st === 'm1' ? t3MText(X) : st === 'soilW' ? X.ez[0] : ['stoneW', 'convW'].includes(st) ? X.watch : ''; if (st === 'm1') { const q = t3MP(); next = !!(q && !q.p.go && !q.p.pick); } }
+    else { const st = S.t3.step; text = st === 'carry' || st === 'sellW' ? (S.t3.watch ? X.watch : '') : st === 'hire1b' ? X.hire1[0] : st === 'hire2' ? X.hire2 : st === 'sell2' ? X.sell2 : st === 'co2' ? X.co2 : st === 'co3' ? X.co3 : st === 'm2' ? X.m2 : st === 'r2' ? X.r2 : st === 'm1' ? t3MText(X) : st === 'soilW' ? X.ez[X.ez.length - 1] : ['stoneW', 'convW'].includes(st) ? X.watch : ''; if (st === 'm1') { const q = t3MP(); next = !!(q && !q.p.go && !q.p.pick); } }
     if (S.t3.step === 'ez' && !S.t3.on) { next = false; ok = false; }   // 2026-12-11：社長がドリルに乗るまで送れない
-    if (S.t3.step === 'hire1') { next = false; ok = false; }   // 2026-12-11：少しで社長の「はい」へ（t3Poll）
+    if (S.t3.step === 'hire1') { next = false; ok = false; }
+    if (S.t3.step === 'hire1b') { next = !!S.t3.yes; ok = false; }   // 2026-12-11：少しで社長の「はい」へ（t3Poll）
     if (S.t3.step === 'm3' && ((S.t3.pg === 0 && !S.t3.flow0) || (S.t3.pg === 1 && !S.t3.flow1))) { next = false; ok = false; }   /* 2026-12-11（if/else の外に置く。前は間に挟んで、ページのある段の文が空になっていた）：土→機械→レンガ→地上（石は地上まで）が一巡するまで ▼ を出さない（キノメノ） */
     if (text.includes('{need}')) { const need = coCost(S.office.lv) - S.money; text = need > 0 ? text.replace('{need}', fmt(need)) : text.replace(/[（(][^（(]*\{need\}[^）)]*[）)]/, ''); }
   }
-  { const tt = $('tutTitle'); tt.textContent = ''; const bd = document.createElement('span'); bd.className = 'tutBadge'; bd.textContent = X.badge; if (!tutAskOn()) tt.append(bd); if (sec !== undefined && X.sec[sec]) tt.append(document.createTextNode(`${X.n(sec)}　${X.sec[sec]}`)); }   /* 2026-12-11：チュートリアルの間は、いつも左上に「チュートリアル中」（実況で、案内だと分からずスキップされた） */   /* v3.11：あとどれくらいか（案内 2/7） */   // 0 は題なし（行は残す）
+  { const tt = $('tutTitle'); tt.textContent = ''; const bd = document.createElement('span'); bd.className = 'tutBadge'; bd.textContent = X.badge; if (!tutAskOn() && !(S.t3 && !S.tut && S.t3.step === 'noTut')) tt.append(bd); if (sec !== undefined && X.sec[sec]) tt.append(document.createTextNode(`${X.n(sec)}　${X.sec[sec]}`)); }   /* 2026-12-11：チュートリアルの間は、いつも左上に「チュートリアル中」（実況で、案内だと分からずスキップされた） */   /* v3.11：あとどれくらいか（案内 2/7） */   // 0 は題なし（行は残す）
   { const ak = !!(S.tut && S.tut.step === 'ask'); $('tutAsk').hidden = !ak; m.classList.toggle('ask', ak); if (ak) { $('tutAskYes').textContent = X.askYes; $('tutAskNo').textContent = X.askNo; $('tutAskNote').textContent = X.askNote; } }
+  $('tutNext').hidden = !next; $('tutOk').hidden = !ok; $('tutX').hidden = true;   // ▼・OK を先に決める（tutBigFit が重なりを見る）
   setTutText(text); tutBigFit(tutTyping ? tutTyping.full : (text || $('tutText').textContent));
-  $('tutNext').hidden = !next; $('tutOk').hidden = !ok; $('tutX').hidden = true;
-  m.hidden = false; $('tutSkip').hidden = tutAskOn();   /* はじめの2枚（こんにちは・見ますか）はスキップを出さない（「いいえ」で同じことができる） */
+  m.hidden = false; $('tutSkip').hidden = tutAskOn() || !!(S.t3 && !S.tut && S.t3.step === 'noTut');   /* はじめの2枚（こんにちは・見ますか）はスキップを出さない（「いいえ」で同じことができる） */
 }
 // v1.90：案内の終わり（スキップも）。目標の行・案内の制限も終わり
 function tutFinish() { S.tut2 = null; S.tutDone = true; S.goalOff = true; tutShow(); document.querySelectorAll('.tutPulse2, .tutPulse, .tutShake').forEach(el => el.classList.remove('tutPulse2', 'tutPulse', 'tutShake')); }
@@ -5135,6 +5163,7 @@ function drillsAway(sec) {
 let catchBusy = false;   // 放置の計算中：画面は描かない（真っ暗にバーだけ）
 async function catchUp(sec) {
   if (catchBusy) return;
+  if (S && (S.tut || (S.t3 && S.t3.p === 1))) return;   /* 2026-12-12：案内1（はじめ〜機械の段）の間は、離れていた時間を進めない（戻ると案内の状況がずれていた。キノメノ「A 採用」）。案内2はふつうに遊んでいる途中なので今までどおり */
   catchBusy = true; closePop(); if (window.SND && SND.busy) SND.busy(true);   /* v2.98：再開の計算中は曲なし（毎こまの処理はこの間 走らない） */
   const T = tx(), box = $('away');
   box.hidden = false; box.classList.add('calc'); $('awayOk').hidden = true;
@@ -5802,7 +5831,7 @@ function apply(c, r, dragging, p) {
   if (S.money < cost && !sameT) { if (!dragging) say(tx().noMoney); return; }
   if (isDrillTool(tool) && !dragging) { openPop({ type: 'pend', c, r, dir: 'down', tid: tool }); return; }   // ドリル：仮置き → 向きを選んで「設置する」
   if (!dragging && (tool === 'machine' || tool === 'sort' || tool === 'sort2' || tool === 'tee' || tool === 'cross' || tool === 'tri' || tool === 'branch')) {   // 機械・仕分けなども：仮置き → 向き・選ぶ資源 → 「設置する」
-    const pdir0 = s && s.dir && s.type !== 'drill' ? s.dir : ed;
+    const pdir0 = s && s.dir && s.type !== 'drill' && !(sameT && dir !== 'auto') ? s.dir : ed;   /* 2026-12-12：同じ種類の上に置く時は、道具で選んでいる向きから（キノメノ「違う向きの仕分けで上書きしても向きが変わらない」）。オートの時と、ほかの物の上は今の向きのまま */
     const f0 = '';   // v2.23：はじめは何も選ばない（選ぶまで振り分けない）
     const pl0 = tutGuided() && S.tut2 && S.tut2.step === 'kiln' ? S.tut2.plan : (S.t3 && S.t3.step === 'm1' && !S.tut ? S.t3.plan : null);   // v1.90：案内中は選択を決めておく
     if (pl0) { const t3p = !!(S.t3 && S.t3.step === 'm1'); if (t3p) sortFold.raw = false; openPop({ type: 'pend', c, r, dir: tool === 'machine' ? pl0.mdir : 'up', tid: toolId(), filter: t3p ? '' : 'soil', side: pl0.side }); return; }   /* v3.11：新しい案内では「土」を自分で選ぶ */
@@ -7613,7 +7642,6 @@ function renderPanel(id) {
     const box = $('adminBody'); box.innerHTML = '';
     const A = T.adm;
     const add = (label, f) => { const b = document.createElement('button'); b.textContent = label; b.addEventListener('click', () => { f(); updateUI(); }); box.append(b); };
-    add(A.ura, () => { window.open(ura.admin(), '_blank', 'noopener'); });   // 管理モードからだけ行ける
     add(A.m1, () => { S.money += 1000; });
     add(A.m10, () => { S.money += 10000; });
     add(A.maxLv, () => { for (const s of S.st.values()) s.lv = Math.min(capOf(s), s.lv + 5); for (const t2 of S.fleet) t2.lv = Math.min(lvCap('truck'), (t2.lv || 0) + 5); syncTruckLv(); for (const f2 of S.forks) f2.lv += 5; });
@@ -8838,7 +8866,9 @@ function draw() {
   const drawn = new Map(), over = new Map();
   for (const it of photoMode ? [] : S.items) {
     if (it.y < r0 || it.y > r1 + 1 || it.x < c0 || it.x > c1 + 1) continue;
-    const ck = key(Math.floor(it.x), Math.floor(it.y)), n = (drawn.get(ck) || 0) + 1;
+    const ck = key(Math.floor(it.x), Math.floor(it.y));
+    { const sx = S.st.get(ck); if (sx && sx.type === 'cross') { const d = it.cd || sx.dir; if (d === sx.dir || d === OPP[sx.dir]) continue; } }   /* 2026-12-12：交差の下（下のベルトの向き）をくぐる資源は見せない。マスに入ったら消えて、出たら出る（キノメノ） */
+    const n = (drawn.get(ck) || 0) + 1;
     drawn.set(ck, n);
     if (lite && cnt.get(ck) > fpsCtl.cap) { over.set(ck, cnt.get(ck)); continue; }   // 山の絵にするマス
     if (n > fpsCtl.cap) { over.set(ck, n); continue; }
@@ -8936,7 +8966,7 @@ function draw() {
     const cells = t3Frames ? t3Frames.map(([c, r]) => ({ c, r, w: 1, h: 1 })) : tutCell ? [tutCell] : [];
     for (const q of cells) drawTutFrames(q.c * cell + 2, q.r * cell + 2, q.w * cell - 4, q.h * cell - 4);
     const pl = S.t3.plan, st3 = S.t3.step;
-    if (st3 === 'm3' && S.t3.pg === 2 && t3Frames) for (const [fc, fr] of t3Frames) if (S.st.get(key(fc, fr))) drawBubble((fc + 0.5) * cell, (fr + 0.08) * cell - (pl && fc !== pl.sc ? cell * 0.28 : 0), tx().t3.lvBub, true);   // 横に並ぶ2つは、片方を少し上げて字が読めるように   /* 2026-12-11：赤枠の物ぜんぶに「レベルアップできます」（重なってもよい。キノメノ） */
+    if (st3 === 'm3' && S.t3.pg === 2 && t3Frames) for (const [fc, fr] of t3Frames) if (S.st.get(key(fc, fr))) drawBubble((fc + 0.5) * cell, (fr + 0.12) * cell - (pl && fc !== pl.sc ? cell * 0.24 : 0) + Math.sin(performance.now() / 330 + fc * 1.7 + fr * 0.9) * cell * 0.04, tx().t3.lvBub, true, 0.75);   /* 2026-12-12：小さく・ゆっくり上下に（キノメノ。明るさは変えない） */   // 横に並ぶ2つは、片方を少し上げて字が読めるように   /* 2026-12-11：赤枠の物ぜんぶに「レベルアップできます」（重なってもよい。キノメノ） */
     if ((st3 === 'soilP' || st3 === 'stoneP' || (st3 === 'm3' && S.t3.pg <= 1)) && t3Item && S.items.includes(t3Item)) { const it = t3Item, ix = it.x * cell, iy = it.y * cell; drawItemShape(it, ix, iy, 1.25); drawTutMark(ix - cell * 0.3, iy - cell * 0.3, cell * 0.6, cell * 0.6); }   /* v3.11：土・石の実物に赤い枠（ドリルの絵に隠れないよう、上にもう一度描く） */
     if (pl && (st3 === 'm2' || (st3 === 'm3' && S.t3.pg <= 1))) {   /* v3.11：2つの道を矢印で（土 → 機械 → レンガ → 戻り道 → 本線／石はそのまま上へ） */
       const sx = pl.sc + 0.5, mx = pl.mc + 0.5, y0 = pl.sr + 1.05, yS = pl.sr + 0.5, yR = pl.rr + 0.5, top = pl.rr - 0.35, o = (pl.mc > pl.sc ? 1 : -1) * 0.17;
@@ -9476,8 +9506,8 @@ function drawGate(x, y, d) {   /* v2.57：分かれ道の横の出口の遮断�
     if (horiz) ctx.fillRect(cx - L / 2 + i * L / n, cy - t / 2, L / n + 0.5, t); else ctx.fillRect(cx - t / 2, cy - L / 2 + i * L / n, t, L / n + 0.5);
   }
 }
-function drawBubble(x, y, text, free) {   // free：画面の端に寄せない（バスと一緒に画面の外へ出ていく）   // x,y＝吹き出しのしっぽの先（画面座標）
-  const fs = Math.round(clamp(cp * 0.22, 9, 13)); ctx.font = `bold ${fs}px sans-serif`;   // v2.22：少し小さく
+function drawBubble(x, y, text, free, sz) {   // sz：字の大きさの倍率（2026-12-12）   // free：画面の端に寄せない（バスと一緒に画面の外へ出ていく）   // x,y＝吹き出しのしっぽの先（画面座標）
+  const fs = Math.round(clamp(cp * 0.22, 9, 13) * (sz || 1)); ctx.font = `bold ${fs}px sans-serif`;   // v2.22：少し小さく
   const m = ctx.getTransform(), off = m.a ? m.e / m.a : 0;   /* v2.40：描く場所がずれていても、画面の端で切れないように */
   const w = ctx.measureText(text).width + fs * 0.9, h = fs * 1.5, bx = free ? x - w / 2 : clamp(clamp(x - w / 2, 3 - off, Math.max(3, cw - w - 3) - off), x - w + fs * 0.8, x - fs * 0.8), by = y - h - fs * 0.45;   // v2.27：画面の端で切れないように（しっぽは頭のまま）。v3.13：ただし、しっぽの先からは離れない（言っている物が画面の外へ出たら、吹き出しも一緒に出ていく。キノメノ「レベルアップ可能吹き出し、敷地外までついてくる」）
   ctx.fillStyle = '#fff'; ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.lineWidth = 1.2;
@@ -10478,11 +10508,9 @@ function drawPipes(out, alpha, part) {   // v2.80：辺の上の管・立体交�
   for (const a of segs) line(a, THEME.pipe.line, w + 2);
   for (const a of segs) line(a, THEME.pipe.body, w);
   // 中身：種類が決まった管は液体の色。流れている時は、粒（お湯＝丸い泡・石油＝琥珀色の四角）がゆっくり動く。光らせない
-  for (const a of segs) {
-    const net = a[4]; if (!net || !net.kind || net.mixed) continue;
-    line(a, THEME.pipe[net.kind], w * 0.56);
-    if (!net.flow || (alpha !== undefined && alpha < 1)) continue;
-    const len = Math.hypot(a[2] - a[0], a[3] - a[1]); if (len < 1) continue;
+  const dots = a => {
+    const net = a[4]; if (!net || !net.kind || net.mixed || !net.flow || (alpha !== undefined && alpha < 1)) return;
+    const len = Math.hypot(a[2] - a[0], a[3] - a[1]); if (len < 1) return;
     const step = cell * 0.32, ph = (t * cell * 0.45) % step;
     ctx.fillStyle = net.kind === 'hot' ? 'rgba(235,250,255,.95)' : 'rgba(222,168,84,.95)';
     for (let d = ph; d < len; d += step) {
@@ -10490,12 +10518,13 @@ function drawPipes(out, alpha, part) {   // v2.80：辺の上の管・立体交�
       if (net.kind === 'hot') { ctx.beginPath(); ctx.arc(px, py, w * 0.2, 0, Math.PI * 2); ctx.fill(); }
       else ctx.fillRect(px - w * 0.18, py - w * 0.18, w * 0.36, w * 0.36);
     }
-  }
+  };
+  for (const a of segs) { const net = a[4]; if (!net || !net.kind || net.mixed) continue; line(a, THEME.pipe[net.kind], w * 0.56); dots(a); }
   for (const v of pxs) {   // 立体交差：横の腕が縦の腕をまたぐ（影と継ぎ目で上下が分かる）
     const c = vcOf(v) * cell, r = vrOf(v) * cell, nh = pn.at.get(pxEnds(v)[2]);
     ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(c - w * 1.2, r - w / 2 - 3, w * 2.4, w + 6);
     ctx.fillStyle = THEME.pipe.line; ctx.fillRect(c - cell, r - w / 2 - 1, cell * 2, w + 2); ctx.fillStyle = THEME.pipe.body; ctx.fillRect(c - cell, r - w / 2, cell * 2, w);
-    if (nh && nh.kind && !nh.mixed) { ctx.fillStyle = THEME.pipe[nh.kind]; ctx.fillRect(c - cell, r - w * 0.28, cell * 2, w * 0.56); }
+    if (nh && nh.kind && !nh.mixed) { ctx.fillStyle = THEME.pipe[nh.kind]; ctx.fillRect(c - cell, r - w * 0.28, cell * 2, w * 0.56); const [, , ha, hb] = pxEnds(v), da = nh.dist.get(ha), db = nh.dist.get(hb); dots([c - cell, r, c + cell, r, nh, da !== undefined && db !== undefined && da < db ? -1 : 1]); }   /* 2026-12-12：上を渡る横の腕にも、流れている時は粒（キノメノ） */
     ctx.fillStyle = THEME.pipe.joint; ctx.fillRect(c - w * 1.25, r - w / 2 - 1, w * 0.35, w + 2); ctx.fillRect(c + w * 0.9, r - w / 2 - 1, w * 0.35, w + 2);
   }
   for (const v of joints) {   // 端の□（ここで重なるとつながる）
@@ -12396,7 +12425,7 @@ const ura = (() => {
   const bye = () => { try { if (playSec > sentSec) { add('hb', hbTag(), playSec - sentSec); sentSec = playSec; } flush(true); } catch (e) { } };
   document.addEventListener('visibilitychange', () => { if (document.hidden) bye(); });
   addEventListener('pagehide', bye);
-  return { start, add, flush, tu: markTu, admin: () => URA + '/admin' };
+  return { start, add, flush, tu: markTu };   /* 2026-12-12：管理画面からうらがわへのボタン（と住所を作る admin）をやめた（キノメノ）。うらがわは直接の住所から */
 })();
 
 function showNotice(text, mood) {
