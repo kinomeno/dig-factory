@@ -1444,3 +1444,9 @@ html.nolink .tPressW { display: none; }
 #helpBody .hul li.hasIco { display: flex; align-items: center; gap: 8px; padding-left: 0; }
 #helpBody .hul li.hasIco::before { display: none; }
 #helpBody .helpRow .hl.hasIco .hico { width: 62px; }   /* 絵が1つでも2つでも、名前の位置をそろえる */
+/* 2026-12-12：ホーム画面に追加＝端末ごとのカードに、手順を1・2・3で（行の間を広く） */
+#helpBody .hcard { background: #fff; border: 1px solid rgba(0,0,0,.12); border-radius: 8px; padding: 2px 14px 4px; margin: 0 0 12px; }
+#helpBody .hcard h4 { margin: 12px 0 4px; font-size: 14px; }
+#helpBody .hcard .hol { margin: 0; }
+#helpBody .hcard .hol li { padding: 10px 0 10px 34px; font-size: 13.5px; line-height: 1.8; }
+#helpBody .hcard .hol li::before { top: 11px; }

@@ -812,8 +812,8 @@ const TXT_ADD = {
     yardNone: 'トラックヤードがありません（設置→その他から置いてください）', labNone: '研究所をたたみました（設置→施設から建て直せます。研究は続きから）',
     hBasic: '基本操作', hDig: '掘る・運ぶ', hMake: '加工と売る', hLevel: 'レベルアップと研究', hItems: '施設・設置物・資源', pleaseT: 'おねがい',
     levelHelp: '強化（下のタブ）：お金で、ドリル・機械・コンベア・トラック・フォークリフトのレベルや、資源の売値を上げます。置いた物をタップしても強化できます。\n研究（研究所）：時間をかけて、深く掘る力（掘削レベル）・高級な機械・地上の施設・会社の力（スキル）を手に入れます。研究員がいると速く進みます。\n機械や道具の多くは、段階が上がると自動で使えるようになります（研究はいりません）。',
-    please: 'ご意見・ご感想をお待ちしています（Xやnoteへどうぞ）。いただいた声で、このゲームは育っています。\nこのゲームは無料で遊べます。気に入っていただけたら、応援（寄付）していただけるとうれしいです。開発を続ける力になります。',
-    privacy: 'プライバシーポリシー', feedbackX: 'ご意見・ご感想（X）', feedbackNote: 'ご意見・ご感想（note）', kinoLead: 'キノメノのサイトには、ほかのゲームや、ちょっと変わった道具もあります。よかったら、のぞいてみてください。', kinoSite: 'kinomeno.com',
+    please: 'ご意見・ご感想をお待ちしています（Xやnoteへどうぞ）。[br]いただいた声で、このゲームは育っています。\nこのゲームは無料で遊べます。気に入っていただけたら、応援（寄付）していただけるとうれしいです。開発を続ける力になります。',
+    privacy: 'プライバシーポリシー', feedbackX: 'ご意見・ご感想（X）', feedbackNote: 'ご意見・ご感想（note）', kinoLead: 'キノメノのサイトには、ほかのゲームや、ちょっと変わった道具もあります。[br]よかったら、のぞいてみてください。', kinoSite: 'kinomeno.com',
     yard: 'トラックヤード', elevPut: 'エレベーターを置く', seeBelow: '下の物を見る', truckAddT: 'トラック増車', truckAddN: n => `今 ${n}台（交代で出発。何台でも増やせます）`, truckAddB: '1台増やす', truckAdded: n => `トラックを増車（${n}台）`,
     hFacs: '地上の施設', hTools: '設置物', hMachs: '機械', hRes: '資源・製品（今手に入る物）', labDesc: '研究をする建物です（会社レベル1で建てられます）。研究室を増やすと、同時に研究できます。',
     toolDesc: { dc_flag: '近くで働く作業員の体力が、少し減りにくくなります（飾り）。', dc_sign: '近くで働く作業員の体力が、少し減りにくくなります（飾り）。', dc_plant: '近くで働く作業員の体力が、少し減りにくくなります（飾り）。', dc_bench: '近くで働く作業員の体力が、少し減りにくくなります（飾り）。', dc_photo: '近くで働く作業員の体力が、少し減りにくくなります（飾り）。', dc_ore: '近くで働く作業員の体力が、少し減りにくくなります（飾り）。', dc_cart: '近くで働く作業員の体力が、少し減りにくくなります（飾り）。', dc_elight: '近くで働く作業員の体力が、少し減りにくくなります（飾り）。', dc_ladder: '近くで働く作業員の体力が、少し減りにくくなります（飾り）。', dc_fence: '近くで働く作業員の体力が、少し減りにくくなります（飾り）。', dc_fan: 'まわり2マスで働く作業員の体力が、ほんの少し減りにくくなります（設備）。', drill: '地面を掘るドリル。固い地面だと遅くなる。', fdrill: '普通のドリルより速い。', adrill: 'ぶつかると自分で向きを変えるドリル。', conv: '資源を運びます。なぞって続けて置けます。',
@@ -982,7 +982,7 @@ const TXT_ADD = {
     yard: 'トラックヤード', yardNone: 'トラックヤードが ありません（おく→そのほか から おいてね）', labNone: 'けんきゅうじょを たたみました（おく→しせつ から たてなおせます）',
     beltCapT: '1マスに のる かず', beltInf: 'むせいげん', beltN: n => `${n}こ`, valueUp: 'つくった ものの ねだん', 
     playTime: (mo, x1, others) => `ここまで：ゲームで ${mo}かげつ＝×1で ${x1}（${others}）`,
-    privacy: 'プライバシーポリシー', feedbackX: 'ごいけん（X）', feedbackNote: 'ごいけん（note）', kinoLead: 'キノメノの サイトには、ほかの ゲームや、ちょっと かわった どうぐも あります。よかったら、のぞいて みてね。', kinoSite: 'kinomeno.com',
+    privacy: 'プライバシーポリシー', feedbackX: 'ごいけん（X）', feedbackNote: 'ごいけん（note）', kinoLead: 'キノメノの サイトには、ほかの ゲームや、ちょっと かわった どうぐも あります。[br]よかったら、のぞいて みてね。', kinoSite: 'kinomeno.com',
     help0: ['そうさ', 'がめんは ゆびで なぞると うごきます。がめんの はし（▲▼◀▶）を おしても うごきます。ちずの ボタンで ぜんたいを みられます。\nしたの タブを おすと ひきだしが ひらいて、どうぐを えらべます。ドリルや きかいは 1つ おくと えらぶのが おわります。コンベアは つづけて おけて、ひだりしたの「×」か タブを おすと おわります。ドリルは、おく ところを タップしてから ほる むきを えらんで「おく」。'],
     help7: ['せきゆと おんせん', 'がんばん3より ふかい ところでは、ほりぬくと おんせんが わくことが あります（がんばん4より ふかいと せきゆも）。わきぐちの うえには なにも おけません。わきぐちの かどから パイプ（ますの へりに ひく くだ）を、つかう しせつの したの かどまで つなぐと、しせつに ながれます。パイプは ほってある ますの へりなら、コンベアや きかいと かさねて おけます。1ぽんの くだには、おゆか せきゆの どちらかだけ。\nちじょうには おんせん・はつでんしょ・せいゆじょを たてられます。とちが たりなければ、けんきゅう「とちを かう」で ひろげられます。'],
   },
@@ -1026,7 +1026,7 @@ const TXT_ADD = {
     hBasic: 'Basics', hDig: 'Dig & carry', hMake: 'Make & sell', hLevel: 'Upgrades & research', hItems: 'Buildings & items', pleaseT: 'A request',
     levelHelp: 'Upgrades (bottom tab): spend money to level up drills, machines, conveyors, the truck and forklifts, and raise prices. You can also tap a building to upgrade it.\nResearch (Lab): takes time; gives Dig level, advanced machines, surface facilities and company skills. Faster with a researcher.\nMost machines and tools unlock by themselves as you reach new stages.',
     please: 'Your thoughts and feedback help this game grow.\nThe game is free to play. If you enjoy it, a small tip would mean a lot and keeps development going.',
-    privacy: 'Privacy policy', feedbackX: 'Feedback (X)', feedbackNote: 'Feedback (note)', kinoLead: 'Kinomeno\'s site has other games and a few unusual tools too. Take a look if you like.', kinoSite: 'kinomeno.com',
+    privacy: 'Privacy policy', feedbackX: 'Feedback (X)', feedbackNote: 'Feedback (note)', kinoLead: 'Kinomeno\'s site has other games and a few unusual tools too.[br]Take a look if you like.', kinoSite: 'kinomeno.com',
     yard: 'Truck yard', elevPut: 'Place elevator', seeBelow: 'Open the one below', truckAddT: 'Extra truck', truckAddN: n => `${n} now (they take turns; add as many as you like)`, truckAddB: 'Add one', truckAdded: n => `Added a truck (${n})`,
     hFacs: 'Surface facilities', hTools: 'Placeables', hMachs: 'Machines', hRes: 'Resources & products (available now)', labDesc: 'Where research happens (build at company level 1). More rooms = more research at once.',
     toolDesc: { dc_flag: 'Workers nearby tire a little more slowly (decor).', dc_sign: 'Workers nearby tire a little more slowly (decor).', dc_plant: 'Workers nearby tire a little more slowly (decor).', dc_bench: 'Workers nearby tire a little more slowly (decor).', dc_photo: 'Workers nearby tire a little more slowly (decor).', dc_ore: 'Workers nearby tire a little more slowly (decor).', dc_cart: 'Workers nearby tire a little more slowly (decor).', dc_elight: 'Workers nearby tire a little more slowly (decor).', dc_ladder: 'Workers nearby tire a little more slowly (decor).', dc_fence: 'Workers nearby tire a little more slowly (decor).', dc_fan: 'Workers within 2 cells tire very slightly more slowly (equipment).', drill: 'Digs forward; mined items come out behind.', fdrill: 'A faster drill.', adrill: 'Turns by itself when blocked.', conv: 'Carries items. Drag to lay many.',
@@ -1161,7 +1161,7 @@ const HELP3 = {
     toc: '目次', prev: '前', next: '次', rel: 'あわせて読む', pls: ['ご意見・ご感想', '応援', 'ほかの作品'],
     t: {
       greet: ['ごあいさつ', 'ほりほり工場を遊んでくれて、\nありがとうございます！\n\n>掘る → 運ぶ → 売る → 眺める\n\nそれがこのゲームです。\nぜひ眺めがいのある\n大きな工場を作ってください！'],   /* 2026-12-12：短く（キノメノの文） */
-      flow: ['遊びの流れ', '>掘る → 運ぶ → 加工する → 売る。このくり返しで、会社を大きくしていきます。\n# ひと回り\n1. 掘る：地下に置いたドリルが、土や石などの資源を掘り出します\n1. 運ぶ：コンベアで地上へ。地上に積もった資源は、フォークリフトがヤードへ運びます\n1. 加工する：途中に機械を置くと、資源が製品に変わって、高く売れます\n1. 売る：トラックがヤードの荷を積んで出発し、帰ってくると売上が入ります\n1. 大きくする：お金で強化・会社レベル・研究。もっと深く掘れるようになります\n# 最初の目標\n・土を焼いてレンガを作り、売ってみる\n・トラックとフォークリフトを強化して、たくさん運べるようにする\n・会社レベルを2にして、深さ15mの岩盤0を破る（新しい資源が出てきます）\n※困った時は、画面に出るお知らせやカードも見てみてください。'],
+      flow: ['遊びの流れ', '# ひと回り\n1. 掘る：地下に置いたドリルが、土や石などの資源を掘り出します\n1. 運ぶ：コンベアで地上へ。地上に積もった資源は、フォークリフトがヤードへ運びます\n1. 加工する：途中に機械を置くと、資源が製品に変わって、高く売れます\n1. 売る：トラックがヤードの荷を積んで出発し、帰ってくると売上が入ります\n1. 大きくする：お金で強化・会社レベル・研究。もっと深く掘れるようになります\n# 最初の目標\n・土を焼いてレンガを作り、売ってみる\n・トラックとフォークリフトを強化して、たくさん運べるようにする\n・会社レベルを2にして、深さ15mの岩盤0を破る（新しい資源が出てきます）\n※困った時は、画面に出るお知らせやカードも見てみてください。'],
       ctrl: ['操作', '>画面はなぞって動かし、下のタブから物を置きます。\n動かす：指（マウス）でなぞる\n拡大・縮小：2本指・Ctrl＋ホイール・虫眼鏡のボタン\n全体を見る：地図のボタン\n置く：下のタブ（設置・研究・強化・情報）で引き出しを開いて、道具を選ぶ。もう一度押すと解除\n置いた物：タップすると、向き・レベルアップ・撤去\n画面を広く：右上のボタンで、ヘッダーと下のメニューを隠す'],
       dig: ['掘る', '# ドリル\n・地下に置きます。坑道の隣の土なら、上書きして置けます\n・掘った資源は、ドリルの後ろの出口から出ます\n・地面は1マス3mです\n# 資源\n・岩盤1より下から、新しい資源が増えていきます\n・1マスから出る数は決まっているので、深く掘るほど新しい資源に出会えます'],
       carry: ['運ぶ', '>コンベアで地上へ運び、フォークリフトとトラックで売りに出します。\n# コンベアの種類\n[[conv]]コンベア：資源を前へ運ぶ\n[[sort]]仕分け：選んだ資源を横へ（改良すると「以外」も選べる）\n[[tee]]T字路：左右へ分ける\n[[tri,branch]]三叉路・ト字路：順番に均等に分ける\n[[cross]]交差：2つの流れを交差させる\n# 地上\n・[[i:soil]]地上に出た資源は、その場に積もります\n・[[v:fork]]フォークリフト（運転手が必要）が、ヤードへ運びます\n・[[v:truck]]トラックはヤードの荷を積んで出発し、帰ってくると売上になります'],
@@ -1172,7 +1172,7 @@ const HELP3 = {
       oil: ['石油と温泉', '>深い所を掘り抜くと、温泉や石油が湧くことがあります。\n# 湧く所\n・岩盤3より深い所で温泉、岩盤4より深い所で石油も\n・湧き口の上には何も置けません\n# パイプでつなぐ\n・湧き口の角から、使う施設の下の角まで、パイプ（マスの辺の上に引く管）をつなぎます\n・掘ってあるマスの辺なら、コンベアや機械と重ねて置けます\n・1本の管には、お湯か石油の片方だけ（横切る時は「パイプの交差」）\n・温泉・発電所・製油所のどれかを研究すると使えます\n# 地上の施設\n温泉：お湯を使う\n発電所：お湯か石油を使う\n製油所：石油を使う\n※地上の施設は、作業員がいると速く動きます。土地が足りなければ、研究「土地買収」で広げられます。'],
       depth: ['資源の出る深さ', ''],
       items: ['施設・設置物・資源', ''],
-      home: ['ホーム画面に追加', '>スマホのホーム画面に置くと、アプリのように全画面で遊べます（無料）。\niPhone：Safari の共有ボタン[share]→「ホーム画面に追加」→「追加」\nAndroid：Chrome の右上の[menu]→「ホーム画面に追加」（または「アプリをインストール」）\nパソコン：Chrome・Edge のアドレスバーの右にある、インストールの印\n※タイトル画面の「ホーム画面に追加」からも、やり方を見られます。'],
+      home: ['ホーム画面に追加', '>スマホのホーム画面に置くと、アプリのように全画面で遊べます（無料）。\n# iPhone（Safari）\n1. 共有ボタン[share]を押す\n1. 「ホーム画面に追加」を選ぶ\n1. 「追加」を押す\n# Android（Chrome）\n1. 右上の[menu]を押す\n1. 「ホーム画面に追加」（または「アプリをインストール」）を選ぶ\n# パソコン（Chrome・Edge）\n1. アドレスバーの右にある、インストールの印を押す\n※タイトル画面の「ホーム画面に追加」からも、やり方を見られます。'],
     },
   },
   hira: {
@@ -1180,7 +1180,7 @@ const HELP3 = {
     toc: 'もくじ', prev: 'まえ', next: 'つぎ', rel: 'あわせて よむ', pls: ['ごいけん・ごかんそう', 'おうえん', 'ほかの さくひん'],
     t: {
       greet: ['ごあいさつ', 'ほりほりこうじょうを あそんでくれて、\nありがとう ございます！\n\n>ほる → はこぶ → うる → ながめる\n\nそれが この ゲームです。\nぜひ ながめがいの ある\nおおきな こうじょうを つくって ください！'],
-      flow: ['あそびの ながれ', '>ほる → はこぶ → つくる → うる。この くりかえしで、かいしゃを おおきく します。\n# ひとまわり\n1. ほる：ちかに おいた ドリルが、つちや いしを ほりだします\n1. はこぶ：コンベアで ちじょうへ。フォークリフトが ヤードへ はこびます\n1. つくる：とちゅうに きかいを おくと、たかく うれる ものに かわります\n1. うる：トラックが にもつを つんで でかけ、かえって くると おかねが はいります\n1. おおきく する：おかねで つよく したり、けんきゅう したり。もっと ふかく ほれます\n# さいしょの もくひょう\n・つちを やいて レンガを つくって、うってみる\n・トラックと フォークリフトを つよく する\n・かいしゃ レベルを 2に して、ふかさ 15mの がんばん0を わる'],
+      flow: ['あそびの ながれ', '# ひとまわり\n1. ほる：ちかに おいた ドリルが、つちや いしを ほりだします\n1. はこぶ：コンベアで ちじょうへ。フォークリフトが ヤードへ はこびます\n1. つくる：とちゅうに きかいを おくと、たかく うれる ものに かわります\n1. うる：トラックが にもつを つんで でかけ、かえって くると おかねが はいります\n1. おおきく する：おかねで つよく したり、けんきゅう したり。もっと ふかく ほれます\n# さいしょの もくひょう\n・つちを やいて レンガを つくって、うってみる\n・トラックと フォークリフトを つよく する\n・かいしゃ レベルを 2に して、ふかさ 15mの がんばん0を わる'],
       ctrl: ['そうさ', '>がめんは なぞって うごかし、したの タブから ものを おきます。\nうごかす：ゆびで なぞる\nおおきく・ちいさく：2ほんゆび・むしめがねの ボタン\nぜんたい：ちずの ボタン\nおく：したの タブで ひきだしを ひらいて えらぶ。もういちど おすと やめる\nおいた もの：タップすると、むき・レベルアップ・どける'],
       dig: ['ほる', '# ドリル\n・ちかに おきます\n・ほった ものは、ドリルの うしろから でます\n・じめんは 1マス 3mです\n# しげん\n・がんばん1より したから、あたらしい しげんが ふえて いきます'],
       carry: ['はこぶ', '>コンベアで ちじょうへ はこび、トラックで うりに いきます。\n# コンベア\n[[conv]]コンベア：まえへ はこぶ\n[[sort]]しわけ：えらんだ ものを よこへ\n[[tee]]Tじろ：さゆうへ わける\n[[tri,branch]]さんさろ・トじろ：じゅんばんに わける\n[[cross]]こうさ：2つの ながれを まじわらせる\n# ちじょう\n・[[i:soil]]ちじょうに でた ものは、その ばに つもります\n・[[v:fork]]フォークリフト（うんてんしゅが いる）が ヤードへ はこびます\n・[[v:truck]]トラックが つんで でかけ、かえって くると うりあげに なります'],
@@ -1191,7 +1191,7 @@ const HELP3 = {
       oil: ['せきゆと おんせん', '>ふかい ところを ほりぬくと、おんせんや せきゆが わくことが あります。\n・がんばん3より ふかいと おんせん、がんばん4より ふかいと せきゆも\n・わきぐちの かどから、つかう しせつの したの かどまで パイプ（ますの へりに ひく くだ）を つなぎます\n・1ぽんの くだには、おゆか せきゆの どちらかだけ\n・ちじょうには おんせん・はつでんしょ などを たてられます'],
       depth: ['しげんの でる ふかさ', ''],
       items: ['しせつ・おくもの・しげん', ''],
-      home: ['ホームがめんに ついか', '>スマホの ホームがめんに おくと、アプリのように ぜんがめんで あそべます（むりょう）。\niPhone：Safari の きょうゆうボタン[share]→「ホーム画面に追加」→「追加」\nAndroid：Chrome の みぎうえの [menu]→「ホーム画面に追加」（または「アプリをインストール」）\nパソコン：Chrome・Edge の アドレスバーの みぎの インストールの しるし'],
+      home: ['ホームがめんに ついか', '>スマホの ホームがめんに おくと、アプリのように ぜんがめんで あそべます（むりょう）。\n# iPhone（Safari）\n1. きょうゆうボタン[share]を おす\n1. 「ホーム画面に追加」を えらぶ\n1. 「追加」を おす\n# Android（Chrome）\n1. みぎうえの [menu]を おす\n1. 「ホーム画面に追加」（または「アプリをインストール」）を えらぶ\n# パソコン（Chrome・Edge）\n1. アドレスバーの みぎの インストールの しるしを おす'],
     },
   },
   en: {
@@ -1199,7 +1199,7 @@ const HELP3 = {
     toc: 'Contents', prev: 'Back', next: 'Next', rel: 'See also', pls: ['Feedback', 'Support', 'More from Kinomeno'],
     t: {
       greet: ['Welcome', 'Thanks for playing\nDig Factory Tycoon!\n\n>Dig → Carry → Sell → Watch\n\nThat is the whole game.\nPlease build a big factory\nthat is fun to watch!'],
-      flow: ['How to play', '>Dig → carry → process → sell. Repeat this loop to grow your company.\n# The loop\n1. Dig: drills placed underground mine soil, stone and more\n1. Carry: conveyors bring items to the surface; forklifts take them to the yard\n1. Process: machines on the way turn items into products that sell for more\n1. Sell: the truck loads the yard, leaves, and you get paid when it returns\n1. Grow: spend money on upgrades, company level and research, and dig deeper\n# First goals\n- Bake soil into bricks and sell them\n- Upgrade the truck and forklift so they carry more\n- Raise the company to level 2 and break bedrock 0 at 15m (new resources appear)\nNote: When stuck, check the messages and cards that appear on screen.'],
+      flow: ['How to play', '# The loop\n1. Dig: drills placed underground mine soil, stone and more\n1. Carry: conveyors bring items to the surface; forklifts take them to the yard\n1. Process: machines on the way turn items into products that sell for more\n1. Sell: the truck loads the yard, leaves, and you get paid when it returns\n1. Grow: spend money on upgrades, company level and research, and dig deeper\n# First goals\n- Bake soil into bricks and sell them\n- Upgrade the truck and forklift so they carry more\n- Raise the company to level 2 and break bedrock 0 at 15m (new resources appear)\nNote: When stuck, check the messages and cards that appear on screen.'],
       ctrl: ['Controls', '>Drag to move around; place things from the bottom tabs.\nMove: drag with a finger or the mouse\nZoom: two fingers, Ctrl+wheel or the zoom buttons\nOverview: the Map button\nPlace: open a drawer from the bottom tabs (Build, Research, Upgrade, Info) and pick a tool; tap it again to put it down\nPlaced things: tap to turn, upgrade or remove\nMore room: the top-right button hides the header and menu'],
       dig: ['Digging', '# Drills\n- Place them underground; they can replace soil next to a tunnel\n- Mined items come out at the back\n- One cell is 3m\n# Resources\n- New resources appear below bedrock 1\n- Each cell holds a fixed number of items, so dig deeper to find more'],
       carry: ['Moving', '>Conveyors bring items up; forklifts and the truck take them to market.\n# Conveyor types\n[[conv]]Conveyor: carries items forward\n[[sort]]Sorter: sends picked items sideways (or everything else, after research)\n[[tee]]T-junction: splits left and right\n[[tri,branch]]3-way, side splitter: share evenly in turn\n[[cross]]Crossing: lets two flows cross\n# On the surface\n- [[i:soil]]Items reaching the surface pile up there\n- [[v:fork]]Forklifts (they need a driver) bring them to the yard\n- [[v:truck]]The truck loads the yard, leaves, and you get paid when it returns'],
@@ -1210,7 +1210,7 @@ const HELP3 = {
       oil: ['Oil & hot springs', '>Digging out deep cells may reveal hot springs or oil.\n# Where\n- Hot springs below bedrock 3, oil also below bedrock 4\n- Nothing can be built on a source\n# Pipes\n- Run pipe along cell edges from a corner of the source to a bottom corner of the facility that uses it\n- Any edge of a dug cell works, even next to conveyors and machines\n- One network carries only hot water or only oil (use a Pipe crossing to cross)\n- Pipes unlock with the hot spring, power plant or refinery research\n# Surface facilities\nHot spring: uses hot water\nPower plant: uses either\nRefinery: uses oil\nNote: Surface facilities run faster with workers. Short of land? The Buy land research makes room.'],
       depth: ['Where resources appear', ''],
       items: ['Buildings & items', ''],
-      home: ['Home Screen', '>Put the game on your phone home screen to play full screen like an app (free).\niPhone: Safari Share button [share] → "Add to Home Screen" → "Add"\nAndroid: Chrome [menu] at the top right → "Add to Home screen" (or "Install app")\nComputer: the install icon at the right of the Chrome/Edge address bar\nNote: You can also open the steps from "Add to Home Screen" on the title screen.'],
+      home: ['Home Screen', '>Put the game on your phone home screen to play full screen like an app (free).\n# iPhone (Safari)\n1. Tap the Share button [share]\n1. Choose "Add to Home Screen"\n1. Tap "Add"\n# Android (Chrome)\n1. Tap [menu] at the top right\n1. Choose "Add to Home screen" (or "Install app")\n# Computer (Chrome / Edge)\n1. Click the install icon at the right of the address bar\nNote: You can also open the steps from "Add to Home Screen" on the title screen.'],
     },
   },
 };
@@ -7717,7 +7717,7 @@ function renderPanel(id) {
         const [pFb, pSp] = tp.text.split('\n'), PL = HL.pls || HELP3.kanji.pls;
         const sec = (title, text, links) => {
           const h = document.createElement('h4'); h.textContent = title; body.append(h);
-          const p = document.createElement('p'); p.textContent = text; body.append(p);
+          const p = fillIcons(document.createElement('p'), text); body.append(p);   // [br] で改行
           const row = document.createElement('div'); row.className = 'pleaseBtns';
           for (const [label, url] of links) { const a = document.createElement('a'); a.className = 'btnLink'; a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = label; row.append(a); }
           body.append(row);
@@ -7733,6 +7733,14 @@ function renderPanel(id) {
           for (const pa of tp.text.split(/\n\s*\n/)) { const p = document.createElement('p'); const lead = pa[0] === '>'; if (lead) p.className = 'hgflow'; pa.replace(/^>\s*/, '').split('\n').forEach((ln, k) => { if (k) p.append(document.createElement('br')); if (lead) ln.split(/\s*→\s*/).forEach((w, j) => { if (j) p.append(' → '); const sp = document.createElement('span'); sp.className = 'hgw'; sp.textContent = w; p.append(sp); }); else p.append(ln); }); gb.append(p); }   // 「掘る → 運ぶ…」は矢印のところでだけ折り返す
           body.append(gb);
         } else fillText(tp.text);
+        if (tp.id === 'home') {   /* 2026-12-12：端末ごとに白いカードへ（見出し＋手順）。キノメノ「読みづらい」 */
+          let card = null;
+          for (const el of [...body.children]) {
+            if (el.tagName === 'H4') { card = document.createElement('div'); card.className = 'hcard'; el.before(card); }
+            else if (!card || !el.classList.contains('hol')) { card = null; continue; }
+            card.append(el);
+          }
+        }
       }
       // あわせて読む
       const rel = (HELP3_REL[tp.id] || []).map(idxOf).filter(j => j >= 0);
