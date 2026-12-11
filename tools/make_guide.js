@@ -265,7 +265,7 @@ function itemsPage(lg) {
   const where = (T[lg].iWhere || {});
   const head = lg === 'ja' ? ['名前', '売値', '作り方・出る場所', '使い道'] : ['Name', 'Price', 'How to get', 'Used for'];
   const how = k => (RAW.includes(k) || rareSet.has(k)) ? [where[k] || (depthOf(lg, k) + (rareSet.has(k) ? (lg === 'ja' ? '（まれに掘り当てる）' : ' (rare find)') : '')), ...madeBy(k).map(x => (lg === 'ja' ? '機械でも：' : 'Also: ') + x)].filter(Boolean).join(' / ') : madeBy(k).join(' / ');
-  const row = k => `<tr><td><span class="nm">${ico('i_' + k)}${esc(iname(lg, k))}</span></td><td class="n" data-l="${head[1]}">${ITEMS[k].v}</td><td data-l="${head[2]}">${esc(how(k))}</td><td data-l="${head[3]}">${esc([...new Set(usedIn(k))].join(lg === 'ja' ? '、' : ', ')) || '―'}</td></tr>`;
+  const row = k => `<tr><td><span class="nm">${ico('i_' + k)}${esc(iname(lg, k))}</span></td><td class="n" data-l="${head[1]}">${ITEMS[k].v}</td><td data-l="${head[2]}">${esc(how(k))}${(T[lg].iNote || {})[k] ? `<br><small>${esc(T[lg].iNote[k])}</small>` : ''}</td><td data-l="${head[3]}">${esc([...new Set(usedIn(k))].join(lg === 'ja' ? '、' : ', ')) || '―'}</td></tr>`;
   const table = (keys, cap) => `<h2>${esc(cap)}</h2><table class="cardt"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${keys.map(row).join('')}</tbody></table>`;
   const products = Object.keys(ITEMS).filter(k => k !== 'bag' && !RAW.includes(k) && !rareSet.has(k)).sort((a, b) => ITEMS[a].v - ITEMS[b].v);
   const rare = RARE.map(r => r[0]).filter(k => ITEMS[k]);
