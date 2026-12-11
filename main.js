@@ -775,7 +775,7 @@ const TXT = {
 const TXT_ADD = {
   kanji: {
     t3: { sec: { 0: '', 1: 'ドリルをつかおう', 2: '荷物をはこぼう', 3: '人を雇おう', 4: '荷物を売ろう', 5: '会社レベルを上げよう', 6: '機械を置いてみよう', 7: '研究をしよう' },
-      pick: 'どこを掘りますか？', yes: 'ですよね', buy: 'では、ドリルをつかってみましょう。', easy: 'これでどんどん掘れますね', hello: 'ほるぞ！', tired: 'しんどい・・・', buy2: '光っているところに置いてください。', yesBoss: 'はい', hire3: ['これで楽になるはずです。協力して出荷しましょう'],
+      pick: 'どこを掘りますか？', yes: 'ですよね', buy: 'では、ドリルをつかってみましょう。', easy: 'これでどんどん掘れますね', hello: 'ほるぞ！', tired: 'しんどい・・・', buy2: '光っているところに置いてください。', yesBoss: 'はい', hello2: 'まずは社長が、手で掘ってみます', walk: '社長が手で掘っています。見守りましょう', carry0: '掘った土を、トラックに積みます', away: 'トラックが、土を売りに出発しました', tiredQ: '社長「しんどい・・・」', hire3: ['これで楽になるはずです。協力して出荷しましょう'],
       hire1: ['一人だと大変ですよね'], hire2: '事務所で人を雇えます',
       sell1: ['満タンのトラックが荷物を売りに出発しました'], sell2: '戻りを待ちましょう', sell3: ['やりました！なかなかの売り上げですね！'],
       co1: ['ではこのお金で会社レベルを上げましょう', '足りないようなので、私がポケットマネーで補填してあげます'], co2: 'ではこのお金で会社レベルを上げましょう', co4: ['お祝いに、私からおこづかいをあげますね。', '順調です、これで新しい機械が手に入りました'], gift: '秘書からおこづかい', pocket: '秘書のポケットマネー',
@@ -808,7 +808,7 @@ const TXT_ADD = {
     aiRemove: '掘れないドリルを撤去した', aiRebuild: '使わなくなった機械を撤去した', aiUnsort: 'もっと良い使い道があるので、仕分けを外した', valueUp: '作った物の売値', beltCapT: '1マスに乗る数', tutHello: 'ほるぞ！', tutTired: 'つらすぎる…', tutGanbaru: 'がんばるぞ！', 
     tutPick: 'どこを掘りますか？（光っているマスをタップ）', tutBuy: 'ドリルを買ってみましょう！\n（「設置」→ドリル）', tutEasy: 'これで楽になりましたね。', tutYes: '・・・ですよね',
     tut2: { kiln: '機械を置いてみましょう。土を焼くとレンガになって、高く売れます。\nまず、土だけを横へ出す「仕分けコンベア」を置きます。光っている所を順に押してください。', hire: '社長ひとりで、掘って・運んで・出荷するのは大変ですね。\n人を雇うと、手分けして働きます。事務所をタップして「雇う」', drillDir: 'ドリルをタップすると、掘る向きを変えられます。\n横にも掘れます。', lvup: '地上に資源がたまってきました。\nフォークリフトをタップして強化しましょう（一度に多く運べます）。', office: 'お金がたまったら、事務所で会社レベルを上げましょう。\n雇える人数や、強化できる上限が増えます。', lab: '研究所を建てましょう（「設置」→施設→研究所）。\n研究すると、新しい機械や便利な力が手に入ります。' , kiln2: '次に、仕分けコンベアの横に「レンガ焼成機」を置きます。光っている所を押してください。', kilnDone: 'これでレンガが作れます。\n会社レベルを上げると、新しい機械も使えるようになりますよ。', resAuto: '研究所ができました。研究「ドリル自動」を選んでみましょう。\n無料で、すぐ終わります。人がいなくても、ドリルが動くようになります。', bedrock: 'ドリルが岩盤に当たりました。岩盤はとても硬い層です。\nドリルをタップしてレベルを上げると、早く掘り抜けます。', final: '研究すると、こうして会社が便利になります。新しい機械も出てきましたね。使ってみましょう。\nこれからは自由に、どんどん会社を大きくしてくださいね！'},
-    tutDone: 'ドリルやコンベアを置いて、土を出荷しましょう', tutSkipB: 'スキップ', adReady: '広告を見ると、特典がもらえます', adWatch: '広告を見る', adCancel: 'やめる', adSkip: '最後まで見なかったので、特典はありません', brandUp: (n, p) => `会社レベル${n}！ブランド力が上がりました（売値 +${p}%）`, resOnly: '未取得のみ', resAllB: 'すべて',
+    tutDone: 'ドリルやコンベアを置いて、土を出荷しましょう', tutSkipB: 'スキップ', skipAsk: '案内をとばしますか？ とばすと、このあとの案内は出なくなります。', skipGo: 'とばす', skipKeep: '案内を続ける', adReady: '広告を見ると、特典がもらえます', adWatch: '広告を見る', adCancel: 'やめる', adSkip: '最後まで見なかったので、特典はありません', brandUp: (n, p) => `会社レベル${n}！ブランド力が上がりました（売値 +${p}%）`, resOnly: '未取得のみ', resAllB: 'すべて',
     yardNone: 'トラックヤードがありません（設置→その他から置いてください）', labNone: '研究所をたたみました（設置→施設から建て直せます。研究は続きから）',
     hBasic: '基本操作', hDig: '掘る・運ぶ', hMake: '加工と売る', hLevel: 'レベルアップと研究', hItems: '施設・設置物・資源', pleaseT: 'おねがい',
     levelHelp: '強化（下のタブ）：お金で、ドリル・機械・コンベア・トラック・フォークリフトのレベルや、資源の売値を上げます。置いた物をタップしても強化できます。\n研究（研究所）：時間をかけて、深く掘る力（掘削レベル）・高級な機械・地上の施設・会社の力（スキル）を手に入れます。研究員がいると速く進みます。\n機械や道具の多くは、段階が上がると自動で使えるようになります（研究はいりません）。',
@@ -884,7 +884,7 @@ const TXT_ADD = {
   },
   hira: {
     t3: { sec: { 0: '', 1: 'ドリルを つかおう', 2: 'にもつを はこぼう', 3: 'ひとを やとおう', 4: 'にもつを うろう', 5: 'かいしゃの レベルを あげよう', 6: 'きかいを おいてみよう', 7: 'けんきゅうを しよう' },
-      pick: 'どこを ほりますか？', yes: 'ですよね', buy: 'では、ドリルを つかって みましょう。', easy: 'これで どんどん ほれますね', hello: 'ほるぞ！', tired: 'しんどい・・・', buy2: 'ひかっている ところに おいてください。', yesBoss: 'はい', hire3: ['これで らくに なるはずです。きょうりょくして しゅっか しましょう'],
+      pick: 'どこを ほりますか？', yes: 'ですよね', buy: 'では、ドリルを つかって みましょう。', easy: 'これで どんどん ほれますね', hello: 'ほるぞ！', tired: 'しんどい・・・', buy2: 'ひかっている ところに おいてください。', yesBoss: 'はい', hello2: 'まずは しゃちょうが、てで ほって みます', walk: 'しゃちょうが てで ほって います。みまもりましょう', carry0: 'ほった つちを、トラックに つみます', away: 'トラックが、つちを うりに しゅっぱつしました', tiredQ: 'しゃちょう「しんどい・・・」', hire3: ['これで らくに なるはずです。きょうりょくして しゅっか しましょう'],
       hire1: ['ひとりだと たいへんですよね'], hire2: 'じむしょで ひとを やとえます',
       sell1: ['まんたんの トラックが にもつを うりに しゅっぱつしました'], sell2: 'もどりを まちましょう', sell3: ['やりました！ なかなかの うりあげですね！'],
       co1: ['では この おかねで かいしゃの レベルを あげましょう', 'たりないようなので、わたしが ポケットマネーで たしてあげます'], co2: 'では この おかねで かいしゃの レベルを あげましょう', co4: ['おいわいに、わたしから おこづかいを あげますね。', 'じゅんちょうです。これで あたらしい きかいが てに はいりました'], gift: 'ひしょから おこづかい', pocket: 'ひしょの ポケットマネー',
@@ -969,7 +969,7 @@ const TXT_ADD = {
     chipRooms: 'けんきゅうしつ', chipRes: 'けんきゅうちゅう', chipStaff: 'けんきゅういん',
     tutHello: 'ほるぞ！', tutTired: 'つらすぎる…', tutGanbaru: 'がんばるぞ！', tutPick: 'どこを ほりますか？（ひかっている マスを タップ）',
     tutYes: '・・・ですよね',
-    tut2: { kiln: 'きかいを おいて みましょう。つちを やくと レンガに なって、たかく うれます。\nまず、つちだけを よこへ だす「しわけコンベア」を おきます。ひかって いる ところを じゅんばんに おしてね。', hire: 'しゃちょう ひとりで、ほって・はこんで・うりに だすのは たいへんですね。\nひとを やとうと、てわけして はたらきます。じむしょを タップして「やとう」', drillDir: 'ドリルを タップすると、ほる むきを かえられます。\nよこにも ほれます。', lvup: 'ちじょうに しげんが たまって きました。\nフォークリフトを タップして つよく しましょう。', office: 'おかねが たまったら、じむしょで かいしゃ レベルを あげましょう。\nやとえる にんずうや、つよく できる さいだいが ふえます。', lab: 'けんきゅうしょを たてましょう（「おく」→しせつ→けんきゅうしょ）。\nけんきゅう すると、あたらしい きかいが つかえます。' , kiln2: 'つぎは、しわけコンベアの よこに「レンガやき」を おきます。ひかって いる ところを おしてね。', kilnDone: 'これで レンガが つくれるよ。\nかいしゃ レベルを あげると、あたらしい きかいも つかえるように なるよ。', resAuto: 'けんきゅうじょが できたよ。けんきゅう「ドリル じどう」を えらんで みよう。\nただで、すぐ おわるよ。ひとが いなくても、ドリルが うごくように なるよ。', bedrock: 'ドリルが がんばんに あたったよ。がんばんは とても かたい いしの そうだよ。\nドリルを タップして レベルを あげると、はやく ほれるよ。', final: 'けんきゅう すると、こうやって かいしゃが べんりに なるよ。あたらしい きかいも でてきたね。つかって みよう。\nこれからは じゆうに、どんどん かいしゃを おおきく してね！'}, tutBuy: 'ドリルを かって みましょう！\n（「おく」→ドリル）', tutEasy: 'これで らくに なりましたね。', tutDone: 'ドリルや コンベアを おいて、つちを うりに だしましょう', tutSkipB: 'スキップ',
+    tut2: { kiln: 'きかいを おいて みましょう。つちを やくと レンガに なって、たかく うれます。\nまず、つちだけを よこへ だす「しわけコンベア」を おきます。ひかって いる ところを じゅんばんに おしてね。', hire: 'しゃちょう ひとりで、ほって・はこんで・うりに だすのは たいへんですね。\nひとを やとうと、てわけして はたらきます。じむしょを タップして「やとう」', drillDir: 'ドリルを タップすると、ほる むきを かえられます。\nよこにも ほれます。', lvup: 'ちじょうに しげんが たまって きました。\nフォークリフトを タップして つよく しましょう。', office: 'おかねが たまったら、じむしょで かいしゃ レベルを あげましょう。\nやとえる にんずうや、つよく できる さいだいが ふえます。', lab: 'けんきゅうしょを たてましょう（「おく」→しせつ→けんきゅうしょ）。\nけんきゅう すると、あたらしい きかいが つかえます。' , kiln2: 'つぎは、しわけコンベアの よこに「レンガやき」を おきます。ひかって いる ところを おしてね。', kilnDone: 'これで レンガが つくれるよ。\nかいしゃ レベルを あげると、あたらしい きかいも つかえるように なるよ。', resAuto: 'けんきゅうじょが できたよ。けんきゅう「ドリル じどう」を えらんで みよう。\nただで、すぐ おわるよ。ひとが いなくても、ドリルが うごくように なるよ。', bedrock: 'ドリルが がんばんに あたったよ。がんばんは とても かたい いしの そうだよ。\nドリルを タップして レベルを あげると、はやく ほれるよ。', final: 'けんきゅう すると、こうやって かいしゃが べんりに なるよ。あたらしい きかいも でてきたね。つかって みよう。\nこれからは じゆうに、どんどん かいしゃを おおきく してね！'}, tutBuy: 'ドリルを かって みましょう！\n（「おく」→ドリル）', tutEasy: 'これで らくに なりましたね。', tutDone: 'ドリルや コンベアを おいて、つちを うりに だしましょう', tutSkipB: 'スキップ', skipAsk: 'あんないを とばしますか？ とばすと、このあとの あんないは でなくなります。', skipGo: 'とばす', skipKeep: 'あんないを つづける',
     hBasic: 'きほんの そうさ', hDig: 'ほる・はこぶ', hMake: 'つくって うる', hLevel: 'レベルアップと けんきゅう', hItems: 'しせつ・おくもの・しげん', pleaseT: 'おねがい',
     hFacs: 'ちじょうの しせつ', hTools: 'おくもの', hMachs: 'きかい', hRes: 'しげん・せいひん（いま てに はいる もの）',
     please: 'ごいけん・ごかんそうを おまちして います（X や note へ どうぞ）。\nこの ゲームは むりょうで あそべます。きに いって もらえたら、おうえん して もらえると うれしいです。',
@@ -988,7 +988,7 @@ const TXT_ADD = {
   },
   en: {
     t3: { sec: { 0: '', 1: 'Use a drill', 2: 'Carry the load', 3: 'Hire help', 4: 'Sell the load', 5: 'Raise the company level', 6: 'Place a machine', 7: 'Do research' },
-      pick: 'Where should we dig?', yes: 'Right?', buy: "Now, let's try using a drill.", easy: 'Now we can dig and dig', hello: "Let's dig!", tired: 'Exhausting...', buy2: 'Place it on a glowing spot.', yesBoss: 'Yes', hire3: ['That should make things easier. Work together to ship'],
+      pick: 'Where should we dig?', yes: 'Right?', buy: "Now, let's try using a drill.", easy: 'Now we can dig and dig', hello: "Let's dig!", tired: 'Exhausting...', buy2: 'Place it on a glowing spot.', yesBoss: 'Yes', hello2: 'First, the boss will try digging by hand.', walk: "The boss is digging by hand. Let's watch.", carry0: 'The soil goes onto the truck.', away: 'The truck has left to sell the soil.', tiredQ: 'Boss: "Exhausting..."', hire3: ['That should make things easier. Work together to ship'],
       hire1: ['Doing it alone is hard, right?'], hire2: 'You can hire people at the office',
       sell1: ['A full truck has left to sell the load'], sell2: "Let's wait for it to come back", sell3: ['We did it! Nice sales!'],
       co1: ["Let's use this money to raise the company level", "Looks like it's not enough, so I'll chip in from my own pocket"], co2: "Let's use this money to raise the company level", co4: ["To celebrate, here's a little allowance from me.", 'Going well. You have a new machine now'], gift: 'Allowance from the secretary', pocket: "Secretary's pocket money",
@@ -1021,7 +1021,7 @@ const TXT_ADD = {
     aiRemove: 'Removed a drill that could not dig', aiRebuild: 'Removed an unused machine', aiUnsort: 'Removed a sorter (found a better use)', valueUp: 'Product value', beltCapT: 'Items per cell', tutHello: "Let's dig!", tutTired: 'This is too hard...', tutGanbaru: "Let's do this!", 
     tutPick: 'Where do you want to dig? (tap a glowing cell)', tutBuy: 'Try buying a drill!\n(Build → Drill)', tutEasy: 'That makes it easier.', tutYes: '...I bet it is.',
     tut2: { kiln: 'Let\'s place a machine. Baked soil becomes bricks, which sell for more.\nFirst, place a Sorting conveyor that sends only soil to the side. Tap the glowing spots in order.', hire: 'Digging, hauling and shipping all by yourself is hard work.\nHire people to share the jobs. Tap the office and press Hire.', drillDir: 'Tap a drill to change its digging direction.\nIt can dig sideways too.', lvup: 'Resources are piling up on the surface.\nTap the forklift and upgrade it to carry more.', office: 'When you have the money, raise the company level at the office.\nYou can hire more and upgrade further.', lab: 'Build a Lab (Build → Facilities → Lab).\nResearch unlocks new machines and handy skills.' , kiln2: 'Next, place a Brick kiln beside the sorting conveyor. Tap the glowing spot.', kilnDone: 'Now you can make bricks.\nRaise your company level to unlock new machines too.', resAuto: 'Your lab is ready. Choose the research "Auto drill".\nIt is free and finishes at once. Drills will work even with nobody on them.', bedrock: 'Your drill hit bedrock. Bedrock is a very hard layer.\nTap the drill and raise its level to break through faster.', final: 'Research makes your company handier like this. New machines have appeared too; try them out.\nFrom now on, play freely and grow your company!'},
-    tutDone: 'Place drills and conveyors, and ship the soil', tutSkipB: 'Skip', adReady: 'Watch an ad to get the reward', adWatch: 'Watch ad', adCancel: 'Cancel', adSkip: 'The ad was skipped, so no reward this time', brandUp: (n, p) => `Company level ${n}! Brand power up (prices +${p}%)`, resOnly: 'Not yet', resAllB: 'All',
+    tutDone: 'Place drills and conveyors, and ship the soil', tutSkipB: 'Skip', skipAsk: 'Skip the guide? If you skip, the rest of the guide will not be shown.', skipGo: 'Skip', skipKeep: 'Keep the guide', adReady: 'Watch an ad to get the reward', adWatch: 'Watch ad', adCancel: 'Cancel', adSkip: 'The ad was skipped, so no reward this time', brandUp: (n, p) => `Company level ${n}! Brand power up (prices +${p}%)`, resOnly: 'Not yet', resAllB: 'All',
     yardNone: 'No truck yard (place one from Build > Other)', labNone: 'The Lab was taken down (rebuild it from Build > Facilities; research resumes)',
     hBasic: 'Basics', hDig: 'Dig & carry', hMake: 'Make & sell', hLevel: 'Upgrades & research', hItems: 'Buildings & items', pleaseT: 'A request',
     levelHelp: 'Upgrades (bottom tab): spend money to level up drills, machines, conveyors, the truck and forklifts, and raise prices. You can also tap a building to upgrade it.\nResearch (Lab): takes time; gives Dig level, advanced machines, surface facilities and company skills. Faster with a researcher.\nMost machines and tools unlock by themselves as you reach new stages.',
@@ -2997,7 +2997,7 @@ function t3FfOn() {
 const tutLockOn = () => !!(S && !inTitle && ((S.co0 && S.tut) || (S.t3 && !S.tut && (S.t3.p === 1 || ['r1', 'r2', 'r3'].includes(S.t3.step)))));   /* v3.11：案内1・案内2の間は、案内している物しか押せない */
 let tutLockSayT = 0;
 function tutLockSay() { const n = performance.now(); if (n - tutLockSayT < 1800) return; tutLockSayT = n; setTimeout(() => { tutSayOk = true; try { say(tx().t3.lock); } finally { tutSayOk = false; } }, 0); }   /* 押した瞬間の「ほかを押したらメッセージを消す」の後に出す */
-const tutFrameOn = () => !!(S && !inTitle && ((S.co0 && S.tut && !['hello', 'walk', 'dig', 'carry', 'load', 'away', 'tired'].includes(S.tut.step)) ||   // v2.47：掘る所を選んでから「ですよね」までは、書くことが無いので枠を出さない（スキップは残す）
+const tutFrameOn = () => !!(S && !inTitle && ((S.co0 && S.tut && S.tut.step !== 'ganbaru') ||   /* 2026-12-11：社長が歩く・掘る・運ぶ間も、枠に今のことを書く（前は出さず、スキップだけが見えていて押された＝実況） */   // v2.47：掘る所を選んでから「ですよね」までは、書くことが無いので枠を出さない（スキップは残す）
  (S.t3 && (S.t3.p === 1 || ['r1', 'r2', 'r3'].includes(S.t3.step)))));
 function sndOpen() { return true; }   /* v3.00：音と曲をみんなに公開（前は管理モードだけ。曲の使用許可をいただいた） */
 const tutHold = () => !!(S && ((S.co0 && S.tut && ['pick', 'tired', 'yes', 'buy'].includes(S.tut.step)) || (S.t3 && S.t3.hold && !(S.t3.step === 'm3' && S.t3.pg <= 1))));   /* v3.11：「石はそのまま上へ」の間だけ時間を流して、石が上る所を見せる */
@@ -3103,8 +3103,9 @@ function t3Render() {   // 案内の枠（上に固定。ヘッダーの上に�
   const X = tx().t3; let sec = 0, text = '', next = false, ok = false;
   if (S.tut) {
     const st = S.tut.step; sec = st === 'buy' || st === 'easy' ? 1 : 0;
-    text = st === 'pick' ? X.pick : st === 'yes' ? X.yes : st === 'buy' ? X.buy + (isDrillTool(tool) ? '\n' + X.buy2 : '') : st === 'easy' ? X.easy : '';
-    next = st === 'tired' || st === 'yes'; ok = false;   /* 2026-12-10：「これでどんどん掘れますね」は OK を待たず、少しで次へ（t3Poll）。ここで止まってやめる人が多かった */
+    text = st === 'pick' ? X.pick : st === 'yes' ? X.yes : st === 'buy' ? X.buy + (isDrillTool(tool) ? '\n' + X.buy2 : '') : st === 'easy' ? X.easy
+      : st === 'hello' ? X.hello2 : st === 'walk' || st === 'dig' ? X.walk : st === 'carry' || st === 'load' ? X.carry0 : st === 'away' ? X.away : st === 'tired' ? X.tiredQ : '';   /* 2026-12-11 */
+    next = st === 'hello' || st === 'tired' || st === 'yes'; ok = false;   /* 押すのを待つ段は ▼ を出す */   /* 2026-12-10：「これでどんどん掘れますね」は OK を待たず、少しで次へ（t3Poll）。ここで止まってやめる人が多かった */
   } else {
     const d = t3Def(); sec = d ? d.sec : 0;
     if (d && d.pages) { const pg = X[d.pages], last = S.t3.pg >= pg.length - 1; text = pg[Math.min(S.t3.pg, pg.length - 1)]; next = !(last && d.ok); ok = !!(last && d.ok); }
@@ -3188,7 +3189,7 @@ const tutCanDig = c => c >= S.landL && c <= S.landR && c !== YARD_C && !!blk(c, 
 function tutTap(p) {
   if (!S.tut) return false;
   if (tutWait()) { tutNext(); return true; }
-  if (S.tut.step === 'pick') { if (tutCanDig(p.c) && (p.r === SKY || p.r === YARD_R)) { S.tut.c = p.c; tutSet('walk'); $('tutMsg').hidden = true; } return true; }
+  if (S.tut.step === 'pick') { if (tutCanDig(p.c) && (p.r === SKY || p.r === YARD_R)) { S.tut.c = p.c; tutSet('walk'); } return true; }   /* 2026-12-11：枠は消さない（社長が掘っている間も文を出す） */
   if (['walk', 'dig', 'carry', 'load', 'away'].includes(S.tut.step)) return true;   // 社長が動いている間は待つ
   return false;   // buy などは、ふつうに操作できる
 }
@@ -8418,7 +8419,7 @@ makeDraggable($('help')); makeDraggable($('colPanel')); makeDraggable($('setting
 // 確認画面（ブラウザ標準の確認窓は環境によって出ないので、自前で出す）
 let confirmYes = null;
 let confirmNoF = null;
-function askConfirm(msg, onYes, onNo) { $('confirmMsg').textContent = msg; confirmYes = onYes; confirmNoF = onNo || null; $('confirm').hidden = false; }
+function askConfirm(msg, onYes, onNo, yesL, noL) { $('confirmMsg').textContent = msg; $('confirmYes').textContent = yesL || tx().yes; $('confirmNo').textContent = noL || tx().no; confirmYes = onYes; confirmNoF = onNo || null; $('confirm').hidden = false; }   /* 2026-12-11：yesL・noL でボタンの文を変えられる */
 $('confirmNo').addEventListener('click', () => { $('confirm').hidden = true; confirmYes = null; const g = confirmNoF; confirmNoF = null; if (g) g(); });
 $('confirmYes').addEventListener('click', () => { $('confirm').hidden = true; const f = confirmYes; confirmYes = null; confirmNoF = null; if (f) f(); });
 $('pipeModeBtn').addEventListener('click', () => { closePop(); setTool(tool === 'pipeRm' ? pipeLastTool : 'pipeRm'); updateUI(); });   /* v2.84 */
@@ -10846,11 +10847,16 @@ function tutPageTap(e) {
 }
 for (const ev of ['pointerdown', 'pointerup', 'click', 'mousedown', 'mouseup', 'touchstart', 'touchend']) document.addEventListener(ev, tutPageTap, { capture: true, passive: false });
 $('tutSkip').addEventListener('click', () => {   // はじめの手順をとばす（ドリルを1台もらって、ふつうに始める）。そのあとの案内も出さない
+  if (!S) return;
+  const T = tx(); askConfirm(T.skipAsk, () => { }, tutSkipNow, T.skipKeep, T.skipGo);   /* 2026-12-11：うっかり押しても戻れるように確認する（実況で、案内の途中にスキップが押されて、そのあと案内が無いままになった） */
+});
+function tutSkipNow() {
+  if (!S || (S.tutDone && !S.tut && !S.t3)) return;   // 確認している間に案内が終わっていたら何もしない
   if (S && (S.co0 || S.t3)) { t3Skip(); return; }   // v2.46
   if (!S.tut) { tutFinish(); document.querySelectorAll('.tutPulse2, .tutPulse').forEach(el => el.classList.remove('tutPulse2', 'tutPulse')); updateUI(); return; }
   tutSkipped = true; S.goalOff = true; ura.add('tu', 'skip');   // v1.70：スキップしたら目標の行も消す
   tutEnd(); updateUI();   // v1.44：スキップした時、ドリルは置かない（41）
-});
+}
 document.addEventListener('pointerdown', e => {   /* v2.57：録画用のタップの輪（設定でオンの時だけ。細い実線が0.35秒で広がって消える） */
   if (!S || !S.opts || !S.opts.tapRing) return;
   const r = document.createElement('div'); r.className = 'tapRing'; r.style.left = e.clientX + 'px'; r.style.top = e.clientY + 'px';
