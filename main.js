@@ -8206,9 +8206,11 @@ function cardDraw(bytes, opt) {   // カードの絵（canvas）を作る。opt�
   if (S && S.design) { g.imageSmoothingEnabled = false; g.drawImage(WORKER_FR[1], CARD_W - 48 - 96, 556, 96, 96); }   // 2026-12-13：デザイン室で着替えていたら、その作業員の絵も（キノメノ「セーブカードにはその作業員の画像もつける」）
   }
   // 切り取り線
+  if (!(opt && opt.noCut)) {   // 2026-12-13：デザインカードは切り取り線なし（URL の下は間をあけて、すぐデータの帯。キノメノの並び）
   const yl = CARD_TOP - 24; g.strokeStyle = '#968770'; g.lineWidth = 3; g.setLineDash([11, 11]); g.beginPath(); g.moveTo(0, yl); g.lineTo(CARD_W, yl); g.stroke(); g.setLineDash([]);
   g.fillStyle = '#d6cebe'; g.beginPath(); g.arc(0, yl, 22, 0, Math.PI * 2); g.arc(CARD_W, yl, 22, 0, Math.PI * 2); g.fill();
   g.fillStyle = '#968770'; g.font = font(500, 19); g.textAlign = 'center'; g.fillText(opt && opt.cut || C.cut, CARD_W / 2, yl - 30); g.textAlign = 'left';
+  }
   // 目印（白黒）・色の見本・中身
   const blk = (col, row, rgb) => { g.fillStyle = `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`; g.fillRect(col * CARD_B, CARD_TOP + row * CARD_B, CARD_B, CARD_B); };
   for (let i = 0; i < CARD_COLS; i++) blk(i, 0, CARD_PAL[i % 2]);
@@ -13414,21 +13416,21 @@ const DS_TX = {
     soon: n => n <= 1 ? 'あした、トラックが荷物を届けに来ます' : `あと${n}日で、トラックが荷物を届けに来ます`, arrive: 'ハンコが3つたまりました。トラックが荷物を届けに来ます', left: n => n <= 1 ? 'あした' : `あと${n}日`, ok: 'OK',
     got: 'デザイン室で使えます', change: '変更', toCard: 'デザインカードに書き出す', read: 'デザインカードを読む', close: 'とじる', changed: '全員が着替えました',
     nextDay: '1日進める（管理）', allDone: 'もう全部そろっています', sameDay: '今日はもう数えました', askUse: 'このデザインに変えますか？',
-    gotParts: s => `部品をもらいました（${s}）。`, haveAll: 'もう持っている色でした。', cardT: '作業員のデザイン', cardSub: 'ほりほり工場　デザインカード',
+    gotParts: s => `部品をもらいました（${s}）。`, haveAll: 'もう持っている色でした。', cardT: '作業員のデザイン', cardSub: 'ほりほり工場　デザインカード', cardName: 'デザインカード', grpCard: '作業着',
     cardHow: '「デザイン室」でこの画像を読み込むと、この色が手に入ります', cardCut: 'ここから下がデザインのデータです（切らずに使ってください）',
     outT: 'デザインカードができました', pendNote: 'ゲームを始めると着替えます', wearing: '着ている物' },
   hira: { parts: { c: 'ふく', p: 'ズボン', d: 'くつ' }, room: 'デザインしつ', grp: 'さぎょういん', clockIn: 'CLOCK IN', came: 'しゅっきん しました',
     soon: n => n <= 1 ? 'あした、トラックが にもつを とどけに きます' : `あと ${n}にちで、トラックが にもつを とどけに きます`, arrive: 'ハンコが 3つ たまりました。トラックが にもつを とどけに きます', left: n => n <= 1 ? 'あした' : `あと${n}にち`, ok: 'OK',
     got: 'デザインしつで つかえます', change: 'へんこう', toCard: 'デザインカードに かきだす', read: 'デザインカードを よむ', close: 'とじる', changed: 'みんなが きがえました',
     nextDay: '1にち すすめる（かんり）', allDone: 'もう ぜんぶ そろっています', sameDay: 'きょうは もう かぞえました', askUse: 'この デザインに かえますか？',
-    gotParts: s => `ぶひんを もらいました（${s}）。`, haveAll: 'もう もっている いろでした。', cardT: 'さぎょういんの デザイン', cardSub: 'ほりほりこうじょう　デザインカード',
+    gotParts: s => `ぶひんを もらいました（${s}）。`, haveAll: 'もう もっている いろでした。', cardT: 'さぎょういんの デザイン', cardSub: 'ほりほりこうじょう　デザインカード', cardName: 'デザインカード', grpCard: 'さぎょうぎ',
     cardHow: '「デザインしつ」で この がぞうを よみこむと、この いろが てに はいります', cardCut: 'ここから したが デザインの データです（きらずに つかってください）',
     outT: 'デザインカードが できました', pendNote: 'ゲームを はじめると きがえます', wearing: 'きている もの' },
   en: { parts: { c: 'Shirt', p: 'Pants', d: 'Shoes' }, room: 'Design room', grp: 'Workers', clockIn: 'CLOCK IN', came: 'You clocked in!',
     soon: n => n <= 1 ? 'Tomorrow, a truck brings a delivery' : `In ${n} days, a truck brings a delivery`, arrive: 'Three stamps! A truck is bringing a delivery', left: n => n <= 1 ? 'Tomorrow' : `${n} days`, ok: 'OK',
     got: 'Use it in the Design room', change: 'Change', toCard: 'Make a design card', read: 'Read a design card', close: 'Close', changed: 'Everyone changed clothes',
     nextDay: 'Next day (admin)', allDone: 'You have everything', sameDay: 'Already counted today', askUse: 'Switch to this design?',
-    gotParts: s => `You got new parts (${s}).`, haveAll: 'You already had these colors.', cardT: 'Worker design', cardSub: 'Dig Factory Tycoon  Design card',
+    gotParts: s => `You got new parts (${s}).`, haveAll: 'You already had these colors.', cardT: 'Worker design', cardSub: 'Dig Factory Tycoon  Design card', cardName: 'Design card', grpCard: 'Work clothes',
     cardHow: 'Load this image in the Design room to get these colors', cardCut: 'Below this line is the design data (please keep it)',
     outT: 'Your design card is ready', pendNote: 'Your workers will change when the game starts', wearing: 'Wearing' },
 };
@@ -13682,29 +13684,32 @@ function dsRoomOpen(sel) {
 async function dsCardExport(d) {
   const T = dsT(); if (!window.CompressionStream) { sayErr(tx().card.noSupport); return; }
   const bytes = await zipBytes(new TextEncoder().encode(JSON.stringify({ g: 'w', c: d.c, p: d.p, d: d.d })));
-  const c = cardDraw(bytes, { kind: 68, cut: T.cardCut, top: g => dsCardTop(g, d) });
+  const c = cardDraw(bytes, { kind: 68, noCut: true, top: g => dsCardTop(g, d) });
   c.toBlob(b => { if (b) cardOutShow(b, { t: T.outT, alt: T.cardT, pre: 'horihori_design' }); }, 'image/png');
 }
-function dsCardTop(g, d) {
-  const T = dsT(), W = CARD_W, hex = dsHex(d), fr = workerFrames({ ...WORKER_COL, ...hex }), u = 38;
-  const near = Object.values(hex).some(h => Math.abs(parseInt(h.slice(1, 3), 16) - 250) + Math.abs(parseInt(h.slice(3, 5), 16) - 247) + Math.abs(parseInt(h.slice(5, 7), 16) - 240) < 70);   // カードの地の色と近い色がある時だけ光彩
-  g.save(); g.imageSmoothingEnabled = false; if (near) { g.shadowColor = 'rgba(90,70,40,.55)'; g.shadowBlur = 22; }
-  [[0, -250], [1, 0], [0, 250]].forEach(([f, dx]) => g.drawImage(fr[f], W / 2 - 4 * u + dx, 36, 8 * u, 8 * u));   // 背景も枠もなし。そのものだけを大きく
-  g.restore();
+function dsCardTop(g, d) {   // 2026-12-13：キノメノの並び「ほりほり工場／デザインカード／絵／作業着／間／色／説明／URL／間／データ列」。背景も枠もなし
+  const T = dsT(), W = CARD_W, hex = dsHex(d), fr = workerFrames({ ...WORKER_COL, ...hex }), u = 34;
   const font = (w, px) => `${w} ${px}px "Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif`;
   g.save(); g.textAlign = 'center'; g.textBaseline = 'top';
-  g.fillStyle = '#3c342c'; g.font = font(700, 52); g.fillText(T.cardT, W / 2, 374);
-  g.fillStyle = '#968770'; g.font = font(500, 25); g.fillText(T.cardSub, W / 2, 442);
-  let fs = 28, it, tot;   // 部品の色（丸い札）。長い時は字を小さく
+  g.fillStyle = '#3c342c'; g.font = font(700, 46); g.fillText(tx().card.game, W / 2, 34);   // ほりほり工場
+  g.fillStyle = '#968770'; g.font = font(500, 26); g.fillText(T.cardName, W / 2, 94);   // デザインカード
+  g.restore();
+  const near = Object.values(hex).some(h => Math.abs(parseInt(h.slice(1, 3), 16) - 250) + Math.abs(parseInt(h.slice(3, 5), 16) - 247) + Math.abs(parseInt(h.slice(5, 7), 16) - 240) < 70);   // カードの地の色と近い色がある時だけ光彩
+  g.save(); g.imageSmoothingEnabled = false; if (near) { g.shadowColor = 'rgba(90,70,40,.55)'; g.shadowBlur = 22; }
+  [[0, -230], [1, 0], [0, 230]].forEach(([f, dx]) => g.drawImage(fr[f], W / 2 - 4 * u + dx, 140, 8 * u, 8 * u));   // 絵（140〜412）：そのものだけを大きく
+  g.restore();
+  g.save(); g.textAlign = 'center'; g.textBaseline = 'top';
+  g.fillStyle = '#3c342c'; g.font = font(700, 44); g.fillText(T.grpCard, W / 2, 426);   // 作業着
+  let fs = 28, it, tot;   // 色（丸い札）。長い時は字を小さく。作業着との間をあける
   for (;;) { g.font = font(600, fs); it = DS_PARTS.map(k => { const t = T.parts[k] + '　' + dsName(d[k]); return { k, t, w: g.measureText(t).width + 54 }; }); tot = it.reduce((a, b) => a + b.w, 0) + (it.length - 1) * 20; if (tot <= W - 120 || fs <= 18) break; fs -= 2; }
-  let x = (W - tot) / 2;
+  let x = (W - tot) / 2; const cy = 520;
   for (const o of it) {
-    g.fillStyle = '#ffffff'; g.strokeStyle = '#ddd5bf'; g.lineWidth = 2; g.beginPath(); if (g.roundRect) g.roundRect(x, 488, o.w, 52, 26); else g.rect(x, 488, o.w, 52); g.fill(); g.stroke();
-    g.fillStyle = hex[o.k]; g.fillRect(x + 15, 501, 26, 26); g.strokeStyle = 'rgba(0,0,0,.25)'; g.strokeRect(x + 15, 501, 26, 26);
-    g.fillStyle = '#322c26'; g.textAlign = 'left'; g.fillText(o.t, x + 49, 514 - fs / 2); g.textAlign = 'center'; x += o.w + 20;
+    g.fillStyle = '#ffffff'; g.strokeStyle = '#ddd5bf'; g.lineWidth = 2; g.beginPath(); if (g.roundRect) g.roundRect(x, cy, o.w, 52, 26); else g.rect(x, cy, o.w, 52); g.fill(); g.stroke();
+    g.fillStyle = hex[o.k]; g.fillRect(x + 15, cy + 13, 26, 26); g.strokeStyle = 'rgba(0,0,0,.25)'; g.strokeRect(x + 15, cy + 13, 26, 26);
+    g.fillStyle = '#322c26'; g.textAlign = 'left'; g.fillText(o.t, x + 49, cy + 26 - fs / 2); g.textAlign = 'center'; x += o.w + 20;
   }
-  g.fillStyle = '#5a5248'; g.font = font(500, 22); g.fillText(T.cardHow, W / 2, 562);
-  g.fillStyle = '#d0661f'; g.font = font(700, 30); g.fillText('horihori.kinomeno.com', W / 2, 600);
+  g.fillStyle = '#5a5248'; g.font = font(500, 22); g.fillText(T.cardHow, W / 2, 590);   // 説明
+  g.fillStyle = '#d0661f'; g.font = font(700, 30); g.fillText('horihori.kinomeno.com', W / 2, 624);   // URL（下は間をあけて、720 からデータの帯）
   g.restore();
 }
 function dsImport(text) {   // デザインカードを読んだ：部品は手持ちへ（「いいえ」でももらえる）→「このデザインに変えますか？」
