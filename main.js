@@ -5210,11 +5210,12 @@ let svIndT = 0, svIndAt = 0;
 function svInd(st) {
   const f = $('svIndF'); if (!f) return;
   clearTimeout(svIndT);
+  const box = $('svInd'); if (box && st !== 'ok') box.classList.remove('ok');   // 2026-12-12：絵の緑（案B）は書けた時だけ。書き始め・失敗・隠れた時はグレーへ
   if (document.hidden || inTitle) { f.className = ''; return; }
   if (st === 'run') { f.className = ''; void f.offsetWidth; f.className = 'run'; svIndAt = performance.now(); return; }
   const wait = Math.max(0, 1000 - (performance.now() - svIndAt));   // オレンジで伸びるのが見えてから
   svIndT = setTimeout(() => {
-    if (st === 'ok') f.className = 'ok';   // 2026-12-12：緑はそのまま残す（緑の線がある＝セーブが順調。次のセーブの始めにグレーへ戻る。キノメノ）
+    if (st === 'ok') { f.className = 'ok'; if (box) box.classList.add('ok'); }   // 2026-12-12：緑はそのまま残す（緑の線がある＝セーブが順調。次のセーブの始めにグレーへ戻る。キノメノ）
     else { f.classList.add('ng'); svIndT = setTimeout(() => { f.className = ''; }, 1400); }
   }, wait);
 }

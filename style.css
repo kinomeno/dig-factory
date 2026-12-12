@@ -912,12 +912,16 @@ body.tutFrame #unlockCard { top: calc(var(--tfh) + 10px) !important; transform: 
 /* 2026-12-12：オートセーブの印（キノメノ「小さなフロッピーはボタンにせず背景になじむように。下部に極細いバー。オレンジで増え完了で緑。色の変化も激しくなく目立たないように。OKは無し」）。
    押せない。光らせない（明るさは変えず、細いバーの長さと色がゆっくり変わるだけ）。動かすのは main.js の svInd */
 #svInd { display: inline-flex; flex-direction: column; gap: 1.5px; margin: 0 2px; flex: none; pointer-events: none; color: var(--sub); }
-#svInd svg { display: block; opacity: .42; }
+#svInd svg { display: block; opacity: .42; transition: opacity 1.4s ease .3s; }
+#svInd { transition: color 1.4s ease .3s; }
+/* 2026-12-12：セーブできたら、フロッピーの絵も緑（キノメノ「緑見えない（不安になる）」→ 案B「絵も緑」）。線は細いまま濃い緑。次のセーブの始めにグレーへ戻る。光らせない（色がゆっくり変わるだけ） */
+#svInd.ok { color: #3f9a3a; }
+#svInd.ok svg { opacity: .9; }
 #svInd i { display: block; position: relative; height: .75px;   /* キノメノ「バー、半分の太さ」（1.5px→0.75px） */ border-radius: 1px; background: rgba(0,0,0,.07); overflow: hidden; }
 #svIndF { position: absolute; left: 0; top: 0; bottom: 0; width: 0; opacity: 0; background: #d6a56f; }
 #svIndF.run { width: 80%; opacity: 1; transition: width 1s ease-out, opacity .4s ease; }
 #svIndF.run.ng { opacity: 0; transition: width 1s ease-out, opacity 1.2s ease; }
-#svIndF.ok { width: 100%; opacity: 1; background: #93b68b; transition: width .4s ease-out, background-color 1.4s ease .3s; }
+#svIndF.ok { width: 100%; opacity: 1; background: #3f9a3a; transition: width .4s ease-out, background-color 1.4s ease .3s; }
 body.title #svInd { display: none; }
 #popTrucks .tsell { margin-left: auto; }   /* v2.54：車ごとの「売る」 */
 #hdr #date, #monthBar { cursor: pointer; }   /* v2.54：押すと今日の日付 */
