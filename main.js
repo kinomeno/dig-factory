@@ -5357,6 +5357,13 @@ function stationKey(s) {
 // 1マスずつ歩く（横は速く、縦ははしごでゆっくり）
 const inLift = w => w.elevT !== undefined && S.time - w.elevT <= 0.25;   // v2.28：いまエレベーターで縦に動いている（体力が減らない）
 function walk(w, dt) {
+  let tf = 1;
+  if (w.boss && S.t3 && !S.tut && S.t3.step === 'ez' && !S.t3.on && w.path.length) {   /* 2026-12-12：案内の「がんばるぞ」の後、社長がはじめのドリルへ向かう時は、遠くても近い時と同じくらいで着くように早歩き（キノメノ）。道のりが2.2秒（隣の列のドリル＝近い時の道のり）を超える時だけ速くする。
+       測った所：前は隣の列で1.9秒・4列先で4.7秒。道のりにかかる時間を、歩き出す時に1回だけ計って倍率を決める */
+    const end = w.path[w.path.length - 1];
+    if (w.tfEnd !== end) { let x = w.x, y = w.y, T = 0; for (const k of w.path) { const x2 = cOf(k) + 0.5, y2 = rOf(k) + 0.5, dx = x2 - x, dy = y2 - y; T += Math.hypot(dx, dy) / ((Math.abs(dy) > Math.abs(dx) ? BAL.walkV : BAL.walkH) * TUNE.walk); x = x2; y = y2; } w.tfEnd = end; w.tf = Math.max(1, T / 2.2); }
+    tf = w.tf || 1;
+  } else if (w.tfEnd !== undefined) { delete w.tfEnd; delete w.tf; }
   while (w.path.length && dt > 0) {
     const k = w.path[0], tx_ = cOf(k) + 0.5, ty = rOf(k) + 0.5;
     const ddx = tx_ - w.x, ddy = ty - w.y;
@@ -5365,7 +5372,7 @@ function walk(w, dt) {
     if (inElev) { if (S.time - (w.elevT || -9) > 1) sfx('elev', w.x, w.y, null, () => [w.x, w.y]); w.elevT = S.time; }   // エレベーターで縦に動いた時刻（箱を出し続けるため）
     if (vert && !inElev) w.vT = S.time; else if (!vert && Math.abs(ddx) > 0.02) w.vT = -9;   // 縦に歩いた時刻（絵を境目の線へ寄せる）
     else if (!vert && Math.abs(ddx) > 0.02) w.elevT = -9;   // 横に歩き出したら、箱はもう出さない
-    const sp = (vert ? BAL.walkV * (inElev ? BAL.elevSpeed : 1) : BAL.walkH) * TUNE.walk * (w.boss ? 1 : BONUS_WALK[bonusLv()]) * (w.sup ? 1.5 : 1);   /* 2026-12-12：監督は1.5倍の速さで歩く（給料は3倍。キノメノ） */   // エレベーターのあるマスは、縦がとても速い（ボーナスで少し速い）
+    const sp = (vert ? BAL.walkV * (inElev ? BAL.elevSpeed : 1) : BAL.walkH) * TUNE.walk * (w.boss ? 1 : BONUS_WALK[bonusLv()]) * (w.sup ? 1.5 : 1) * tf;   /* 2026-12-12：監督は1.5倍の速さで歩く（給料は3倍。キノメノ）・tf は案内の早歩き */   // エレベーターのあるマスは、縦がとても速い（ボーナスで少し速い）
     const d = Math.hypot(ddx, ddy), step = sp * dt;
     if (step >= d) { w.x = tx_; w.y = ty; dt -= d / sp; w.path.shift(); }
     else { w.x += ddx / d * step; w.y += ddy / d * step; dt = 0; }
@@ -9623,7 +9630,7 @@ function drawWorker(x, y, w) {   // x,y＝マスの中心（画面座標）。�
   x += w.lx * cp;
   if (w.dog) { if (!(tripDog && tripDog.ph !== 'under')) drawDogWorker(x, y, w); return; }   // v3.15（v3.19：社員旅行で地上の犬になったら、地下の犬は描かない）
   const moving = w.path && w.path.length, working = w.state === 'work' || w.state === 'vend';   // v2.07：自販機の前でも、機械に乗っている時と同じ形
-  const f = fpsCtl.lite >= 1 ? 0 : moving || working ? Math.floor(S.time / 0.17) % 2 : 1;   // 重い時は大の字（1枚）のまま動く
+  const f = fpsCtl.lite >= 1 ? 0 : moving || working ? Math.floor(S.time / (0.17 / (moving && w.tf || 1))) % 2 : 1;   // 重い時は大の字（1枚）のまま動く。2026-12-12：案内の早歩き（w.tf）は足も速く
   const tired = w.stamina / maxStamina(w) < 0.25;
   drawWorkerSprite(x, y + cp * 0.48, cp * 0.42, f, tired ? 0.6 : 1, w.boss ? 1 : w.sup ? 2 : 0);
   if (w.bub) { if (performance.now() > w.bub.until) w.bub = null; else bubbles.push([x, y + cp * 0.48 - cp * 0.42 * 1.05, w.bub.text]); }   // 吹き出しは最後にまとめて描く
