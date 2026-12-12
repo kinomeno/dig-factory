@@ -9550,8 +9550,8 @@ function drawLevel(x, y, lv) { if (photoMode) return;
 // 作業員：「i」の形（丸い頭＋縦の体）。疲れると頭の色がくすむ
 // 作業員のドット絵（参考画像「New Piskel」：8×8・2コマ・0.17秒ごと）。a=ヘルメット b=肌 c=服 p=ズボン（脚） d=くつ
 const WORKER_PIX = [   /* 2026-12-13：脚を p（ズボン）に分ける（デザイン室で服と別の色にできるように。ふだんは服と同じ色）。胴は c のまま（太った社長の絵は胴を広げるので） */
-  ['...aa...', '...bb...', '....c...', '..bcccb.', '....c...', '....c...', '...p.p..', '..d...d.'],
-  ['...aa...', '...bb...', '....c...', '...ccc..', '...ccc..', '...bcb..', '....p...', '...dd...'],
+  ['...aa...', '...bb...', '....c...', '..bcccb.', '....c...', '....p...', '...p.p..', '..d...d.'],   // 2026-12-13：ズボンは腰の段から（キノメノ「ズボン、あと一ドット上まで。」）
+  ['...aa...', '...bb...', '....c...', '...ccc..', '...ccc..', '...bpb..', '....p...', '...dd...'],
 ];
 const WORKER_COL = { a: '#efff62', b: '#c9b57a', c: '#7ac5c9', p: '#7ac5c9', d: '#000000' };   // c・p・d はデザイン室で変わる（dsPaint）
 const workerFrames = col => WORKER_PIX.map(rows => {
@@ -9569,7 +9569,7 @@ const SEC_PIX = [
 const CONSULT_FR = () => CONSULT_FR.c || (CONSULT_FR.c = workerFrames({ ...WORKER_COL, a: '#2b2b2e', c: '#1f1f24', p: '#1f1f24', d: '#000000' }));   // v2.23：コンサル（ヘルメット無し・黒い服）
 const consultHere = () => sk('consult') > 0 && Math.floor(performance.now() / 15000) % 3 === 0;   // 15秒ずつ、3回に1回いる
 const SEC_FR = SEC_PIX.map(rows => { const c2 = document.createElement('canvas'); c2.width = c2.height = 8; const g = c2.getContext('2d'); const col = { h: '#3a2a22', b: '#e8c8a0', k: '#2b2b2e', c: '#3a4a6e', d: '#1a1a1a' }; rows.forEach((rw, y) => [...rw].forEach((ch, x) => { if (col[ch]) { g.fillStyle = col[ch]; g.fillRect(x, y, 1, 1); } })); return c2; });
-const BELT_PIX = ['...aa...', '...bb...', '..cccc..', '..cccc..', '..bccb..'];   // コンベアについた作業員の上半身（8×5）：気を付け（動かない）
+const BELT_PIX = ['...aa...', '...bb...', '..cccc..', '..cccc..', '..bppb..'];   /* 2026-12-13：いちばん下（腰）はズボン */   // コンベアについた作業員の上半身（8×5）：気を付け（動かない）
 const BELT_FR = (() => { const c2 = document.createElement('canvas'); c2.width = 8; c2.height = 5; const g = c2.getContext('2d'); BELT_PIX.forEach((rw, y) => [...rw].forEach((ch, x) => { if (WORKER_COL[ch]) { g.fillStyle = WORKER_COL[ch]; g.fillRect(x, y, 1, 1); } })); return c2; })();
 // コンベアの横の縁に立つ：縦のコンベアは右の縁、横のコンベアは奥（上）の縁から上半身がのぞく
 function beltWorkerBox(x, y, s) {   /* v2.58：コンベアの縁の上半身の位置（吹き出しも、この頭の上から） */
@@ -9607,12 +9607,12 @@ function bossFatFrame(frame, e) {   // 服（c）だけを左右に e ドット�
   const col = { ...WORKER_COL, a: '#d8402c' }, c2 = document.createElement('canvas'); c2.width = 8 + 2 * e; c2.height = 8; const g = c2.getContext('2d');
   WORKER_PIX[frame].forEach((rw, y) => {
     let row = '.'.repeat(e) + rw + '.'.repeat(e);
-    const a = rw.indexOf('c'), b = rw.lastIndexOf('c');
+    const k = rw.includes('c') ? 'c' : 'p', a = rw.indexOf(k), b = rw.lastIndexOf(k);   // 2026-12-13：腰の段はズボン（p）なので、ズボンを広げる
     if (y >= 3 && y <= 5 && a >= 0) {   // 胴（首は広げない）：服の左右に e 個ずつ足し、手（b）は外へ押し出す
       const left = rw.slice(0, a), mid = rw.slice(a, b + 1), right = rw.slice(b + 1);
       const lb = left.replace(/\.+$/, ''), rb = right.replace(/^\.+/, '');
       const body = lb.slice(-1) === 'b' ? 'b' : '', body2 = rb[0] === 'b' ? 'b' : '';
-      const core = 'c'.repeat(e) + mid + 'c'.repeat(e);
+      const core = k.repeat(e) + mid + k.repeat(e);
       const inner = (body ? 'b' : '') + core + (body2 ? 'b' : ''), pad = 8 + 2 * e - inner.length, lp = a - (body ? 1 : 0);
       row = '.'.repeat(Math.max(0, lp)) + inner; row = row + '.'.repeat(Math.max(0, 8 + 2 * e - row.length)); row = row.slice(0, 8 + 2 * e);
     }
