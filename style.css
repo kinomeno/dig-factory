@@ -1405,7 +1405,11 @@ html.nolink .tPressW { display: none; }
    打っている途中の残りは見えない字（.tutRest）で場所を取るので、中央にしても字が横へずれない */
 #tutMsg.frame #tutBody { display: flex; flex-direction: column; align-items: center; height: 100%; }
 #tutMsg.frame #tutTitle { align-self: stretch; }
-#tutMsg.frame #tutText { flex: 0 0 auto; margin: auto 0; max-width: 100%; text-align: left; text-wrap: balance; word-break: auto-phrase; }   /* 左揃えの固まりを中央に（幅は tutBigFit がいちばん長い行に合わせる） */
+#tutMsg.frame #tutText { flex: 0 0 auto; margin: auto 0; max-width: 100%; text-align: left; text-wrap: balance; word-break: normal; overflow-wrap: break-word; }
+/* 2026-12-12：文節で折り返す auto-phrase は Chrome だけ。iPhone の Safari は知らない値を捨てて、前の keep-all（区切りでしか折り返さない）になり、句読点の無い文がはみ出して切れていた（キノメノ「満タンのトラックが荷物を売りに出発しま」で切れてる）。
+   使えない所は：漢字はふつうに折り返す（normal）、ひらがなは分かち書きのすき間で（keep-all）。どちらも入らない語は break-word で折る */
+html.kana #tutMsg.frame #tutText { word-break: keep-all; }
+@supports (word-break: auto-phrase) { #tutMsg.frame #tutText, html.kana #tutMsg.frame #tutText { word-break: auto-phrase; } }   /* 左揃えの固まりを中央に（幅は tutBigFit がいちばん長い行に合わせる） */   /* 左揃えの固まりを中央に（幅は tutBigFit がいちばん長い行に合わせる） */
 #tutMsg.frame.mid #tutText { font-size: clamp(15px, calc(1.45vw + 11px), 36px); line-height: 1.4; }
 #tutText .tutRest { visibility: hidden; }
 /* 2026-12-12：読む所だけ、文字をドラッグで選べる（キノメノ）。窓の本文・資源や機械の説明・メッセージ欄・新しく使える物のカード・秘書の吹き出し・セーブのエラー欄。
