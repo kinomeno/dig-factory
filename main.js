@@ -11486,16 +11486,16 @@ function hqPlace() {   // 元の窓と並べて置く
   const vw = window.innerWidth, mb = moneyBot(), dsh = $('dash'), bot = dsh && hqVis(dsh) ? dsh.getBoundingClientRect().top : window.innerHeight;
   const r = w.getBoundingClientRect(), hd = $('dHandle'), drawer = hd.dataset.d === id && hqVis(hd), topR = drawer ? Math.min(r.top, hd.getBoundingClientRect().top) : r.top;
   hw.style.right = 'auto'; hw.style.bottom = 'auto'; hw.style.transform = 'none';
-  const sideR = vw - r.right - 16, sideL = r.left - 16;
+  const HQ_W = 280, sideR = vw - r.right - 16, sideL = r.left - 16;   // 幅は物の窓と同じくらい（キノメノ「？ウィンドウ、幅広すぎ」）
   if (Math.max(sideR, sideL) >= 240) {   // 横に並べる（右に入れば右、だめなら左）
-    const W = Math.min(340, Math.max(sideR, sideL));
+    const W = Math.min(HQ_W, Math.max(sideR, sideL));
     hw.style.width = W + 'px'; hw.style.left = (sideR >= sideL ? r.right + 8 : r.left - 8 - W) + 'px'; hw.style.top = mb + 'px'; hw.style.maxHeight = Math.max(140, bot - mb - 8) + 'px';
     const top = Math.max(mb, Math.min(topR, bot - hw.offsetHeight - 8));   // 元の窓の上にそろえる。長くて下にはみ出す時は、その分だけ上へ（下の引き出しの横でも全部見える）
     hw.style.top = top + 'px'; hw.style.maxHeight = Math.max(140, bot - top - 8) + 'px';
     return;
   }
   // 狭い画面：上下に分ける。説明は全体の半分くらいまで、元の窓は残りに縮める（どちらも中をスクロール）
-  const avail = bot - mb - 8; hw.style.width = (vw - 16) + 'px'; hw.style.left = '8px'; hw.style.top = mb + 'px'; hw.style.maxHeight = Math.round(avail * 0.46) + 'px';
+  const avail = bot - mb - 8, W = Math.min(HQ_W, vw - 16); hw.style.width = W + 'px'; hw.style.left = clamp(r.left, 8, vw - W - 8) + 'px'; hw.style.top = mb + 'px'; hw.style.maxHeight = Math.round(avail * 0.46) + 'px';
   const H = hw.offsetHeight;
   if (drawer) {   // 引き出しは下にあるので、説明は上。引き出し（と札）を説明の下まで縮める
     hqSrc = { id, mh: w.style.maxHeight };
@@ -11515,15 +11515,33 @@ function hqInit() {
   const hb = hqBtn(''); $('dHandle').append(hb); hb.addEventListener('click', e => { e.stopPropagation(); hqToggle($('dHandle').dataset.d); });
   const hw = document.createElement('div'); hw.id = 'hqWin'; hw.className = 'float panel drag'; hw.hidden = true;
   hw.innerHTML = '<div class="head handle"><b id="hqWinT"></b><button class="x" type="button">✕</button></div><div id="hqWinBody"></div>';
-  document.body.append(hw); hw.querySelector('.x').addEventListener('click', hqClose); makeDraggable(hw);
-  { const h = hw.querySelector('.handle'); let dn = null; h.style.touchAction = 'none';   // 動かしたら、その位置のまま（縮めた元の窓は戻す）
-    h.addEventListener('pointerdown', e => { if (!e.target.closest('button')) dn = { x: e.clientX, y: e.clientY }; });
-    h.addEventListener('pointermove', e => { if (dn && !hqDragged && Math.abs(e.clientX - dn.x) + Math.abs(e.clientY - dn.y) > 4) { hqDragged = true; hqUnsplit(); } });
-    const up = () => { dn = null; }; h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up); }
+  document.body.append(hw); hw.querySelector('.x').addEventListener('click', hqClose);
+  { const h = hw.querySelector('.handle'); let dr = null; h.style.touchAction = 'none';   /* 見出しをつかんで動かす。機械の窓（物の窓）と同じ決まり：大きさはそのまま、上の端は「資金の行の下」から「下のタブの40上」まで（キノメノ「？ウィンドウ、画面下部に移動する時の挙動が変。機械とかこれまでのウィンドウと同じにする」）。動かしたら、その位置のまま（縮めた元の窓は戻す） */
+    h.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; const r = hw.getBoundingClientRect(); dr = { sx: e.clientX, sy: e.clientY, x0: r.left, y0: r.top, moved: false }; try { h.setPointerCapture(e.pointerId); } catch (err) { } });
+    h.addEventListener('pointermove', e => {
+      if (!dr) return; const dx = e.clientX - dr.sx, dy = e.clientY - dr.sy;
+      if (!dr.moved && Math.abs(dx) + Math.abs(dy) < 6) return;
+      if (!dr.moved) { dr.moved = true; if (!hqDragged) { hqDragged = true; hqUnsplit(); } }
+      const dsh = $('dash'), bot = dsh && hqVis(dsh) ? dsh.getBoundingClientRect().top : window.innerHeight, mb = moneyBot();
+      hw.style.left = clamp(dr.x0 + dx, 4, Math.max(4, window.innerWidth - hw.offsetWidth - 4)) + 'px'; hw.style.top = clamp(dr.y0 + dy, mb, Math.max(mb, bot - 40)) + 'px';
+    });
+    const up = () => { dr = null; }; h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up); }
   addEventListener('resize', () => { if (hqCur && !hqDragged) setTimeout(hqPlace, 60); });
 }
 setInterval(() => { if (hqCur && hqSync() && !hqDragged) hqPlace(); hqHandleOn(); }, 300);
 hqInit();
+/* 2026-12-12：物の窓の名前が見出しに入らない時は、字の間を詰め、字を少し小さくする（12px→11px）。それでも入らなければ「…」（CSS）。見出しのボタンは折り返さない（キノメノ「ボタンの改行は無くす。かっこわるい」） */
+function popTitleFit() {
+  const ti = $('popTitle'), pop = $('pop'); if (!ti || !pop || pop.hidden) return;
+  ti.style.fontSize = ''; ti.style.letterSpacing = '';
+  const over = () => ti.scrollWidth > ti.clientWidth + 1;
+  if (!over()) return;
+  ti.style.letterSpacing = '.02em';
+  for (const fs of [12, 11]) { if (!over()) return; ti.style.fontSize = fs + 'px'; }
+}
+{ const mo = new MutationObserver(() => popTitleFit()), pop = $('pop');
+  mo.observe(pop, { attributes: true, attributeFilter: ['hidden'] });
+  mo.observe(pop.querySelector('.head'), { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['hidden'] }); }
 // メッセージをタップ：関係する所へ画面を動かし、そのメニューを開く
 let camGlide = null;   /* v2.55→v2.57：視点の移動（すばやく加速→巡航→すばやく減速。着いてからメニューを開く） */
 function jumpTo(at, instant) {

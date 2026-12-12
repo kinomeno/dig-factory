@@ -1468,6 +1468,12 @@ html.nolink .tPressW { display: none; }
 .head > .hq.on, #dHandle .hq.on { background: #2b2b2b; border-color: #2b2b2b; color: #fff; }
 #dHandle .hq { pointer-events: auto; margin: 0 0 0 2px; width: 18px; height: 18px; line-height: 16px; font-size: 11px; align-self: center; }
 #dHandle .hq[hidden] { display: none; }
+/* 2026-12-12：物の窓の見出しは1行（キノメノ「ボタンの改行は無くす。かっこわるい」）。ボタンは折り返さず、すき間を詰める。それでも入らない時は名前を「…」で省く */
+#pop > .head { flex-wrap: nowrap; gap: 6px; }
+#pop > .head > #popTitle { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#pop > .head > button { flex: none; white-space: nowrap; }
+#pop .head #popKeep, #pop .head #popRemove { padding: 2px 6px; }
+#pop > .head > .hq { margin-left: -2px; }
 #hqWin { z-index: 30; padding: 8px 12px 10px; overflow: auto; overscroll-behavior: contain; }   /* 窓の「？」の説明（動かせる別の窓） */
 #hqWin > .head { cursor: grab; }
 #hqWinBody { display: grid; grid-template-columns: fit-content(40%) 1fr; gap: 5px 12px; margin-top: 4px; font-size: 12.5px; line-height: 1.55; letter-spacing: .02em; text-align: left; }   /* 項目名の列は幅の4割まで（長い名前は折り返す） */
