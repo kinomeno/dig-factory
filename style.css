@@ -1496,3 +1496,14 @@ html.kana #tutMsg.frame #tutText { word-break: keep-all; }
   background: linear-gradient(135deg, transparent 0 52%, rgba(0,0,0,.26) 52% 59%, transparent 59% 70%, rgba(0,0,0,.26) 70% 77%, transparent 77%); border-bottom-right-radius: var(--radius); }
 .rsz::before { content: ''; position: absolute; left: -9px; top: -9px; right: 0; bottom: 0; }
 .rsz:hover { background-color: rgba(0,0,0,.05); }
+/* 2026-12-12：さわった窓を一番前に（キノメノ「タップしたフロートは前面に出るようにしてほしい」）。順番は JS（zrSort）が --zr に 22〜29 で入れる。タイトル画面の窓（45）はそのまま */
+body:not(.title) .zr { z-index: var(--zr) !important; }
+/* 2026-12-12：「？」の窓は狭くできる（キノメノ「？フロートはもっと幅狭められるようにしたい。幅狭い場合は項目名改行内容のようになるように。」）。
+   中の幅が 230px より狭い時は、項目名の行の下に内容（2列をやめる） */
+#hqWin { container: hqw / inline-size; }
+@container hqw (max-width: 230px) {
+  #hqWinBody { grid-template-columns: minmax(0, 1fr); row-gap: 0; }
+  #hqWinBody b { margin-top: 8px; }
+  #hqWinBody b:first-child { margin-top: 0; }
+  #hqWinBody span { overflow-wrap: anywhere; }
+}

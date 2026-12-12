@@ -1162,7 +1162,7 @@ const HELP3 = {
     t: {
       greet: ['ごあいさつ', 'ほりほり工場を遊んでくれて、\nありがとうございます！\n\n>掘る → 運ぶ → 売る → 眺める\n\nそれがこのゲームです。\nぜひ眺めがいのある\n大きな工場を作ってください！'],   /* 2026-12-12：短く（キノメノの文） */
       flow: ['遊びの流れ', '# ひと回り\n1. 掘る：地下に置いたドリルが、土や石などの資源を掘り出します\n1. 運ぶ：コンベアで地上へ。地上に積もった資源は、フォークリフトがヤードへ運びます\n1. 加工する：途中に機械を置くと、資源が製品に変わって、高く売れます\n1. 売る：トラックがヤードの荷を積んで出発し、帰ってくると売上が入ります\n1. 大きくする：お金で強化・会社レベル・研究。もっと深く掘れるようになります\n# 最初の目標\n・土を焼いてレンガを作り、売ってみる\n・トラックとフォークリフトを強化して、たくさん運べるようにする\n・会社レベルを2にして、深さ15mの岩盤0を破る（新しい資源が出てきます）\n※困った時は、画面に出るお知らせやカードも見てみてください。'],
-      ctrl: ['操作', '>画面はなぞって動かし、下のタブから物を置きます。\n動かす：指（マウス）でなぞる\n拡大・縮小：2本指・Ctrl＋ホイール・虫眼鏡のボタン\n全体を見る：地図のボタン\n置く：下のタブ（設置・研究・強化・情報）で引き出しを開いて、道具を選ぶ。もう一度押すと解除\n置いた物：タップすると、向き・レベルアップ・撤去\n画面を広く：右上のボタンで、ヘッダーと下のメニューを隠す'],
+      ctrl: ['操作', '>画面はなぞって動かし、下のタブから物を置きます。\n動かす：指（マウス）でなぞる\n拡大・縮小：2本指・Ctrl＋ホイール・虫眼鏡のボタン\n全体を見る：地図のボタン\n置く：下のタブ（設置・研究・強化・情報）で引き出しを開いて、道具を選ぶ。もう一度押すと解除\n置いた物：タップすると、向き・レベルアップ・撤去\n置いた物の移動：長押しして、そのまま動かす（マウスはそのままドラッグ）。お金はかからず、レベルや設定もそのまま\n画面を広く：右上のボタンで、ヘッダーと下のメニューを隠す'],
       dig: ['掘る', '# ドリル\n・地下に置きます。坑道の隣の土なら、上書きして置けます\n・掘った資源は、ドリルの後ろの出口から出ます\n・地面は1マス3mです\n# 資源\n・岩盤1より下から、新しい資源が増えていきます\n・1マスから出る数は決まっているので、深く掘るほど新しい資源に出会えます'],
       carry: ['運ぶ', '>コンベアで地上へ運び、フォークリフトとトラックで売りに出します。\n# コンベアの種類\n[[conv]]コンベア：資源を前へ運ぶ\n[[sort]]仕分け：選んだ資源を横へ（改良すると「以外」も選べる）\n[[tee]]T字路：左右へ分ける\n[[tri,branch]]三叉路・ト字路：順番に均等に分ける\n[[cross]]交差：2つの流れを交差させる\n# 地上\n・[[i:soil]]地上に出た資源は、その場に積もります\n・[[v:fork]]フォークリフト（運転手が必要）が、ヤードへ運びます\n・[[v:truck]]トラックはヤードの荷を積んで出発し、帰ってくると売上になります'],
       make: ['加工する', '>機械で資源を作りかえると、高く売れます。\n# 機械の決まり\n・運び込んだ材料から製品を作り、機械の「向き」の方へ出します\n・作り方がいくつもある機械は、材料のそろった物から並行して作ります\n・材料は種類ごとに500個まで中で待ちます\n・メニューの「材料を排出」で、中の材料を出せます\n# 高く売るには\n・できた製品を、さらに別の機械で作りかえるほど高く売れます（いちばん最後は組立機）\n・強化（下のタブ）で、資源の売値も上げられます'],
@@ -1181,7 +1181,7 @@ const HELP3 = {
     t: {
       greet: ['ごあいさつ', 'ほりほりこうじょうを あそんでくれて、\nありがとう ございます！\n\n>ほる → はこぶ → うる → ながめる\n\nそれが この ゲームです。\nぜひ ながめがいの ある\nおおきな こうじょうを つくって ください！'],
       flow: ['あそびの ながれ', '# ひとまわり\n1. ほる：ちかに おいた ドリルが、つちや いしを ほりだします\n1. はこぶ：コンベアで ちじょうへ。フォークリフトが ヤードへ はこびます\n1. つくる：とちゅうに きかいを おくと、たかく うれる ものに かわります\n1. うる：トラックが にもつを つんで でかけ、かえって くると おかねが はいります\n1. おおきく する：おかねで つよく したり、けんきゅう したり。もっと ふかく ほれます\n# さいしょの もくひょう\n・つちを やいて レンガを つくって、うってみる\n・トラックと フォークリフトを つよく する\n・かいしゃ レベルを 2に して、ふかさ 15mの がんばん0を わる'],
-      ctrl: ['そうさ', '>がめんは なぞって うごかし、したの タブから ものを おきます。\nうごかす：ゆびで なぞる\nおおきく・ちいさく：2ほんゆび・むしめがねの ボタン\nぜんたい：ちずの ボタン\nおく：したの タブで ひきだしを ひらいて えらぶ。もういちど おすと やめる\nおいた もの：タップすると、むき・レベルアップ・どける'],
+      ctrl: ['そうさ', '>がめんは なぞって うごかし、したの タブから ものを おきます。\nうごかす：ゆびで なぞる\nおおきく・ちいさく：2ほんゆび・むしめがねの ボタン\nぜんたい：ちずの ボタン\nおく：したの タブで ひきだしを ひらいて えらぶ。もういちど おすと やめる\nおいた もの：タップすると、むき・レベルアップ・どける\nおいた ものを うごかす：ながおし して、そのまま うごかす（マウスは そのまま ひっぱる）。おかねは かからず、レベルも そのまま'],
       dig: ['ほる', '# ドリル\n・ちかに おきます\n・ほった ものは、ドリルの うしろから でます\n・じめんは 1マス 3mです\n# しげん\n・がんばん1より したから、あたらしい しげんが ふえて いきます'],
       carry: ['はこぶ', '>コンベアで ちじょうへ はこび、トラックで うりに いきます。\n# コンベア\n[[conv]]コンベア：まえへ はこぶ\n[[sort]]しわけ：えらんだ ものを よこへ\n[[tee]]Tじろ：さゆうへ わける\n[[tri,branch]]さんさろ・トじろ：じゅんばんに わける\n[[cross]]こうさ：2つの ながれを まじわらせる\n# ちじょう\n・[[i:soil]]ちじょうに でた ものは、その ばに つもります\n・[[v:fork]]フォークリフト（うんてんしゅが いる）が ヤードへ はこびます\n・[[v:truck]]トラックが つんで でかけ、かえって くると うりあげに なります'],
       make: ['つくる', '>きかいで つくりかえると、たかく うれます。\n・はこびこんだ ざいりょうで つくり、きかいの「むき」の ほうへ だします\n・つくりかたが いくつも ある きかいは、いっしょに つくります\n・「ざいりょうを だす」で なかの ものを だせます\n・できた ものを、さらに べつの きかいで つくりかえるほど、たかく うれます'],
@@ -1200,7 +1200,7 @@ const HELP3 = {
     t: {
       greet: ['Welcome', 'Thanks for playing\nDig Factory Tycoon!\n\n>Dig → Carry → Sell → Watch\n\nThat is the whole game.\nPlease build a big factory\nthat is fun to watch!'],
       flow: ['How to play', '# The loop\n1. Dig: drills placed underground mine soil, stone and more\n1. Carry: conveyors bring items to the surface; forklifts take them to the yard\n1. Process: machines on the way turn items into products that sell for more\n1. Sell: the truck loads the yard, leaves, and you get paid when it returns\n1. Grow: spend money on upgrades, company level and research, and dig deeper\n# First goals\n- Bake soil into bricks and sell them\n- Upgrade the truck and forklift so they carry more\n- Raise the company to level 2 and break bedrock 0 at 15m (new resources appear)\nNote: When stuck, check the messages and cards that appear on screen.'],
-      ctrl: ['Controls', '>Drag to move around; place things from the bottom tabs.\nMove: drag with a finger or the mouse\nZoom: two fingers, Ctrl+wheel or the zoom buttons\nOverview: the Map button\nPlace: open a drawer from the bottom tabs (Build, Research, Upgrade, Info) and pick a tool; tap it again to put it down\nPlaced things: tap to turn, upgrade or remove\nMore room: the top-right button hides the header and menu'],
+      ctrl: ['Controls', '>Drag to move around; place things from the bottom tabs.\nMove: drag with a finger or the mouse\nZoom: two fingers, Ctrl+wheel or the zoom buttons\nOverview: the Map button\nPlace: open a drawer from the bottom tabs (Build, Research, Upgrade, Info) and pick a tool; tap it again to put it down\nPlaced things: tap to turn, upgrade or remove\nMove placed things: long-press, then drag (with a mouse, just drag). Free, and level and settings stay\nMore room: the top-right button hides the header and menu'],
       dig: ['Digging', '# Drills\n- Place them underground; they can replace soil next to a tunnel\n- Mined items come out at the back\n- One cell is 3m\n# Resources\n- New resources appear below bedrock 1\n- Each cell holds a fixed number of items, so dig deeper to find more'],
       carry: ['Moving', '>Conveyors bring items up; forklifts and the truck take them to market.\n# Conveyor types\n[[conv]]Conveyor: carries items forward\n[[sort]]Sorter: sends picked items sideways (or everything else, after research)\n[[tee]]T-junction: splits left and right\n[[tri,branch]]3-way, side splitter: share evenly in turn\n[[cross]]Crossing: lets two flows cross\n# On the surface\n- [[i:soil]]Items reaching the surface pile up there\n- [[v:fork]]Forklifts (they need a driver) bring them to the yard\n- [[v:truck]]The truck loads the yard, leaves, and you get paid when it returns'],
       make: ['Processing', '>Machines turn items into products that sell for more.\n# Machine rules\n- Machines make products from the materials brought in, and send them out the way the machine faces\n- Machines with several recipes work on them in parallel\n- Up to 500 of each material wait inside\n- "Eject materials" in the menu empties a machine\n# Selling higher\n- The more times a product is remade by another machine, the higher it sells (the Assembler comes last)\n- Upgrades (bottom tab) also raise resource prices'],
@@ -6566,7 +6566,7 @@ function popCell() {
 }
 let popAnchor = null;   // メニューを開いた時の位置（中身の行数が変わっても、ボタンが動かないように）
 function tutDirHide() { const t = popTarget; if (t && tutDirLock() && (t.type === 'drill' || (t.type === 'pend' && isDrillTool(t.tid || '')))) $('popDirs').hidden = true; }   // v1.90
-function openPop(t) { if (t && !inTitle) { sfx(t.type === 'worker' ? (t.w && t.w.dog ? 'wan' : 'mumble') : t.type === 'dog' ? 'wan' : 'detail'); sndClickT = 0; } $('popSupRow').hidden = true; closePanels(); $('popInfo').dataset.sig = ''; if (cutBub && cutBub.kind === 'fac') { cutBub = null; $('cutBub').hidden = true; } popTarget = t; popAnchor = null; $('popView').hidden = !(isShower(t) || isPost(t)); buildPop(); $('pop').hidden = false; placePop(); }
+function openPop(t) { if (t && !inTitle) { sfx(t.type === 'worker' ? (t.w && t.w.dog ? 'wan' : 'mumble') : t.type === 'dog' ? 'wan' : 'detail'); sndClickT = 0; } $('popSupRow').hidden = true; closePanels(); $('popInfo').dataset.sig = ''; if (cutBub && cutBub.kind === 'fac') { cutBub = null; $('cutBub').hidden = true; } popTarget = t; popAnchor = null; $('popView').hidden = !(isShower(t) || isPost(t)); buildPop(); $('pop').hidden = false; zrFront('pop'); placePop(); }
 function buildPop() {
   $('popInfo').dataset.sig = ''; $('popKeep').hidden = true; $('popRecipeRow').hidden = true;
   if ($('popTrucks')) { $('popTrucks').hidden = true; $('popTrucks').dataset.sig = ''; }   // v2.43：「どちらを選ぶ？」などに前のトラック一覧を残さない
@@ -9611,8 +9611,9 @@ function bossFatFrame(frame, e) {   // 服（c）だけを左右に e ドット�
   });
   BOSS_FAT_FR.set(id, c2); return c2;
 }
-function drawWorkerSprite(cx, footY, size, frame, alpha, boss) { if (photoMode) return;
+function drawWorkerSprite(cx, footY, size, frame, alpha, boss, seat) { if (photoMode) return;
   ctx.save(); ctx.imageSmoothingEnabled = false; if (alpha < 1) ctx.globalAlpha = alpha;
+  if (seat) { ctx.beginPath(); ctx.rect(cx - size * 2, footY - size - 1, size * 4, size * 6 / 8 + 1); ctx.clip(); }   // 2026-12-12：乗り物に乗っている時は、下の2段（足・くつ）を描かない（キノメノ「乗った時足消えるように」）
   if ((boss === 1 || boss === true) && (S.bossFat || 0) > 0.06) {   // 37：太っても顔と手は太らない。v3.22：社長だけ（前は boss が 2＝監督・3＝手伝いの犬 でも当てはまり、社長が太っていると監督が太った社長の絵になっていた。キノメノ「作業員を抜擢すると社長になる」）
     const e = Math.min(4, Math.round((S.bossFat || 0) * 3.4)), u = size / 8;
     ctx.drawImage(bossFatFrame(frame, e), Math.round(cx - (8 + 2 * e) * u / 2), Math.round(footY - size), (8 + 2 * e) * u, size);
@@ -10994,7 +10995,7 @@ function drawFork(f) {
   ctx.fillStyle = THEME.fork.mast; ctx.fillRect(s * 0.3, -s * 1.05, s * 0.08, s * 0.95);              // マスト
   ctx.fillRect(s * 0.3, -s * 0.16, s * 0.42, s * 0.06);                                      // フォーク
   if (opOf(f) && opOf(f).dog) drawDogPose('usit', -s * 0.225, -s * 0.95 - Math.max(1, s * 0.06) / 2, true, undefined, true);   /* v3.15：犬は運転席の屋根に座る（キノメノ「車・フォークリフトには座った姿勢で屋根にのる」） */
-  else if (opOf(f)) { ctx.scale(dir, 1); drawWorkerSprite(-s * 0.22 * dir, -s * 0.5, s * 0.6, 1, 1, opOf(f).boss); ctx.scale(dir, 1); }   // 運転手（社長は赤いヘルメット）
+  else if (opOf(f)) { ctx.scale(dir, 1); drawWorkerSprite(-s * 0.22 * dir, -s * 0.55 + s * 0.15, s * 0.6, 1, 1, opOf(f).boss, true); ctx.scale(dir, 1); }   // 運転手（社長は赤いヘルメット）。2026-12-12：足は描かず、体の下を車体の上にそろえて座らせる（前は足が車体の上に立っていた）
   ctx.fillStyle = THEME.fork.tire;
   for (const wx of [-s * 0.35, s * 0.12]) { ctx.beginPath(); ctx.arc(wx, -s * 0.1, s * 0.12, 0, Math.PI * 2); ctx.fill(); }
   ctx.restore();
@@ -11038,7 +11039,7 @@ function drawTruck1(t) {   // 1マスの小さなトラック。右からヤー�
   ctx.fillStyle = THEME.truck.cab; ctx.fillRect(cx, y + cell * 0.34, cell * 0.32, cell * 0.42);   // 運転席
   ctx.fillStyle = THEME.truck.win; ctx.fillRect(cx + cell * 0.14, y + cell * 0.4, cell * 0.14, cell * 0.14);
   if (opOf(t) && opOf(t).dog) drawDogPose('usit', cx + cell * 0.16, y + cell * 0.34, true, undefined, true);   // v3.15：トラックも屋根に
-  else if (opOf(t)) drawWorkerSprite(cx + cell * 0.2, y + cell * 0.6, cell * 0.22, 1, 1, opOf(t).boss);   // 運転手（社長は赤いヘルメット）
+  else if (opOf(t)) drawWorkerSprite(cx + cell * 0.2, y + cell * 0.6, cell * 0.22, 1, 1, opOf(t).boss, true);   // 運転手（社長は赤いヘルメット）。2026-12-12：足は描かない（運転席に座っている）
   ctx.fillStyle = THEME.truck.tire;
   for (const wx of [bx + cell * 0.22, bx + cell * 0.8]) { ctx.beginPath(); ctx.arc(wx, y + cell * 0.82, cell * 0.1, 0, Math.PI * 2); ctx.fill(); }
   drawLvPix(bx + cell * 0.08, y + cell * 0.55, cell * 0.52, t.lv !== undefined ? t.lv : S.truck.lv);   // 荷台の横に1ドットずつ
@@ -11473,7 +11474,7 @@ function hqToggle(id) {
   try { sfx('tick'); } catch (e) { }
   if (hqCur === id) hqClose(); else hqOpen(id);
 }
-function hqOpen(id) { hqUnsplit(); hqCur = id; hqDragged = false; $('hqWin').hidden = false; $('hqWinBody').dataset.sig = ''; hqSync(); hqPlace(); hqMarks(); }
+function hqOpen(id) { hqUnsplit(); hqCur = id; hqDragged = false; $('hqWin').hidden = false; zrFront('hqWin'); $('hqWinBody').dataset.sig = ''; hqSync(); hqPlace(); hqMarks(); }
 function hqClose() { hqUnsplit(); hqCur = null; $('hqWin').hidden = true; $('hqWin').style.height = ''; $('hqWinBody').dataset.sig = ''; hqMarks(); }
 function hqUnsplit() {   // 狭い画面で縮めた元の窓を戻す
   if (hqSrc) { const w = $(hqSrc.id); if (w) w.style.maxHeight = hqSrc.mh; hqSrc = null; try { syncDash(); } catch (e) { } }
@@ -11498,7 +11499,7 @@ function hqPlace() {   // 元の窓と並べて置く
   const r = w.getBoundingClientRect(), hd = $('dHandle'), drawer = hd.dataset.d === id && hqVis(hd), topR = drawer ? Math.min(r.top, hd.getBoundingClientRect().top) : r.top;
   hw.style.right = 'auto'; hw.style.bottom = 'auto'; hw.style.transform = 'none';
   const HQ_W = rszSavedW('hqWin') || 280, sideR = vw - r.right - 16, sideL = r.left - 16;   // 幅は物の窓と同じくらい（キノメノ「？ウィンドウ、幅広すぎ」）。2026-12-12：つまみで変えた幅があれば、その幅
-  if (Math.max(sideR, sideL) >= 240) {   // 横に並べる（右に入れば右、だめなら左）
+  if (Math.max(sideR, sideL) >= Math.min(240, HQ_W)) {   // 横に並べる（右に入れば右、だめなら左）。2026-12-12：狭くした「？」の窓は、その幅が入れば横に
     const W = Math.min(HQ_W, Math.max(sideR, sideL));
     hw.style.width = W + 'px'; hw.style.left = (sideR >= sideL ? r.right + 8 : r.left - 8 - W) + 'px'; hw.style.top = mb + 'px'; hw.style.maxHeight = Math.max(140, bot - mb - 8) + 'px';
     const top = Math.max(mb, Math.min(topR, bot - hw.offsetHeight - 8));   // 元の窓の上にそろえる。長くて下にはみ出す時は、その分だけ上へ（下の引き出しの横でも全部見える）
@@ -11560,7 +11561,7 @@ function popTitleFit() {
    ・つまみを続けて2回押すと、元の大きさに戻る
    ・下の引き出し（設置・研究・強化）と地図は対象外（引き出しは下にくっついている・地図は絵の大きさが決まっている） */
 const RSZ_KEY = 'saikutsu.winSize';
-const RSZ_MIN = { pop: 220, hqWin: 220, office: 280, info: 280, help: 320, settings: 260, colPanel: 260, sndPanel: 260, svIO: 280, svFix: 280 };
+const RSZ_MIN = { pop: 220, hqWin: 140, office: 280, info: 280, help: 320, settings: 260, colPanel: 260, sndPanel: 260, svIO: 280, svFix: 280 };
 const RSZ_WONLY = { pop: 1, hqWin: 1 };
 function rszMem() { try { return JSON.parse(localStorage.getItem(RSZ_KEY) || '{}') || {}; } catch (e) { return {}; } }
 function rszSave(id, v) { try { const m = rszMem(); if (v) m[id] = v; else delete m[id]; localStorage.setItem(RSZ_KEY, JSON.stringify(m)); } catch (e) { /* 覚えられない環境 */ } }
@@ -11607,6 +11608,23 @@ function rszInit(id) {
   if (v && v.w) { el.style.width = Math.min(v.w, window.innerWidth - 16) + 'px'; if (v.h && !RSZ_WONLY[id]) el.style.height = Math.min(v.h, window.innerHeight - 60) + 'px'; }
 }
 for (const id in RSZ_MIN) rszInit(id);
+/* 2026-12-12：さわった窓を一番前に（キノメノ「タップしたフロートは前面に出るようにしてほしい」）
+   ・浮いている窓（ZR_WINS）は、押した時（中のどこでも・見出し・つまみ）と開いた時に一番前へ。物の窓は、別の物を押して中身が替わった時も
+   ・重なりは 22〜29：下の引き出し（20）・その札（21）の上、上の帯・下のメニュー（30）の後ろ。見えている窓だけに順番をつけ、一番前が 29。9つ以上見えている時は、後ろの方は 22 で並ぶ
+   ・タイトル画面では使わない（タイトルの上の窓は CSS の 45） */
+const ZR_WINS = ['mapPanel', 'office', 'info', 'help', 'settings', 'colPanel', 'sndPanel', 'svFix', 'svIO', 'pop', 'hqWin'];   // さわっていない窓どうしは、この順（前の重なりの順）
+const zrStamp = {}; let zrN = 0;
+function zrSort() {
+  const vis = []; ZR_WINS.forEach((id, i) => { const el = $(id); if (el && !el.hidden) vis.push({ id, i, el }); });
+  vis.sort((a, b) => (zrStamp[a.id] || 0) - (zrStamp[b.id] || 0) || a.i - b.i);
+  vis.forEach((o, k) => { o.el.style.setProperty('--zr', String(Math.max(22, 29 - (vis.length - 1 - k)))); o.el.classList.add('zr'); });
+}
+function zrFront(id) { if (zrStamp[id] !== zrN || !zrN) zrStamp[id] = ++zrN; zrSort(); }
+for (const id of ZR_WINS) {
+  const el = $(id); if (!el) continue;
+  el.addEventListener('pointerdown', () => zrFront(id), true);   // 中のボタンが押されたことを止めても、先に前へ
+  new MutationObserver(() => { if (el.hidden) zrSort(); else zrFront(id); }).observe(el, { attributes: true, attributeFilter: ['hidden'] });
+}
 setInterval(() => { for (const id in RSZ_MIN) { const el = $(id); if (el && !el.hidden && el.style.width) rszFitW(el); } }, 700);   // 中身が変わって（タブを替えたなど）横にはみ出したら広げる
 addEventListener('resize', () => { for (const id in RSZ_MIN) { const el = $(id); if (el && el.style.width && el.offsetWidth > window.innerWidth - 8) el.style.width = (window.innerWidth - 16) + 'px'; } });
 // メッセージをタップ：関係する所へ画面を動かし、そのメニューを開く
