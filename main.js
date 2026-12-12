@@ -3238,7 +3238,7 @@ let co0Why = '';   // 2026-12-11：'no'＝はじめに「いいえ」を選ん�
 function co0Free() {   // スキップした時：会社レベル0なら、レベル1に（焼成機・仕分けが使える）
   if (!(S.co0 && S.office.lv === 0)) return;
   const why = co0Why; co0Why = '';
-  if (why === 'no' && !autoBusy && !autoLive && !inTitle) { setTimeout(() => { if (!S || S.tut || S.office.lv !== 0) return; S.t3 = { p: 1, step: 'noTut', pg: 0, at: performance.now(), hold: true }; tutShow(); updateUI(); }, 250); return; }   /* 2026-12-12：いいえ は案内の枠に「チュートリアルなしで始めます…」と OK だけ（紙吹雪なし）。OK のあと、ふつうのレベルアップ（t3Go の end0 → co0Up）。キノメノ */
+  if (why === 'no' && !autoBusy && !autoLive && !inTitle) { setTimeout(() => { if (!S || S.tut || inTitle || S.office.lv !== 0) return; S.t3 = { p: 1, step: 'noTut', pg: 0, at: performance.now(), hold: true }; tutShow(); updateUI(); }, 250); return; }   /* 2026-12-12：いいえ は案内の枠に「チュートリアルなしで始めます…」と OK だけ（紙吹雪なし）。OK のあと、ふつうのレベルアップ（t3Go の end0 → co0Up）。キノメノ */
   co0Up(why === 'no' ? '' : 'skip');
 }
 function co0Up(msg) {   /* 会社レベル0 → 1。ふつうの会社レベルアップと同じく、紙吹雪・音・新しく使える物のカード（キノメノ「スキップでのレベルアップでレベルアップカードが出ない」） */
@@ -3246,7 +3246,7 @@ function co0Up(msg) {   /* 会社レベル0 → 1。ふつうの会社レベル�
   const u0 = new Set(Object.keys(S.unlock).filter(k => S.unlock[k]));
   S.office.lv = 1; grantCheck(true); addHist(tx().hOffice(1));
   const gIds = Object.keys(S.unlock).filter(k => S.unlock[k] && !u0.has(k)).map(k => (MACHINES[k] ? 'm:' + k : k)); gIds.push(...DECO_IDS.filter(d => DECO_LV[d] === 1)); if (FAN_LV === 1) gIds.push('dc_fan'); if (BOARD_LV === 1) gIds.push('dc_board');
-  if (!autoBusy && !autoLive && !inTitle) setTimeout(() => { if (!S || S.tut) return; confetti(); sfx('levelup'); if (gIds.length && !catchBusy && !autoBusy) unlockCard(gIds, []); if (msg === 'skip') say(tx().skipLv1, 7000, 'good', { c: OFFICE_C, r: YARD_R }); }, msg === 'skip' ? 250 : 0);   /* 2026-12-11：前は知らせなしで事務所が急に高くなり、バグに見えた */
+  if (!autoBusy && !autoLive && !inTitle) setTimeout(() => { if (!S || S.tut || inTitle) return; confetti(); sfx('levelup'); if (gIds.length && !catchBusy && !autoBusy) unlockCard(gIds, []); if (msg === 'skip') say(tx().skipLv1, 7000, 'good', { c: OFFICE_C, r: YARD_R }); }, msg === 'skip' ? 250 : 0);   /* 2026-12-11：前は知らせなしで事務所が急に高くなり、バグに見えた */
 }
 function t3SkipQuiet() { if (S.tut) { tutSkipped = true; S.goalOff = true; tutEnd(); } co0Free(); S.t3 = null; S.tutDone = true; S.goalOff = true; tutShow(); }
 function t3Skip() {   // 案内をとばす（案内1・案内2とも）
@@ -3367,8 +3367,13 @@ function tutUpdate(dt) {
   const t = S.tut; if (!t) return;
   const b = bossOf(); if (!b) { S.tut = null; return; }
   t.t += dt;
-  const walkTo = x => { const d = x - b.x, sp = BAL.walkH * TUNE.walk * dt; if (Math.abs(d) <= sp) { b.x = x; return true; } b.x += Math.sign(d) * sp; return false; };
-  if (t.step === 'walk') { b.y = YARD_R + 0.5; if (walkTo(t.c + 0.5)) tutSet('dig'); }
+  const walkTo = (x, f) => { const d = x - b.x, sp = BAL.walkH * TUNE.walk * (f || 1) * dt; if (Math.abs(d) <= sp) { b.x = x; return true; } b.x += Math.sign(d) * sp; return false; };
+  if (t.step === 'walk') {   /* 2026-12-12：「どこを掘りますか？」の後は早歩き。遠い列でも近い列と同じくらいで着く（キノメノ）。
+       測った所：社長は列5.7から。列5で0.1秒・列4で0.9秒・列8で2.1秒。歩き出す時に、0.9秒を超える道のりだけ速くする（足も速く＝drawWorker。社長に印は残さない＝途中でスキップしても足が速いまま残らない） */
+    b.y = YARD_R + 0.5;
+    if (!t.wtf) { t.wtf = Math.max(1, Math.abs(t.c + 0.5 - b.x) / (BAL.walkH * TUNE.walk) / 0.9); }
+    if (walkTo(t.c + 0.5, t.wtf)) { delete t.wtf; tutSet('dig'); }
+  }
   else if (t.step === 'dig') {   // スコップで掘る（ゆっくり）。少しずつ土が出る
     b.carry = Math.min(TUT_SOIL, Math.floor(t.t / TUT_DIG));
     { const sw = Math.floor((t.t * TUT_SW - Math.PI) / (2 * Math.PI)); if (sw >= 0 && sw !== t.sw) { t.sw = sw; sfx('shovel', b.x, b.y); } }   /* 2026-12-11：振り下ろすたびに「ざっ」 */
@@ -3820,9 +3825,9 @@ function emitOre(c, r, s, kind) {
   else spawnItem(kind, c + 0.5, r + 0.5, c, r);
 }
 
-const awaySec = () => (S && S.tut ? 0.3 : TUNE.away * (sk('speeding') ? 0.5 : 1));   // スピード違反。32：はじめの手順の間は、出発したらすぐヤードに帰ってくる
+const awaySec = () => (S && S.tut ? 2 : TUNE.away * (sk('speeding') ? 0.5 : 1));   // スピード違反。32：はじめの手順の間は、出発したらすぐヤードに帰ってくる。2026-12-12：0.3秒 → 2秒（キノメノ「最初のトラック、画面出て瞬時に戻る」。測って画面の外にいたのは0.3秒）
 const animSec = () => ANIM_SEC * (sk('speeding') ? 0.7 : 1);
-const backSec = () => animSec() * (S && S.tut ? 0.5 : 1);   // 2026-12-10：はじめの手順（社長が手で掘って出荷）の間は、トラックの戻りを半分の時間に
+const backSec = () => animSec();   // 2026-12-10：はじめの手順の間は戻りを半分にしていた → 2026-12-12：ふつうの速さに戻す（瞬時に戻って見えた。キノメノ）
 /* 2026-12-11：帰りは前を向いて（左向きで）走ってきて、ヤードの前で紙のようにくるっと右向きに反転する（キノメノ「トラック戻る時ちゃんと前向いてもどってくる。ヤード前に来たらスッと反転（紙みたいで良い）して、縮小し、ヤードに収まる」）
    戻りの時間の合計は今までどおり。最後の FLIP 秒が反転。p＝ヤードからの距離の割合（1＝右の画面の外）・sx＝横の向き（-1＝左向き〜1＝右向き） */
 const truckFlipSec = () => Math.min(0.35, backSec() * 0.3);
@@ -4961,6 +4966,7 @@ function ownLost(n) {   // あとから別の画面が、同じスロットの�
   return who !== SV.inst && +t >= SV.claimT;
 }
 function enterGame() {   // ゲームに入った（はじめから・つづきから・読み込み・読み込み直す）
+  $('unlockCard').hidden = true;   // 2026-12-12：前のゲームのレベルアップのカードは残さない
   claimSlot(curSlot()); SV.okWall = SV.calmWall = Date.now(); SV.state = ''; SV.err = ''; SV.told = false; SV.quiet = false; saveBarUI();
 }
 /* v3.07：サウンドテスト（はじめは管理メニュー）。v3.20.8：研究「サウンドテスト」（エンディングのあと）で、♪の窓からも開ける。3つの言葉・くり返し・音量
@@ -9669,8 +9675,8 @@ function drawWorker(x, y, w) {   // x,y＝マスの中心（画面座標）。�
   w.lx = (w.lx || 0) + clamp(tgt - (w.lx || 0), -lr, lr); if (Math.abs(w.lx) < 0.01) w.lx = 0;
   x += w.lx * cp;
   if (w.dog) { if (!(tripDog && tripDog.ph !== 'under')) drawDogWorker(x, y, w); return; }   // v3.15（v3.19：社員旅行で地上の犬になったら、地下の犬は描かない）
-  const moving = w.path && w.path.length, working = w.state === 'work' || w.state === 'vend';   // v2.07：自販機の前でも、機械に乗っている時と同じ形
-  const f = fpsCtl.lite >= 1 ? 0 : moving || working ? Math.floor(S.time / (0.17 / (moving && w.tf || 1))) % 2 : 1;   // 重い時は大の字（1枚）のまま動く。2026-12-12：案内の早歩き（w.tf）は足も速く
+  const moving = (w.path && w.path.length) || (w.boss && S.tut && (S.tut.step === 'walk' || S.tut.step === 'carry')), working = w.state === 'work' || w.state === 'vend';   // v2.07：自販機の前でも、機械に乗っている時と同じ形
+  const f = fpsCtl.lite >= 1 ? 0 : moving || working ? Math.floor(S.time / (0.17 / (moving && (w.boss && S.tut && S.tut.step === 'walk' ? S.tut.wtf : w.tf) || 1))) % 2 : 1;   // 重い時は大の字（1枚）のまま動く。2026-12-12：案内の早歩き（w.tf）は足も速く
   const tired = w.stamina / maxStamina(w) < 0.25;
   drawWorkerSprite(x, y + cp * 0.48, cp * 0.42, f, tired ? 0.6 : 1, w.boss ? 1 : w.sup ? 2 : 0);
   if (w.bub) { if (performance.now() > w.bub.until) w.bub = null; else bubbles.push([x, y + cp * 0.48 - cp * 0.42 * 1.05, w.bub.text]); }   // 吹き出しは最後にまとめて描く
@@ -12831,7 +12837,7 @@ wakeOn();
 // ---- タイトル画面 ----
 function showTitle() {
   tripCancel(); inTitle = true; if (window.SND) (SND.restart || SND.refresh)();   /* v2.98：タイトルに戻ったら曲を頭からフェードイン */ document.body.classList.add('title'); $('title').hidden = false;
-  closePop(); closePanels(); $('info').hidden = true; $('mapPanel').hidden = true;   /* v2.60：地図を出したままトップに戻ると、地図だけ残っていた */  tool = 'none'; openCat = null; renderSub();
+  closePop(); closePanels(); $('info').hidden = true; $('mapPanel').hidden = true;   /* v2.60：地図を出したままトップに戻ると、地図だけ残っていた */  $('unlockCard').hidden = true;   /* 2026-12-12：レベルアップのカードも（キノメノ「スキップ→トップ→はじめから で、レベルアップカードが消えずに出てる」） */  tool = 'none'; openCat = null; renderSub();
   slotUI(); saveBarUI(); hdrMenuShow(false); storeRefresh().then(() => { if (inTitle) slotUI(); });   // v3.22.5：別の画面が書いたかもしれないので、本体を読み直して出し直す
   document.body.classList.remove('tut');
   $('tutMsg').hidden = true; $('tutSkip').hidden = true; $('tutArrow').setAttribute('hidden', '');   // 案内の物は残さない
