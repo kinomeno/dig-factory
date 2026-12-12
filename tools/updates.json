@@ -1,5 +1,11 @@
 [
  {
+  "v": "3.24",
+  "d": "2026-12-12",
+  "ja": "窓の右下のつまみで、窓の高さを中が全部見える高さまで伸ばせるようにした（前は、決まった高さで止まっていた）。下に入りきらない時は上へ伸びる。狭い画面で下にくっついている「？」の窓は、つまみを上へ引くと上に伸びる。情報の窓をつまんだ時に急に縮んでいたのを直した。変えた高さは、窓を開き直しても、ページを開き直してもそのまま（画面に入りきらない時は入る所まで）",
+  "en": "The grip at the bottom right of a window now stretches it until everything inside fits (before, it stopped at a fixed height). If there is no room below, the window grows upward. On narrow screens, the \"?\" window docked at the bottom grows upward when you pull the grip up. Fixed the Report window suddenly shrinking when grabbed. The height you set stays when you reopen the window or the page (trimmed to fit the screen if needed)"
+ },
+ {
   "v": "3.23",
   "d": "2026-12-12",
   "ja": "窓の見出しの並びを変えた。物の窓は1行目が「名前・？・✕」で、しまう・撤去はレベルの行の右へ。「？」はどの窓でも ✕ のすぐ横。窓の右下のつまみを引っぱって、窓の大きさを変えられるようにした（物の窓・？・事務所・情報・遊び方・設定・コレクション・音・セーブの窓）。中身が横にはみ出すほど狭くはならない。大きさは窓ごとに覚え、つまみを2回続けて押すと元に戻る。物の窓に横のスクロールバーが出ることがあったのを直した。押した窓と、開いた窓が一番前に出るようにした。「？」の窓はもっと狭くでき、狭い時は項目名の下に内容が出る。遊び方の「操作」に、置いた物の移動（長押し）を書いた。トラックとフォークリフトを運転している人は、足が見えないようにした（フォークリフトでは座っている）。案内で、社長の「しんどい・・・」の吹き出しが「しんどいみたいです」の間も残るようにした。この版から、版の番号は公開ごとに 0.01 ずつ上がる（3.22 の間の細かい直しは 3.22 にまとめてある）。",
