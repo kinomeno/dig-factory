@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const VERSION = '3.27';
+const VERSION = '3.28';
 const NOTE_URL = 'https://note.com/kinomeno/n/n8ecbf906a59a';   // 紹介記事（noteでチップ・ご意見）
 const SITE_URL = 'https://www.kinomeno.com/';   // v2.95：キノメノのサイト（遊び方などの下の作者の行・タイトルの下の名前）
 const X_URL = 'https://x.com/kinome_no';   // キノメノのX（決まったら入れる。空の間はXのボタンを出さない）
