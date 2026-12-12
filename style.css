@@ -1376,12 +1376,12 @@ html.nolink .tPressW { display: none; }
 #tutMsg.frame.big #tutBody { display: flex; flex-direction: column; align-items: center; height: 100%; }
 #tutMsg.frame.big #tutTitle { align-self: stretch; }
 #tutMsg.frame.big #tutText { flex: 0 0 auto; margin: auto 0; max-width: 100%; font-size: clamp(17px, calc(1.6vw + 12px), 40px); line-height: 1.4; }
-#tutMsg.frame.big.ask #tutText { margin: auto 0 0; }
 /* 2026-12-11：はじめの「チュートリアルを見ますか？」（はい・いいえ） */
-#tutAsk { display: flex; flex-direction: column; align-items: center; gap: 5px; margin: clamp(5px, 1vh, 12px) 0 auto; }
-#tutAsk[hidden] { display: none; }
-#tutAsk .tutAskB { display: flex; gap: 12px; }
-#tutAsk button { font: inherit; font-size: clamp(14px, calc(0.6vw + 11px), 20px); min-width: 6.5em; padding: 5px clamp(16px, 2vw, 28px); border-radius: 8px; border: 1px solid #b9b4aa; background: #fff; color: #333; cursor: pointer; }
+/* 2026-12-12：はい・いいえは、上の枠から出して画面のまん中の窓に（キノメノ「スマホでは親指が下にある。それで押したい」）。#tutAsk は main.js で body の直下へ移す */
+#tutAsk { position: fixed; z-index: 42; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 10px; width: max-content; max-width: calc(100vw - 32px); box-sizing: border-box; padding: 18px clamp(18px, 4vw, 32px) 14px; background: var(--glass2, #fbfaf7); border: 1px solid var(--line2, rgba(0,0,0,.18)); border-radius: 10px; box-shadow: 0 8px 28px rgba(0,0,0,.22); }
+#tutAsk[hidden], #tutMsg[hidden] ~ #tutAsk, body.title #tutAsk { display: none; }   /* 枠が隠れている時・タイトル画面では出さない（前は枠の中にあったので一緒に隠れていた） */
+#tutAsk .tutAskB { display: flex; gap: 14px; }
+#tutAsk button { font: inherit; font-size: clamp(17px, calc(0.6vw + 14px), 22px); min-width: 6.5em; min-height: 48px; padding: 8px clamp(18px, 2.4vw, 30px); border-radius: 8px; border: 1px solid #b9b4aa; background: #fff; color: #333; cursor: pointer; }
 #tutAsk #tutAskYes { background: #2b2b2b; border-color: #2b2b2b; color: #fff; }
 #tutAsk small { font-size: clamp(11px, calc(0.3vw + 9px), 14px); color: #7a756c; }
 /* 2026-12-12：枠の文はいつも、左揃えの文字の固まりを縦横の中央に（キノメノ「中央になっていない文、中央にする。字も大きくする」「中央ぞろえというより、左揃えの固まりを中央に」）。入る範囲で大きく：big → mid → ふつう（tutBigFit）。
@@ -1390,7 +1390,6 @@ html.nolink .tPressW { display: none; }
 #tutMsg.frame #tutTitle { align-self: stretch; }
 #tutMsg.frame #tutText { flex: 0 0 auto; margin: auto 0; max-width: 100%; text-align: left; text-wrap: balance; word-break: auto-phrase; }   /* 左揃えの固まりを中央に（幅は tutBigFit がいちばん長い行に合わせる） */
 #tutMsg.frame.mid #tutText { font-size: clamp(15px, calc(1.45vw + 11px), 36px); line-height: 1.4; }
-#tutMsg.frame.ask #tutText { margin: auto 0 0; }
 #tutText .tutRest { visibility: hidden; }
 /* 2026-12-12：読む所だけ、文字をドラッグで選べる（キノメノ）。窓の本文・資源や機械の説明・メッセージ欄・新しく使える物のカード・秘書の吹き出し・セーブのエラー欄。
    ボタン・地図・窓の見出し（ドラッグで窓を動かす所）・案内の枠は今のまま選べない */

@@ -3311,7 +3311,7 @@ function tutLockEvt(e) {
   if (!S || (!tutGuided() && !lk)) return;
   if (tutPageMode()) return;   /* 2026-12-11：文送りの段では「押せません」を出さず、ぷるぷるもしない（押した所に関係なく文送り。キノメノ「ページ送りが必要なシーンで他の場所を押すとどこを押しても出てしまう」） */
   const el = e.target; if (!el || !el.closest) return;
-  if (el.closest('#tutSkip') || el.closest('#tutMsg') || el.closest('.modal') || el.closest('#unlockCard') || el === cv) return;
+  if (el.closest('#tutSkip') || el.closest('#tutMsg') || el.closest('#tutAsk') || el.closest('.modal') || el.closest('#unlockCard') || el === cv) return;
   if (el.closest('#hdr') || el.closest('[data-close]') || el.closest('#colPanel, #help, #settings, #info, #sndPanel')) return;   // v1.94：変更を伴わない所（上の帯・閉じる・見るだけの画面）は押せる（詰み予防）   // v1.92：確認・お知らせの窓は押せる（詰まらない）
   const tg = tutTarget(); if (!tg || tg.cell) { if (!tg && !lk) return; }
   else if (tg === el || tg.contains(el) || (tg.dataset && tg.dataset.px && pxOf(tg) === el)) return;   // 下のタブは、裏のボタンを押して開く（それも通す）
@@ -11156,6 +11156,7 @@ function tutAskAns(yes) {   /* 2026-12-11：はじめの「チュートリアル
   closePop(); document.querySelectorAll('.tutPulse2, .tutPulse').forEach(el => el.classList.remove('tutPulse2', 'tutPulse'));
   tutShow(); updateUI();
 }
+document.body.appendChild($('tutAsk'));   /* 2026-12-12：はい・いいえは上の枠から出して、画面のまん中の窓に（キノメノ。見た目は style.css の #tutAsk） */
 $('tutAskYes').addEventListener('click', e => { e.stopPropagation(); tutAskAns(true); });
 $('tutAskNo').addEventListener('click', e => { e.stopPropagation(); tutAskAns(false); });
 function tutSkipNow() {
