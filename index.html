@@ -256,11 +256,17 @@
   <div id="popLevel" class="sub lvline"></div>
   <button id="popLvUp" class="wide"></button>
   <canvas id="popView" class="cutaway" hidden></canvas>
-  <div id="popDirs" class="prow labeled"><span class="lab" data-t="dir">向き</span><span class="opts">
+  <div id="popDirs" class="prow labeled"><span class="lab" id="popDirLab" data-t="dir">向き</span><span class="opts">
     <button data-pdir="left">←</button>
     <button data-pdir="up">↑</button>
     <button data-pdir="down">↓</button>
     <button data-pdir="right">→</button>
+  </span></div>
+  <div id="popCrossRow" class="prow labeled" hidden><span class="lab" data-t="crossUp">上の段</span><span class="opts">
+    <button data-pd2="left">←</button>
+    <button data-pd2="up">↑</button>
+    <button data-pd2="down">↓</button>
+    <button data-pd2="right">→</button>
   </span></div>
   <div id="popRecipeRow" class="prow labeled" hidden><span class="lab" id="popRecipeLab"></span><span class="opts" id="popRecipe"></span></div>
   <div id="popFilterRow" class="prow labeled"><span class="lab" id="popFilterLab" data-t="filter">選ぶ資源</span><span class="opts" id="popFilters"></span></div>
