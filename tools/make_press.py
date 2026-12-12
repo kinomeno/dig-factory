@@ -1,7 +1,7 @@
 # 紹介用の資料（プレスキット）のページを作る（2026-12-11）
 # 使い方（app フォルダで）： py -3 tools/make_press.py
 #  → press/index.html（日本語）・en/press/index.html（英語）・press/files/（画像・ロゴ・セーブカード・まとめた zip・小さい見本）
-# 元の画像：作業フォルダの 宣伝/サイト登録/gamefoliage/画像/（GameFoliage に送った物）と 宣伝/紹介用セーブカード/
+# 元の画像：作業フォルダの 宣伝/サイト登録/gamefoliage/画像/（GameFoliage に送った物）と 宣伝/画像/紹介用セーブカード/
 # 画像を撮り直したら、元の画像を差し替えてから、もう一度これを実行する
 import os, re, shutil, zipfile, html
 from PIL import Image
@@ -9,7 +9,7 @@ from PIL import Image
 APP = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 WORK = os.path.normpath(os.path.join(APP, '..'))
 SRC = os.path.join(WORK, '宣伝', 'サイト登録', 'gamefoliage', '画像')
-CARD = os.path.join(WORK, '宣伝', '紹介用セーブカード', 'ほりほり工場_出発直前_セーブカード.png')
+CARD = os.path.join(WORK, '宣伝', '画像', '紹介用セーブカード', 'ほりほり工場_出発直前_セーブカード.png')
 OUT = os.path.join(APP, 'press', 'files')
 SITE = 'https://horihori.kinomeno.com'
 VERSION = re.search(r"const VERSION = '([^']+)'", open(os.path.join(APP, 'main.js'), encoding='utf-8').read()).group(1)
