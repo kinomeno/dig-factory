@@ -1474,7 +1474,7 @@ html.nolink .tPressW { display: none; }
 #pop > .head > button { flex: none; white-space: nowrap; }
 #pop .head #popKeep, #pop .head #popRemove { padding: 2px 6px; }
 #pop > .head > .hq { margin-left: -2px; }
-#hqWin { z-index: 30; padding: 8px 12px 10px; overflow: auto; overscroll-behavior: contain; }   /* 窓の「？」の説明（動かせる別の窓） */
+#hqWin { z-index: 27; padding: 8px 12px 10px; overflow: auto; overscroll-behavior: contain; }   /* 窓の「？」の説明（動かせる別の窓）。重なり：下のメニュー #dash・上の帯 #hdr（30）の後ろ、物の窓 #pop（25）・セーブの窓（25・26）・引き出しの窓（20・取っ手21）の上（並べて見る窓なので隠れない）。前は30で、下のメニューにかぶっていた */
 #hqWin > .head { cursor: grab; }
 #hqWinBody { display: grid; grid-template-columns: fit-content(40%) 1fr; gap: 5px 12px; margin-top: 4px; font-size: 12.5px; line-height: 1.55; letter-spacing: .02em; text-align: left; }   /* 項目名の列は幅の4割まで（長い名前は折り返す） */
 #hqWinBody b { font-weight: 600; color: var(--text); min-width: 0; overflow-wrap: anywhere; }
