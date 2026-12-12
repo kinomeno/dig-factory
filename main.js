@@ -6566,7 +6566,7 @@ function popCell() {
 }
 let popAnchor = null;   // メニューを開いた時の位置（中身の行数が変わっても、ボタンが動かないように）
 function tutDirHide() { const t = popTarget; if (t && tutDirLock() && (t.type === 'drill' || (t.type === 'pend' && isDrillTool(t.tid || '')))) $('popDirs').hidden = true; }   // v1.90
-function openPop(t) { if (t && !inTitle) { sfx(t.type === 'worker' ? (t.w && t.w.dog ? 'wan' : 'mumble') : t.type === 'dog' ? 'wan' : 'detail'); sndClickT = 0; } $('popSupRow').hidden = true; closePanels(); $('popInfo').dataset.sig = ''; if (cutBub && cutBub.kind === 'fac') { cutBub = null; $('cutBub').hidden = true; } popTarget = t; popAnchor = null; $('popView').hidden = !(isShower(t) || isPost(t)); buildPop(); $('pop').hidden = false; zrFront('pop'); placePop(); }
+function openPop(t) { if (t && !inTitle) { sfx(t.type === 'worker' ? (t.w && t.w.dog ? 'wan' : 'mumble') : t.type === 'dog' ? 'wan' : 'detail'); sndClickT = 0; } $('popSupRow').hidden = true; closePanels(); $('popInfo').dataset.sig = ''; if (cutBub && cutBub.kind === 'fac') { cutBub = null; $('cutBub').hidden = true; } if (t !== popTarget) { const pp = $('pop'); pp.scrollTop = 0; pp.style.height = ''; }   /* 2026-12-13：別の物に替わったら、中のスクロールと、つまみで変えた高さを戻す（閉じてから開いた時と同じ）。開いたまま別のマスを押すと前のスクロールが残り、「どちらを選ぶ？」の項目が見出しの裏に隠れていた（キノメノ「項目が表示されず。実は上に隠れていてスクロールしたら出た」） */ popTarget = t; popAnchor = null; $('popView').hidden = !(isShower(t) || isPost(t)); buildPop(); $('pop').hidden = false; zrFront('pop'); placePop(); }
 function buildPop() {
   $('popInfo').dataset.sig = ''; $('popKeep').hidden = true; $('popRecipeRow').hidden = true;
   if ($('popTrucks')) { $('popTrucks').hidden = true; $('popTrucks').dataset.sig = ''; }   // v2.43：「どちらを選ぶ？」などに前のトラック一覧を残さない
