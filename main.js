@@ -345,7 +345,7 @@ const TXT = {
     lidDesc: 'ふたの上には物を置けます。上の物を撤去しても、ふたは残ります。ふたをしている間は湧きません。',
     filter: '選ぶ資源', side: '出す側', left: '左', right: '右', both: '両側', sortNone: '何も選んでいません（振り分けません）',
     sortInfo: '選んだ資源だけを横に出します。他はまっすぐ進みます。',
-    kv: { rec: '作り方', out: '出す向き', inp: '材料', st: '状況', op: '作業員', none: 'なし（止まっています）', front: '前' }, making: '加工中', waiting: '材料待ち', 
+    kv: { rec: '作り方', out: '出す向き', inp: '材料', st: '状況', op: '作業員', none: 'なし（止まっています）', noneRun: 'なし（ふつうの速さ）', noneAuto: 'なし（オートモード）', front: '前' }, making: '加工中', waiting: '材料待ち', 
     truck: 'トラック', loadedN: '積んだ数', worth: '売値', depart: '今すぐ出発', away: '出発中', yard: 'ヤード',
     lv: n => `レベル${n}`, levelUp: 'レベルアップ',
     pw: { drill: '掘る力', belt: '速さ', machine: '加工の速さ', truck: '積める数', fork: '積める数' },
@@ -363,7 +363,7 @@ const TXT = {
     office: '事務所', workers: '作業員', hire: '雇う', stamina: '体力', tech: '技術',
     wage: '給料', perMonth: '/月', fee: '契約金', payroll: '人件費（毎月）', 
     nobody: 'まだいません',
-    manned: n => `作業員：${n}`, unmanned: '作業員なし（止まっています）', unmannedAuto: '作業員なし（オートモード）',
+    manned: n => `作業員：${n}`, unmanned: '作業員なし（止まっています）', unmannedRun: '作業員なし（ふつうの速さ）', unmannedAuto: '作業員なし（オートモード）',
     sortRare: '珍品（まとめて）', sortGrp: { raw: '原料', prod: '製品' }, eject: '材料を排出', ejecting: n => `排出中…（残り${n}）　止める`, payPop: '人件費', payMsg: v => `今月の給料 ${v} を払いました`,
     infoRows: { money: '資金', mSale: '今月の売上', mCost: '今月の経費', mNet: '今月の収支', lNet: '先月の収支',
       tSale: '売上の合計', tCost: '経費の合計', ships: '出荷した回数', deepest: 'いちばん深い所', drills: 'ドリル',
@@ -498,7 +498,7 @@ const TXT = {
     lidDesc: 'ふたの うえには ものを おけます。うえの ものを とりのぞいても、ふたは のこります。ふたを して いる あいだは わきません。',
     filter: 'えらぶ もの', side: 'だす ほう', left: 'ひだり', right: 'みぎ', both: 'りょうがわ', sortNone: 'なにも えらんで いません（ふりわけません）',
     sortInfo: 'えらんだ ものだけを よこに だします。ほかは まっすぐ すすみます。',
-    kv: { rec: 'つくりかた', out: 'だす むき', inp: 'ざいりょう', st: 'ようす', op: 'さぎょういん', none: 'なし（とまっています）', front: 'まえ' }, making: 'つくっている', waiting: 'ざいりょう まち', 
+    kv: { rec: 'つくりかた', out: 'だす むき', inp: 'ざいりょう', st: 'ようす', op: 'さぎょういん', none: 'なし（とまっています）', noneRun: 'なし（ふつうの はやさ）', noneAuto: 'なし（オートモード）', front: 'まえ' }, making: 'つくっている', waiting: 'ざいりょう まち', 
     truck: 'トラック', loadedN: 'つんだ かず', worth: 'うりね', depart: 'いますぐ しゅっぱつ', away: 'しゅっぱつちゅう', yard: 'おきば',
     lv: n => `レベル${n}`, levelUp: 'レベルアップ',
     pw: { drill: 'ほる ちから', belt: 'はやさ', machine: 'つくる はやさ', truck: 'つめる かず', fork: 'つめる かず' },
@@ -516,7 +516,7 @@ const TXT = {
     office: 'じむしょ', workers: 'さぎょういん', hire: 'やとう', stamina: 'たいりょく', tech: 'うでまえ',
     wage: 'きゅうりょう', perMonth: '/つき', fee: 'やとう おかね', payroll: 'きゅうりょう（まいつき）', 
     nobody: 'まだ いません',
-    manned: n => `さぎょういん：${n}`, unmanned: 'さぎょういん なし（とまっています）', unmannedAuto: 'さぎょういん なし（オートモード）',
+    manned: n => `さぎょういん：${n}`, unmanned: 'さぎょういん なし（とまっています）', unmannedRun: 'さぎょういん なし（ふつうの はやさ）', unmannedAuto: 'さぎょういん なし（オートモード）',
     sortRare: 'めずらしい もの（まとめて）', sortGrp: { raw: 'げんりょう', prod: 'せいひん' }, eject: 'ざいりょうを だす', ejecting: n => `だしている…（のこり${n}）　とめる`, payPop: 'きゅうりょう', payMsg: v => `こんげつの きゅうりょう ${v} を はらいました`,
     infoRows: { money: 'おかね', mSale: 'こんげつ うれた', mCost: 'こんげつ つかった', mNet: 'こんげつの もうけ', lNet: 'せんげつの もうけ',
       tSale: 'うれた ごうけい', tCost: 'つかった ごうけい', ships: 'トラックで うりに いった かいすう', deepest: 'いちばん ふかい ところ', drills: 'ドリル',
@@ -642,7 +642,7 @@ const TXT = {
     lidDesc: 'You can build on the lid. Removing what is on it leaves the lid. Nothing flows while it is covered.',
     filter: 'Picks', side: 'Out to', left: 'Left', right: 'Right', both: 'Both', sortNone: 'Nothing picked (no sorting)',
     sortInfo: 'Sends the chosen item out to the side. Everything else goes straight.',
-    kv: { rec: 'Recipes', out: 'Output', inp: 'Input', st: 'Status', op: 'Operator', none: 'None (stopped)', front: 'front' }, making: 'Working', waiting: 'Waiting', 
+    kv: { rec: 'Recipes', out: 'Output', inp: 'Input', st: 'Status', op: 'Operator', none: 'None (stopped)', noneRun: 'None (normal speed)', noneAuto: 'None (auto mode)', front: 'front' }, making: 'Working', waiting: 'Waiting', 
     truck: 'Truck', loadedN: 'Loaded', worth: 'Value', depart: 'Leave now', away: 'Away', yard: 'Yard',
     lv: n => `Lv ${n}`, levelUp: 'Level up',
     pw: { drill: 'Power', belt: 'Speed', machine: 'Work speed', truck: 'Capacity', fork: 'Capacity' },
@@ -660,7 +660,7 @@ const TXT = {
     office: 'Office', workers: 'Workers', hire: 'Hire', stamina: 'Stamina', tech: 'Skill',
     wage: 'Wage', perMonth: '/mo', fee: 'Signing fee', payroll: 'Payroll (monthly)', 
     nobody: 'Nobody yet',
-    manned: n => `Operator: ${n}`, unmanned: 'No operator (stopped)', unmannedAuto: 'No operator (auto mode)',
+    manned: n => `Operator: ${n}`, unmanned: 'No operator (stopped)', unmannedRun: 'No operator (normal speed)', unmannedAuto: 'No operator (auto mode)',
     sortRare: 'Rarities (all)', sortGrp: { raw: 'Raw', prod: 'Products' }, eject: 'Eject materials', ejecting: n => `Ejecting… (${n} left)  Stop`, payPop: 'Wages', payMsg: v => `Paid this month's wages: ${v}`,
     infoRows: { money: 'Money', mSale: 'Sales this month', mCost: 'Costs this month', mNet: 'Net this month', lNet: 'Net last month',
       tSale: 'Total sales', tCost: 'Total costs', ships: 'Shipments', deepest: 'Deepest', drills: 'Drills',
@@ -1883,6 +1883,9 @@ function lampLit() {   // 照明から2マス以内の持ち場
   return litSt;
 }
 const AUTO_MUL = [0, 0.02, 0.035, 0.05];   // 研究「自動化」の段ごとの、人がいない時の速さ
+/* 2026-12-12：作業員がいない時のようす（窓の「作業員」の行）。コンベア類とバルブは人がいなくてもふつうに動く（人がつくと速い）＝run。
+   ほかは研究「自動化」などで動けば auto、動かなければ stop（前はコンベアも「止まっています」、自動化の後の機械も「止まっています」と出ていた。キノメノ「A：直す」） */
+const opNone = s => isBelt(s) || (s && s.type === 'machine' && MACHINES[s.m] && MACHINES[s.m].valve) ? 'run' : unmannedOf(s) > 0 ? 'auto' : 'stop';
 const unmannedOf = s => (s && s.type === 'machine' && MACHINES[s.m] && MACHINES[s.m].valve ? 1 : s && s.type === 'drill' ? (sk('drillAuto') ? Math.max(0.05, AUTO_MUL[sk('auto')] || 0) : 0) : s && s.type === 'machine' && MACHINES[s.m] && MACHINES[s.m].src ? Math.max(0.3, AUTO_MUL[sk('auto')] || 0) : AUTO_MUL[sk('auto')] || 0);   // v1.90：ドリルは研究「ドリル自動」までは人がいないと止まる・横穴は人がいなくても動く   // v1.05：ドリルは人がいなくても×0.05（序盤に詰まらない）
 function workFactor(s) {
   const w = opOf(s);
@@ -6757,7 +6760,7 @@ function popInfoText() {
   if (t.type === 'sort') return T.sortInfo;
   if (t.type === 'sort2') return T.sort2Info;
   const opW = isStation(t) ? opOf(t) : null;
-  const opLine = isStation(t) ? '\n' + (opW ? T.manned(`Lv${opW.lv}`) : unmannedOf(t) > 0 ? T.unmannedAuto : T.unmanned) : '';   // v2.07：人がいなくても動いている時は（オートモード）
+  const opLine = isStation(t) ? '\n' + (opW ? T.manned(`Lv${opW.lv}`) : ({ run: T.unmannedRun, auto: T.unmannedAuto }[opNone(t)] || T.unmanned)) : '';   // v2.07：人がいなくても動いている時は（オートモード）
   if (t.type === 'machine') {
     const def = MACHINES[t.m];
     const rule = def.post ? T.postRule : def.shower ? T.showerRule : def.valve ? T.valveRule : def.hop ? T.hopRule : def.box ? T.boxRule : def.bag ? T.bagRule : def.src ? T.aditRule
@@ -6768,7 +6771,7 @@ function popInfoText() {
     if (def.bag || def.src || def.hop || def.valve || def.shower || def.post) rows.push([K.rec, rule]); else rows.push([K.rec, def.recipes.map(x => `${recIn(x)} → ${T.items[x.out]}`).join('\n') + (def.oilIn ? '\n' + T.oilInRule : '')]);   // 作り方は1行に1つ
     if (!def.post) rows.push([K.out, `${ARROW[t.dir]}`], [def.hop ? T.hopIn : K.inp, have]);   /* v2.78：詰所は出す向き・材料なし */
     rows.push([K.st, def.post ? postState(t) : def.shower ? showerState(t) : def.valve ? valveState(t) : def.hop ? T.hopHold((t.hold || []).length, def.hop) : t.cur ? T.making : T.waiting]);
-    if (isStation(t)) rows.push([K.op, opW ? `Lv${opW.lv}` : K.none]);
+    if (isStation(t)) rows.push([K.op, opW ? `Lv${opW.lv}` : ({ run: K.noneRun, auto: K.noneAuto }[opNone(t)] || K.none)]);
     if (def.post) rows.push([T.postZoneL, postZoneTxt(t)], [T.postStaffL, T.postStaff(postStaffN(t))]);
     return { kv: rows };
   }
