@@ -10454,20 +10454,20 @@ function rocketTick(dt) {   // 画面の更新ごと（実時間）
   rocketA = Math.abs(d) <= st ? g.k : rocketA + Math.sign(d) * st;
 }
 /* 2026-12-12：事務所の右の濃い面（奥行き）に、横倒しの会社レベル（キノメノの絵の指定）。
-   字の高さ（画面では横幅）は面の0.36・高さを0.72に潰し、字間を広げる。上は水平、下は奥（右）ほど上がるパース。
+   字の高さ（画面では横幅）は面の0.2で、手前（左）寄り。広い横の壁の字を横から見ている形。字間を広げる。上は水平、下は奥（右）ほど上がるパース。
    低い事務所は、字の高さはそのままで長さだけ縮める（lll のように細くなってよい）。色は面より14%濃いだけ。
    作り方：横書きで描いて90度回し（字の頭が右）、縦に1画素ずつ切って上下の端を動かす。形が変わった時だけ作り直す */
-const OFF_LV = { txt: 'Lv', gw: 0.36, sq: 0.72, sp: 0.32, a: 0, b: 0.11 };   // a：上の端の右上がり（キノメノ「やはり上は水平」で0）・b：下の端の右上がり
+const OFF_LV = { txt: 'Lv', gw: 0.2, gl: 0.36, lx: 0.14, sq: 0.72, sp: 0.32, a: 0, b: 0.11 };   // 2026-12-12：gw 字の高さ（画面では横幅。広い横の壁の字を横から見ているので細く）・gl 長さを決める時の字の高さ（細くしても長さは変えない）・lx 左の余白（手前の角の近く）   // a：上の端の右上がり（キノメノ「やはり上は水平」で0）・b：下の端の右上がり
 let offLvC = null, offLvKey = '', offLvM = null;
 function drawOffLv(sx, sw, ty, Lmax) {
-  const o = OFF_LV, txt = o.txt + coLv(), G = sw * o.gw, F = 100, dpr = Math.abs(ctx.getTransform().a) || 1;
-  if (G * dpr < 3 || Lmax < G) return;
+  const o = OFF_LV, txt = o.txt + coLv(), G = sw * o.gw, Gl = sw * o.gl, F = 100, dpr = Math.abs(ctx.getTransform().a) || 1;
+  if (G * dpr < 2 || Lmax < Gl) return;
   if (!offLvM || offLvM.txt !== txt) {
     const m = document.createElement('canvas').getContext('2d'); m.font = `bold ${F}px sans-serif`;
     const cw = [...txt].map(ch => m.measureText(ch).width), capH = m.measureText('LV0').actualBoundingBoxAscent || F * 0.72;
     offLvM = { txt, cw, capH, total: cw.reduce((t, v) => t + v, 0) + F * o.sp * (txt.length - 1) };
   }
-  const M = offLvM, L = Math.min(M.total * (G / M.capH) / o.sq, Lmax);
+  const M = offLvM, L = Math.min(M.total * (Gl / M.capH) / o.sq, Lmax);
   const gp = Math.max(1, Math.round(G * dpr)), Lp = Math.max(1, Math.round(L * dpr)), top = Math.round(Lp * o.a), Hp = Lp + top, k = txt + '|' + gp + '|' + Lp;
   if (k !== offLvKey) {
     offLvKey = k;
@@ -10477,10 +10477,11 @@ function drawOffLv(sx, sw, ty, Lmax) {
     let px = 0; [...txt].forEach((ch, i) => { g.fillText(ch, px, M.capH); px += M.cw[i] + F * o.sp; });
     offLvC = offLvC || document.createElement('canvas'); offLvC.width = gp; offLvC.height = Hp;
     const h2 = offLvC.getContext('2d'); h2.clearRect(0, 0, gp, Hp);
-    for (let j = 0; j < gp; j++) { const t = (j + 0.5) / gp, y1 = top * (1 - t), y2 = top + Lp - o.b * Lp * t; h2.drawImage(t1, j, 0, 1, Lp, j, y1, 1, y2 - y1); }
+    const bk = o.b * o.gw / o.gl;   // 下の端の傾きは、字を細くしても壁の傾きのまま
+    for (let j = 0; j < gp; j++) { const t = (j + 0.5) / gp, y1 = top * (1 - t), y2 = top + Lp - bk * Lp * t; h2.drawImage(t1, j, 0, 1, Lp, j, y1, 1, y2 - y1); }
     h2.globalCompositeOperation = 'source-in'; h2.fillStyle = 'rgba(0,0,0,0.14)'; h2.fillRect(0, 0, gp, Hp); h2.globalCompositeOperation = 'source-over';
   }
-  ctx.drawImage(offLvC, sx + (sw - gp / dpr) / 2, ty - top / dpr, gp / dpr, Hp / dpr);
+  ctx.drawImage(offLvC, sx + sw * o.lx, ty - top / dpr, gp / dpr, Hp / dpr);
 }
 function drawOffice0() {
   const cell = cp, T2 = THEME.office, lv = S.office.lv;
