@@ -10163,7 +10163,9 @@ function dogFrame(mode, i, col) {   // 白いドット（1ドット＝1px）。�
   DOG_FR.set(id, c2); return c2;
 }
 // dog.on：'ground'＝地面／'roof'＝事務所の屋上／'fork'＝フォークリフトの屋根の上／'in'＝事務所の中（階段をのぼり下り中・見えない）
-const DOG_DOOR = () => OFFICE_C + 1.39, DOG_HATCH = () => OFFICE_C + 1.55;   // 事務所の出入り口・屋上の出入り口（マス）
+const OFF_WM = 0.085, OFF_WS = 0.245;   /* 2026-12-12：事務所の窓（幅0.16）の左端の余白と、窓の左端どうしの間。明るい壁（幅の0.82）の左右の余白と窓の間を、どれも同じ0.085に（キノメノ「左右の余白の幅を同じに」）。▶office・出入り口・顔を出す窓もこれに合わせる */
+const OFF_DOOR = OFF_WM + 2 * OFF_WS + 0.08 - 0.085;   // 出入り口の左端（幅0.17・右の窓の真下）
+const DOG_DOOR = () => OFFICE_C + 0.04 + 1.92 * (OFF_DOOR + 0.085), DOG_HATCH = () => OFFICE_C + 1.55;   // 事務所の出入り口・屋上の出入り口（マス）
 const dogRoofOk = () => !launchT && !rocketK().on;   // 屋上にロケットの飾りがある時（建造の研究の間も）は、のぼらない
 function dogRange() { return dog.on === 'roof' ? [OFFICE_C + 0.3, OFFICE_C + 1.7] : [0.3, COLS - 0.3]; }   // 地上のはしからはしまで（敷地の外も。キノメノ「わりと自由に敷地の外も歩く」）・屋上は屋上の上だけ
 const DOG_LAST = new WeakMap();   // 車などの前の位置（セーブに入らないよう、物には書かない）
@@ -10477,10 +10479,10 @@ function drawOffice0() {
   for (let i = 0; i < rows; i++) for (let j = 0; j < cols; j++) {
     const wy = top + cell * 0.12 + i * (h - cell * 0.4) / rows;
     if (wy > base - cell * 0.45) continue;
-    ctx.fillRect(x0 + w * (0.1 + j * 0.27), wy, w * 0.16, cell * 0.12);
+    ctx.fillRect(x0 + w * (OFF_WM + j * OFF_WS), wy, w * 0.16, cell * 0.12);
   }
-  ctx.fillStyle = T2.door; ctx.fillRect(x0 + w * 0.62, base - cell * 0.36, w * 0.17, cell * 0.36);   // 出入り口
-  drawOffSign(x0 + w * 0.1, base - cell * 0.08, cell);
+  ctx.fillStyle = T2.door; ctx.fillRect(x0 + w * OFF_DOOR, base - cell * 0.36, w * 0.17, cell * 0.36);   // 出入り口
+  drawOffSign(x0 + w * OFF_WM, base - cell * 0.08, cell);
   ctx.fillStyle = THEME.lab.line; ctx.fillRect(x0, base - Math.max(1, cell * 0.02), w, Math.max(1, cell * 0.02));   /* v2.52：土台の線（草の上端に置くと、ふちの無い白い壁が埋まって見えるので） */   /* v2.52：左端（▶がいちばん左に来た時）を窓の左端にそろえる */   /* v2.52：1階の「▶office」（押せる所の目印） */
   if (lv >= 4) {   // 屋上のアンテナ
     ctx.strokeStyle = T2.roof; ctx.lineWidth = 1.5;
@@ -10529,7 +10531,7 @@ function drawOffice0() {
       const u = (Math.sin(S.time * 0.35 + ph) + 1) / 2, bx = x0 + w * (0.12 + u * 0.76);
       drawWorkerSprite(bx, top - cell * 0.07, Math.round(cell * 0.4), Math.floor(S.time / 0.25) % 2, 1, true);
     } else {        // 窓から顔を出す（いちばん上の段・まん中の窓）
-      const wy = top + cell * 0.12, wx = x0 + w * (0.1 + 0.27) + w * 0.08, s2 = Math.max(4, Math.round(cell * 0.16));
+      const wy = top + cell * 0.12, wx = x0 + w * (OFF_WM + OFF_WS) + w * 0.08, s2 = Math.max(4, Math.round(cell * 0.16));
       if (!photoMode) { ctx.save(); ctx.imageSmoothingEnabled = false; ctx.drawImage(BOSS_FR[1], 3, 0, 2, 2, Math.round(wx - s2 / 2), Math.round(wy + cell * 0.12 - s2), s2, s2); ctx.restore(); }
     }
   }
