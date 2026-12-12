@@ -5183,7 +5183,7 @@ function saveRes(r, e) {   // セーブの結果を、ヘッダーの3段目と�
   return r;
 }
 function staleOn() { if (SV.stale) return; SV.stale = true; saveBarUI(); }
-/* 2026-12-12：ヘッダーのオートセーブの印（#svInd・キノメノ）。書き始めに細いバーがオレンジで伸び、書けたら伸び切って緑へゆっくり変わり、ゆっくり消える。
+/* 2026-12-12：ヘッダーのオートセーブの印（#svInd・キノメノ）。書き始めに細いバーがグレーに戻ってオレンジで伸び、書けたら伸び切って緑へゆっくり変わり、緑のまま残る（次のセーブまで。キノメノ「緑のバーがついている＝セーブが順調」）。
    書けなければそっと消える（エラーは3段目）。光らせない。隠れている時・タイトルでは動かさない */
 let svIndT = 0, svIndAt = 0;
 function svInd(st) {
@@ -5193,7 +5193,7 @@ function svInd(st) {
   if (st === 'run') { f.className = ''; void f.offsetWidth; f.className = 'run'; svIndAt = performance.now(); return; }
   const wait = Math.max(0, 1000 - (performance.now() - svIndAt));   // オレンジで伸びるのが見えてから
   svIndT = setTimeout(() => {
-    if (st === 'ok') { f.className = 'ok'; svIndT = setTimeout(() => { f.classList.add('out'); svIndT = setTimeout(() => { f.className = ''; }, 2000); }, 2600); }
+    if (st === 'ok') f.className = 'ok';   // 2026-12-12：緑はそのまま残す（緑の線がある＝セーブが順調。次のセーブの始めにグレーへ戻る。キノメノ）
     else { f.classList.add('ng'); svIndT = setTimeout(() => { f.className = ''; }, 1400); }
   }, wait);
 }

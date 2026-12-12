@@ -918,7 +918,6 @@ body.tutFrame #unlockCard { top: calc(var(--tfh) + 10px) !important; transform: 
 #svIndF.run { width: 80%; opacity: 1; transition: width 1s ease-out, opacity .4s ease; }
 #svIndF.run.ng { opacity: 0; transition: width 1s ease-out, opacity 1.2s ease; }
 #svIndF.ok { width: 100%; opacity: 1; background: #93b68b; transition: width .4s ease-out, background-color 1.4s ease .3s; }
-#svIndF.ok.out { opacity: 0; transition: opacity 1.8s ease; }
 body.title #svInd { display: none; }
 #popTrucks .tsell { margin-left: auto; }   /* v2.54：車ごとの「売る」 */
 #hdr #date, #monthBar { cursor: pointer; }   /* v2.54：押すと今日の日付 */
