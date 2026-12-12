@@ -1518,7 +1518,9 @@ body:not(.title) .zr { z-index: var(--zr) !important; }
 #dsStamp .dsS { width: 66px; height: 66px; box-sizing: border-box; border-radius: 50%; border: 2px dashed #cdbfa6; display: flex; align-items: center; justify-content: center; }
 #dsStamp .dsS.on { border: 2px solid rgba(200,64,44,.5); }
 #dsStamp .dsS canvas { image-rendering: pixelated; transform: rotate(-6deg); }
-#dsStamp .dsS.box canvas { transform: none; }
+#dsStamp .dsS.box > canvas { transform: none; }
+#dsStamp .dsS { position: relative; }
+#dsStamp .dsOver { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }   /* 3日目：木箱の上に重ねて押したハンコ */
 #dsStamp .dsS.now canvas { animation: dsPress .5s cubic-bezier(.3,1.5,.5,1) .25s both; }
 #dsStamp .dsD { margin-top: 5px; }
 #dsStamp .dsD span { width: 66px; font-size: 11px; color: #8a7d6e; }

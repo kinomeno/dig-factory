@@ -13411,21 +13411,21 @@ const DS_COLORS = [   // [id, 色, 漢字, ひらがな, English]
 const DS_C = Object.fromEntries(DS_COLORS.map(a => [a[0], a]));
 const DS_TX = {
   kanji: { parts: { c: '服', p: 'ズボン', d: 'くつ' }, room: 'デザイン室', grp: '作業員', clockIn: 'CLOCK IN', came: '出勤しました',
-    soon: n => n <= 1 ? 'あした、トラックが荷物を届けに来ます' : `あと${n}日で、トラックが荷物を届けに来ます`, left: n => n <= 1 ? 'あした' : `あと${n}日`, ok: 'OK',
+    soon: n => n <= 1 ? 'あした、トラックが荷物を届けに来ます' : `あと${n}日で、トラックが荷物を届けに来ます`, arrive: 'ハンコが3つたまりました。トラックが荷物を届けに来ます', left: n => n <= 1 ? 'あした' : `あと${n}日`, ok: 'OK',
     got: 'デザイン室で使えます', change: '変更', toCard: 'デザインカードに書き出す', read: 'デザインカードを読む', close: 'とじる', changed: '全員が着替えました',
     nextDay: '1日進める（管理）', allDone: 'もう全部そろっています', sameDay: '今日はもう数えました', askUse: 'このデザインに変えますか？',
     gotParts: s => `部品をもらいました（${s}）。`, haveAll: 'もう持っている色でした。', cardT: '作業員のデザイン', cardSub: 'ほりほり工場　デザインカード',
     cardHow: '「デザイン室」でこの画像を読み込むと、この色が手に入ります', cardCut: 'ここから下がデザインのデータです（切らずに使ってください）',
     outT: 'デザインカードができました', pendNote: 'ゲームを始めると着替えます', wearing: '着ている物' },
   hira: { parts: { c: 'ふく', p: 'ズボン', d: 'くつ' }, room: 'デザインしつ', grp: 'さぎょういん', clockIn: 'CLOCK IN', came: 'しゅっきん しました',
-    soon: n => n <= 1 ? 'あした、トラックが にもつを とどけに きます' : `あと ${n}にちで、トラックが にもつを とどけに きます`, left: n => n <= 1 ? 'あした' : `あと${n}にち`, ok: 'OK',
+    soon: n => n <= 1 ? 'あした、トラックが にもつを とどけに きます' : `あと ${n}にちで、トラックが にもつを とどけに きます`, arrive: 'ハンコが 3つ たまりました。トラックが にもつを とどけに きます', left: n => n <= 1 ? 'あした' : `あと${n}にち`, ok: 'OK',
     got: 'デザインしつで つかえます', change: 'へんこう', toCard: 'デザインカードに かきだす', read: 'デザインカードを よむ', close: 'とじる', changed: 'みんなが きがえました',
     nextDay: '1にち すすめる（かんり）', allDone: 'もう ぜんぶ そろっています', sameDay: 'きょうは もう かぞえました', askUse: 'この デザインに かえますか？',
     gotParts: s => `ぶひんを もらいました（${s}）。`, haveAll: 'もう もっている いろでした。', cardT: 'さぎょういんの デザイン', cardSub: 'ほりほりこうじょう　デザインカード',
     cardHow: '「デザインしつ」で この がぞうを よみこむと、この いろが てに はいります', cardCut: 'ここから したが デザインの データです（きらずに つかってください）',
     outT: 'デザインカードが できました', pendNote: 'ゲームを はじめると きがえます', wearing: 'きている もの' },
   en: { parts: { c: 'Shirt', p: 'Pants', d: 'Shoes' }, room: 'Design room', grp: 'Workers', clockIn: 'CLOCK IN', came: 'You clocked in!',
-    soon: n => n <= 1 ? 'Tomorrow, a truck brings a delivery' : `In ${n} days, a truck brings a delivery`, left: n => n <= 1 ? 'Tomorrow' : `${n} days`, ok: 'OK',
+    soon: n => n <= 1 ? 'Tomorrow, a truck brings a delivery' : `In ${n} days, a truck brings a delivery`, arrive: 'Three stamps! A truck is bringing a delivery', left: n => n <= 1 ? 'Tomorrow' : `${n} days`, ok: 'OK',
     got: 'Use it in the Design room', change: 'Change', toCard: 'Make a design card', read: 'Read a design card', close: 'Close', changed: 'Everyone changed clothes',
     nextDay: 'Next day (admin)', allDone: 'You have everything', sameDay: 'Already counted today', askUse: 'Switch to this design?',
     gotParts: s => `You got new parts (${s}).`, haveAll: 'You already had these colors.', cardT: 'Worker design', cardSub: 'Dig Factory Tycoon  Design card',
@@ -13476,14 +13476,15 @@ function dsPaint(d) {
 const DS_POSE = [['sit', 0], ['tail', 0], ['yay', 0], ['yay', 1], ['jump', 3], ['jump', 6], ['run', 1], ['run', 4], ['walk', 0], ['dig', 0], ['dig', 1], ['shake', 2]];   // ハンコの犬（ゲームの犬のポーズ）
 function dsToday() { const d = new Date(Date.now() + DS.off * 864e5); return { k: d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(), mo: d.getMonth() + 1, dy: d.getDate() }; }
 const dsMD = s => lang === 'en' ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][(s.mo || 1) - 1] + ' ' + s.dy : s.mo + '/' + s.dy;
-let dsArrive = -1e9;   // トラックが入ってきた時刻
+let dsArrive = -1e9, dsHold = false;   // トラックが入ってきた時刻・3日目のカードの OK を待っている間（トラックはまだ来ない）
 function dsDay() {   // その日はじめて：ハンコ（3つめでトラック）。戻り値：数えたか
   if (!dsOn() || dsLeft() - dsBoxes() <= 0) return false;   // 全部そろったら、もう数えない
   const t = dsToday(), st = DS.st; if (st.last === t.k) return false;
   const first = !st.last; st.last = t.k; st.n = (st.n | 0) + 1;
   const pz = DS_POSE[Math.floor(Math.random() * DS_POSE.length)]; st.cyc.push({ mo: t.mo, dy: t.dy, m: pz[0], i: pz[1] });
-  if (st.cyc.length >= 3) {   // 3日目：カードは出さず、トラックが木箱を運んでくる（前の木箱を開けていなければ、横に積む）
-    st.cyc = []; if (st.onTruck) st.pile = (st.pile | 0) + 1; st.onTruck = 1; dsArrive = performance.now(); dsSave(); sfx('truck'); return true;
+  if (st.cyc.length >= 3) {   // 3日目：3つめのハンコを木箱の上に押す → OK の後、トラックが木箱を運んでくる（前の木箱を開けていなければ、横に積む）。キノメノ「三日目にもスタンプが押される（ダンボールの上に重ねて）オッケーの後、トラックがくる」
+    const full = st.cyc; st.cyc = []; if (st.onTruck) st.pile = (st.pile | 0) + 1; st.onTruck = 1; dsSave();   // 先に保存（OK の前に閉じても、次はトラックが止まっている）
+    dsHold = true; dsStampShow(full, true); return true;
   }
   dsSave(); if (!first) dsStampShow();   // はじめて来た日は黙って数える（次の日のカードにはハンコ2つ）
   return true;
@@ -13504,20 +13505,24 @@ function dsInk(mode, i, box, col) {   // 犬のシルエット（ハンコ）：
   g.globalCompositeOperation = 'source-in'; g.fillStyle = col || '#c8402c'; g.fillRect(0, 0, c.width, c.height); return c;
 }
 function dsCrateCv(sc, alpha) { const c = document.createElement('canvas'); c.width = c.height = 16 * sc; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; if (alpha) g.globalAlpha = alpha; g.drawImage(itemSprite('crate'), 0, 0, c.width, c.height); return c; }
-function dsStampShow() {   // 出勤のカード（白いカードに丸3つ。押した所は赤いインクの犬・3つめは木箱）
-  const T = dsT(), cyc = DS.st.cyc, box = dsModal('dsStamp');
+function dsStampShow(cyc0, arrive) {   // 出勤のカード（白いカードに丸3つ。押した所は赤いインクの犬・3つめは木箱）。arrive：3日目（木箱の上にハンコ・OK でトラック）
+  const T = dsT(), cyc = cyc0 || DS.st.cyc, box = dsModal('dsStamp');
   box.innerHTML = '<div class="dsK"></div><div class="dsT"></div><div class="dsRow"></div><div class="dsD"></div><div class="dsM"></div><button class="active"></button>';
   box.querySelector('.dsK').textContent = T.clockIn; box.querySelector('.dsT').textContent = T.came;
   const row = box.querySelector('.dsRow'), dd = box.querySelector('.dsD'), left = 3 - cyc.length;
   for (let j = 0; j < 3; j++) {
     const s = document.createElement('div'), lab = document.createElement('span');
-    if (j < cyc.length) { s.className = 'dsS on' + (j === cyc.length - 1 ? ' now' : ''); s.append(dsInk(cyc[j].m, cyc[j].i, 44)); lab.textContent = dsMD(cyc[j]); }
+    if (j === 2 && j < cyc.length) {   // 3つめ：木箱の上に重ねて押す
+      const ov = document.createElement('div'); ov.className = 'dsOver'; ov.append(dsInk(cyc[j].m, cyc[j].i, 44));
+      s.className = 'dsS box on now'; s.append(dsCrateCv(3, 0.55), ov); lab.textContent = dsMD(cyc[j]);
+    } else if (j < cyc.length) { s.className = 'dsS on' + (j === cyc.length - 1 ? ' now' : ''); s.append(dsInk(cyc[j].m, cyc[j].i, 44)); lab.textContent = dsMD(cyc[j]); }
     else if (j === 2) { s.className = 'dsS box'; s.append(dsCrateCv(3, 0.4)); lab.textContent = T.left(left); }
     else s.className = 'dsS';
     row.append(s); dd.append(lab);
   }
-  box.querySelector('.dsM').textContent = T.soon(left);
-  const ok = box.querySelector('button'); ok.textContent = T.ok; ok.onclick = () => dsClose('dsStamp');
+  box.querySelector('.dsM').textContent = arrive ? T.arrive : T.soon(left);
+  const ok = box.querySelector('button'); ok.textContent = T.ok;
+  ok.onclick = () => { dsClose('dsStamp'); if (arrive && dsHold) { dsHold = false; dsArrive = performance.now(); sfx('truck'); } };   // OK の後、トラックが右から入ってくる
   setTimeout(() => sfx('pop'), 120);   // ハンコを押す音（光らせない）
 }
 // ---- タイトル：ボタン（管理）・トラックと木箱 ----
@@ -13538,7 +13543,7 @@ function dsTitleShow() {
   bx.hidden = !dsOn(); dsTitleTexts();
   dsDay();
 }
-const dsTitleTruck = () => inTitle && dsOn() && !!DS.st.onTruck && BED >= 0 && !!S && !!S.truck;
+const dsTitleTruck = () => inTitle && dsOn() && !!DS.st.onTruck && !dsHold && BED >= 0 && !!S && !!S.truck;
 const DS_IN = 2400;   // トラックが入ってくる時間（ミリ秒）
 function dsArriveX() { const k = (performance.now() - dsArrive) / DS_IN; return k >= 1 ? 0 : (1 - ease(Math.max(0, k))) * (COLS + 2 - BED); }   // 右の画面の外から
 let dsHit = null, dsHitP = null;   // 押せる所（キャンバスの点）：トラックの木箱・積んだ木箱
@@ -13716,7 +13721,7 @@ function dsImport(text) {   // デザインカードを読んだ：部品は手�
   }, () => { if (roomOpen()) dsRoomOpen(dsSel); });
   const m = $('confirmMsg'); m.textContent = ''; m.append(msg, document.createElement('br'), T.askUse);   // 2行に分ける（次の askConfirm でふつうに戻る）
 }
-function dsResetStamp() { DS.st = { cyc: [] }; DS.off = 0; delete DS.pend; dsSave(); dsHit = dsHitP = null; }   // 管理メニュー：出勤スタンプと木箱
+function dsResetStamp() { DS.st = { cyc: [] }; DS.off = 0; delete DS.pend; dsSave(); dsHit = dsHitP = null; dsHold = false; }   // 管理メニュー：出勤スタンプと木箱
 function dsResetOwn() { DS.own = {}; DS.got = []; DS = dsNorm(DS); if (S) delete S.design; dsSave(); dsSig0 = ''; dsTick(); }   // 管理メニュー：手持ちの色
 
 newGame();
