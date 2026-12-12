@@ -13611,7 +13611,7 @@ function dsOpenBox() {
     } else {
       if (!burst) { burst = true; sfx('pop'); for (let j = 0; j < 70; j++) conf.push({ x: bx + (Math.random() - 0.5) * 70, y: boxTop, vx: (Math.random() - 0.5) * 300, vy: -160 - Math.random() * 280, c: cols[j % cols.length], z: 3 + (j % 3) * 2 }); }
       const v = Math.min(1, Math.max(0, (t - 1.05) / 0.6));
-      if (v > 0) { const e2 = eob(v), sz = 8 * 11, top = boxTop + sz * 0.15 - e2 * sz * 1.02; g.drawImage(frames[Math.floor(t * 2.5) % 2], bx - sz / 2, top, sz, sz); }   // 中身：箱から出てくる（箱の前の板より先に描く）
+      if (v > 0) { const e2 = eob(v), sz = 8 * 11, top = boxTop + sz * 0.15 - e2 * sz * 1.15; g.drawImage(frames[Math.floor(t * 2.5) % 2], bx - sz / 2, top, sz, sz); }   // 中身：箱から出てきて、箱のふちの上に立つ（足の下＝箱の上の端。前は 1.02 で、くつが前の板に隠れていた）（箱の前の板より先に描く）
       g.drawImage(crate, 0, 4, 16, 10, bx - cs / 2, boxTop, cs, cs * 10 / 16);   // ふたの取れた箱（前の板）
       g.fillStyle = '#4a3418'; g.fillRect(bx - cs * 6 / 16, boxTop, cs * 12 / 16, S8 * 0.6);   // 箱の中（暗い）
       const u = t - 1.0;
