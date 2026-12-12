@@ -8635,7 +8635,7 @@ const THEME = {
   level: '#e0782f', levelLine: 'rgba(0,0,0,.35)', zBg: 'rgba(0,0,0,.6)', zText: '#ffffff',
   labLit: '#ffd76a', labIdle: '#e8d9a6',
   office: { wall: '#f6f6f4', wall2: '#dcdcd9', roof: '#4a4a4d', win: '#9aa3a8', door: '#4a4a4d', text: '#2b2b2e' },
-  lab: { wall: '#f6f6f4', roof: '#4a4a4d', win: '#9aa3a8', line: '#8d8f93' },
+  lab: { wall: '#f6f6f4', wall2: '#dcdcd9', roof: '#4a4a4d', win: '#9aa3a8', line: '#8d8f93' },   // wall2：右の濃い面（奥行き。事務所と同じ色）
   labOn: '#e0782f', labOff: '#9a9a9a',
   truck: { body: '#55565b', cab: '#f6f6f4', win: '#9aa3a8', load: '#b9b3a6', tire: '#2b2b2e' },
   fork: { body: '#e0a43a', mast: '#4a4a4d', frame: '#2b2b2e', tire: '#2b2b2e' },
@@ -10453,6 +10453,35 @@ function rocketTick(dt) {   // 画面の更新ごと（実時間）
   const d = g.k - rocketA, st = g.spd * Math.min(0.1, dt);
   rocketA = Math.abs(d) <= st ? g.k : rocketA + Math.sign(d) * st;
 }
+/* 2026-12-12：事務所の右の濃い面（奥行き）に、横倒しの会社レベル（キノメノの絵の指定）。
+   字の高さ（画面では横幅）は面の0.36・高さを0.72に潰し、字間を広げる。上は水平、下は奥（右）ほど上がるパース。
+   低い事務所は、字の高さはそのままで長さだけ縮める（lll のように細くなってよい）。色は面より14%濃いだけ。
+   作り方：横書きで描いて90度回し（字の頭が右）、縦に1画素ずつ切って上下の端を動かす。形が変わった時だけ作り直す */
+const OFF_LV = { txt: 'Lv', gw: 0.36, sq: 0.72, sp: 0.32, a: 0, b: 0.11 };   // a：上の端の右上がり（キノメノ「やはり上は水平」で0）・b：下の端の右上がり
+let offLvC = null, offLvKey = '', offLvM = null;
+function drawOffLv(sx, sw, ty, Lmax) {
+  const o = OFF_LV, txt = o.txt + coLv(), G = sw * o.gw, F = 100, dpr = Math.abs(ctx.getTransform().a) || 1;
+  if (G * dpr < 3 || Lmax < G) return;
+  if (!offLvM || offLvM.txt !== txt) {
+    const m = document.createElement('canvas').getContext('2d'); m.font = `bold ${F}px sans-serif`;
+    const cw = [...txt].map(ch => m.measureText(ch).width), capH = m.measureText('LV0').actualBoundingBoxAscent || F * 0.72;
+    offLvM = { txt, cw, capH, total: cw.reduce((t, v) => t + v, 0) + F * o.sp * (txt.length - 1) };
+  }
+  const M = offLvM, L = Math.min(M.total * (G / M.capH) / o.sq, Lmax);
+  const gp = Math.max(1, Math.round(G * dpr)), Lp = Math.max(1, Math.round(L * dpr)), top = Math.round(Lp * o.a), Hp = Lp + top, k = txt + '|' + gp + '|' + Lp;
+  if (k !== offLvKey) {
+    offLvKey = k;
+    const t1 = document.createElement('canvas'); t1.width = gp; t1.height = Lp;
+    const g = t1.getContext('2d'); g.translate(gp, 0); g.rotate(Math.PI / 2); g.scale(Lp / M.total, gp / M.capH);
+    g.font = `bold ${F}px sans-serif`; g.fillStyle = '#000'; g.textBaseline = 'alphabetic';
+    let px = 0; [...txt].forEach((ch, i) => { g.fillText(ch, px, M.capH); px += M.cw[i] + F * o.sp; });
+    offLvC = offLvC || document.createElement('canvas'); offLvC.width = gp; offLvC.height = Hp;
+    const h2 = offLvC.getContext('2d'); h2.clearRect(0, 0, gp, Hp);
+    for (let j = 0; j < gp; j++) { const t = (j + 0.5) / gp, y1 = top * (1 - t), y2 = top + Lp - o.b * Lp * t; h2.drawImage(t1, j, 0, 1, Lp, j, y1, 1, y2 - y1); }
+    h2.globalCompositeOperation = 'source-in'; h2.fillStyle = 'rgba(0,0,0,0.14)'; h2.fillRect(0, 0, gp, Hp); h2.globalCompositeOperation = 'source-over';
+  }
+  ctx.drawImage(offLvC, sx + (sw - gp / dpr) / 2, ty - top / dpr, gp / dpr, Hp / dpr);
+}
 function drawOffice0() {
   const cell = cp, T2 = THEME.office, lv = S.office.lv;
   const x = OFFICE_C * cell, base = groundY();   // v0.96：地面の線の上に建つ
@@ -10465,6 +10494,7 @@ function drawOffice0() {
   const h = cell * 0.72 * floors, top = base - h;
   ctx.fillStyle = T2.wall; ctx.fillRect(x0, top, w, h);
   ctx.fillStyle = T2.wall2; ctx.fillRect(x0 + w * 0.82, top, w * 0.18, h);       // 影
+  drawOffLv(x0 + w * 0.82, w * 0.18, top + cell * 0.12, h - cell * 0.12 - cell * 0.42);   // 2026-12-12：濃い面に横倒しの会社レベル（下は前に止まる車やフォークリフトの陰になるので空ける）
   ctx.fillStyle = T2.roof; ctx.fillRect(x0 - cell * 0.04, top - cell * 0.07, w + cell * 0.08, cell * 0.09);   // 屋根（平ら）
   const rk = rocketK();
   if (rk.on) {   // 建造：屋上に▲、左右に羽（テストの時も）。建造の研究の間は、少しずつ伸びる（羽は下の角から外へ・▲は屋根から上へ）
@@ -10714,25 +10744,28 @@ function drawRoad() {   // v3.22.3：車道（奥の歩道の犬より手前・�
   }
   if (!photoMode) drawLicBus(cell);
 }
+const LAB_LIT = 0.84;   // 2026-12-12：研究所の明るい壁の幅（残りが右の濃い面）
 function drawLabAt(c, ghost) {
   const cell = cp, T2 = THEME.lab, x0 = c * cell + cell * 0.06, base = groundY();   /* v2.52：めり込まない */
   const w = cell * 0.88, h = cell * 0.95, top = base - h;
   ctx.fillStyle = T2.wall; ctx.fillRect(x0, top, w, h);
+  ctx.fillStyle = T2.wall2; ctx.fillRect(x0 + w * LAB_LIT, top, w * (1 - LAB_LIT), h);   // 2026-12-12：右の濃い面（奥行き。キノメノ「事務所だけ奥行きがあって違和感」）
   ctx.fillStyle = T2.roof; ctx.fillRect(x0, top, w, cell * 0.1);                    // 屋根の帯
   ctx.beginPath(); ctx.arc(x0 + w * 0.68, top, cell * 0.17, Math.PI, 0); ctx.fill();  // 観測ドーム
   ctx.fillStyle = T2.win; ctx.fillRect(x0 + w * 0.12, top + cell * 0.24, w * 0.46, cell * 0.18);
   ctx.strokeStyle = T2.line; ctx.lineWidth = 1; ctx.strokeRect(x0 + 0.5, top + 0.5, w - 1, h - 1);
-  ctx.fillStyle = T2.roof; ctx.fillRect(x0 + w * 0.64, base - cell * 0.32, w * 0.2, cell * 0.32);   // 扉
+  ctx.fillStyle = T2.roof; ctx.fillRect(x0 + w * (LAB_LIT - 0.12 - 0.2), base - cell * 0.32, w * 0.2, cell * 0.32);   // 扉（明るい壁の右の余白を窓と同じに）
   if (ghost) return;
   const rooms = labRooms(), staff = labStaff(), fh = cell * 0.42;
   for (let i = 0; i < rooms; i++) {   // 研究室：1階（元の建物）から上へ積む
     const ry = i === 0 ? top + cell * 0.2 : top - i * fh, r = S.researches[i];
     if (i > 0) {   // 増室した階
       ctx.fillStyle = T2.wall; ctx.fillRect(x0, ry, w, fh);
+      ctx.fillStyle = T2.wall2; ctx.fillRect(x0 + w * LAB_LIT, ry, w * (1 - LAB_LIT), fh);   // 右の濃い面
       ctx.strokeStyle = T2.line; ctx.lineWidth = 1; ctx.strokeRect(x0 + 0.5, ry + 0.5, w - 1, fh - 1);
       ctx.fillStyle = T2.roof; ctx.fillRect(x0, ry, w, cell * 0.05);
     }
-    const wx = x0 + w * 0.12, wy = i === 0 ? top + cell * 0.24 : ry + cell * 0.1, ww = w * 0.76, wh = cell * 0.18;
+    const wx = x0 + w * 0.12, wy = i === 0 ? top + cell * 0.24 : ry + cell * 0.1, ww = w * (LAB_LIT - 0.24), wh = cell * 0.18;   // 窓は明るい壁の左右に同じ余白
     ctx.fillStyle = r ? (r.on ? THEME.labLit : THEME.labIdle) : T2.win; ctx.fillRect(wx, wy, ww, wh);
     if (r && staff[i] && !photoMode) { ctx.save(); ctx.imageSmoothingEnabled = false; const s2 = Math.max(3, Math.round(cell * 0.12)); ctx.drawImage(frOf(staff[i])[1], 3, 0, 2, 2, Math.round(wx + ww * 0.3), Math.round(wy + wh - s2), s2, s2); ctx.restore(); }
     if (r) { ctx.fillStyle = THEME.gaugeBg; ctx.fillRect(wx, wy + wh + 1, ww, 2); ctx.fillStyle = THEME.labOn; ctx.fillRect(wx, wy + wh + 1, ww * r.t / r.total, 2); }
