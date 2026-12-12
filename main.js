@@ -461,7 +461,7 @@ const TXT = {
     svFixBrT: n => `対処${n}：ブラウザの設定を確かめる`, svFixBr: 'ブラウザの設定で「サイトのデータ（クッキー）をすべてブロック」にしていると、ゲームを保存できません。一部のプライベート（シークレット）モードでも保存できないことがあります。設定を変えるか、ふつうのモードで開いてください。',
     svFixQT: n => `対処${n}：書き出しながら遊ぶ`, svFixQ: '保存できないまま遊ぶ時は、やめる前に毎回「書き出す」をしてください（次に遊ぶ時は「読み込む」から続けられます）。了解すると、エラー欄をたたんで、右上のセーブの印の赤い点だけで知らせます。', svFixQB: '了解（エラー欄をたたむ）',
     svQuietSay: 'エラー欄をたたみました。やめる前に、セーブの印から書き出してください', svNowWarn: t => `いまは自動セーブできていません（${t}から）。やめる前に書き出してください。`, svUnquietB: 'エラー欄をまた出す',
-    svIOT: 'セーブ', svAutoT: '自動セーブ', svAutoNote: 'ふだんは、ゲームが自動でセーブしています（30秒ごと・閉じる時・タイトルに戻る時）。自分でセーブしなくても大丈夫です。', svNowB: '今すぐ保存', svNowOk: t => `保存しました（${t}）`, svNowNG: '保存できませんでした。ヘッダーの下の「対処」から、できることを確かめてください。',
+    svIOT: 'セーブ', svAutoT: '自動セーブ', svAutoNote: 'ふだんは、ゲームが自動でセーブしています（30秒ごと・閉じる時・タイトルに戻る時）。自分でセーブしなくても大丈夫です。', svNowB: '今すぐ保存', svNowOk: t => `保存しました（${t}）`, svLast: (t, a) => `最後にセーブ：${t}（${a}）`, svAgo: s => s < 60 ? `${s}秒前` : s < 3600 ? `${Math.floor(s / 60)}分前` : `${Math.floor(s / 3600)}時間前`, svLastNone: 'まだセーブしていません（30秒ごとに自動でセーブします）', svNowNG: '保存できませんでした。ヘッダーの下の「対処」から、できることを確かめてください。',
     svFixT: 'セーブできない時の対処', svFixLead: 'ブラウザの保存場所に、ゲームを書けませんでした。端末の空きが少ないか、ゲームの中の物が多すぎるのかもしれません。',
     svFix1T: '対処1：資源を全部売る', svFix1: 'コンベアの上・地上の山・ヤードにある資源を、今の値段で全部売ります。セーブが小さくなります。', svSellB: '資源を全部売る',
     svFix2T: '対処2：書き出しておく', svFix2: 'データが消えた時に備えて、今のゲームをファイルかカードに書き出しておきます。', svExB: '書き出す',
@@ -605,7 +605,7 @@ const TXT = {
     svFixBrT: n => `たいしょ${n}：ブラウザの せっていを たしかめる`, svFixBr: 'ブラウザの せっていで「サイトの データ（クッキー）を すべて ブロック」に していると、ゲームを ほぞん できません。プライベート（シークレット）モードでも ほぞん できない ことが あります。せっていを かえるか、ふつうの モードで ひらいて ください。',
     svFixQT: n => `たいしょ${n}：かきだしながら あそぶ`, svFixQ: 'ほぞん できない まま あそぶ ときは、やめる まえに まいかい「かきだす」を して ください（つぎに あそぶ ときは「よみこむ」から つづけられます）。りょうかい すると、エラーの らんを たたんで、みぎうえの セーブの しるしの あかい てんだけで しらせます。', svFixQB: 'りょうかい（エラーの らんを たたむ）',
     svQuietSay: 'エラーの らんを たたみました。やめる まえに、セーブの しるしから かきだして ください', svNowWarn: t => `いまは じどう セーブ できていません（${t}から）。やめる まえに かきだして ください。`, svUnquietB: 'エラーの らんを また だす',
-    svIOT: 'セーブ', svAutoT: 'じどう セーブ', svAutoNote: 'ふだんは、ゲームが じどうで セーブ しています（30びょうごと・とじる とき・タイトルに もどる とき）。じぶんで セーブ しなくても だいじょうぶです。', svNowB: 'いますぐ ほぞん', svNowOk: t => `ほぞん しました（${t}）`, svNowNG: 'ほぞん できませんでした。ヘッダーの したの「たいしょ」から、できることを たしかめてください。',
+    svIOT: 'セーブ', svAutoT: 'じどう セーブ', svAutoNote: 'ふだんは、ゲームが じどうで セーブ しています（30びょうごと・とじる とき・タイトルに もどる とき）。じぶんで セーブ しなくても だいじょうぶです。', svNowB: 'いますぐ ほぞん', svNowOk: t => `ほぞん しました（${t}）`, svLast: (t, a) => `さいごに セーブ：${t}（${a}）`, svAgo: s => s < 60 ? `${s}びょう まえ` : s < 3600 ? `${Math.floor(s / 60)}ふん まえ` : `${Math.floor(s / 3600)}じかん まえ`, svLastNone: 'まだ セーブ していません（30びょうごとに じどうで セーブ します）', svNowNG: 'ほぞん できませんでした。ヘッダーの したの「たいしょ」から、できることを たしかめてください。',
     svFixT: 'セーブ できない ときの たいしょ', svFixLead: 'ブラウザの ほぞんばしょに、ゲームを かけませんでした。スマホの あきが すくないか、ゲームの なかの ものが おおすぎるのかも しれません。',
     svFix1T: 'たいしょ1：しげんを ぜんぶ うる', svFix1: 'コンベアの うえ・ちじょうの やま・ヤードに ある しげんを、いまの ねだんで ぜんぶ うります。セーブが ちいさく なります。', svSellB: 'しげんを ぜんぶ うる',
     svFix2T: 'たいしょ2：かきだして おく', svFix2: 'データが きえた ときの ために、いまの ゲームを ファイルか カードに かきだして おきます。', svExB: 'かきだす',
@@ -749,7 +749,7 @@ const TXT = {
     svFixBrT: n => `Fix ${n}: Check your browser settings`, svFixBr: 'If the browser is set to block all site data (cookies), the game cannot be saved. Some private (incognito) modes cannot save either. Change the setting or open the game in a normal window.',
     svFixQT: n => `Fix ${n}: Play and export each time`, svFixQ: 'If you keep playing without saving, export the game every time before you stop (next time, continue with Import). Once you confirm, the error bar folds away and only a red dot on the save icon at the top right remains.', svFixQB: 'OK (fold the error bar)',
     svQuietSay: 'The error bar is folded. Export from the save icon before you stop', svNowWarn: t => `Autosave is not working right now (since ${t}). Export before you stop.`, svUnquietB: 'Show the error bar again',
-    svIOT: 'Save', svAutoT: 'Autosave', svAutoNote: "The game normally saves by itself (every 30s, when closing, and when returning to the title). You don't need to save by hand.", svNowB: 'Save now', svNowOk: t => `Saved (${t})`, svNowNG: 'Could not save. Check "Fix" below the header for what you can do.',
+    svIOT: 'Save', svAutoT: 'Autosave', svAutoNote: "The game normally saves by itself (every 30s, when closing, and when returning to the title). You don't need to save by hand.", svNowB: 'Save now', svNowOk: t => `Saved (${t})`, svLast: (t, a) => `Last saved: ${t} (${a})`, svAgo: s => s < 60 ? `${s}s ago` : s < 3600 ? `${Math.floor(s / 60)} min ago` : `${Math.floor(s / 3600)} h ago`, svLastNone: 'Not saved yet (the game saves every 30 seconds).', svNowNG: 'Could not save. Check "Fix" below the header for what you can do.',
     svFixT: "When the game can't save", svFixLead: "The game could not be written to the browser's storage. The device may be low on space, or the game may hold too many things.",
     svFix1T: 'Fix 1: Sell all resources', svFix1: 'Sells every resource on conveyors, in ground piles and in the yard at current prices. This makes the save smaller.', svSellB: 'Sell all resources',
     svFix2T: 'Fix 2: Export a backup', svFix2: 'In case the data is lost, export this game to a file or a card.', svExB: 'Export',
@@ -5156,6 +5156,7 @@ function autoSave() {   // 結果を返す（Promise）：'ok'・'part'（いつ
   if (inTitle || !S || catchBusy) return Promise.resolve('skip');   // v2.29：放置の計算中は書かない（途中の状態を書くと、残りの放置時間が消える。閉じられても前のセーブから計算し直せる）
   const n = curSlot();
   if (SV.stale || ownLost(n)) { staleOn(); return Promise.resolve('stale'); }   // v3.22.5：別の画面のセーブを、古い画面で上書きしない
+  svInd('run');   // 2026-12-12：ヘッダーの印（オレンジで伸びる）
   let j = null;
   try { j = serialize(); } catch (e) { console.warn('serialize', e); return Promise.resolve(saveRes('fail', e)); }
   if (SV.db !== true) {   // IndexedDB が使えない：前の版と同じ置き場所
@@ -5171,7 +5172,8 @@ function autoSave() {   // 結果を返す（Promise）：'ok'・'part'（いつ
 }
 function saveRes(r, e) {   // セーブの結果を、ヘッダーの3段目と知らせに
   const was = SV.state;
-  if (r === 'ok') { SV.okWall = Date.now(); SV.state = ''; SV.err = ''; SV.told = false; SV.quiet = false; if (was) saveBarUI(); return r; }
+  if (r === 'ok' || r === 'part' || r === 'fail') svInd(r === 'ok' ? 'ok' : 'ng');   // 2026-12-12：ヘッダーの印（書けたら緑・書けなければそっと消える）
+  if (r === 'ok') { SV.lastOk = Date.now(); SV.okWall = Date.now(); SV.state = ''; SV.err = ''; SV.told = false; SV.quiet = false; if (was) saveBarUI(); return r; }
   SV.state = r; SV.err = (e && (e.name || e.message)) || String(e || '');
   if (was !== r) saveBarUI();
   if (r === 'fail' && !SV.told && !document.hidden) {   // 最初の1回だけ、OK を押すまで消えない知らせも
@@ -5181,6 +5183,20 @@ function saveRes(r, e) {   // セーブの結果を、ヘッダーの3段目と�
   return r;
 }
 function staleOn() { if (SV.stale) return; SV.stale = true; saveBarUI(); }
+/* 2026-12-12：ヘッダーのオートセーブの印（#svInd・キノメノ）。書き始めに細いバーがオレンジで伸び、書けたら伸び切って緑へゆっくり変わり、ゆっくり消える。
+   書けなければそっと消える（エラーは3段目）。光らせない。隠れている時・タイトルでは動かさない */
+let svIndT = 0, svIndAt = 0;
+function svInd(st) {
+  const f = $('svIndF'); if (!f) return;
+  clearTimeout(svIndT);
+  if (document.hidden || inTitle) { f.className = ''; return; }
+  if (st === 'run') { f.className = ''; void f.offsetWidth; f.className = 'run'; svIndAt = performance.now(); return; }
+  const wait = Math.max(0, 1000 - (performance.now() - svIndAt));   // オレンジで伸びるのが見えてから
+  svIndT = setTimeout(() => {
+    if (st === 'ok') { f.className = 'ok'; svIndT = setTimeout(() => { f.classList.add('out'); svIndT = setTimeout(() => { f.className = ''; }, 2000); }, 2600); }
+    else { f.classList.add('ng'); svIndT = setTimeout(() => { f.className = ''; }, 1400); }
+  }, wait);
+}
 window.addEventListener('storage', e => { if (e.key && e.key.startsWith('digfactory.own') && !inTitle && S && ownLost(curSlot())) staleOn(); });
 setInterval(() => {   // 見張り：書いているはずなのに、しばらく書けていない（どんな理由でも）→ 3段目に出す
   if (inTitle || !S || catchBusy || document.hidden || SV.stale || SV.db === null || SV.state) return;
@@ -8278,7 +8294,10 @@ function saveIOSection(box, now) {   // now：セーブの窓（ヘッダーの�
     const unq = btn(T.svUnquietB, () => { SV.quiet = false; saveBarUI(); warnUI(); });
     const warnUI = () => { const on = SV.state === 'fail' && !SV.stale; warn.hidden = !on; if (on) warn.textContent = T.svNowWarn(svClock(SV.okWall)); unq.hidden = !(SV.quiet && SV.state && !SV.stale); };
     nb.addEventListener('click', () => setTimeout(warnUI, 700));
-    const c = corner(T.svAutoT, T.svAutoNote, nb, unq); c.insertBefore(warn, c.querySelector('.saveIOrow')); c.append(res); ico(c, SV_ICO.auto); sec.insertBefore(c, note); warnUI();
+    const last = document.createElement('div'); last.className = 'sub svLast'; let lastT = 0;   /* 2026-12-12：最後にセーブした時刻（〇秒前）。窓を開いている間は1秒ごと（キノメノ） */
+    const lastUI = () => { const t = SV.lastOk; const s = t ? T.svLast(svClock(t), T.svAgo(Math.max(0, Math.round((Date.now() - t) / 1000)))) : T.svLastNone; if (last.textContent !== s) last.textContent = s; };
+    lastT = setInterval(() => { if (!last.isConnected) { clearInterval(lastT); return; } if (last.offsetParent) lastUI(); }, 1000); lastUI();
+    const c = corner(T.svAutoT, T.svAutoNote, nb, unq); c.insertBefore(last, c.querySelector('.saveIOrow')); c.insertBefore(warn, c.querySelector('.saveIOrow')); c.append(res); ico(c, SV_ICO.auto); sec.insertBefore(c, note); warnUI();
   }
   box.append(sec);
 }
