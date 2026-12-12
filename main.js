@@ -3324,7 +3324,7 @@ function tutLockEvt(e) {
   if (tutPageMode()) return;   /* 2026-12-11：文送りの段では「押せません」を出さず、ぷるぷるもしない（押した所に関係なく文送り。キノメノ「ページ送りが必要なシーンで他の場所を押すとどこを押しても出てしまう」） */
   const el = e.target; if (!el || !el.closest) return;
   if (el.closest('#tutSkip') || el.closest('#tutMsg') || el.closest('#tutAsk') || el.closest('#errMsg') || el.closest('.modal') || el.closest('#unlockCard') || el === cv) return;
-  if (el.closest('#hdr') || el.closest('[data-close]') || el.closest('#colPanel, #help, #settings, #info, #sndPanel')) return;   // v1.94：変更を伴わない所（上の帯・閉じる・見るだけの画面）は押せる（詰み予防）   // v1.92：確認・お知らせの窓は押せる（詰まらない）
+  if (el.closest('#hdr') || el.closest('[data-close]') || el.closest('#colPanel, #help, #settings, #info, #sndPanel, #hqWin, button.hq')) return;   // v1.94：変更を伴わない所（上の帯・閉じる・見るだけの画面）は押せる（詰み予防）   // v1.92：確認・お知らせの窓は押せる（詰まらない）
   const tg = tutTarget(); if (!tg || tg.cell) { if (!tg && !lk) return; }
   else if (tg === el || tg.contains(el) || (tg.dataset && tg.dataset.px && pxOf(tg) === el)) return;   // 下のタブは、裏のボタンを押して開く（それも通す）
   e.preventDefault(); e.stopPropagation(); if (e.type === 'pointerdown') { tutShake(); if (lk) tutLockSay(); }   /* v3.11：押せない理由を一言 */
@@ -6882,7 +6882,8 @@ function placePop() {
   if (!popAnchor) popAnchor = { h: pop2.offsetHeight, above: sy + cp + 6 + pop2.offsetHeight > window.innerHeight - 8 };
   let y = popAnchor.above ? sy - popAnchor.h - 6 : sy + cp + 6;
   x = clamp(x, 8, window.innerWidth - pop2.offsetWidth - 8);
-  const dsh = $('dash'), bot = dsh && !dsh.hidden && getComputedStyle(dsh).display !== 'none' ? dsh.getBoundingClientRect().top : window.innerHeight;   // 下のタブより上に収める
+  const dsh = $('dash'); let bot = dsh && !dsh.hidden && getComputedStyle(dsh).display !== 'none' ? dsh.getBoundingClientRect().top : window.innerHeight;   // 下のタブより上に収める
+  if (hqLimY !== null && hqCur === 'pop' && !hqDragged) bot = Math.min(bot, hqLimY - 4);   // 2026-12-12：狭い画面で「？」の窓を下に出している間は、その上まで
   const mb = moneyBot();
   pop2.style.maxHeight = Math.max(160, bot - mb - 10) + 'px';   // 画面より高い時は、中をスクロール。v2.39：資金の行より下
   if (popDragPos) { pop2.style.left = clamp(popDragPos.x, 4, window.innerWidth - pop2.offsetWidth - 4) + 'px'; pop2.style.top = clamp(popDragPos.y, mb, Math.max(mb, bot - 40)) + 'px'; return; }   // v2.39：動かした位置
@@ -11150,9 +11151,10 @@ function syncDash() {
   if (!dc.hidden) { dc.style.top = (drawer.offsetTop - dc.offsetHeight) + 'px'; dc.style.right = 'auto'; dc.style.left = (drawer.offsetLeft + drawer.offsetWidth - dc.offsetWidth - 8) + 'px'; }
 }
 /* ===== 2026-12-12：窓ごとの「？」（キノメノの意見「各フロートに？。フロート内の項目の説明」）=====
-   見出しの右の「？」を押すと、その窓の項目ごとの短い説明を、窓の上に一覧で出す（もう一度押すと消す。押したままなら、次に開いた時も出す）。
-   下の引き出し（強化・スキル・取引・情報）は見出しが隠れているので、左上の名前の札（#dHandle）に「？」を付ける。
-   出す項目は hqRows（窓ごと・物の窓は押した物の種類ごと。今その窓に出ていない行は出さない）、文は言語の表の hq＝{ 名前: [項目, 説明] } */
+   見出しの右の「？」を押すと、その窓の項目ごとの短い説明を、別の小さな窓（#hqWin・動かせる）で出す。キノメノ「？は切り替わるのではなく、新規のフロート（移動可能）として出してほしい。説明と実際を並べて見れるように」。
+   広い画面は元の窓の横。狭い画面は上下に分ける（元の窓を縮めて、どちらも中をスクロール）。動かしたら、その位置のまま（元の窓の縮めは戻す）。元の窓を閉じたら一緒に閉じる。
+   下の引き出し（強化・研究・取引・情報）は見出しが隠れているので、左上の名前の札（#dHandle）に「？」。
+   出す項目は hqRows（窓ごと・物の窓は押した物の種類ごと。今その窓に出ていない行は出さない）、文は HQ_TXT（項目名は HQ_LAB で画面と同じ文） */
 /* 窓の「？」の文。値が文字なら説明だけ（項目名は HQ_LAB で画面と同じ文を使う）、[項目, 説明] なら項目名も書く。{n} は物の名前 */
 const HQ_LAB = {
   pSpd: T => T.pw.belt, pCap: T => T.beltCapT, pMSpd: T => T.pw.machine, pMVal: T => T.valueUp, pFCap: T => T.pw.fork, pUp: T => T.levelUp, pMove: T => T.moveJob,
@@ -11437,39 +11439,81 @@ function hqRows(id) {
   return out;
 }
 const HQ_WINS = ['pop', 'powerPanel', 'tradePanel', 'skillPanel', 'office', 'info', 'mapPanel', 'sndPanel', 'colPanel', 'settings', 'svIO', 'svFix'];
-const hqOn = new Set();
+let hqCur = null, hqDragged = false, hqLimY = null, hqSrc = null;   // 今の説明の元の窓・動かしたか・物の窓の下の限り（狭い画面）・縮めた元の窓
 const hqVis = el => !!el && !el.hidden && !el.closest('[hidden]') && getComputedStyle(el).display !== 'none';
 function hqBtn(id) { const b = document.createElement('button'); b.type = 'button'; b.className = 'hq'; b.textContent = '?'; b.setAttribute('aria-label', 'help'); if (id) b.dataset.hq = id; return b; }
+function hqName(id) {
+  if (id === 'pop') return ($('popTitle').textContent || '').trim();
+  const w = $(id), b = w && w.querySelector(':scope > .head b'); let t = b ? b.textContent.trim() : '';
+  if (!t && $('dHandle').dataset.d === id) t = $('dHandle').querySelector('b').textContent;
+  return t;
+}
 function hqToggle(id) {
   if (!id || !$(id)) return;
-  if (hqOn.has(id)) hqOn.delete(id); else hqOn.add(id);
   try { sfx('tick'); } catch (e) { }
-  hqSync(id, true); hqHandleOn();
-  if (id === 'pop' && popTarget) { popAnchor = null; placePop(); }   // 高さが変わるので置き直す
+  if (hqCur === id) hqClose(); else hqOpen(id);
+}
+function hqOpen(id) { hqUnsplit(); hqCur = id; hqDragged = false; $('hqWin').hidden = false; $('hqWinBody').dataset.sig = ''; hqSync(); hqPlace(); hqMarks(); }
+function hqClose() { hqUnsplit(); hqCur = null; $('hqWin').hidden = true; $('hqWinBody').dataset.sig = ''; hqMarks(); }
+function hqUnsplit() {   // 狭い画面で縮めた元の窓を戻す
+  if (hqSrc) { const w = $(hqSrc.id); if (w) w.style.maxHeight = hqSrc.mh; hqSrc = null; try { syncDash(); } catch (e) { } }
+  if (hqLimY !== null) { hqLimY = null; if (popTarget) { popAnchor = null; placePop(); } }
+}
+function hqMarks() { document.querySelectorAll('.head > .hq').forEach(b => b.classList.toggle('on', !!hqCur && b.dataset.hq === hqCur)); hqHandleOn(); }
+function hqHandleOn() { const hd = $('dHandle'), hb = hd && hd.querySelector('.hq'); if (hb) { const d = hd.dataset.d; hb.classList.toggle('on', !!d && hqCur === d); hb.hidden = !d || !HQ_WINS.includes(d); } }
+function hqSync() {   // 中身を作る。変わった時（別の物・別のタブ・言語）は true
+  if (!hqCur) return false; const w = $(hqCur);
+  if (!hqVis(w)) { hqClose(); return false; }   // 元の窓を閉じたら一緒に閉じる
+  let rows = []; try { rows = hqRows(hqCur); } catch (e) { console.warn('hqRows', e); }
+  const nm = hqName(hqCur), title = lang === 'en' ? '? ' + nm : '？' + nm, body = $('hqWinBody'), sig = lang + title + JSON.stringify(rows);
+  if (body.dataset.sig === sig) return false;
+  const first = !body.dataset.sig; body.dataset.sig = sig; $('hqWinT').textContent = title; body.innerHTML = '';
+  for (const [k, v] of rows) { const a = document.createElement('b'); a.textContent = k; const c = document.createElement('span'); c.textContent = v; body.append(a, c); }
+  return !first;
+}
+function hqPlace() {   // 元の窓と並べて置く
+  const id = hqCur, w = id && $(id), hw = $('hqWin'); if (!w || hw.hidden) return;
+  hqUnsplit();
+  const vw = window.innerWidth, mb = moneyBot(), dsh = $('dash'), bot = dsh && hqVis(dsh) ? dsh.getBoundingClientRect().top : window.innerHeight;
+  const r = w.getBoundingClientRect(), hd = $('dHandle'), drawer = hd.dataset.d === id && hqVis(hd), topR = drawer ? Math.min(r.top, hd.getBoundingClientRect().top) : r.top;
+  hw.style.right = 'auto'; hw.style.bottom = 'auto'; hw.style.transform = 'none';
+  const sideR = vw - r.right - 16, sideL = r.left - 16;
+  if (Math.max(sideR, sideL) >= 240) {   // 横に並べる（右に入れば右、だめなら左）
+    const W = Math.min(340, Math.max(sideR, sideL));
+    hw.style.width = W + 'px'; hw.style.left = (sideR >= sideL ? r.right + 8 : r.left - 8 - W) + 'px'; hw.style.top = mb + 'px'; hw.style.maxHeight = Math.max(140, bot - mb - 8) + 'px';
+    const top = Math.max(mb, Math.min(topR, bot - hw.offsetHeight - 8));   // 元の窓の上にそろえる。長くて下にはみ出す時は、その分だけ上へ（下の引き出しの横でも全部見える）
+    hw.style.top = top + 'px'; hw.style.maxHeight = Math.max(140, bot - top - 8) + 'px';
+    return;
+  }
+  // 狭い画面：上下に分ける。説明は全体の半分くらいまで、元の窓は残りに縮める（どちらも中をスクロール）
+  const avail = bot - mb - 8; hw.style.width = (vw - 16) + 'px'; hw.style.left = '8px'; hw.style.top = mb + 'px'; hw.style.maxHeight = Math.round(avail * 0.46) + 'px';
+  const H = hw.offsetHeight;
+  if (drawer) {   // 引き出しは下にあるので、説明は上。引き出し（と札）を説明の下まで縮める
+    hqSrc = { id, mh: w.style.maxHeight };
+    w.style.maxHeight = Math.max(120, bot - (mb + H + 8) - (r.top - topR)) + 'px';
+    try { syncDash(); } catch (e) { }
+  } else {   // 上の窓・物の窓：説明は下
+    const top = bot - H - 6; hw.style.top = top + 'px';
+    if (id === 'pop') { hqLimY = top; popAnchor = null; placePop(); }
+    else { hqSrc = { id, mh: w.style.maxHeight }; w.style.maxHeight = Math.max(120, top - 6 - r.top) + 'px'; }
+  }
 }
 function hqInit() {
   for (const id of HQ_WINS) {
     const w = $(id); if (!w) continue; const hd = w.querySelector(':scope > .head'); if (!hd) continue;
     const b = hqBtn(id); hd.insertBefore(b, hd.children[1] || null); b.addEventListener('click', e => { e.stopPropagation(); hqToggle(id); });
-    const box = document.createElement('div'); box.className = 'hqBox'; box.hidden = true; hd.after(box);
   }
   const hb = hqBtn(''); $('dHandle').append(hb); hb.addEventListener('click', e => { e.stopPropagation(); hqToggle($('dHandle').dataset.d); });
+  const hw = document.createElement('div'); hw.id = 'hqWin'; hw.className = 'float panel drag'; hw.hidden = true;
+  hw.innerHTML = '<div class="head handle"><b id="hqWinT"></b><button class="x" type="button">✕</button></div><div id="hqWinBody"></div>';
+  document.body.append(hw); hw.querySelector('.x').addEventListener('click', hqClose); makeDraggable(hw);
+  { const h = hw.querySelector('.handle'); let dn = null; h.style.touchAction = 'none';   // 動かしたら、その位置のまま（縮めた元の窓は戻す）
+    h.addEventListener('pointerdown', e => { if (!e.target.closest('button')) dn = { x: e.clientX, y: e.clientY }; });
+    h.addEventListener('pointermove', e => { if (dn && !hqDragged && Math.abs(e.clientX - dn.x) + Math.abs(e.clientY - dn.y) > 4) { hqDragged = true; hqUnsplit(); } });
+    const up = () => { dn = null; }; h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up); }
+  addEventListener('resize', () => { if (hqCur && !hqDragged) setTimeout(hqPlace, 60); });
 }
-function hqHandleOn() { const hd = $('dHandle'), hb = hd && hd.querySelector('.hq'); if (hb) { const d = hd.dataset.d; hb.classList.toggle('on', !!d && hqOn.has(d)); hb.hidden = !d || !HQ_WINS.includes(d); } }
-function hqSync(id, force) {
-  const w = $(id); if (!w) return; const box = w.querySelector(':scope > .hqBox'); if (!box) return;
-  w.querySelectorAll(':scope > .head > .hq').forEach(b => b.classList.toggle('on', hqOn.has(id)));
-  const on = hqOn.has(id) && hqVis(w);
-  if (!on) { if (!box.hidden) { box.hidden = true; box.dataset.sig = ''; } return; }
-  let rows = []; try { rows = hqRows(id); } catch (e) { console.warn('hqRows', e); }
-  const sig = lang + JSON.stringify(rows);
-  if (!force && box.dataset.sig === sig) return;
-  box.dataset.sig = sig; box.innerHTML = '';
-  for (const [k, v] of rows) { const a = document.createElement('b'); a.textContent = k; const c = document.createElement('span'); c.textContent = v; box.append(a, c); }
-  box.hidden = !rows.length;
-  if (id === 'pop' && popTarget) placePop();
-}
-setInterval(() => { for (const id of hqOn) hqSync(id); hqHandleOn(); }, 300);
+setInterval(() => { if (hqCur && hqSync() && !hqDragged) hqPlace(); hqHandleOn(); }, 300);
 hqInit();
 // メッセージをタップ：関係する所へ画面を動かし、そのメニューを開く
 let camGlide = null;   /* v2.55→v2.57：視点の移動（すばやく加速→巡航→すばやく減速。着いてからメニューを開く） */
