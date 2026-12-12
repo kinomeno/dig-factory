@@ -8098,7 +8098,7 @@ function undoImport() {   // v2.64：最後に読み込む前のゲームに戻�
    上がカード（工場の絵・会社の数字・住所）、切り取り線から下がセーブの中身（8色・1マス6点の色の帯）。
    帯の1行目は白黒の目印、2行目は8色の見本（画像が縮められて色が少し変わっても、見本と見比べて読む）。
    中身：先頭12バイト（'HC'・版・印・長さ4・CRC32 4）＋縮めたセーブ。資源は種類と位置だけ、細かい数字は丸める。 */
-const CARD_W = 1080, CARD_TOP = 720, CARD_B = 8, CARD_COLS = CARD_W / CARD_B, CARD_MAX = 30000;   /* 30000：縮めた中身の上限（誤り訂正を足して約34KB）。v3.10：マスを6→8点に（X などで半分以下に縮められても読める。カードの縦は約1.8倍・最大で約6,000点） */
+const CARD_W = 1080, CARD_TOP = 720, CARD_B = 8, CARD_COLS = CARD_W / CARD_B, CARD_MAX = 30000, CARD_BB = 30;   /* CARD_BB（2026-12-13）：デザインカードのマス。中身が少ない（多くても約280マス）ので、正方形のまま1マスを大きく（キノメノ「マス少ないなら、一つ一つを思い切って大きくする」） */   /* 30000：縮めた中身の上限（誤り訂正を足して約34KB）。v3.10：マスを6→8点に（X などで半分以下に縮められても読める。カードの縦は約1.8倍・最大で約6,000点） */
 const CARD_PAL = [[0, 0, 0], [255, 255, 255], [225, 30, 30], [30, 165, 45], [40, 75, 225], [245, 210, 20], [20, 195, 215], [195, 40, 195]];
 let crcTab = null;
 function crc32(b) { if (!crcTab) { crcTab = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; crcTab[n] = c >>> 0; } } let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = crcTab[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
@@ -8184,10 +8184,13 @@ function cardDraw(bytes, opt) {   // カードの絵（canvas）を作る。opt�
   const msg = new Uint8Array(12 + len); msg.set(head); msg.set(bytes, 12);
   const nb = Math.ceil(msg.length / RS_K), cws = [];   /* v2.56：リード・ソロモン符号（255バイトごとに16バイトまで直せる）。ブロックを1バイトずつ交互に並べて、傷が1か所に集まらないように */
   for (let b = 0; b < nb; b++) { const part = new Array(RS_K).fill(0); for (let i = 0; i < RS_K; i++) part[i] = msg[b * RS_K + i] || 0; cws.push(rsEncode(part)); }
-  const all = new Uint8Array(6 + nb * RS_N); for (let k = 0; k < 3; k++) { all[k * 2] = nb >> 8; all[k * 2 + 1] = nb & 255; }
-  for (let j = 0; j < RS_N; j++) for (let b = 0; b < nb; b++) all[6 + j * nb + b] = cws[b][j];
+  const B = opt && opt.B || CARD_B, COLS = CARD_W / B, sk = opt && opt.short && msg.length <= RS_K ? msg.length : 0;   /* 2026-12-13 短いカード（デザインカード）：1ブロックの中身のうち、使わない0の所は書かない（読む時に0を入れ直す）。目印＝長さに 0x4000 を足した数 */
+  let all;
+  if (sk) { const cw = cws[0]; all = new Uint8Array(6 + sk + RS_T); for (let k = 0; k < 3; k++) { all[k * 2] = 0x40 | (sk >> 8); all[k * 2 + 1] = sk & 255; } for (let i = 0; i < sk; i++) all[6 + i] = cw[i]; for (let i = 0; i < RS_T; i++) all[6 + sk + i] = cw[RS_K + i]; }
+  else { all = new Uint8Array(6 + nb * RS_N); for (let k = 0; k < 3; k++) { all[k * 2] = nb >> 8; all[k * 2 + 1] = nb & 255; }
+  for (let j = 0; j < RS_N; j++) for (let b = 0; b < nb; b++) all[6 + j * nb + b] = cws[b][j]; }
   const sym = []; let acc = 0, nbit = 0; for (const by of all) { acc = (acc << 8) | by; nbit += 8; while (nbit >= 3) { nbit -= 3; sym.push((acc >> nbit) & 7); } acc &= (1 << nbit) - 1; } if (nbit) sym.push((acc << (3 - nbit)) & 7);
-  const rows = Math.ceil(sym.length / CARD_COLS), H = Math.max(CARD_W, CARD_TOP + (2 + rows) * CARD_B);
+  const rows = Math.ceil(sym.length / COLS), H = Math.max(CARD_W, CARD_TOP + (2 + rows) * B);
   const c = document.createElement('canvas'); c.width = CARD_W; c.height = H; const g = c.getContext('2d');
   g.fillStyle = '#faf7f0'; g.fillRect(0, 0, CARD_W, H);
   const font = (w, px) => `${w} ${px}px "Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif`;
@@ -8212,11 +8215,11 @@ function cardDraw(bytes, opt) {   // カードの絵（canvas）を作る。opt�
   g.fillStyle = '#968770'; g.font = font(500, 19); g.textAlign = 'center'; g.fillText(opt && opt.cut || C.cut, CARD_W / 2, yl - 30); g.textAlign = 'left';
   }
   // 目印（白黒）・色の見本・中身
-  const blk = (col, row, rgb) => { g.fillStyle = `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`; g.fillRect(col * CARD_B, CARD_TOP + row * CARD_B, CARD_B, CARD_B); };
-  for (let i = 0; i < CARD_COLS; i++) blk(i, 0, CARD_PAL[i % 2]);
-  for (let i = 0; i < CARD_COLS; i++) blk(i, 1, CARD_PAL[i % 8]);
-  const total = Math.floor((H - CARD_TOP) / CARD_B) - 2;
-  for (let i = 0; i < total * CARD_COLS; i++) blk(i % CARD_COLS, 2 + Math.floor(i / CARD_COLS), CARD_PAL[i < sym.length ? sym[i] : (i * 7 + 3) % 8]);
+  const blk = (col, row, rgb) => { g.fillStyle = `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`; g.fillRect(col * B, CARD_TOP + row * B, B, B); };
+  for (let i = 0; i < COLS; i++) blk(i, 0, CARD_PAL[i % 2]);
+  for (let i = 0; i < COLS; i++) blk(i, 1, CARD_PAL[i % 8]);
+  const total = Math.floor((H - CARD_TOP) / B) - 2;
+  for (let i = 0; i < total * COLS; i++) blk(i % COLS, 2 + Math.floor(i / COLS), CARD_PAL[i < sym.length ? sym[i] : (i * 7 + 3) % 8]);
   return c;
 }
 function shareText() { return (lang === 'en' ? 'Dig Factory Tycoon ' : '') + '#ほりほり工場 https://horihori.kinomeno.com/'; }   // 画像の共有に添える文（全景・セーブカード）
@@ -8276,16 +8279,22 @@ async function cardImport(file) {   // 画像からセーブを読む
       const sym = i => { const k = (2 + Math.floor(i / cols)) * cols + i % cols; return k < nC ? S[k] : 0; };
       const bytesFrom = (start, count) => { const outB = new Uint8Array(count); let acc = 0, nb = 0, k = 0, i = start; while (k < count) { acc = (acc << 3) | sym(i++); nb += 3; if (nb >= 8) { nb -= 8; outB[k++] = (acc >> nb) & 255; acc &= (1 << nb) - 1; } } return outB; };
       const pre = bytesFrom(0, 6), cand = [0, 1, 2].map(k => (pre[k * 2] << 8) | pre[k * 2 + 1]);
-      const nb = cand[0] === cand[1] || cand[0] === cand[2] ? cand[0] : cand[1] === cand[2] ? cand[1] : -1; if (nb <= 0 || nb > 2000) throw 0;
-      const raw = bytesFrom(16, nb * RS_N), msg = new Uint8Array(nb * RS_K); let fixed = 0;
+      const nb = cand[0] === cand[1] || cand[0] === cand[2] ? cand[0] : cand[1] === cand[2] ? cand[1] : -1;
+      const sk = nb > 0 && (nb & 0xC000) === 0x4000 ? nb & 0x3fff : 0;   // 2026-12-13 短いカード（デザインカード）：中身の長さ
+      if (sk) { if (sk < 12 || sk > RS_K) throw 0; } else if (nb <= 0 || nb > 2000) throw 0;
+      let msg, fixed = 0;
+      if (sk) { const raw = bytesFrom(16, sk + RS_T), cw = new Array(RS_N).fill(0); for (let i = 0; i < sk; i++) cw[i] = raw[i]; for (let i = 0; i < RS_T; i++) cw[RS_K + i] = raw[sk + i]; const r = rsDecode(cw); if (!r) throw 1; for (let i = 0; i < sk; i++) if (r[i] !== cw[i]) fixed++; msg = Uint8Array.from(r.slice(0, sk)); }
+      else {
+      const raw = bytesFrom(16, nb * RS_N); msg = new Uint8Array(nb * RS_K);
       for (let b = 0; b < nb; b++) { const cw = new Array(RS_N); for (let j = 0; j < RS_N; j++) cw[j] = raw[j * nb + b]; const r = rsDecode(cw); if (!r) throw 1; for (let i = 0; i < RS_N; i++) if (i < RS_K && r[i] !== cw[i]) fixed++; msg.set(r, b * RS_K); }
+      }
       if (msg[0] !== 72 || (msg[1] !== 67 && msg[1] !== 68)) throw 0;   // 'HC'＝セーブカード・'HD'＝デザインカード（2026-12-13）
       const dv = new DataView(msg.buffer), len = dv.getUint32(4), crc = dv.getUint32(8); if (len <= 0 || len > msg.length - 12) throw 0;
       const data = msg.slice(12, 12 + len); if (crc32(data) !== crc) throw 1;
       if (fixed) console.log('save card: fixed', fixed, 'bytes');
       return { data, fixed, kind: msg[1] };
     };
-    let got = null, err = 0; for (const [B, inner, mode] of [[CARD_B, 0.45, 'mean'], [CARD_B, 0, 'iter'], [6, 0.3, 'mean'], [6, 0, 'iter']]) { try { got = readCard(B, inner, mode); break; } catch (e2) { if (e2 === 1) err = 1; } }
+    let got = null, err = 0; for (const [B, inner, mode] of [[CARD_B, 0.45, 'mean'], [CARD_B, 0, 'iter'], [CARD_BB, 0.45, 'mean'], [CARD_BB, 0, 'iter'], [6, 0.3, 'mean'], [6, 0, 'iter']]) { try { got = readCard(B, inner, mode); break; } catch (e2) { if (e2 === 1) err = 1; } }
     if (!got) throw err;
     const { data } = got;
     const text = new TextDecoder().decode(await zipBytes(data, true));
@@ -13684,7 +13693,7 @@ function dsRoomOpen(sel) {
 async function dsCardExport(d) {
   const T = dsT(); if (!window.CompressionStream) { sayErr(tx().card.noSupport); return; }
   const bytes = await zipBytes(new TextEncoder().encode(JSON.stringify({ g: 'w', c: d.c, p: d.p, d: d.d })));
-  const c = cardDraw(bytes, { kind: 68, noCut: true, top: g => dsCardTop(g, d) });
+  const c = cardDraw(bytes, { kind: 68, noCut: true, B: CARD_BB, short: true, top: g => dsCardTop(g, d) });
   c.toBlob(b => { if (b) cardOutShow(b, { t: T.outT, alt: T.cardT, pre: 'horihori_design' }); }, 'image/png');
 }
 function dsCardTop(g, d) {   // 2026-12-13：キノメノの並び「ほりほり工場／デザインカード／絵／作業着／間／色／説明／URL／間／データ列」。背景も枠もなし
