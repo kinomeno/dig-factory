@@ -3879,7 +3879,7 @@ function truckShown(x) {   // v2.43：一覧に出す積んだ数と売値（行
 const FACE_PIX = ['..hhhh..', '.hhhhhh.', 'hhhhhhhh', '.ssssss.', '.sesses.', '.ssssss.', '..ssss..'];
 function drawDriverFace(cv, kind) {   // v2.43：運転手の顔（ヘルメットと顔・目は2ドット。社長は赤いヘルメット。いない時はうすい影）
   const g = cv.getContext('2d'); g.clearRect(0, 0, 8, 8);
-  const col = kind === 2 ? { h: '#d8402c', s: WORKER_COL.b, e: WORKER_COL.d } : kind === 1 ? { h: WORKER_COL.a, s: WORKER_COL.b, e: WORKER_COL.d } : { h: 'rgba(128,128,128,.28)', s: 'rgba(128,128,128,.18)', e: 'rgba(128,128,128,.18)' };
+  const col = kind === 2 ? { h: '#d8402c', s: WORKER_COL.b, e: '#000000' } : kind === 1 ? { h: WORKER_COL.a, s: WORKER_COL.b, e: '#000000' } :   /* 2026-12-13：目は黒（くつの色はデザイン室で変わるので） */ { h: 'rgba(128,128,128,.28)', s: 'rgba(128,128,128,.18)', e: 'rgba(128,128,128,.18)' };
   FACE_PIX.forEach((row, y) => [...row].forEach((ch, x2) => { const c2 = ch === 'h' ? col.h : ch === 's' ? col.s : ch === 'e' ? col.e : null; if (c2) { g.fillStyle = c2; g.fillRect(x2, y + 1, 1, 1); } }));
 }
 function truckStatus(x) {   // v2.40：いまの様子（行き先は順番に。効き目は同じ）
@@ -7412,6 +7412,7 @@ function cutRooms(kind) {
     if (sk('autoPrice')) rooms.push({ key: 'sales', name: T.sk.autoPrice[0], n: (S.opts || {}).autoPrice !== false ? 2 : 0, desk: true, phone: true });   // 83：営業部は電話中
     const exh = [...RARE.map(x => x[0]).filter(k => S.seenIt && S.seenIt[k]), ...ITEM_ORDER.filter(k => S.seenIt && S.seenIt[k] && !RAW_KINDS.has(k) && !isRare(k) && k !== 'bag' && k !== 'crate').sort((a2, b2) => ITEMS[b2].v - ITEMS[a2].v)].slice(0, 6);
     if (exh.length) rooms.push({ key: 'exhibit', name: T.roomExhibit, n: 0, exhibit: exh });   // 23：展示室
+    if (dsRoomOn()) rooms.push({ key: 'design', name: dsT().room, n: 0, design: true });   // 2026-12-13：デザイン室（手に入れた物があれば。管理モードだけ）
     rooms.push({ key: 'rest', name: T.roomRest, n: S.workers.filter(w => isStaff(w) && (w.state === 'rest' || w.state === 'idle')).length, sofa: true });   // v1.12：待機の部屋はなくし、休憩室に
   } else {
     const staff = labStaff();
@@ -7441,6 +7442,7 @@ function cutTap(cv2, kind, e) {
   const r = cv2.getBoundingClientRect(), rooms = cutRooms(kind), cols = kind === 'lab' ? 2 : 3, rw = (r.width - 8) / cols, rh = 46;
   const i = Math.floor((e.clientX - r.left - 4) / rw) + cols * Math.floor((e.clientY - r.top - 5) / rh);
   const rm = rooms[i]; if (!rm) return;
+  if (rm.key === 'design') { sfx('detail'); dsRoomOpen(); return; }   // 2026-12-13：デザイン室の窓
   if (rm.key === 'boss' && S.endPhoto) { const x = 4 + (i % cols) * rw, y = 5 + Math.floor(i / cols) * rh, w = rw - 4, mx = e.clientX - r.left, my = e.clientY - r.top; if (mx > x + w - 40 && mx < x + w - 15 && my > y - 2 && my < y + 20) { showEndPhoto(); return; } }   // v3.19：記念写真をタップ
   const T0 = tx(), pick = a => a[Math.floor(Math.random() * a.length)];
   let L = rm.sleep ? (lang === 'en' ? ['zzz...', 'Mumble...', '...rocket...'] : ['zzz…', 'むにゃ…', '…ロケット…']) : T0.roomLines[rm.key] || [];
@@ -7475,6 +7477,7 @@ function drawCutaway(cv2, kind) {
     g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(x, y + h - 4, w, 4);   // 床
     g.fillStyle = '#5a5248'; g.font = '9px sans-serif'; g.textBaseline = 'top'; g.fillText(rm.name, x + 3, y + 2, w - 6);
     if (rm.label) { g.fillStyle = '#7a7a80'; g.font = '8px sans-serif'; g.fillText(rm.label, x + 3, y + 12, w - 6); }
+    if (rm.design) { dsDrawRoom(g, x, y, w, h); return; }   // 2026-12-13：デザイン室（手持ちが並ぶ）
     if (rm.exhibit) {   // 展示室：台の上に、記念の品を並べる
       const n2 = rm.exhibit.length, sz2 = Math.min(14, (w - 8) / Math.max(3, n2) - 2);
       rm.exhibit.forEach((k, j) => { const px = x + 4 + j * ((w - 8) / n2) + ((w - 8) / n2 - sz2) / 2, py = y + h - 7 - sz2; g.fillStyle = '#c9b98a'; g.fillRect(px - 1, y + h - 7, sz2 + 2, 3); g.drawImage(itemSprite(k), Math.round(px), Math.round(py), Math.round(sz2), Math.round(sz2)); });
@@ -7521,7 +7524,7 @@ function drawCutaway(cv2, kind) {
         const u = sz / 8, top = y + h - 4 - sz, hx = px + u * 5, hy = top + u * 0.6;
         g.fillStyle = '#2b2b2e'; g.fillRect(Math.round(hx), Math.round(hy), Math.max(2, Math.round(u)), Math.round(u * 2.6));   // 受話器
         g.fillStyle = '#c9b57a'; g.fillRect(Math.round(hx + u * 0.6), Math.round(hy + u * 1.8), Math.max(2, Math.round(u)), Math.max(2, Math.round(u)));   // 手
-        g.fillStyle = '#7ac5c9'; g.fillRect(Math.round(hx + u * 0.6), Math.round(hy + u * 2.8), Math.max(2, Math.round(u)), Math.max(2, Math.round(u * 1.2)));   // 袖
+        g.fillStyle = WORKER_COL.c; g.fillRect(Math.round(hx + u * 0.6), Math.round(hy + u * 2.8), Math.max(2, Math.round(u)), Math.max(2, Math.round(u * 1.2)));   // 袖（2026-12-13：服の色＝デザイン室）
       }
     }
     if (rm.boss && consultHere()) { const cz = 20, cx = Math.round(x + w - cz - 3), cy = Math.round(y + h - 4 - cz); g.drawImage(CONSULT_FR()[1], cx, cy, cz, cz); rm.consultHead = [cx + cz / 2, cy + 2]; }   // v2.23：コンサル（ドアの前に立つ）
@@ -7781,6 +7784,8 @@ function renderPanel(id) {
     add(A.failLog, () => { closePanels(); showNotice(aiFailText(), 'normal'); });
     add(A.pixel, () => { window.open('tools/pixel.html', '_blank'); });
     add(A.colReset, () => { if (confirm(A.colReset + '?')) { colReset(); say(A.colReset, 2500); } });   /* v2.58 */
+    add('デザイン室（試作）：出勤スタンプと木箱をリセット', () => { if (confirm('出勤スタンプ・届いた木箱・進めた日をリセットしますか？（手持ちの色はそのまま。次にタイトルを開いた日が「はじめて来た日」になります）')) { dsResetStamp(); say('出勤スタンプをリセットしました', 2500); } });   // 2026-12-13（ブラウザに保存なので）
+    add('デザイン室（試作）：手持ちの色をリセット', () => { if (confirm('手持ちの色（部品）をリセットして、はじめの色だけにしますか？（今のゲームの作業員も、はじめの色に戻ります）')) { dsResetOwn(); say('手持ちの色をリセットしました', 2500); } });
     add(A.diary, () => { window.open('diary/', '_blank'); });
   } else if (id === 'help') {
     /* v2.99：遊び方（作り直し）。左（スマホは上の「目次」）に まとまりごとの項目、右に説明。下に前後へ進むボタン */
@@ -8173,9 +8178,9 @@ function rsDecode(cw) {   // 255バイト → 223バイト（直せなければ 
   return msg.slice(0, RS_K);
 }
 
-function cardDraw(bytes) {   // カードの絵（canvas）を作る
+function cardDraw(bytes, opt) {   // カードの絵（canvas）を作る。opt（2026-12-13 デザインカード）：{ kind: 68＝'D', top: g => 上の絵と文字, cut: 切り取り線の文 }
   const T = tx(), C = T.card, len = bytes.length, head = new Uint8Array(12);
-  head.set([72, 67, 2, 0]); new DataView(head.buffer).setUint32(4, len); new DataView(head.buffer).setUint32(8, crc32(bytes));
+  head.set([72, opt && opt.kind || 67, 2, 0]); new DataView(head.buffer).setUint32(4, len); new DataView(head.buffer).setUint32(8, crc32(bytes));
   const msg = new Uint8Array(12 + len); msg.set(head); msg.set(bytes, 12);
   const nb = Math.ceil(msg.length / RS_K), cws = [];   /* v2.56：リード・ソロモン符号（255バイトごとに16バイトまで直せる）。ブロックを1バイトずつ交互に並べて、傷が1か所に集まらないように */
   for (let b = 0; b < nb; b++) { const part = new Array(RS_K).fill(0); for (let i = 0; i < RS_K; i++) part[i] = msg[b * RS_K + i] || 0; cws.push(rsEncode(part)); }
@@ -8185,22 +8190,25 @@ function cardDraw(bytes) {   // カードの絵（canvas）を作る
   const rows = Math.ceil(sym.length / CARD_COLS), H = Math.max(CARD_W, CARD_TOP + (2 + rows) * CARD_B);
   const c = document.createElement('canvas'); c.width = CARD_W; c.height = H; const g = c.getContext('2d');
   g.fillStyle = '#faf7f0'; g.fillRect(0, 0, CARD_W, H);
+  const font = (w, px) => `${w} ${px}px "Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif`;
+  if (opt && opt.top) { opt.top(g); g.textBaseline = 'top'; } else {   // 2026-12-13：デザインカードは上の絵と文字だけちがう（下のデータの帯は同じ形）
   // 工場の絵（いまの画面から）
   { const bx = 48, by = 56, bw = 440, bh = 474, sw = cv.width, sh = cv.height, sc = Math.max(bw / sw, bh / sh), cw2 = bw / sc, ch2 = bh / sc;
     g.save(); g.beginPath(); g.roundRect ? g.roundRect(bx, by, bw, bh, 18) : g.rect(bx, by, bw, bh); g.clip(); g.imageSmoothingEnabled = false;
     try { g.drawImage(cv, (sw - cw2) / 2, Math.max(0, Math.min(sh - ch2, (sh - ch2) * 0.35)), cw2, ch2, bx, by, bw, bh); } catch (e) { }
     g.restore(); g.strokeStyle = '#968770'; g.lineWidth = 2; g.beginPath(); g.roundRect ? g.roundRect(bx, by, bw, bh, 18) : g.rect(bx, by, bw, bh); g.stroke(); }
-  const font = (w, px) => `${w} ${px}px "Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif`;
   g.textBaseline = 'top'; g.fillStyle = '#3c342c'; g.font = font(700, 50); g.fillText(C.game, 528, 52);
   g.fillStyle = '#968770'; g.font = font(500, 26); g.fillText(C.sub, 532, 122);
   const m = Math.floor(S.time / TUNE.month), rowsT = [[C.lv, String(S.office.lv)], [C.date, T.date(Math.floor(m / 12) + 1, m % 12 + 1)], [C.money, fmt(S.money)], [C.deep, C.deepV(Math.max(0, S.deepest - SKY))], [C.staff, C.staffV(staffN())], [C.mach, C.machV(typeList('mach').length)]];
   let y = 180; for (const [k, v] of rowsT) { g.fillStyle = '#786e62'; g.font = font(500, 26); g.fillText(k, 532, y); g.fillStyle = '#322c26'; g.font = font(700, 28); g.fillText(v, 780, y); y += 48; }
   g.fillStyle = '#5a5248'; g.font = font(500, 21); C.howto.forEach((l, i) => g.fillText(l, 532, y + 14 + i * 30));
   g.fillStyle = '#d0661f'; g.font = font(700, 30); g.fillText('horihori.kinomeno.com', 48, 560);
+  if (S && S.design) { g.imageSmoothingEnabled = false; g.drawImage(WORKER_FR[1], CARD_W - 48 - 96, 556, 96, 96); }   // 2026-12-13：デザイン室で着替えていたら、その作業員の絵も（キノメノ「セーブカードにはその作業員の画像もつける」）
+  }
   // 切り取り線
   const yl = CARD_TOP - 24; g.strokeStyle = '#968770'; g.lineWidth = 3; g.setLineDash([11, 11]); g.beginPath(); g.moveTo(0, yl); g.lineTo(CARD_W, yl); g.stroke(); g.setLineDash([]);
   g.fillStyle = '#d6cebe'; g.beginPath(); g.arc(0, yl, 22, 0, Math.PI * 2); g.arc(CARD_W, yl, 22, 0, Math.PI * 2); g.fill();
-  g.fillStyle = '#968770'; g.font = font(500, 19); g.textAlign = 'center'; g.fillText(C.cut, CARD_W / 2, yl - 30); g.textAlign = 'left';
+  g.fillStyle = '#968770'; g.font = font(500, 19); g.textAlign = 'center'; g.fillText(opt && opt.cut || C.cut, CARD_W / 2, yl - 30); g.textAlign = 'left';
   // 目印（白黒）・色の見本・中身
   const blk = (col, row, rgb) => { g.fillStyle = `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`; g.fillRect(col * CARD_B, CARD_TOP + row * CARD_B, CARD_B, CARD_B); };
   for (let i = 0; i < CARD_COLS; i++) blk(i, 0, CARD_PAL[i % 2]);
@@ -8212,12 +8220,12 @@ function cardDraw(bytes) {   // カードの絵（canvas）を作る
 function shareText() { return (lang === 'en' ? 'Dig Factory Tycoon ' : '') + '#ほりほり工場 https://horihori.kinomeno.com/'; }   // 画像の共有に添える文（全景・セーブカード）
 function canShareImg() { try { return !!(navigator.canShare && navigator.canShare({ files: [new File([new Blob(['x'])], 'a.png', { type: 'image/png' })] })); } catch (e) { return false; } }
 let cardOut = null;   // 作ったセーブカード { blob, url, name }
-function cardOutShow(blob) {   // 2026-12-11：セーブカードを作った後の窓（カードの絵・画像を保存・共有・閉じる）
+function cardOutShow(blob, o) {   // 2026-12-11：セーブカードを作った後の窓（カードの絵・画像を保存・共有・閉じる）。o（2026-12-13 デザインカード）：{ t: 題, alt, pre: ファイル名の頭 }
   const C = tx().card, d = new Date(), p = n => String(n).padStart(2, '0');
   if (cardOut) URL.revokeObjectURL(cardOut.url);
-  cardOut = { blob, url: URL.createObjectURL(blob), name: `horihori_card_${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}.png` };
-  $('cardOutT').textContent = C.outT; $('cardOutSave').textContent = C.outSave; $('cardOutShare').textContent = C.outShare; $('cardOutClose').textContent = C.outClose;
-  $('cardOutImg').src = cardOut.url; $('cardOutImg').alt = C.sub;
+  cardOut = { blob, url: URL.createObjectURL(blob), name: `${o && o.pre || 'horihori_card'}_${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}.png` };
+  $('cardOutT').textContent = o && o.t || C.outT; $('cardOutSave').textContent = C.outSave; $('cardOutShare').textContent = C.outShare; $('cardOutClose').textContent = C.outClose;
+  $('cardOutImg').src = cardOut.url; $('cardOutImg').alt = o && o.alt || C.sub;
   $('cardOutShare').hidden = !canShareImg();
   $('cardOut').hidden = false;
 }
@@ -8269,16 +8277,17 @@ async function cardImport(file) {   // 画像からセーブを読む
       const nb = cand[0] === cand[1] || cand[0] === cand[2] ? cand[0] : cand[1] === cand[2] ? cand[1] : -1; if (nb <= 0 || nb > 2000) throw 0;
       const raw = bytesFrom(16, nb * RS_N), msg = new Uint8Array(nb * RS_K); let fixed = 0;
       for (let b = 0; b < nb; b++) { const cw = new Array(RS_N); for (let j = 0; j < RS_N; j++) cw[j] = raw[j * nb + b]; const r = rsDecode(cw); if (!r) throw 1; for (let i = 0; i < RS_N; i++) if (i < RS_K && r[i] !== cw[i]) fixed++; msg.set(r, b * RS_K); }
-      if (msg[0] !== 72 || msg[1] !== 67) throw 0;
+      if (msg[0] !== 72 || (msg[1] !== 67 && msg[1] !== 68)) throw 0;   // 'HC'＝セーブカード・'HD'＝デザインカード（2026-12-13）
       const dv = new DataView(msg.buffer), len = dv.getUint32(4), crc = dv.getUint32(8); if (len <= 0 || len > msg.length - 12) throw 0;
       const data = msg.slice(12, 12 + len); if (crc32(data) !== crc) throw 1;
       if (fixed) console.log('save card: fixed', fixed, 'bytes');
-      return { data, fixed };
+      return { data, fixed, kind: msg[1] };
     };
     let got = null, err = 0; for (const [B, inner, mode] of [[CARD_B, 0.45, 'mean'], [CARD_B, 0, 'iter'], [6, 0.3, 'mean'], [6, 0, 'iter']]) { try { got = readCard(B, inner, mode); break; } catch (e2) { if (e2 === 1) err = 1; } }
     if (!got) throw err;
     const { data } = got;
     const text = new TextDecoder().decode(await zipBytes(data, true));
+    if (got.kind === 68) { if (!dsOn()) throw 0; dsImport(text); return; }   // 2026-12-13：デザインカード（今は管理モードだけ）
     importSave(cardExpand(text));
   } catch (e) { sayErr(e === 1 ? C.broken : C.notCard); }
 }
@@ -9539,12 +9548,12 @@ function drawLevel(x, y, lv) { if (photoMode) return;
   }), x, y, cp, cp);
 }
 // 作業員：「i」の形（丸い頭＋縦の体）。疲れると頭の色がくすむ
-// 作業員のドット絵（参考画像「New Piskel」：8×8・2コマ・0.17秒ごと）。a=ヘルメット b=肌 c=服 d=くつ
-const WORKER_PIX = [
-  ['...aa...', '...bb...', '....c...', '..bcccb.', '....c...', '....c...', '...c.c..', '..d...d.'],
-  ['...aa...', '...bb...', '....c...', '...ccc..', '...ccc..', '...bcb..', '....c...', '...dd...'],
+// 作業員のドット絵（参考画像「New Piskel」：8×8・2コマ・0.17秒ごと）。a=ヘルメット b=肌 c=服 p=ズボン（脚） d=くつ
+const WORKER_PIX = [   /* 2026-12-13：脚を p（ズボン）に分ける（デザイン室で服と別の色にできるように。ふだんは服と同じ色）。胴は c のまま（太った社長の絵は胴を広げるので） */
+  ['...aa...', '...bb...', '....c...', '..bcccb.', '....c...', '....c...', '...p.p..', '..d...d.'],
+  ['...aa...', '...bb...', '....c...', '...ccc..', '...ccc..', '...bcb..', '....p...', '...dd...'],
 ];
-const WORKER_COL = { a: '#efff62', b: '#c9b57a', c: '#7ac5c9', d: '#000000' };
+const WORKER_COL = { a: '#efff62', b: '#c9b57a', c: '#7ac5c9', p: '#7ac5c9', d: '#000000' };   // c・p・d はデザイン室で変わる（dsPaint）
 const workerFrames = col => WORKER_PIX.map(rows => {
   const c2 = document.createElement('canvas'); c2.width = c2.height = 8;
   const g = c2.getContext('2d');
@@ -9557,7 +9566,7 @@ const SEC_PIX = [
   ['...hhh..', '..hhhbb.', '..hhbkb.', '...cc...', '..cccb..', '...cc...', '...cc...', '..d..d..'],
   ['...hhh..', '..hhhbb.', '..hhbkb.', '...cc...', '...ccb..', '...cc...', '...cc...', '...dd...'],
 ];
-const CONSULT_FR = () => CONSULT_FR.c || (CONSULT_FR.c = workerFrames({ ...WORKER_COL, a: '#2b2b2e', c: '#1f1f24' }));   // v2.23：コンサル（ヘルメット無し・黒い服）
+const CONSULT_FR = () => CONSULT_FR.c || (CONSULT_FR.c = workerFrames({ ...WORKER_COL, a: '#2b2b2e', c: '#1f1f24', p: '#1f1f24', d: '#000000' }));   // v2.23：コンサル（ヘルメット無し・黒い服）
 const consultHere = () => sk('consult') > 0 && Math.floor(performance.now() / 15000) % 3 === 0;   // 15秒ずつ、3回に1回いる
 const SEC_FR = SEC_PIX.map(rows => { const c2 = document.createElement('canvas'); c2.width = c2.height = 8; const g = c2.getContext('2d'); const col = { h: '#3a2a22', b: '#e8c8a0', k: '#2b2b2e', c: '#3a4a6e', d: '#1a1a1a' }; rows.forEach((rw, y) => [...rw].forEach((ch, x) => { if (col[ch]) { g.fillStyle = col[ch]; g.fillRect(x, y, 1, 1); } })); return c2; });
 const BELT_PIX = ['...aa...', '...bb...', '..cccc..', '..cccc..', '..bccb..'];   // コンベアについた作業員の上半身（8×5）：気を付け（動かない）
@@ -9578,7 +9587,7 @@ const BOSS_FR = workerFrames({ ...WORKER_COL, a: '#d8402c' });
 const SUP_FR = workerFrames({ ...WORKER_COL, a: '#4a9cf0' });   /* v2.77：監督：青いヘルメット（v2.79：白は黄色と見分けにくかったので） */
 const DOGW_FR = workerFrames({ ...WORKER_COL, b: '#ffffff' });   // v3.15：手伝いの犬が機械に着いた姿（人と同じ・肌が白い）
 const frOf = w => w && w.dog ? DOGW_FR : w && w.boss ? BOSS_FR : w && w.sup ? SUP_FR : WORKER_FR;   // 社長：赤いヘルメット
-const GOLD_BOSS = workerFrames({ a: '#e8c04a', b: '#d8a830', c: '#c99a28', d: '#8a6a18' })[1];   // 35：金色の社長像
+const GOLD_BOSS = workerFrames({ a: '#e8c04a', b: '#d8a830', c: '#c99a28', p: '#c99a28', d: '#8a6a18' })[1];   // 35：金色の社長像
 // お客さん：ヘルメットではなく髪。服と髪の色は人ごとにいろいろ（色の組み合わせごとに1回だけ作る）
 const GUEST_HAIR = ['#2b2420', '#5e4026', '#8a5a2a', '#c9a46e', '#9a9a9a', '#2a2a2a'];
 const GUEST_CLOTH = ['#d8543c', '#3f7cc4', '#e8c34a', '#5aa36a', '#9a7bd0', '#f08a3c', '#e86a8a', '#4a4a50', '#6fa9d6', '#eeeeea'];
@@ -9586,7 +9595,7 @@ const GUEST_FR = new Map();
 function drawGuest(cx, footY, size, frame, car, towel) {   // towel：温泉ではタオル（白い服）
   if (car.gh === undefined) { car.gh = Math.floor(Math.random() * GUEST_HAIR.length); car.gc = Math.floor(Math.random() * GUEST_CLOTH.length); }
   const id = car.gh + ':' + (towel ? 'w' : car.gc);
-  if (!GUEST_FR.has(id)) GUEST_FR.set(id, workerFrames({ ...WORKER_COL, a: GUEST_HAIR[car.gh], c: towel ? '#f4f3ef' : GUEST_CLOTH[car.gc] }));
+  if (!GUEST_FR.has(id)) { const gc = towel ? '#f4f3ef' : GUEST_CLOTH[car.gc]; GUEST_FR.set(id, workerFrames({ ...WORKER_COL, a: GUEST_HAIR[car.gh], c: gc, p: gc, d: '#000000' })); }   // 2026-12-13：お客さんは作業員の服の色（デザイン室）に合わせない
   ctx.save(); ctx.imageSmoothingEnabled = false;
   ctx.drawImage(GUEST_FR.get(id)[frame], Math.round(cx - size / 2), Math.round(footY - size), size, size);
   ctx.restore();
@@ -11016,8 +11025,10 @@ function truckK(t) {   // 0＝走る大きさ（車道）〜1＝止まった大�
 }
 function drawTruck(road) {   // road：false＝止まっているトラック（建物の並び）・true＝走っているトラック（車道）
   if (photoMode) { const t0 = S.fleet && S.fleet[0]; if (t0 && !road) drawTruck1({ ...t0, phase: 'here', t: 0, load: 0, op: null }); return; }   // v3.16 全景写真：トラックはヤードに1台（空荷）   // ヤードにいるトラックを全部（2台目からは右へ少しずつずらして、後ろに並ぶ）
+  if (!road && dsTitleTruck()) { drawTruck1({ load: 0, lv: S.truck.lv, dsCrate: 1, dsX: dsArriveX() }); dsDrawPile(); return; }   // 2026-12-13：タイトルに木箱を積んだトラック（デザイン室・管理モードだけ）
   const bay = S.fleet.filter(inBay);
   for (let i = bay.length - 1; i >= 0; i--) if ((truckK(bay[i]) >= 0.5) !== !!road) drawTruck1(bay[i]);   // 35：同じ所に重ねる（いちばん手前の1台が見える）。v3.22.3：大きさが半分変わった所で、奥・手前を入れかえる
+  if (!road) dsDrawPile();   // 開けていない木箱は、トラックの止まる所の横に積む
 }
 function drawTruck1(t) {   // 1マスの小さなトラック。右からヤードに直接入ってきて、右へ出ていく
   const cell = cp, y = YARD_R * cell, bx = BED * cell;
@@ -11026,7 +11037,7 @@ function drawTruck1(t) {   // 1マスの小さなトラック。右からヤー�
   if (t.phase === 'leaving') p = ease(clamp((t.t - TRK_G) / Math.max(0.1, animSec() - TRK_G), 0, 1));   // v3.22.3：大きさが戻ってから走り出す（出ていく時間の合計は今までどおり）
   else if (t.phase === 'returning') ({ p, sx } = truckBackPose(t));   // 2026-12-11：前向きで帰ってきて、ヤードの前で反転
   ctx.save();
-  ctx.translate(p * cell * (COLS + 2 - BED), groundY() - (y + cell * 0.92));   // v1.94：右の画面の外まで（薄くしない）   /* v2.52：タイヤの下を地面に（浮いていた） */
+  ctx.translate(p * cell * (COLS + 2 - BED) + (t.dsX || 0) * cell, groundY() - (y + cell * 0.92));   // v1.94：右の画面の外まで（薄くしない）   /* v2.52：タイヤの下を地面に（浮いていた） */
   if (sx !== 1) { const ax = bx + cell * 0.5; ctx.translate(ax, 0); ctx.scale(Math.abs(sx) < 0.02 ? 0.02 * (sx < 0 ? -1 : 1) : sx, 1); ctx.translate(-ax, 0); }   // 紙のように：横の幅だけ -1→0→1
   if (k > 0) { const sc = 1 - TRK_S * k, ax = bx + cell * 0.5, ay = y + cell * 0.92; ctx.translate(ax, ay); ctx.scale(sc, sc); ctx.translate(-ax, -ay); }   // タイヤの下の真ん中を中心に縮める
   ctx.fillStyle = THEME.truck.body;
@@ -11039,10 +11050,11 @@ function drawTruck1(t) {   // 1マスの小さなトラック。右からヤー�
   ctx.fillStyle = THEME.truck.cab; ctx.fillRect(cx, y + cell * 0.34, cell * 0.32, cell * 0.42);   // 運転席
   ctx.fillStyle = THEME.truck.win; ctx.fillRect(cx + cell * 0.14, y + cell * 0.4, cell * 0.14, cell * 0.14);
   if (opOf(t) && opOf(t).dog) drawDogPose('usit', cx + cell * 0.16, y + cell * 0.34, true, undefined, true);   // v3.15：トラックも屋根に
-  else if (opOf(t)) drawWorkerSprite(cx + cell * 0.2, y + cell * 0.6, cell * 0.22, 1, 1, opOf(t).boss, true);   // 運転手（社長は赤いヘルメット）。2026-12-12：足は描かない（運転席に座っている）
+  else if (opOf(t) || t.dsCrate) drawWorkerSprite(cx + cell * 0.2, y + cell * 0.6, cell * 0.22, 1, 1, t.dsCrate ? 0 : opOf(t).boss, true);   // 2026-12-13：木箱を運んでくるトラック（デザイン室）にも運転手   // 運転手（社長は赤いヘルメット）。2026-12-12：足は描かない（運転席に座っている）
   ctx.fillStyle = THEME.truck.tire;
   for (const wx of [bx + cell * 0.22, bx + cell * 0.8]) { ctx.beginPath(); ctx.arc(wx, y + cell * 0.82, cell * 0.1, 0, Math.PI * 2); ctx.fill(); }
   drawLvPix(bx + cell * 0.08, y + cell * 0.55, cell * 0.52, t.lv !== undefined ? t.lv : S.truck.lv);   // 荷台の横に1ドットずつ
+  if (t.dsCrate) dsCrateOnBed(bx, y, cell);   // 2026-12-13：荷台に木箱（デザイン室）
   ctx.restore();
   /* v2.55：トラックの一言はやめた（セーブに残って、読み込み直すとしゃべり続けていた） */
 }
@@ -12969,6 +12981,7 @@ function showTitle() {
   // 地上を画面の下に置き、上はぜんぶ空にする
   titleCam();
   updateUI(); setTimeout(titleCam, 0);   /* 「つづきから」の有無などで並びが決まってから、もう一度 */
+  dsTitleShow();   // 2026-12-13：デザイン室（管理モードだけ）：その日はじめてならハンコ・3日目はトラック
 }
 function titleCam() {   /* v2.52：タイトルの背景（事務所など）を、リンクの下に収める（URL欄のある iPhone など、縦が短い画面で重なっていた） */
   cam.z = START_ZOOM; metrics();
@@ -13002,6 +13015,7 @@ function contGame() {
 $('tHelp').addEventListener('click', () => togglePanel('help'));
 $('title').addEventListener('pointerdown', e => {   /* v2.54：タイトルで事務所の絵を押すと「ハロー」 */
   if (e.target !== $('title') && !e.target.classList.contains('tbox')) return;
+  if (dsTitleTap(e)) return;   // 2026-12-13：木箱を押した（デザイン室）
   const r0 = cv.getBoundingClientRect(), p = cellAtXY(e.clientX - r0.left, e.clientY - r0.top), fl = offFloors(S ? S.office.lv : 0);
   if (p.wx >= OFFICE_C - 0.3 && p.wx <= OFFICE_C + 2.3 && p.wy <= YARD_R + 1.3 && p.wy >= YARD_R + 1 - 0.72 * fl - 0.6) titleHi = performance.now();   /* v2.58：押せる範囲を絵の周りまで少し広く（指は大きいので） */
 });
@@ -13168,6 +13182,7 @@ function frame(now) {
   if (gap0 > AWAY_MIN * 1000 && !inTitle && !autoBusy && !document.hidden && !SV.stale && !(ownLost(curSlot()) && (staleOn(), true))) { catchUp(Math.min(gap0 / 1000, awayLimit())); requestAnimationFrame(frame); return; }   // スリープ解除など
   if (noDraw || autoBusy) { requestAnimationFrame(frame); return; }   // 画面表示カット
   fpsTick(dt);
+  dsTick();   // 2026-12-13：デザイン室（着ているデザインが変わったら作業員の絵を塗り直す）
   camGlideStep();
   if (mvG && mvG.q) {   // v3.22：移動中、指（マウス）が画面の端にある間は、そちらへ画面が動く（遠くへ移せるように）
     const q = mvG.q, E = 44, top = hdrH + 8, bot = ch - ($('dash') ? $('dash').offsetHeight : 0) - 8, v = 0.18;
@@ -13362,6 +13377,347 @@ function openBalance() {
   });
   showCnt();
 }
+
+/* ===== 2026-12-13：デザイン室（試作・管理モードだけ） =====
+   キノメノとの相談（アイデア集「作業員の服を変える機能」2026-12-12〜13）。
+   ・来た日を数える（その日はじめてタイトルを開いた時。ブラウザに保存＝セーブとは別）。はじめて来た日は黙って数える。
+   ・3日ごとに、タイトルへトラックが木箱を運んでくる（その日はハンコのカードを出さない）。開けないと横に積まれる。押すと開封の演出。
+   ・中身は「部品×色」をランダムに1つ（持っている組み合わせは出さない）。全部そろったら、もう数えない。
+   ・事務所の断面図のデザイン室で選んで「変更」→ 全員の絵が変わる（S.design＝セーブに入る）。デザインカードに書き出す・読み込む。
+   ・今は作業員（服・ズボン・くつ）だけ。管理モードでない時は何も数えず、何も出ない（S.design があれば絵の色だけは変わる）。 */
+const DS_KEY = 'dfDesign', DS_PARTS = ['c', 'p', 'd'], DS_DEF = { c: 'mizu', p: 'mizu', d: 'kuro' };
+const DS_COLORS = [   // [id, 色, 漢字, ひらがな, English]
+  ['mizu', '#7ac5c9', '水色', 'みずいろ', 'Aqua'], ['kuro', '#000000', '黒', 'くろ', 'Black'], ['shiro', '#f2f2ee', '白', 'しろ', 'White'],
+  ['hai', '#9a9ca0', '灰色', 'はいいろ', 'Gray'], ['sumi', '#3a3b40', 'すみ色', 'すみいろ', 'Charcoal'], ['gin', '#c0c4c8', '銀色', 'ぎんいろ', 'Silver'],
+  ['aka', '#d8402c', '赤', 'あか', 'Red'], ['akane', '#b8303a', 'あかね色', 'あかねいろ', 'Madder'], ['tomato', '#e8503a', 'トマト', 'トマト', 'Tomato'],
+  ['enji', '#8a3a3a', 'えんじ', 'えんじ', 'Maroon'], ['azuki', '#8a4a4a', 'あずき色', 'あずきいろ', 'Azuki'], ['wine', '#6a2a3a', 'ワイン', 'ワイン', 'Wine'],
+  ['pink', '#e86a8a', 'ピンク', 'ピンク', 'Pink'], ['sakura', '#f4b8c8', 'さくら色', 'さくらいろ', 'Cherry blossom'], ['momo', '#f08aa0', 'もも色', 'ももいろ', 'Peach'],
+  ['npink', '#ff5ab8', 'ネオンピンク', 'ネオンピンク', 'Neon pink'], ['coral', '#f07a6a', 'サンゴ色', 'さんごいろ', 'Coral'], ['salmon', '#f0a088', 'サーモン', 'サーモン', 'Salmon'],
+  ['orange', '#f08a3c', 'オレンジ', 'オレンジ', 'Orange'], ['kaki', '#e0783a', '柿色', 'かきいろ', 'Persimmon'], ['mikan', '#f6a830', 'みかん色', 'みかんいろ', 'Tangerine'],
+  ['yamabuki', '#f0b020', '山吹色', 'やまぶきいろ', 'Golden yellow'], ['kiiro', '#f2d33a', '黄色', 'きいろ', 'Yellow'], ['lemon', '#f4ee6a', 'レモン', 'レモン', 'Lemon'],
+  ['usuki', '#f8f0b0', 'うすい黄色', 'うすいきいろ', 'Pale yellow'], ['cream', '#f4e3c0', 'クリーム', 'クリーム', 'Cream'], ['kinari', '#e8dcc0', 'きなり', 'きなり', 'Ecru'],
+  ['beige', '#d8c09a', 'ベージュ', 'ベージュ', 'Beige'], ['karashi', '#c8a030', 'からし色', 'からしいろ', 'Mustard'], ['oudo', '#b8863a', '黄土色', 'おうどいろ', 'Ochre'],
+  ['kin', '#d8b040', '金色', 'きんいろ', 'Gold'], ['dou', '#b87a4a', '銅色', 'どういろ', 'Copper'], ['cha', '#8a5a2a', '茶色', 'ちゃいろ', 'Brown'],
+  ['kogecha', '#5a3a22', 'こげ茶', 'こげちゃ', 'Dark brown'], ['koicha', '#3a2416', 'こい茶色', 'こいちゃいろ', 'Deep brown'], ['khaki', '#a09a6a', 'カーキ', 'カーキ', 'Khaki'],
+  ['olive', '#7a7a3a', 'オリーブ', 'オリーブ', 'Olive'], ['matcha', '#8aa060', '抹茶色', 'まっちゃいろ', 'Matcha'], ['wakaba', '#a8d070', '若葉色', 'わかばいろ', 'Leaf green'],
+  ['ngreen', '#7aff5a', 'ネオングリーン', 'ネオングリーン', 'Neon green'], ['usumidori', '#d0ecc0', 'うすい緑', 'うすいみどり', 'Pale green'], ['kusa', '#6a9a3a', '草色', 'くさいろ', 'Grass'],
+  ['midori', '#3f9a4f', '緑', 'みどり', 'Green'], ['fukamidori', '#2a5a3a', '深緑', 'ふかみどり', 'Forest green'], ['koimidori', '#1e4a2a', 'こい緑', 'こいみどり', 'Deep green'],
+  ['mint', '#5fd3b0', 'ミント', 'ミント', 'Mint'], ['hisui', '#3fa890', 'ひすい色', 'ひすいいろ', 'Jade'], ['aomidori', '#2a8a8a', '青緑', 'あおみどり', 'Teal'],
+  ['nblue', '#4ad8ff', 'ネオンブルー', 'ネオンブルー', 'Neon blue'], ['usuao', '#c8e0f0', 'うすい青', 'うすいあお', 'Pale blue'], ['sora', '#8ac4f0', '空色', 'そらいろ', 'Sky blue'],
+  ['ao', '#3f7cc4', '青', 'あお', 'Blue'], ['ruri', '#2a4ab8', 'るり色', 'るりいろ', 'Lapis'], ['kon', '#34477e', '紺', 'こん', 'Navy'],
+  ['ai', '#2a4a6a', 'あい色', 'あいいろ', 'Indigo'], ['koiao', '#1e2e5e', 'こい青', 'こいあお', 'Deep blue'], ['lavender', '#c8b8e8', 'ラベンダー', 'ラベンダー', 'Lavender'],
+  ['fuji', '#a890d0', 'ふじ色', 'ふじいろ', 'Wisteria'], ['murasaki', '#7a4aa8', 'むらさき', 'むらさき', 'Purple'], ['budou', '#5a2a5a', 'ぶどう色', 'ぶどういろ', 'Grape'],
+];
+const DS_C = Object.fromEntries(DS_COLORS.map(a => [a[0], a]));
+const DS_TX = {
+  kanji: { parts: { c: '服', p: 'ズボン', d: 'くつ' }, room: 'デザイン室', grp: '作業員', clockIn: 'CLOCK IN', came: '出勤しました',
+    soon: n => n <= 1 ? 'あした、トラックが荷物を届けに来ます' : `あと${n}日で、トラックが荷物を届けに来ます`, left: n => n <= 1 ? 'あした' : `あと${n}日`, ok: 'OK',
+    got: 'デザイン室で使えます', change: '変更', toCard: 'デザインカードに書き出す', read: 'デザインカードを読む', close: 'とじる', changed: '全員が着替えました',
+    nextDay: '1日進める（管理）', allDone: 'もう全部そろっています', sameDay: '今日はもう数えました', askUse: 'このデザインに変えますか？',
+    gotParts: s => `部品をもらいました（${s}）。`, haveAll: 'もう持っている色でした。', cardT: '作業員のデザイン', cardSub: 'ほりほり工場　デザインカード',
+    cardHow: '「デザイン室」でこの画像を読み込むと、この色が手に入ります', cardCut: 'ここから下がデザインのデータです（切らずに使ってください）',
+    outT: 'デザインカードができました', pendNote: 'ゲームを始めると着替えます', wearing: '着ている物' },
+  hira: { parts: { c: 'ふく', p: 'ズボン', d: 'くつ' }, room: 'デザインしつ', grp: 'さぎょういん', clockIn: 'CLOCK IN', came: 'しゅっきん しました',
+    soon: n => n <= 1 ? 'あした、トラックが にもつを とどけに きます' : `あと ${n}にちで、トラックが にもつを とどけに きます`, left: n => n <= 1 ? 'あした' : `あと${n}にち`, ok: 'OK',
+    got: 'デザインしつで つかえます', change: 'へんこう', toCard: 'デザインカードに かきだす', read: 'デザインカードを よむ', close: 'とじる', changed: 'みんなが きがえました',
+    nextDay: '1にち すすめる（かんり）', allDone: 'もう ぜんぶ そろっています', sameDay: 'きょうは もう かぞえました', askUse: 'この デザインに かえますか？',
+    gotParts: s => `ぶひんを もらいました（${s}）。`, haveAll: 'もう もっている いろでした。', cardT: 'さぎょういんの デザイン', cardSub: 'ほりほりこうじょう　デザインカード',
+    cardHow: '「デザインしつ」で この がぞうを よみこむと、この いろが てに はいります', cardCut: 'ここから したが デザインの データです（きらずに つかってください）',
+    outT: 'デザインカードが できました', pendNote: 'ゲームを はじめると きがえます', wearing: 'きている もの' },
+  en: { parts: { c: 'Shirt', p: 'Pants', d: 'Shoes' }, room: 'Design room', grp: 'Workers', clockIn: 'CLOCK IN', came: 'You clocked in!',
+    soon: n => n <= 1 ? 'Tomorrow, a truck brings a delivery' : `In ${n} days, a truck brings a delivery`, left: n => n <= 1 ? 'Tomorrow' : `${n} days`, ok: 'OK',
+    got: 'Use it in the Design room', change: 'Change', toCard: 'Make a design card', read: 'Read a design card', close: 'Close', changed: 'Everyone changed clothes',
+    nextDay: 'Next day (admin)', allDone: 'You have everything', sameDay: 'Already counted today', askUse: 'Switch to this design?',
+    gotParts: s => `You got new parts (${s}).`, haveAll: 'You already had these colors.', cardT: 'Worker design', cardSub: 'Dig Factory Tycoon  Design card',
+    cardHow: 'Load this image in the Design room to get these colors', cardCut: 'Below this line is the design data (please keep it)',
+    outT: 'Your design card is ready', pendNote: 'Your workers will change when the game starts', wearing: 'Wearing' },
+};
+const dsT = () => DS_TX[lang] || DS_TX.kanji;
+const dsName = id => { const a = DS_C[id]; return !a ? '?' : lang === 'en' ? a[4] : lang === 'hira' ? a[3] : a[2]; };
+const dsOn = () => adminMode();
+const dsValid = d => !!d && typeof d === 'object' && DS_PARTS.every(k => DS_C[d[k]]);
+function dsNorm(o) {   // ブラウザに保存した物を、正しい形にそろえる（壊れていても止まらないように）
+  o = o && typeof o === 'object' ? o : {};
+  const own = o.own && typeof o.own === 'object' ? o.own : {};
+  o.own = {};
+  for (const k of DS_PARTS) { const a = (Array.isArray(own[k]) ? own[k] : []).filter((id, i, arr) => DS_C[id] && arr.indexOf(id) === i); if (!a.includes(DS_DEF[k])) a.unshift(DS_DEF[k]); o.own[k] = a; }
+  o.got = (Array.isArray(o.got) ? o.got : []).filter(x => Array.isArray(x) && DS_PARTS.includes(x[0]) && DS_C[x[1]] && x[1] !== DS_DEF[x[0]]);   // 手に入れた順（断面図に新しい物から並ぶ）
+  o.st = o.st && typeof o.st === 'object' ? o.st : {}; if (!Array.isArray(o.st.cyc)) o.st.cyc = [];
+  o.off = Number.isFinite(o.off) ? Math.max(0, Math.min(99999, o.off | 0)) : 0;   // 管理の「1日進める」で進めた日数
+  if (o.pend && !dsValid(o.pend)) delete o.pend;   // タイトルで読んだデザインカードの「はい」（ゲームに入ったら着替える）
+  return o;
+}
+function dsLoad() { try { return dsNorm(JSON.parse(localStorage.getItem(DS_KEY) || 'null')); } catch (e) { return dsNorm(null); } }
+function dsSave() { try { localStorage.setItem(DS_KEY, JSON.stringify(DS)); } catch (e) { } }
+let DS = dsLoad();
+function dsOwnAdd(k, id) { if (!DS_C[id] || DS.own[k].includes(id)) return false; DS.own[k].push(id); DS.got.push([k, id]); return true; }
+const dsRoomOn = () => dsOn() && DS.got.length > 0;   // 手に入るまでは、デザイン室は出さない
+function dsLeft() { let n = 0; for (const k of DS_PARTS) n += DS_COLORS.length - DS.own[k].length; return n; }   // まだ持っていない組み合わせの数
+const dsBoxes = () => (DS.st.onTruck ? 1 : 0) + (DS.st.pile | 0);
+function dsCur() { const d = (S && S.design) || {}, o = {}; for (const k of DS_PARTS) o[k] = DS_C[d[k]] ? d[k] : DS_DEF[k]; return o; }
+const dsHex = d => ({ c: DS_C[d.c][1], p: DS_C[d.p][1], d: DS_C[d.d][1] });
+// ---- 作業員の絵の色（全部の絵：ふつう・社長・監督・犬の作業員・コンベアの上半身・太った社長） ----
+let dsSig0 = '';
+function dsTick() {
+  if (DS.pend && S && !inTitle) { S.design = { ...DS.pend }; delete DS.pend; dsSave(); }
+  const d = dsCur(), sig = d.c + ',' + d.p + ',' + d.d; if (sig === dsSig0) return;
+  dsSig0 = sig; dsPaint(d);
+  if (S && S.design && dsOn()) { let n = 0; for (const k of DS_PARTS) if (dsOwnAdd(k, d[k])) n++; if (n) dsSave(); }   // セーブに入っていたデザインの部品は、自分の手持ちにも入る（「その作業着が欲しい→セーブをあげる」）
+}
+function dsPaint(d) {
+  Object.assign(WORKER_COL, dsHex(d));
+  const paint = (c2, rows, col) => { const g = c2.getContext('2d'); g.clearRect(0, 0, c2.width, c2.height); rows.forEach((rw, y) => [...rw].forEach((ch, x) => { if (col[ch]) { g.fillStyle = col[ch]; g.fillRect(x, y, 1, 1); } })); };
+  const fr = (arr, col) => WORKER_PIX.forEach((rows, f) => paint(arr[f], rows, col));
+  fr(WORKER_FR, WORKER_COL); fr(BOSS_FR, { ...WORKER_COL, a: '#d8402c' }); fr(SUP_FR, { ...WORKER_COL, a: '#4a9cf0' }); fr(DOGW_FR, { ...WORKER_COL, b: '#ffffff' });
+  paint(BELT_FR, BELT_PIX, WORKER_COL); paint(BELT_BOSS, BELT_PIX, { ...WORKER_COL, a: '#d8402c' });
+  BELT_SUP.c = null; BELT_DOG.c = null; BOSS_FAT_FR.clear();
+}
+// ---- 来た日（ハンコ） ----
+const DS_POSE = [['sit', 0], ['tail', 0], ['yay', 0], ['yay', 1], ['jump', 3], ['jump', 6], ['run', 1], ['run', 4], ['walk', 0], ['dig', 0], ['dig', 1], ['shake', 2]];   // ハンコの犬（ゲームの犬のポーズ）
+function dsToday() { const d = new Date(Date.now() + DS.off * 864e5); return { k: d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(), mo: d.getMonth() + 1, dy: d.getDate() }; }
+const dsMD = s => lang === 'en' ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][(s.mo || 1) - 1] + ' ' + s.dy : s.mo + '/' + s.dy;
+let dsArrive = -1e9;   // トラックが入ってきた時刻
+function dsDay() {   // その日はじめて：ハンコ（3つめでトラック）。戻り値：数えたか
+  if (!dsOn() || dsLeft() - dsBoxes() <= 0) return false;   // 全部そろったら、もう数えない
+  const t = dsToday(), st = DS.st; if (st.last === t.k) return false;
+  const first = !st.last; st.last = t.k; st.n = (st.n | 0) + 1;
+  const pz = DS_POSE[Math.floor(Math.random() * DS_POSE.length)]; st.cyc.push({ mo: t.mo, dy: t.dy, m: pz[0], i: pz[1] });
+  if (st.cyc.length >= 3) {   // 3日目：カードは出さず、トラックが木箱を運んでくる（前の木箱を開けていなければ、横に積む）
+    st.cyc = []; if (st.onTruck) st.pile = (st.pile | 0) + 1; st.onTruck = 1; dsArrive = performance.now(); dsSave(); sfx('truck'); return true;
+  }
+  dsSave(); if (!first) dsStampShow();   // はじめて来た日は黙って数える（次の日のカードにはハンコ2つ）
+  return true;
+}
+function dsModal(id, cls) {
+  let m = $(id);
+  if (!m) { m = document.createElement('div'); m.id = id; m.className = 'modal dsModal'; const b = document.createElement('div'); b.className = 'box dsBox ' + (cls || ''); m.append(b); document.body.append(m); }
+  m.hidden = false; return m.firstChild;
+}
+function dsClose(id) { const m = $(id); if (m) m.hidden = true; }
+function dsInk(mode, i, box, col) {   // 犬のシルエット（ハンコ）：絵のある所だけ切り出して、丸に入る大きさに
+  const src = dogFrame(mode, i), w = src.width, h = src.height, px = src.getContext('2d').getImageData(0, 0, w, h).data;
+  let x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (px[(y * w + x) * 4 + 3] > 0) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+  const c = document.createElement('canvas'); if (x1 < 0) return c;
+  const bw = x1 - x0 + 1, bh = y1 - y0 + 1, sc = Math.max(1, Math.floor(box / Math.max(bw, bh))); c.width = bw * sc; c.height = bh * sc;
+  const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(src, x0, y0, bw, bh, 0, 0, c.width, c.height);
+  g.globalCompositeOperation = 'source-in'; g.fillStyle = col || '#c8402c'; g.fillRect(0, 0, c.width, c.height); return c;
+}
+function dsCrateCv(sc, alpha) { const c = document.createElement('canvas'); c.width = c.height = 16 * sc; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; if (alpha) g.globalAlpha = alpha; g.drawImage(itemSprite('crate'), 0, 0, c.width, c.height); return c; }
+function dsStampShow() {   // 出勤のカード（白いカードに丸3つ。押した所は赤いインクの犬・3つめは木箱）
+  const T = dsT(), cyc = DS.st.cyc, box = dsModal('dsStamp');
+  box.innerHTML = '<div class="dsK"></div><div class="dsT"></div><div class="dsRow"></div><div class="dsD"></div><div class="dsM"></div><button class="active"></button>';
+  box.querySelector('.dsK').textContent = T.clockIn; box.querySelector('.dsT').textContent = T.came;
+  const row = box.querySelector('.dsRow'), dd = box.querySelector('.dsD'), left = 3 - cyc.length;
+  for (let j = 0; j < 3; j++) {
+    const s = document.createElement('div'), lab = document.createElement('span');
+    if (j < cyc.length) { s.className = 'dsS on' + (j === cyc.length - 1 ? ' now' : ''); s.append(dsInk(cyc[j].m, cyc[j].i, 44)); lab.textContent = dsMD(cyc[j]); }
+    else if (j === 2) { s.className = 'dsS box'; s.append(dsCrateCv(3, 0.4)); lab.textContent = T.left(left); }
+    else s.className = 'dsS';
+    row.append(s); dd.append(lab);
+  }
+  box.querySelector('.dsM').textContent = T.soon(left);
+  const ok = box.querySelector('button'); ok.textContent = T.ok; ok.onclick = () => dsClose('dsStamp');
+  setTimeout(() => sfx('pop'), 120);   // ハンコを押す音（光らせない）
+}
+// ---- タイトル：ボタン（管理）・トラックと木箱 ----
+function dsTitleTexts() { const T = dsT(), a = $('dsNextDay'), b = $('dsReadT'); if (a) a.textContent = T.nextDay; if (b) b.textContent = T.read; }
+function dsTitleShow() {
+  let bx = $('dsTitleBtns');
+  if (!bx) {
+    const tl = document.querySelector('#title .tlinks'); if (!tl) return;
+    bx = document.createElement('div'); bx.id = 'dsTitleBtns'; bx.className = 'tlinks dsTitleBtns';   // 見た目はタイトルの下の行と同じ
+    const b1 = document.createElement('button'), b2 = document.createElement('button'), f = document.createElement('input');
+    b1.id = 'dsNextDay'; b2.id = 'dsReadT'; f.type = 'file'; f.accept = 'image/png,image/jpeg,image/webp'; f.hidden = true;
+    b1.addEventListener('click', () => { if (dsLeft() - dsBoxes() <= 0) { say(dsT().allDone, 2500); return; } DS.off++; dsSave(); dsDay(); });
+    b2.addEventListener('click', () => f.click());
+    f.addEventListener('change', () => { const x = f.files && f.files[0]; f.value = ''; if (x) cardImport(x); });
+    bx.append(b1, b2, f); tl.after(bx);
+    document.querySelectorAll('#title [data-lang]').forEach(b => b.addEventListener('click', () => setTimeout(dsTitleTexts, 0)));
+  }
+  bx.hidden = !dsOn(); dsTitleTexts();
+  dsDay();
+}
+const dsTitleTruck = () => inTitle && dsOn() && !!DS.st.onTruck && BED >= 0 && !!S && !!S.truck;
+const DS_IN = 2400;   // トラックが入ってくる時間（ミリ秒）
+function dsArriveX() { const k = (performance.now() - dsArrive) / DS_IN; return k >= 1 ? 0 : (1 - ease(Math.max(0, k))) * (COLS + 2 - BED); }   // 右の画面の外から
+let dsHit = null, dsHitP = null;   // 押せる所（キャンバスの点）：トラックの木箱・積んだ木箱
+function dsRect(x, y, w, h) { const m = ctx.getTransform(), a = m.transformPoint(new DOMPoint(x, y)), b = m.transformPoint(new DOMPoint(x + w, y + h)); return { x0: Math.min(a.x, b.x), y0: Math.min(a.y, b.y), x1: Math.max(a.x, b.x), y1: Math.max(a.y, b.y) }; }
+function dsMark(x, y) {   // ▼（上下にゆれる。光らせない）。y＝▼の先の位置
+  const u = cp * 0.055, b = Math.sin(performance.now() / 1000 * Math.PI * 2) * cp * 0.045 - cp * 0.045;
+  ctx.save(); ctx.beginPath(); ctx.moveTo(x - u * 1.3, y - u * 1.7 + b); ctx.lineTo(x + u * 1.3, y - u * 1.7 + b); ctx.lineTo(x, y + b); ctx.closePath();
+  ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.lineWidth = Math.max(1, cp * 0.014); ctx.strokeStyle = 'rgba(0,0,0,.5)'; ctx.stroke(); ctx.restore();
+}
+function dsCrateOnBed(bx, y, cell) {   // 荷台の木箱（ときどきガタッとゆれる）。drawTruck1 の中（トラックと同じ動き・大きさ）
+  const s = cell * 0.56, cx = bx + cell * 0.34, bot = y + cell * 0.52 + s * 2 / 16, ph = (performance.now() / 1000) % 3.2, moving = performance.now() - dsArrive < DS_IN;
+  ctx.save(); ctx.imageSmoothingEnabled = false; ctx.translate(cx, bot);
+  if (ph < 0.4 && !moving) ctx.rotate(Math.sin(ph * 40) * 0.09 * (1 - ph / 0.4));
+  ctx.drawImage(itemSprite('crate'), -s / 2, -s, s, s); ctx.restore();
+  dsHit = dsRect(cx - s / 2, bot - s, s, s);
+  if (!moving) dsMark(cx, bot - s * 14 / 16 - cell * 0.05);
+}
+function dsDrawPile() {   // 開けていない木箱（トラックの止まる所の左に積む。見えるのは3つまで・それより多い時は ×数）
+  dsHitP = null; if (!inTitle || !dsOn() || BED < 0) return;
+  const n = DS.st.pile | 0; if (n <= 0) return;
+  const cell = cp, s = cell * 0.5, q = s * 12 / 16, gx = (BED - 0.48) * cell, gy = groundY() + s * 2 / 16;
+  const P = [[-0.5, 0], [0.5, 0], [0, 1]].slice(0, Math.min(3, n));   // 下に2つ、上に1つ
+  ctx.save(); ctx.imageSmoothingEnabled = false;
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9;
+  for (const [dx, dy] of P) { const X = gx + dx * q, Y = gy - dy * q; ctx.drawImage(itemSprite('crate'), X - s / 2, Y - s, s, s); x0 = Math.min(x0, X - q / 2); x1 = Math.max(x1, X + q / 2); y0 = Math.min(y0, Y - s * 14 / 16); }
+  if (n > 3) { ctx.fillStyle = '#3a342c'; ctx.font = `bold ${Math.max(9, Math.round(cell * 0.17))}px sans-serif`; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillText('×' + n, x1 + cell * 0.04, gy - q * 0.3); }
+  ctx.restore();
+  dsHitP = dsRect(x0, y0, x1 - x0, gy - s * 2 / 16 - y0);
+  const top = P[P.length - 1]; dsMark(gx + top[0] * q, y0 - cell * 0.05);
+}
+function dsTitleTap(e) {   // タイトルで木箱を押した
+  if (!dsOn() || !inTitle) return false;
+  const r = cv.getBoundingClientRect(), k = cv.width / Math.max(1, r.width), x = (e.clientX - r.left) * k, y = (e.clientY - r.top) * (cv.height / Math.max(1, r.height)), pad = 12 * k;
+  const inR = q => !!q && x >= q.x0 - pad && x <= q.x1 + pad && y >= q.y0 - pad && y <= q.y1 + pad;
+  if (DS.st.onTruck && performance.now() - dsArrive > DS_IN && inR(dsHit)) { DS.st.onTruck = 0; dsHit = null; dsSave(); dsOpenBox(); return true; }
+  if ((DS.st.pile | 0) > 0 && inR(dsHitP)) { DS.st.pile = (DS.st.pile | 0) - 1; dsSave(); dsOpenBox(); return true; }
+  return false;
+}
+// ---- 開封（ゆれる → ふたがはじけてドットの紙ふぶき → 中身がポンと出て、少しはねて止まる。画面は光らせない） ----
+function dsPick() { const all = []; for (const k of DS_PARTS) for (const a of DS_COLORS) if (!DS.own[k].includes(a[0])) all.push([k, a[0]]); return all.length ? all[Math.floor(Math.random() * all.length)] : null; }
+let dsAnim = 0;
+function dsOpenBox() {
+  const r = dsPick(); if (!r) { say(dsT().allDone, 2500); return; }
+  const [k, id] = r; dsOwnAdd(k, id); dsSave();   // 先に手持ちへ（途中で閉じても、もらえている）
+  const T = dsT(), box = dsModal('dsOpen', 'dsOpenBox');
+  box.innerHTML = '<canvas class="dsOpenCv"></canvas><div class="dsGot" hidden><div class="dsGotN"><i></i><b></b></div><div class="dsGotS"></div><div class="btns"><button class="active"></button></div></div>';
+  box.querySelector('.dsGotN i').style.background = DS_C[id][1];
+  box.querySelector('.dsGotN b').textContent = T.parts[k] + '　' + dsName(id);
+  box.querySelector('.dsGotS').textContent = T.got;
+  const okB = box.querySelector('button'); okB.textContent = T.ok; okB.onclick = () => { cancelAnimationFrame(dsAnim); dsClose('dsOpen'); };
+  const cvO = box.querySelector('canvas'), W = 280, H = 230, dpr = window.devicePixelRatio || 1; cvO.width = Math.round(W * dpr); cvO.height = Math.round(H * dpr); cvO.style.width = W + 'px'; cvO.style.height = H + 'px';
+  const g = cvO.getContext('2d'), crate = itemSprite('crate'), look = { ...dsCur(), [k]: id }, frames = workerFrames({ ...WORKER_COL, ...dsHex(look) });
+  const cols = [DS_C[id][1], '#e86a8a', '#f08a3c', '#5aa36a', '#3f7cc4', '#efff62', '#9a7bd0', '#7ac5c9'], conf = [];
+  const eob = x => 1 + 2.70158 * (x - 1) ** 3 + 1.70158 * (x - 1) ** 2;   // 行きすぎて戻る
+  const t0 = performance.now(); let last = t0, burst = false, shown = false;
+  sfx('gashan');
+  const step = now => {
+    if ($('dsOpen').hidden) return;
+    const t = (now - t0) / 1000, dt = Math.min(0.05, (now - last) / 1000); last = now;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); g.imageSmoothingEnabled = false;
+    const S8 = 8, cs = 16 * S8, bx = W / 2, by = H - 14, boxTop = by - cs * 12 / 16;   // 箱の下のまん中・箱の上の端
+    if (t < 1.0) {   // ガタガタゆれる
+      const a = Math.sin(t * 34) * 0.07 * (0.35 + t), hop = Math.abs(Math.sin(t * 17)) * (t > 0.5 ? 5 : 2);
+      g.save(); g.translate(bx, by - hop); g.rotate(a); g.drawImage(crate, -cs / 2, -cs + cs * 2 / 16, cs, cs); g.restore();
+    } else {
+      if (!burst) { burst = true; sfx('pop'); for (let j = 0; j < 70; j++) conf.push({ x: bx + (Math.random() - 0.5) * 70, y: boxTop, vx: (Math.random() - 0.5) * 300, vy: -160 - Math.random() * 280, c: cols[j % cols.length], z: 3 + (j % 3) * 2 }); }
+      const v = Math.min(1, Math.max(0, (t - 1.05) / 0.6));
+      if (v > 0) { const e2 = eob(v), sz = 8 * 11, top = boxTop + sz * 0.15 - e2 * sz * 1.02; g.drawImage(frames[Math.floor(t * 2.5) % 2], bx - sz / 2, top, sz, sz); }   // 中身：箱から出てくる（箱の前の板より先に描く）
+      g.drawImage(crate, 0, 4, 16, 10, bx - cs / 2, boxTop, cs, cs * 10 / 16);   // ふたの取れた箱（前の板）
+      g.fillStyle = '#4a3418'; g.fillRect(bx - cs * 6 / 16, boxTop, cs * 12 / 16, S8 * 0.6);   // 箱の中（暗い）
+      const u = t - 1.0;
+      for (const sg of [-1, 1]) {   // ふた（板が2枚、はじけて飛ぶ）
+        const fx = bx + sg * (18 + u * 150), fy = boxTop - 10 - u * 170 + u * u * 420;
+        if (fy < H + 40) { g.save(); g.translate(fx, fy); g.rotate(sg * u * 6); g.fillStyle = '#b08a55'; g.fillRect(-cs * 0.2, -S8 * 0.7, cs * 0.4, S8 * 1.4); g.fillStyle = '#5b4426'; g.fillRect(-cs * 0.2, S8 * 0.5, cs * 0.4, S8 * 0.2); g.restore(); }
+      }
+      for (const p of conf) {   // ドットの紙ふぶき（ゆっくり落ちる）
+        p.vy = Math.min(p.vy + 520 * dt, 70); p.vx *= 1 - 1.5 * dt; p.x += p.vx * dt + Math.sin(t * 4 + p.z) * 0.4; p.y += p.vy * dt;
+        g.fillStyle = p.c; g.fillRect(Math.round(p.x), Math.round(p.y), p.z, p.z);
+      }
+      if (!shown && v >= 0.55) { shown = true; sfx('bonus'); box.querySelector('.dsGot').hidden = false; }
+    }
+    dsAnim = requestAnimationFrame(step);
+  };
+  cancelAnimationFrame(dsAnim); dsAnim = requestAnimationFrame(step);
+}
+// ---- 断面図のデザイン室（手持ちが並ぶ） ----
+const DS_ICON = { c: ['xxx.xxx', 'xxxxxxx', '.xxxxx.', '.xxxxx.', '.xxxxx.'], p: ['.xxxxx.', '.xxxxx.', '.xx.xx.', '.xx.xx.', '.xx.xx.'], d: ['.......', '.......', 'xx...xx', 'xxx.xxx', 'xxx.xxx'] };
+function dsDrawRoom(g, x, y, w, h) {
+  g.fillStyle = '#8a7a66'; g.fillRect(x + 4, y + 14, w - 30, 1);   // 物干しの棒
+  const L = DS.got.slice().reverse(), u = 1.5, step = 13, n = Math.min(L.length, Math.max(1, Math.floor((w - 34) / step)));
+  for (let j = 0; j < n; j++) {
+    const [k, id] = L[j], P = DS_ICON[k], px = x + 6 + j * step, py = y + 17;
+    g.fillStyle = '#8a7a66'; g.fillRect(Math.round(px + 5), y + 14, 1, 3);   // ハンガー
+    g.fillStyle = 'rgba(0,0,0,.35)'; P.forEach((r, yy) => [...r].forEach((ch, xx) => { if (ch === 'x') g.fillRect(px + xx * u - 0.5, py + yy * u - 0.5, u + 1, u + 1); }));   // うすいふち（白い服も見えるように）
+    g.fillStyle = DS_C[id][1]; P.forEach((r, yy) => [...r].forEach((ch, xx) => { if (ch === 'x') g.fillRect(px + xx * u, py + yy * u, u, u); }));
+  }
+  const f = Math.floor(performance.now() / 420) % 2; g.drawImage(WORKER_FR[f], Math.round(x + w - 24), Math.round(y + h - 24), 20, 20);   // 着ている作業員
+}
+// ---- デザイン室の窓（左：部品ごとの色のマス・右：できあがりの絵・下：ボタン） ----
+let dsSel = null, dsPrevI = 0;
+function dsRoomClose() { clearInterval(dsPrevI); dsClose('dsRoom'); }
+function dsRoomOpen(sel) {
+  const T = dsT(); dsSel = dsValid(sel) ? { c: sel.c, p: sel.p, d: sel.d } : dsCur();
+  const box = dsModal('dsRoom', 'dsRoomBox');
+  box.innerHTML = '<div class="dsHd"><b></b><span></span><button class="x" aria-label="close">✕</button></div><div class="dsCols"><div class="dsL"></div><div class="dsR"><canvas width="8" height="8"></canvas><div class="dsNm"></div></div></div><div class="dsBt"><button class="dsRd"></button><button class="dsCd"></button><button class="dsCh active"></button></div><input type="file" accept="image/png,image/jpeg,image/webp" hidden>';
+  box.querySelector('.dsHd b').textContent = T.room; box.querySelector('.dsHd span').textContent = T.grp;
+  box.querySelector('.x').onclick = dsRoomClose;
+  const L = box.querySelector('.dsL'), pv = box.querySelector('.dsR canvas'), nm = box.querySelector('.dsNm'), chB = box.querySelector('.dsCh');
+  let frames = null;
+  const upd = () => {
+    frames = workerFrames({ ...WORKER_COL, ...dsHex(dsSel) });
+    L.querySelectorAll('.dsSw button').forEach(b => b.classList.toggle('on', dsSel[b.dataset.k] === b.dataset.id));
+    nm.innerHTML = ''; for (const k of DS_PARTS) { const r = document.createElement('div'); r.textContent = T.parts[k] + '：' + dsName(dsSel[k]); nm.append(r); }
+    const cur = dsCur(); chB.disabled = DS_PARTS.every(k => cur[k] === dsSel[k]);
+    draw();
+  };
+  const draw = () => { if (!frames) return; const g = pv.getContext('2d'); g.clearRect(0, 0, 8, 8); g.drawImage(frames[Math.floor(performance.now() / 380) % 2], 0, 0); };
+  for (const k of DS_PARTS) {   // ラベルは左の列に固定、色のマスは右で折り返す
+    const row = document.createElement('div'); row.className = 'dsPart';
+    const lab = document.createElement('span'); lab.className = 'lab'; lab.textContent = T.parts[k] + '：';
+    const sw = document.createElement('div'); sw.className = 'dsSw';
+    for (const id of DS.own[k]) {
+      const b = document.createElement('button'); b.dataset.k = k; b.dataset.id = id; b.style.background = DS_C[id][1]; b.title = dsName(id); b.setAttribute('aria-label', T.parts[k] + ' ' + dsName(id));
+      b.onclick = () => { dsSel[k] = id; sfx('tick'); upd(); }; sw.append(b);
+    }
+    row.append(lab, sw); L.append(row);
+  }
+  chB.textContent = T.change; chB.onclick = () => { if (!S) return; S.design = { ...dsSel }; dsTick(); sfx('build'); upd(); chB.textContent = T.changed; setTimeout(() => { chB.textContent = T.change; }, 1800); };   // 窓の後ろの知らせは見えないので、ボタンの字で知らせる
+  const cdB = box.querySelector('.dsCd'); cdB.textContent = T.toCard; cdB.onclick = () => dsCardExport(dsSel);
+  const rdB = box.querySelector('.dsRd'), f = box.querySelector('input'); rdB.textContent = T.read; rdB.onclick = () => f.click();
+  f.onchange = () => { const x = f.files && f.files[0]; f.value = ''; if (x) cardImport(x); };
+  clearInterval(dsPrevI); dsPrevI = setInterval(() => { if ($('dsRoom').hidden) { clearInterval(dsPrevI); return; } draw(); }, 190);
+  upd();
+}
+// ---- デザインカード（セーブカードと同じ帯の形。上は、そのものの絵をドーンと＋文字。中身の印は 'HD'） ----
+async function dsCardExport(d) {
+  const T = dsT(); if (!window.CompressionStream) { sayErr(tx().card.noSupport); return; }
+  const bytes = await zipBytes(new TextEncoder().encode(JSON.stringify({ g: 'w', c: d.c, p: d.p, d: d.d })));
+  const c = cardDraw(bytes, { kind: 68, cut: T.cardCut, top: g => dsCardTop(g, d) });
+  c.toBlob(b => { if (b) cardOutShow(b, { t: T.outT, alt: T.cardT, pre: 'horihori_design' }); }, 'image/png');
+}
+function dsCardTop(g, d) {
+  const T = dsT(), W = CARD_W, hex = dsHex(d), fr = workerFrames({ ...WORKER_COL, ...hex }), u = 38;
+  const near = Object.values(hex).some(h => Math.abs(parseInt(h.slice(1, 3), 16) - 250) + Math.abs(parseInt(h.slice(3, 5), 16) - 247) + Math.abs(parseInt(h.slice(5, 7), 16) - 240) < 70);   // カードの地の色と近い色がある時だけ光彩
+  g.save(); g.imageSmoothingEnabled = false; if (near) { g.shadowColor = 'rgba(90,70,40,.55)'; g.shadowBlur = 22; }
+  [[0, -250], [1, 0], [0, 250]].forEach(([f, dx]) => g.drawImage(fr[f], W / 2 - 4 * u + dx, 36, 8 * u, 8 * u));   // 背景も枠もなし。そのものだけを大きく
+  g.restore();
+  const font = (w, px) => `${w} ${px}px "Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif`;
+  g.save(); g.textAlign = 'center'; g.textBaseline = 'top';
+  g.fillStyle = '#3c342c'; g.font = font(700, 52); g.fillText(T.cardT, W / 2, 374);
+  g.fillStyle = '#968770'; g.font = font(500, 25); g.fillText(T.cardSub, W / 2, 442);
+  let fs = 28, it, tot;   // 部品の色（丸い札）。長い時は字を小さく
+  for (;;) { g.font = font(600, fs); it = DS_PARTS.map(k => { const t = T.parts[k] + '　' + dsName(d[k]); return { k, t, w: g.measureText(t).width + 54 }; }); tot = it.reduce((a, b) => a + b.w, 0) + (it.length - 1) * 20; if (tot <= W - 120 || fs <= 18) break; fs -= 2; }
+  let x = (W - tot) / 2;
+  for (const o of it) {
+    g.fillStyle = '#ffffff'; g.strokeStyle = '#ddd5bf'; g.lineWidth = 2; g.beginPath(); if (g.roundRect) g.roundRect(x, 488, o.w, 52, 26); else g.rect(x, 488, o.w, 52); g.fill(); g.stroke();
+    g.fillStyle = hex[o.k]; g.fillRect(x + 15, 501, 26, 26); g.strokeStyle = 'rgba(0,0,0,.25)'; g.strokeRect(x + 15, 501, 26, 26);
+    g.fillStyle = '#322c26'; g.textAlign = 'left'; g.fillText(o.t, x + 49, 514 - fs / 2); g.textAlign = 'center'; x += o.w + 20;
+  }
+  g.fillStyle = '#5a5248'; g.font = font(500, 22); g.fillText(T.cardHow, W / 2, 562);
+  g.fillStyle = '#d0661f'; g.font = font(700, 30); g.fillText('horihori.kinomeno.com', W / 2, 600);
+  g.restore();
+}
+function dsImport(text) {   // デザインカードを読んだ：部品は手持ちへ（「いいえ」でももらえる）→「このデザインに変えますか？」
+  const T = dsT(); let d = null; try { d = JSON.parse(text); } catch (e) { }
+  if (!d || d.g !== 'w' || !dsValid(d)) { sayErr(tx().card.notCard); return; }
+  const des = { c: d.c, p: d.p, d: d.d }, add = DS_PARTS.filter(k => dsOwnAdd(k, des[k])); dsSave();
+  sfx(add.length ? 'gift' : 'detail');
+  const msg = add.length ? T.gotParts(add.map(k => T.parts[k] + '：' + dsName(des[k])).join('・')) : T.haveAll;
+  const roomOpen = () => !!$('dsRoom') && !$('dsRoom').hidden;
+  askConfirm(msg, () => {
+    if (inTitle || !S) { DS.pend = des; dsSave(); say(T.pendNote, 3500); }
+    else { S.design = des; dsTick(); say(T.changed, 2500); }
+    if (roomOpen()) dsRoomOpen(des);
+  }, () => { if (roomOpen()) dsRoomOpen(dsSel); });
+  const m = $('confirmMsg'); m.textContent = ''; m.append(msg, document.createElement('br'), T.askUse);   // 2行に分ける（次の askConfirm でふつうに戻る）
+}
+function dsResetStamp() { DS.st = { cyc: [] }; DS.off = 0; delete DS.pend; dsSave(); dsHit = dsHitP = null; }   // 管理メニュー：出勤スタンプと木箱
+function dsResetOwn() { DS.own = {}; DS.got = []; DS = dsNorm(DS); if (S) delete S.design; dsSave(); dsSig0 = ''; dsTick(); }   // 管理メニュー：手持ちの色
 
 newGame();
 applyDash();

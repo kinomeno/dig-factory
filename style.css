@@ -1507,3 +1507,47 @@ body:not(.title) .zr { z-index: var(--zr) !important; }
   #hqWinBody b:first-child { margin-top: 0; }
   #hqWinBody span { overflow-wrap: anywhere; }
 }
+
+/* 2026-12-13：デザイン室（試作・管理モードだけ）：出勤のカード・開封・デザイン室の窓 */
+.modal.dsModal { z-index: 49; }   /* はい・いいえの窓（50）より下 */
+.dsBox { width: min(340px, calc(100vw - 32px)); }
+#dsStamp .dsBox { background: #fbf8f1; color: #3a342c; border-color: #d9cfbb; text-align: center; padding: 18px 16px 16px; }
+#dsStamp .dsK { font-size: 11px; letter-spacing: .28em; color: #a3968a; font-weight: 700; }
+#dsStamp .dsT { font-size: 18px; font-weight: 700; margin: 2px 0 14px; }
+#dsStamp .dsRow, #dsStamp .dsD { display: flex; justify-content: center; gap: 14px; }
+#dsStamp .dsS { width: 66px; height: 66px; box-sizing: border-box; border-radius: 50%; border: 2px dashed #cdbfa6; display: flex; align-items: center; justify-content: center; }
+#dsStamp .dsS.on { border: 2px solid rgba(200,64,44,.5); }
+#dsStamp .dsS canvas { image-rendering: pixelated; transform: rotate(-6deg); }
+#dsStamp .dsS.box canvas { transform: none; }
+#dsStamp .dsS.now canvas { animation: dsPress .5s cubic-bezier(.3,1.5,.5,1) .25s both; }
+#dsStamp .dsD { margin-top: 5px; }
+#dsStamp .dsD span { width: 66px; font-size: 11px; color: #8a7d6e; }
+#dsStamp .dsM { font-size: 13px; margin: 12px 0 14px; color: #5a5248; }
+#dsStamp button { min-width: 96px; }
+@keyframes dsPress { 0% { transform: translateY(-18px) scale(1.5) rotate(-16deg); opacity: 0; } 100% { transform: rotate(-6deg); opacity: 1; } }
+#dsOpen .dsBox { text-align: center; width: min(320px, calc(100vw - 32px)); padding: 14px 16px 16px; }
+#dsOpen .dsOpenCv { display: block; margin: 0 auto; }
+#dsOpen .dsGot { animation: dsUp .35s ease-out both; }
+#dsOpen .dsGotN { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 17px; font-weight: 700; margin-top: 4px; }
+#dsOpen .dsGotN i { width: 20px; height: 20px; border-radius: 4px; border: 1px solid rgba(0,0,0,.35); display: inline-block; flex: none; }
+#dsOpen .dsGotS { font-size: 13px; opacity: .8; margin: 4px 0 12px; }
+#dsOpen .btns { justify-content: center; }
+@keyframes dsUp { 0% { transform: translateY(10px); opacity: 0; } 100% { transform: none; opacity: 1; } }
+#dsRoom .dsBox { width: min(560px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow: auto; box-sizing: border-box; }
+#dsRoom .dsHd { display: flex; align-items: baseline; gap: 10px; margin-bottom: 12px; }
+#dsRoom .dsHd b { font-size: 17px; }
+#dsRoom .dsHd span { font-size: 12px; opacity: .75; }
+#dsRoom .dsHd .x { margin-left: auto; padding: 2px 9px; }
+#dsRoom .dsCols { display: flex; gap: 16px; align-items: flex-start; }
+#dsRoom .dsL { flex: 1; min-width: 0; display: grid; grid-template-columns: auto 1fr; gap: 10px 6px; }   /* ラベルは左の列にそろえ、色のマスは右で折り返す */
+#dsRoom .dsPart { display: contents; }
+#dsRoom .dsPart .lab { font-size: 13px; line-height: 26px; white-space: nowrap; }
+#dsRoom .dsSw { display: flex; flex-wrap: wrap; gap: 5px; }
+#dsRoom .dsSw button { width: 26px; height: 26px; min-width: 0; padding: 0; border-radius: 5px; border: 1px solid rgba(0,0,0,.35); box-shadow: inset 0 0 0 1px rgba(255,255,255,.25); }
+#dsRoom .dsSw button.on { outline: 2px solid var(--sel); outline-offset: 2px; }
+#dsRoom .dsR { width: 150px; flex: none; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+#dsRoom .dsR canvas { width: 128px; height: 128px; image-rendering: pixelated; background: rgba(255,255,255,.07); border-radius: 8px; }
+#dsRoom .dsNm { font-size: 12px; line-height: 1.6; text-align: center; }
+#dsRoom .dsBt { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 16px; }
+#dsRoom .dsBt button { padding: 8px 12px; }
+@media (max-width: 520px) { #dsRoom .dsCols { flex-direction: column-reverse; align-items: stretch; } #dsRoom .dsR { width: auto; } #dsRoom .dsBt { justify-content: center; } }
