@@ -917,7 +917,7 @@ body.tutFrame #unlockCard { top: calc(var(--tfh) + 10px) !important; transform: 
 /* 2026-12-12：セーブできたら、フロッピーの絵も緑（キノメノ「緑見えない（不安になる）」→ 案B「絵も緑」）。線は細いまま濃い緑。次のセーブの始めにグレーへ戻る。光らせない（色がゆっくり変わるだけ） */
 #svInd.ok { color: #3f9a3a; }
 #svInd.ok svg { opacity: .9; }
-#svInd i { display: block; position: relative; height: .75px;   /* キノメノ「バー、半分の太さ」（1.5px→0.75px） */ border-radius: 1px; background: rgba(0,0,0,.07); overflow: hidden; }
+#svInd i { display: block; position: relative; margin: 0 1.3px;   /* 2026-12-12：バーの幅はフロッピーの絵と同じ（キノメノ「バーの幅フロッピーと合わせる」。絵は11pxの枠の中で左右1.3pxずつ空いて、幅8.4px） */ height: .75px;   /* キノメノ「バー、半分の太さ」（1.5px→0.75px） */ border-radius: 1px; background: rgba(0,0,0,.07); overflow: hidden; }
 #svIndF { position: absolute; left: 0; top: 0; bottom: 0; width: 0; opacity: 0; background: #d6a56f; }
 #svIndF.run { width: 80%; opacity: 1; transition: width 1s ease-out, opacity .4s ease; }
 #svIndF.run.ng { opacity: 0; transition: width 1s ease-out, opacity 1.2s ease; }
