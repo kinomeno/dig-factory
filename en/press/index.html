@@ -55,6 +55,7 @@ ol.steps { list-style: none; padding: 0; counter-reset: st; } ol.steps li { coun
 ol.steps li::before { content: counter(st); position: absolute; left: 0; top: 8px; width: 24px; height: 24px; line-height: 24px; text-align: center; border-radius: 50%; background: var(--text); color: var(--paper); font-size: 13px; font-weight: 700; }
 ol.steps li b { display: block; }
 dl.rows { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 6px 0 12px; font-size: 14.5px; } dl.rows dt { font-weight: 700; } dl.rows dd { margin: 0; }
+.hico { display: inline-flex; gap: 2px; vertical-align: middle; margin-right: 8px; } dl.rows dt.hasIco .hico { width: 62px; flex: none; } .hico img { width: 30px; height: 30px; margin: 0; image-rendering: pixelated; } dl.rows dt.hasIco, li.hasIco { display: flex; align-items: center; } dl.rows { align-items: center; }
 p.note { font-size: 13px; color: var(--sub); }
 td .nm { display: inline-flex; align-items: center; } td .nm img { flex: none; }
 article > figure.shot { max-width: 340px; margin-left: auto; margin-right: auto; }
@@ -100,7 +101,7 @@ table.facts th { width: 8.5em; white-space: nowrap; }
 <h2>Description</h2>
 <div class="copy">You start with a shovel and a single hole. Place drills that dig straight down, run conveyors back up and fill your lines with machines. Dirt becomes bricks, iron becomes steel, and eventually you are building houses. Every worker has a little profile, walks to their own station and takes a break at the vending machine when tired. Grow the company far enough and the office turns into a rocket for the big company trip. Free, no install, on phones and PCs.</div>
 <h2>Facts</h2>
-<table class="facts"><tr><th>Name</th><td>Dig Factory Tycoon (Japanese: ほりほり工場)</td></tr><tr><th>Play</th><td><a href="https://horihori.kinomeno.com/">https://horihori.kinomeno.com/</a></td></tr><tr><th>Genre</th><td>Mining & factory management sim (vertical, with idle progress)</td></tr><tr><th>Platforms</th><td>Browser on phones, tablets and PCs (no install)</td></tr><tr><th>Price</th><td>Free (no ads at the moment)</td></tr><tr><th>Languages</th><td>English, Japanese (kanji / hiragana only)</td></tr><tr><th>Developer</th><td>Kinomeno (solo)</td></tr><tr><th>Music</th><td>Yurika Shimura</td></tr><tr><th>Released</th><td>November 30, 2026 (still being updated)</td></tr><tr><th>Version</th><td>v3.22</td></tr><tr><th>How it is made</th><td>Code, sound effects, pixel art and text are made together with an AI (Claude). The <a href="/diary/">dev diary</a> (Japanese) is written by the AI.</td></tr></table>
+<table class="facts"><tr><th>Name</th><td>Dig Factory Tycoon (Japanese: ほりほり工場)</td></tr><tr><th>Play</th><td><a href="https://horihori.kinomeno.com/">https://horihori.kinomeno.com/</a></td></tr><tr><th>Genre</th><td>Mining & factory management sim (vertical, with idle progress)</td></tr><tr><th>Platforms</th><td>Browser on phones, tablets and PCs (no install)</td></tr><tr><th>Price</th><td>Free (no ads at the moment)</td></tr><tr><th>Languages</th><td>English, Japanese (kanji / hiragana only)</td></tr><tr><th>Developer</th><td>Kinomeno (solo)</td></tr><tr><th>Music</th><td>Yurika Shimura</td></tr><tr><th>Released</th><td>November 30, 2026 (still being updated)</td></tr><tr><th>Version</th><td>v3.23</td></tr><tr><th>How it is made</th><td>Code, sound effects, pixel art and text are made together with an AI (Claude). The <a href="/diary/">dev diary</a> (Japanese) is written by the AI.</td></tr></table>
 <h2>Features</h2>
 <ul><li>Start by digging with a shovel, then build out with drills, conveyors and 23 kinds of machines</li><li>62+ products: dirt to bricks, iron to steel to rebar … all the way to houses</li><li>Workers with their own profiles walk to their stations and rest when tired. Pick one and follow them around</li><li>A dog lives on the surface and sometimes digs things up</li><li>An ending: grow the company and the office becomes a rocket for the company trip</li><li>Original music by Yurika Shimura and a different work sound for each machine</li><li>Keeps running a little while you are away. Autosaves, and you can export your save as an image card</li><li>A hiragana-only mode so kids can play too</li></ul>
 </article>
@@ -137,7 +138,7 @@ table.facts th { width: 8.5em; white-space: nowrap; }
 </main>
 <footer>
 <p>Made by Kinomeno. <a href="https://www.kinomeno.com/">More games (kinomeno.com)</a><a href="/diary/">Dev diary (Japanese)</a><a href="/privacy/">Privacy policy</a></p>
-<p>v3.22</p>
+<p>v3.23</p>
 </footer>
 <script src="/js/pv.js?v=1" defer></script>
 </body>
