@@ -911,7 +911,11 @@ body.tutFrame #unlockCard { top: calc(var(--tfh) + 10px) !important; transform: 
 #monthBar i { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: currentColor; opacity: .55; }
 /* 2026-12-12：オートセーブの印（キノメノ「小さなフロッピーはボタンにせず背景になじむように。下部に極細いバー。オレンジで増え完了で緑。色の変化も激しくなく目立たないように。OKは無し」）。
    押せない。光らせない（明るさは変えず、細いバーの長さと色がゆっくり変わるだけ）。動かすのは main.js の svInd */
-#svInd { display: inline-flex; flex-direction: column; gap: 1.5px; margin: 0 2px; flex: none; pointer-events: none; color: var(--sub); }
+#svInd { display: inline-flex; flex-direction: column; gap: 1.5px; margin: 0 2px; flex: none; color: var(--sub); position: relative; cursor: pointer; -webkit-tap-highlight-color: transparent; outline: none; }
+/* 2026-12-12：押すとセーブの窓（キノメノ「フロッピータップでセーブメニュー展開。にする。（三の中にも残す）」）。見た目はボタンにしないまま。
+   絵が11pxと小さいので、押せる所だけ左と上下に広げる（右は「情報」のボタンに重ならないように広げない）。押しても光らせない */
+#svInd::before { content: ''; position: absolute; top: -9px; bottom: -9px; left: -12px; right: 0; }
+#svInd:focus-visible { outline: 1px solid var(--sub); outline-offset: 3px; border-radius: 2px; }
 #svInd svg { display: block; opacity: .42; transition: opacity 1.4s ease .3s; }
 #svInd { transition: color 1.4s ease .3s; }
 /* 2026-12-12：セーブできたら、フロッピーの絵も緑（キノメノ「緑見えない（不安になる）」→ 案B「絵も緑」）。線は細いまま濃い緑。次のセーブの始めにグレーへ戻る。光らせない（色がゆっくり変わるだけ） */

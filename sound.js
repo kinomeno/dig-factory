@@ -416,7 +416,7 @@
       const t = ctx.currentTime + 0.09, d = 0.45, o = ctx.createOscillator(), g = ctx.createGain(), vb = ctx.createOscillator(), vg = ctx.createGain();
       o.type = 'sawtooth'; o.frequency.setValueAtTime(400, t); o.frequency.linearRampToValueAtTime(430, t + 0.06); o.frequency.exponentialRampToValueAtTime(280, t + d);   // v2.98：低めに（前は520〜600で悲鳴のようだった）
       vb.frequency.value = 7; vg.gain.value = 6; vb.connect(vg); vg.connect(o.frequency);   // 声のゆれ
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.06, t + 0.06); g.gain.setValueAtTime(0.06, t + 0.14);   /* v2.99：さらに半分 */   // v2.98：0.5→0.12 g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.06, t + 0.06); g.gain.setValueAtTime(0.06, t + 0.14); g.gain.exponentialRampToValueAtTime(0.0001, t + d);   /* v2.99：さらに半分 */   // v2.98：0.5→0.12。2026-12-12：小さくしていく命令が v2.98 からこのコメントの中に入っていて、声が最後にぶつっと切れていたのを戻した
       o.connect(g);
       for (const [fq, q, v] of [[900, 3, 1], [1400, 4, 0.5], [3000, 4, 0.12]]) { const b = ctx.createBiquadFilter(), bg = ctx.createGain(); b.type = 'bandpass'; b.frequency.value = fq; b.Q.value = q; bg.gain.value = v; g.connect(b); b.connect(bg); bg.connect(seG); }   // あ（赤ちゃんの口の形）
       o.start(t); o.stop(t + d + 0.02); vb.start(t); vb.stop(t + d + 0.02);

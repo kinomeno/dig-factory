@@ -2792,7 +2792,7 @@ function tutTarget() {
     const pl = S.t3.plan, ph = t3Phase(); if (!pl || ph === 'done') return null;
     const id = ph === 'sort' ? 'sort' : ph === 'kiln' ? 'm:kiln' : 'conv', grp = ph === 'kiln' ? 'machine' : 'belt';
     const [cc, rr] = ph === 'sort' ? [pl.sc, pl.sr] : ph === 'kiln' ? [pl.mc, pl.sr] : [pl.rc, pl.rr];
-    if (popTarget && popTarget.type === 'pend') { if (!(popTarget.c === cc && popTarget.r === rr)) return $('popX') || null; const q = t3MP(); if (!q || q.p.go) return $('popAction'); if (q.p.pick) return document.querySelector(`#popFilters [data-pf="${q.p.pick}"]`); return null; }   /* v3.11：窓の中の説明の間は ▼ だけ */
+    if (popTarget && popTarget.type === 'pend') { if (!(popTarget.c === cc && popTarget.r === rr)) return $('popClose') || null; /* 2026-12-12：閉じるボタンの名前は popClose（popX という部品は無く、違うマスの窓の時に何も光っていなかった） */ const q = t3MP(); if (!q || q.p.go) return $('popAction'); if (q.p.pick) return document.querySelector(`#popFilters [data-pf="${q.p.pick}"]`); return null; }   /* v3.11：窓の中の説明の間は ▼ だけ */
     if (toolId() === id) return cellRect(cc, rr);
     const tb = [...document.querySelectorAll('#subMenu .si')].find(b => b.dataset.tool === id); if (vis(tb)) return tb;
     const gb = [...document.querySelectorAll('#subMenu .grp')].find(b => b.dataset.grp === grp); if (vis(gb)) return gb;
@@ -2813,7 +2813,7 @@ function tutTarget() {
   if (st2 === 'kiln' && tutKilnPhase() !== 'free') {   // v1.90：仕分けコンベア（土・横）→ その横にレンガ焼成機。押せる所は光っている所だけ
     const pl = S.tut2.plan, ph = tutKilnPhase(), id = ph === 'sort' ? 'sort' : 'm:kiln', grp = ph === 'sort' ? 'belt' : 'machine';
     const cc = ph === 'sort' ? pl.sc : pl.mc;
-    if (popTarget && popTarget.type === 'pend') return popTarget.c === cc && popTarget.r === pl.sr ? $('popAction') : $('popX') || null;
+    if (popTarget && popTarget.type === 'pend') return popTarget.c === cc && popTarget.r === pl.sr ? $('popAction') : $('popClose') || null;   // 2026-12-12：popX → popClose（上と同じ）
     if (toolId() === id) return cellRect(cc, pl.sr);
     const tb = [...document.querySelectorAll('#subMenu .si')].find(b => b.dataset.tool === id); if (vis(tb)) return tb;
     const gb = [...document.querySelectorAll('#subMenu .grp')].find(b => b.dataset.grp === grp); if (vis(gb)) return gb;
@@ -8408,6 +8408,7 @@ $('saveBarFix').addEventListener('click', svFixOpen);
 $('saveBarRetry').addEventListener('click', saveRetry);
 $('saveBarReload').addEventListener('click', saveReload);
 $('saveBtn').addEventListener('click', () => svIOOpen());
+{ const b = $('svInd'); if (b) { b.addEventListener('click', () => svIOOpen()); b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); svIOOpen(); } }); } }   // 2026-12-12：ヘッダーのフロッピーの印を押してもセーブの窓（キノメノ。狭い画面の「三」の中のセーブも残す）
 makeDraggable($('svFix')); makeDraggable($('svIO'));
 function hdrMenuShow(on) {   // 狭い画面の「三」
   const m = $('hdrMenu'), b = $('hdrMenuBtn'); if (!m || !b) return;
@@ -12036,7 +12037,8 @@ function setupText() {
   { const m = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if (m) m.content = lang === 'en' ? 'Dig Factory' : 'ほりほり工場'; }
   const T = tx();
   document.documentElement.lang = lang === 'en' ? 'en' : 'ja';
-  document.documentElement.classList.toggle('kana', lang === 'hira');   // 2026-12-12：ひらがなの時（分かち書き）。案内の枠の折り返しに使う（style.css）
+  document.documentElement.classList.toggle('kana', lang === 'hira');
+  { const b = $('svInd'); if (b) { b.title = T.menuSave || ''; b.setAttribute('aria-label', T.menuSave || 'save'); } }   // 2026-12-12：フロッピーの印（押すとセーブの窓）の名前は「三」の中のセーブと同じ   // 2026-12-12：ひらがなの時（分かち書き）。案内の枠の折り返しに使う（style.css）
   document.title = T.title;
   document.querySelectorAll('[data-t]').forEach(el => { const v = T[el.dataset.t]; if (typeof v === 'string') el.textContent = v; });
   { const sb = ITCH ? 'https://horihori.kinomeno.com/' : '', gl = $('tGuide'); if (gl) gl.href = sb + (lang === 'en' ? 'en/guide/' : 'guide/'); const ul = $('tUpd'); if (ul) ul.href = sb + (lang === 'en' ? 'en/guide/updates.html' : 'guide/updates.html'); const pl = $('tPress'); if (pl) pl.href = sb + (lang === 'en' ? 'en/press/' : 'press/'); }   /* 2026-12-11：タイトルの足元に小さく「実況・配信について」（ネタバレを含むので目立たせない・キノメノ「探している人は見つけられる場所」） */   /* itch.io 版は本サイトのページへ */   /* v2.52：更新情報も */   // v2.13：ガイド（説明ページ）は言葉に合わせる
