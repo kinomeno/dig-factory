@@ -1326,7 +1326,10 @@ body.dash #zoneBar { bottom: calc(var(--dash) + var(--edge) + 48px); }
 #hdr #saveBar button[hidden] { display: none; }
 #hdr #hdrMenuBtn { display: none; }
 #hdr.cm #hdrMenuBtn { display: inline-flex; }
-#hdr.cm #colBtn, #hdr.cm #helpBtn, #hdr.cm #saveBtn, #hdr.cm #hideBtn { display: none !important; }
+#hdr.cm #colBtn, #hdr.cm #saveBtn, #hdr.cm #hideBtn { display: none !important; }
+/* 2026-12-12：狭い画面でも、遊び方だけは三の外の「？」（キノメノ「？（遊び方）だけ三から出す」。窓ごとの「？」はその窓の説明、上の「？」は全体の遊び方） */
+#hdr.cm #helpBtn .lg { display: none; } #hdr.cm #helpBtn .sm { display: inline; }
+#hdrMenu [data-m="helpBtn"] { display: none; }
 #hdrMenu { position: fixed; z-index: 36; min-width: 176px; padding: 4px; background: var(--glass2, #fbfaf7); border: 1px solid var(--line2, rgba(0,0,0,.18)); border-radius: 6px; box-shadow: 0 6px 18px rgba(0,0,0,.16); display: flex; flex-direction: column; gap: 2px; }
 #hdrMenu[hidden] { display: none; }
 #hdrMenu button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 12px 9px 8px; text-align: left; font-size: 14px; border: 0; background: transparent; border-radius: 4px; }
@@ -1459,3 +1462,13 @@ html.nolink .tPressW { display: none; }
 #helpBody .hcard .hol { margin: 0; }
 #helpBody .hcard .hol li { padding: 10px 0 10px 34px; font-size: 13.5px; line-height: 1.8; }
 #helpBody .hcard .hol li::before { top: 11px; }
+
+/* 2026-12-12：窓ごとの「？」（見出しの右）と、項目ごとの短い説明の一覧（項目の列はそろえ、説明は右で折り返す） */
+.head > .hq, #dHandle .hq { flex: none; width: 22px; height: 22px; padding: 0; margin-right: auto; border-radius: 50%; border: 1px solid var(--line2, rgba(0,0,0,.18)); background: transparent; color: var(--sub); font-size: 12px; font-weight: 600; line-height: 20px; text-align: center; letter-spacing: 0; cursor: pointer; touch-action: manipulation; }
+.head > .hq.on, #dHandle .hq.on { background: #2b2b2b; border-color: #2b2b2b; color: #fff; }
+#dHandle .hq { pointer-events: auto; margin: 0 0 0 2px; width: 18px; height: 18px; line-height: 16px; font-size: 11px; align-self: center; }
+#dHandle .hq[hidden] { display: none; }
+.hqBox { display: grid; grid-template-columns: fit-content(40%) 1fr; gap: 4px 10px; margin: 6px 0 8px; padding: 8px 10px; background: rgba(0,0,0,.04); border-radius: 6px; font-size: 12px; line-height: 1.5; letter-spacing: .02em; text-align: left; }
+.hqBox[hidden] { display: none; }
+.hqBox b { font-weight: 600; color: var(--text); min-width: 0; overflow-wrap: anywhere; }   /* 項目名の列は窓の幅の4割まで（長い名前は折り返す） */
+.hqBox span { color: #5a5650; min-width: 0; }

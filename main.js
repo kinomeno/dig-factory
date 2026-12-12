@@ -11144,10 +11144,333 @@ function syncDash() {
     hd.querySelector('i').textContent = open.querySelector('i').textContent;
     hd.style.left = (drawer.offsetLeft + 8) + 'px'; hd.style.top = (drawer.offsetTop - 22) + 'px';   // 伸びる動きの途中でもずれないよう offset で
   }
+  try { hqHandleOn(); } catch (e) { }   // 2026-12-12：札の「？」（窓ごとの説明）
   const dc = $('dClose');   // 引き出しを閉じる「×」（右上）
   dc.hidden = hd.hidden;
   if (!dc.hidden) { dc.style.top = (drawer.offsetTop - dc.offsetHeight) + 'px'; dc.style.right = 'auto'; dc.style.left = (drawer.offsetLeft + drawer.offsetWidth - dc.offsetWidth - 8) + 'px'; }
 }
+/* ===== 2026-12-12：窓ごとの「？」（キノメノの意見「各フロートに？。フロート内の項目の説明」）=====
+   見出しの右の「？」を押すと、その窓の項目ごとの短い説明を、窓の上に一覧で出す（もう一度押すと消す。押したままなら、次に開いた時も出す）。
+   下の引き出し（強化・スキル・取引・情報）は見出しが隠れているので、左上の名前の札（#dHandle）に「？」を付ける。
+   出す項目は hqRows（窓ごと・物の窓は押した物の種類ごと。今その窓に出ていない行は出さない）、文は言語の表の hq＝{ 名前: [項目, 説明] } */
+/* 窓の「？」の文。値が文字なら説明だけ（項目名は HQ_LAB で画面と同じ文を使う）、[項目, 説明] なら項目名も書く。{n} は物の名前 */
+const HQ_LAB = {
+  pSpd: T => T.pw.belt, pCap: T => T.beltCapT, pMSpd: T => T.pw.machine, pMVal: T => T.valueUp, pFCap: T => T.pw.fork, pUp: T => T.levelUp, pMove: T => T.moveJob,
+  pDir: T => T.dir, pDirM: T => T.dir, pDirD: T => T.dir, pDirP: T => T.dir, pLo: T => T.crossLo, pUpper: T => T.crossUp, pRec: T => T.t3.recL, pFil: T => T.filter, pAB: T => T.abLab,
+  pInv: T => T.sortInvL, pSide: T => T.side, pPrio: T => T.prio, pPost: T => T.postModeL, pSup: T => T.supL, pFire: T => T.supFireB, pValve: T => T.valveRun, pHopT: T => T.hopT, pHopN: T => T.hopN,
+  pEject: T => T.eject, pEjectH: T => T.hopEject, pDepart: T => T.depart, pFollow: T => T.followB, pLidOff: T => T.lidOff, pLidOn: T => T.lidOn, pDig: T => T.digDo, pPlace: T => T.placeDo, pDirDo: T => T.dirDo,
+  pElevPut: T => T.elevPut, pSeeBelow: T => T.seeBelow, pKeep: T => T.keepB, pRemove: T => T.remove,
+  iRec: T => T.kv.rec, iOut: T => T.kv.out, iInp: T => T.kv.inp, iHopIn: T => T.hopIn, iSt: T => T.kv.st, iOp: T => T.kv.op, iOpA: T => T.kv.op, iOpV: T => T.kv.op, iZone: T => T.postZoneL, iStaff: T => T.postStaffL,
+  iLoad: T => T.loadedN, iYard: T => T.yardHas, iTUp: T => T.levelUp, iTSell: T => T.sellB, iProf: T => T.wkKv.prof, iStW: T => T.wkKv.st, iStDog: T => T.wkKv.st, iHp: T => T.wkKv.hp, iItemFrom: T => T.iFrom, iItemInto: T => T.iInto,
+  pwCo: T => T.secCo, pwVeh: T => T.secVeh, pwBatch: T => T.secBatch, pwPrice: T => T.priceSec, pwCoLv: T => T.companyLv, pwCoUp: T => T.levelUp, pwFork: T => T.forkName, pwBuy: T => T.buyFork, pwForkSell: T => T.sellB, pwTruck: T => T.truckAddT,
+  tWatch: T => T.watch,
+  skRooms: T => T.chipRooms, skRes: T => T.chipRes, skStaff: T => T.chipStaff, skStart: T => T.startRes, skGot: T => T.got,
+  oHire: T => T.hireAdd, oTrip: T => T.secTrip, oRocket: T => T.rocketOpt, oCo: T => T.secCo, oCoUp: T => T.levelUp, oBonus: T => T.bonusName, oDept: T => T.secDept, oDeptHire: T => T.sk.autoHire[0], oDeptUpg: T => T.sk.autoUpg[0], oDeptPrice: T => T.sk.autoPrice[0],
+  oBoss: T => T.secBoss, oBossFind: T => T.bossFindT, oBossCall: T => T.bossCallT, oWorkers: T => T.workers, oFire: T => T.fireOne,
+  inFin: T => T.finance, inHist: T => T.history, inCat: T => T.catalog, inRank: T => T.rankTab, inPhoto: T => T.photoTab, inZone: T => T.zoneTab,
+  fMoney: T => T.infoRows.money, fLast: T => T.infoRows.lNet, fLoan: T => T.infoRows.loan, fTotal: T => T.infoGrp[1], fSite: T => T.infoGrp[2], fGMoney: T => T.gMoney, fGMonth: T => T.gMonth,
+  phSave: T => T.photoSave, phShare: T => T.photoShare, phRe: T => T.photoRe, zShow: T => T.zoneShow, zDraw: T => T.zoneDraw, zClear: T => T.zoneClear,
+  sOn: T => T.sndL, sBgm: T => T.bgmVol, sSe: T => T.seVol, sPos: T => T.sndPos, sSongs: T => T.songOpt,
+  stLang: T => T.lang, stAdmin: T => T.admin, stHome: T => T.homeAdd, stConv: T => T.autoConvOpt, stLite: T => T.liteOpt, stSnd: T => T.sndOpt, stRing: T => T.tapRingOpt, stRocket: T => T.rocketOpt, stSec: T => T.secAdvOpt,
+  ioCard: T => T.card.ex, ioFile: T => T.exFile, ioText: T => T.exText, ioLoad: T => T.card.load, ioPaste: T => T.imText, ioUndo: T => T.undoB, stReset: T => T.reset,
+  vAuto: T => T.svAutoT, vNow: T => T.svNowB, vUnq: T => T.svUnquietB, fx1: T => T.svSellB, fx2: T => T.svExB, fxQ: T => T.svFixQB, fxRetry: T => T.svRetryLong,
+};
+const HQ_TXT = {
+  kanji: {
+    pLv: ['レベル', 'この{n}のレベルです。'], pSpd: 'この{n}の速さです。→ の右は次のレベルの値です。', pCap: '1マスに乗る資源の数です。オーバーすると遅くなります。',
+    pMSpd: '材料から物を作る速さです。→ の右は次のレベルの値です。', pMVal: '作った物の売値の倍率です。レベルを上げると上がります。', pFCap: '1回に運べる資源の数です。→ の右は次のレベルの値です。',
+    pUp: 'お金を払って、レベルを1つ上げます。上限は会社のレベルで決まります。', pMove: '今の持ち場を離れて、ほかの仕事を探します。', pView: ['中の様子', '中で働く人やお客さんの様子です。'],
+    pDir: '載せた資源の移動する向きです。', pDirM: '作った物を出す向きです。', pDirD: '掘り進む向きです。', pDirP: '置く向きです。', pLo: '下の段の流れの向きです。', pUpper: '上の段の流れの向きです。下の段と直角の向きだけ選べます。',
+    pRec: 'この機械で作れる物です（見たことのある材料の分だけ）。', pFil: '横に出す資源を選びます。もう一度押すと外します。', pAB: 'A口（左）かB口（右）を押してから、そこへ出す資源を押します。',
+    pInv: '選んだ物を横に出すか、選んだ物以外を横に出すかです。', pSide: '横に出す側（左か右）です。', pPrio: '作業員が働く優先度です。高いほど先に人が来ます。', pPost: '監督が上げるのを、速さにするか売値にするかです。',
+    pSup: '監督に抜擢したり、監督をやめさせたりします。監督は給料が3倍です。', pFire: 'この人をやめさせます。戻せません。', pValve: 'バルブを動かすか止めるかです。', pHopT: '中の物を出す間隔です。', pHopN: '1回に出す数です。0はためるだけです。',
+    pEject: '中の材料を外に出します。もう一度押すと止めます。', pEjectH: 'ためた物を全部出します。', pDrillOn: ['稼働中・停止中', 'ドリルを止めたり動かしたりします。'], pDepart: '荷を積んでいるトラックを、満杯を待たずに出発させます。',
+    pFollow: '画面がこれを追いかけます。', pLidOff: 'ふたを外して、湧き口に戻します。', pLidOn: '湧かないようにして、上に物を置けるようにします。', pDig: 'お金を払って、このマスに穴をあけます。硬いほど高いです。',
+    pPlace: 'この向きで置きます。保管庫の物は無料です。', pDirDo: '置いてある物の向きだけを変えます（無料）。', pElevPut: 'ここにエレベーターを置きます。', pSeeBelow: 'この下にある物の窓を開きます。',
+    pPick: ['候補', '重なっている物から、見たい物を1つ選びます。'], pKeep: 'これを保管庫にしまいます。', pRemove: 'これを撤去します（半額戻ります）',
+    iOpBelt: ['作業員', 'ついている作業員です。つけばスピードがアップ。'], iOpDrill: ['作業員', '掘っている作業員です。いないと止まります。'], iOpDrillA: ['作業員', '掘っている作業員です。いないと、オートモードでゆっくり掘ります。'],
+    iRec: '材料と、できる物です。', iOut: '作った物が出る向きです。', iInp: '今、中にある材料です。', iHopIn: 'ためている物です。', iSt: '今の様子です（加工中・材料待ちなど）。',
+    iOp: 'ついている作業員のレベルです。高いほど速く、いないと止まります。', iOpA: 'ついている作業員のレベルです。高いほど速く、いないとオートモードでゆっくり動きます。', iOpV: 'ついている作業員のレベルです。いると速くなります。',
+    iZone: 'この詰所の監督が受け持つ深さです。', iStaff: 'その区画で働いている人数です。', iLoad: '今積んでいる数と、積める数です。', iDrv: ['運転', '運転している作業員のレベルです。高いほど速く走ります。'],
+    iYard: 'ヤードにある資源です（多い順）。', iTruck: ['号車', '積んだ数／積める数と、荷の売値です。左の顔は運転手で、いないと出かける時間が2倍です。'], iTSt: ['様子', 'その車が今していることです。'],
+    iTUp: 'その車を強化して、積める数を増やします。', iTSell: 'その車を売ります。荷はヤードに戻ります。', iProf: 'どんな人（犬）かのひとことです。', iStW: '今していることです。', iStDog: '今の様子です。', iHp: '働くと減り、なくなると休憩します。',
+    iItemKind: ['原料・製品', '掘って出る物が原料、機械で作った物が製品です。となりは今の1個の売値です。'], iItemWhere: ['出る場所', 'どの深さで出るかです。'], iItemFrom: '何から、どの機械で作るかです。', iItemInto: '何に加工できるかです（かっこは機械）。',
+    iItemBag: ['袋詰め', '袋詰め機で5個を1袋にすると、売値が1.2倍になります。'], iDecoFlav: ['ひとこと', 'この飾りの説明です（1行目）。'], iDecoEff: ['効き目', 'まわりの作業員への効き目です（2行目）。'], iDesc: ['説明', 'これの働きと決まりです。'],
+    iWell: ['説明', '湧く物と、1秒に湧く量です。'], iWellOn: ['つながり', 'パイプで施設につながっているかです。'], iPipe: ['説明', 'パイプの決まりです。'], iPipeFlow: ['流れ', '今流れている物です。お湯と石油が混ざると止まります。'],
+    iFac: ['説明', 'この施設の働きです。'], iTank: ['タンク', 'お湯や石油のたまり具合です。'], iGuest: ['お客さん', '来ているお客さんの数です。'], iShelf: ['棚の品', '売っている品の数です。空になると売れません。'], iMuseum: ['展示', '集めた珍しい物の種類と数です。'],
+    iFacStaff: ['作業員', '働いている人数です。多いほど速く回ります。'], iCellMat: ['マスの種類', '土・石・岩盤のどれかです。'], iCellMix: ['中身', 'このマスから出る資源の割合です。「？」はまだ見たことのない物です。'], iVein: ['鉱脈', '鉱脈のマスです。その資源が多く出ます。'],
+    pwCo: '会社のレベルを上げる欄です。', pwVeh: 'フォークリフトとトラックの欄です。', pwBatch: '同じ種類をまとめてレベルアップする欄です。', pwPrice: '資源の売値を上げる欄です。',
+    pwCoLv: '会社のレベルです。上げると定員とリフトの台数が増え、置いた物のレベルの上限も上がります。', pwCoUp: 'お金を払って、会社のレベルを上げます（事務所と同じ）。',
+    pwFork: '地上で資源を運ぶ車です。台数の上限は会社のレベルで増えます。', pwBuy: '1台買います。台数が増えるほど高くなります。', pwForkSell: 'フォークリフトを半額で1台売ります。', pwTruck: 'ヤードの資源を売りに行くトラックを1台増やします。',
+    pwAll: ['まとめてレベルアップ', '押すたびに、いちばん低いレベルの物が1つ上がります（全部同じなら全部）。'], pwPriceRow: ['○○の売値', 'その資源と、それから作った物の売値が上がります（1回で1.15倍）。'],
+    tWatch: 'CMを見ると特典がもらえます。続けて見ると、効果の時間が足されます（上限あり）。', tList: ['特典', '6時間ぶん進める・売値2倍・給料カット・速さ10倍・地上げ（土地買収が1段上がる）です。'],
+    skLab: ['研究所の絵', '部屋を押すと説明が出ます。'], skNeed: ['研究所', '研究所を置くと研究できます。'], skRooms: '同時に研究できる数です。', skRes: '今研究している数です。', skStaff: '研究所で働いている人数です。いないと研究は4分の1の速さです。',
+    skProg: ['進み具合', '研究中の物の進みと、残りの時間です。'], skSeg: ['未取得のみ・すべて', '一覧に出す研究を切り替えます。'], skFold: ['見出し', '押すと畳んだり開いたりします。'], skStart: 'お金を払って研究を始めます。かっこは研究にかかる時間です。',
+    skNew: ['new', 'まだ見ていない研究です。'], skGot: 'もう研究した物です。', skLock: ['会社レベルNで研究できます', '会社のレベルを上げると研究できます。'], skPermit: ['行政の許可待ち', '会社のレベルを上げると、もっと深く掘る研究ができます。'],
+    oView: ['事務所の絵', '部屋を押すと説明が出ます。'], oSum: ['作業員・人件費', '今の人数／定員と、毎月の給料の合計です。'], oHire: 'お金を払って1人雇います。来る人のレベルの確率も出ています。',
+    oTrip: '社員旅行の準備の欄です。', oDepart: ['出発', '全員を呼び戻して、旅行に出発します。'], oRocket: '屋上のロケットの飾りを出すか、しまうかです。', oTripMat: ['材料', '集めた数と、必要な数です。'],
+    oCo: '会社のレベルとボーナスの欄です。', oCoLv: ['会社 レベル', '上げると定員とリフトの台数が増え、置いた物のレベルの上限も上がります。'], oCoUp: 'お金を払って、会社のレベルを上げます。', oBonus: '6月と12月に払うボーナスです。',
+    oBonusOpt: ['なし・ふつう・はずむ', 'ボーナスの額（給料の0・1・3か月分）です。多いほど作業員が元気になります。'], oDept: '自動で仕事をしてくれる部署の欄です。',
+    oDeptHire: 'オンにすると、自動で人を雇います。', oDeptUpg: 'オンにすると、ときどき自動で強化します。', oDeptPrice: 'オンにすると、いちばん安い売値アップを自動で買います。',
+    oBoss: '社長（あなた）の欄です。', oBossWork: ['現場で作業・事務所にいる', '社長が現場で働くかどうかです。'], oBossFind: '画面を社長の所へ動かします。', oBossCall: '社長を事務所の前へ呼びます。',
+    oWorkers: 'レベルごとの作業員の欄です。', oWLv: ['Lv作業員', 'そのレベルの人数と様子、1人の給料です。バーは体力の平均です。'], oFire: '休んでいる人から1人やめさせます（監督は除く）。', oSup: ['監督', '監督の人数です。押すと監督の一覧を開きます。'],
+    inFin: 'お金の数字です。', inHist: 'これまでの出来事です。', inCat: '資源の一覧と、今の売値です。', inRank: 'よく売れている物の順位です。', inPhoto: '工場全体の写真を撮ります。', inZone: '地下を色で塗り分けます。',
+    fMoney: '今のお金です。', fMonth: ['今月の売上・経費・収支', '今月入ったお金・出たお金・その差です（緑はプラス、赤はマイナス）。'], fLast: '先月の、入ったお金と出たお金の差です。',
+    fYear: ['今年の利益・売上・経費', '今年の合計です。下のかっこは去年です。'], fLoan: '借りているお金です。売上から返します。', fTotal: '今までの合計です。', fSite: '今の現場の数です。', fGMoney: 'お金の増え方のグラフです。', fGMonth: '直近12か月の収支の棒グラフです。',
+    hRow: ['履歴の行', '年月と出来事です。新しい順です。'], cRow: ['資源の行', '名前と、出る場所・作り方です。右は今の売値です。'], rRow: ['売れ筋の行', '今年の売上の多い順です（施設の売上も入ります）。'],
+    phShape: ['SNS向け・正方形・全部', '写真の形を選んで撮り直します。'], phSave: '写真を画像で保存します。', phShare: '写真を共有します。', phRe: '今の工場で撮り直します。',
+    zShow: '塗った色を画面に出すかどうかです。', zDraw: '窓を閉じて、マスに色を塗ります。', zClear: '塗った色を全部消します。', zN: ['色を塗ったマス', '色を塗ったマスの数です。'],
+    mMap: ['地図', '全体の小さな地図です。押したりなぞったりすると、その場所へ移ります。'], mColor: ['色', '赤はドリル、紫は機械、青緑は仕分け、黄はリフト、橙は作業員、枠は今見ている所です。'],
+    sNow: ['再生中の曲', '今かかっている曲です。'], sOn: '音全体のオン・オフです。', sBgm: '曲の大きさです。', sSe: '効果音の大きさです。', sPos: '曲のどこを流しているかです。動かすと、そこから流れます。',
+    sSongs: '押すと、その曲にします。まだの曲は、研究や犬が掘り当てると手に入ります。', sTest: ['サウンドテスト', '効果音と環境音を1つずつ聞けます。'], sBy: ['曲を作った人', '曲を作った人と、そのSNSです。'],
+    cCount: ['数', '集めた数／全部の数です。'], cCells: ['一覧', '見たことのある物の絵です。押すと名前が出ます。灰色はまだ見ていない物です。'], cName: ['名前', '押した物の名前です。'],
+    stLang: '文字の種類（ひらがな・漢字・English）を選びます。', stAdmin: '管理のメニューを開きます。', stHome: 'ホーム画面からすぐ開けるようにするやり方です。', stConv: 'ドリルを置くと、後ろに自動でコンベアを置きます。',
+    stLite: '重い時に、資源を色の点で描くところまで軽くします。', stSnd: '音の窓を開きます。', stRing: '録画のために、タップした所に輪を出します。', stRocket: '屋上のロケットの飾りを出すか、しまうかです。', stSec: '秘書が、次にやるとよいことを教えてくれます。',
+    ioCard: 'セーブを画像にします（一部の情報は省きます）。', ioFile: 'セーブをファイルにして保存します。', ioText: 'セーブを文字にしてコピーします。', ioLoad: 'ファイルか画像のセーブを読み込みます（今のセーブに上書き）。',
+    ioPaste: 'コピーした文字のセーブを読み込みます。', ioUndo: '読み込む前のセーブに戻します。', stReset: '最初からやり直します。', stCredit: ['作者・支援', '作った人と、応援のリンクです。'],
+    vAuto: 'ゲームは自動でセーブしています。', vLast: ['最後にセーブ', '最後にセーブした時刻です。'], vNow: 'すぐにセーブします。', vUnq: 'たたんだエラー欄を、また出します。',
+    fx1: '資源を今の値段で全部売って、セーブを軽くします。', fx2: 'セーブを書き出して残します。', fx3: ['端末の空き', 'いらない物を消して、端末の空きを増やします。'], fxBr: ['ブラウザの設定', 'セーブできる設定かを確かめます。'],
+    fxQ: 'エラー欄をたたみます。セーブの印の赤い点で知らせます。', fxRetry: 'もう一度セーブします。', fxOk: ['OK', '窓を閉じます。'],
+  },
+  hira: {
+    pLv: ['レベル', 'この {n}の レベルです。'], pSpd: 'この {n}の はやさです。→ の みぎは つぎの レベルの かずです。', pCap: '1マスに のる しげんの かずです。オーバーすると おそく なります。',
+    pMSpd: 'ざいりょうから ものを つくる はやさです。→ の みぎは つぎの レベルの かずです。', pMVal: 'つくった ものの うりねの ばいりつです。レベルを あげると あがります。', pFCap: '1かいに はこべる しげんの かずです。→ の みぎは つぎの レベルの かずです。',
+    pUp: 'おかねを はらって、レベルを 1つ あげます。じょうげんは かいしゃの レベルで きまります。', pMove: 'いまの もちばを はなれて、ほかの しごとを さがします。', pView: ['なかの ようす', 'なかで はたらく ひとや おきゃくさんの ようすです。'],
+    pDir: 'のせた しげんの すすむ むきです。', pDirM: 'つくった ものを だす むきです。', pDirD: 'ほりすすむ むきです。', pDirP: 'おく むきです。', pLo: 'したの だんの ながれの むきです。', pUpper: 'うえの だんの ながれの むきです。したの だんと ちょっかくの むきだけ えらべます。',
+    pRec: 'この きかいで つくれる ものです（みた ことの ある ざいりょうの ぶんだけ）。', pFil: 'よこに だす しげんを えらびます。もう いちど おすと はずします。', pAB: 'Aぐち（ひだり）か Bぐち（みぎ）を おしてから、そこへ だす しげんを おします。',
+    pInv: 'えらんだ ものを よこに だすか、えらんだ もの いがいを よこに だすかです。', pSide: 'よこに だす ほう（ひだりか みぎ）です。', pPrio: 'さぎょういんが どこで はたらくかの ゆうせんです。たかいほど さきに ひとが きます。', pPost: 'かんとくが あげるのを、はやさに するか うりねに するかです。',
+    pSup: 'かんとくに したり、かんとくを やめて もらったり します。かんとくは きゅうりょうが 3ばいです。', pFire: 'この ひとに やめて もらいます。もとに もどせません。', pValve: 'バルブを うごかすか とめるかです。', pHopT: 'なかの ものを だす あいだです。', pHopN: '1かいに だす かずです。0は ためるだけです。',
+    pEject: 'なかの ざいりょうを そとに だします。もう いちど おすと とめます。', pEjectH: 'ためた ものを ぜんぶ だします。', pDrillOn: ['うごいている・とまっている', 'ドリルを とめたり うごかしたり します。'], pDepart: 'にもつを つんでいる トラックを、いっぱいに なるのを またずに しゅっぱつ させます。',
+    pFollow: 'がめんが これを おいかけます。', pLidOff: 'ふたを はずして、わきぐちに もどします。', pLidOn: 'わかない ように して、うえに ものを おける ように します。', pDig: 'おかねを はらって、この マスに あなを あけます。かたいほど たかいです。',
+    pPlace: 'この むきで おきます。ほかんこの ものは むりょうです。', pDirDo: 'おいてある ものの むきだけを かえます（むりょう）。', pElevPut: 'ここに エレベーターを おきます。', pSeeBelow: 'この したに ある ものの まどを ひらきます。',
+    pPick: ['こうほ', 'かさなっている ものから、みたい ものを 1つ えらびます。'], pKeep: 'これを ほかんこに しまいます。', pRemove: 'これを とりのぞきます（はんがく もどります）',
+    iOpBelt: ['さぎょういん', 'ついている さぎょういんです。つけば スピードが アップ。'], iOpDrill: ['さぎょういん', 'ほっている さぎょういんです。いないと とまります。'], iOpDrillA: ['さぎょういん', 'ほっている さぎょういんです。いないと、オートモードで ゆっくり ほります。'],
+    iRec: 'ざいりょうと、できる ものです。', iOut: 'つくった ものが でる むきです。', iInp: 'いま、なかに ある ざいりょうです。', iHopIn: 'ためている ものです。', iSt: 'いまの ようすです（つくっている・ざいりょうまち など）。',
+    iOp: 'ついている さぎょういんの レベルです。たかいほど はやく、いないと とまります。', iOpA: 'ついている さぎょういんの レベルです。たかいほど はやく、いないと オートモードで ゆっくり うごきます。', iOpV: 'ついている さぎょういんの レベルです。いると はやく なります。',
+    iZone: 'この つめしょの かんとくが うけもつ ふかさです。', iStaff: 'その くかくで はたらいている ひとの かずです。', iLoad: 'いま つんでいる かずと、つめる かずです。', iDrv: ['うんてん', 'うんてん している さぎょういんの レベルです。たかいほど はやく はしります。'],
+    iYard: 'おきばに ある しげんです（おおい じゅん）。', iTruck: ['ごうしゃ', 'つんだ かず／つめる かずと、にもつの うりねです。ひだりの かおは うんてんしゅで、いないと でかける じかんが 2ばいです。'], iTSt: ['ようす', 'その くるまが いま している ことです。'],
+    iTUp: 'その くるまを つよくして、つめる かずを ふやします。', iTSell: 'その くるまを うります。にもつは おきばに もどります。', iProf: 'どんな ひと（いぬ）かの ひとことです。', iStW: 'いま している ことです。', iStDog: 'いまの ようすです。', iHp: 'はたらくと へり、なくなると きゅうけい します。',
+    iItemKind: ['げんりょう・せいひん', 'ほって でる ものが げんりょう、きかいで つくった ものが せいひんです。となりは いまの 1こ の うりねです。'], iItemWhere: ['でる ばしょ', 'どの ふかさで でるかです。'], iItemFrom: 'なにから、どの きかいで つくるかです。', iItemInto: 'なにに つくりかえられるかです（かっこは きかい）。',
+    iItemBag: ['ふくろづめ', 'ふくろづめきで 5こを 1ふくろに すると、うりねが 1.2ばいに なります。'], iDecoFlav: ['ひとこと', 'この かざりの せつめいです（1ぎょうめ）。'], iDecoEff: ['ききめ', 'まわりの さぎょういんへの ききめです（2ぎょうめ）。'], iDesc: ['せつめい', 'これの はたらきと きまりです。'],
+    iWell: ['せつめい', 'わく ものと、1びょうに わく りょうです。'], iWellOn: ['つながり', 'パイプで しせつに つながっているかです。'], iPipe: ['せつめい', 'パイプの きまりです。'], iPipeFlow: ['ながれ', 'いま ながれている ものです。おゆと せきゆが まざると とまります。'],
+    iFac: ['せつめい', 'この しせつの はたらきです。'], iTank: ['タンク', 'おゆや せきゆの たまりぐあいです。'], iGuest: ['おきゃくさん', 'きている おきゃくさんの かずです。'], iShelf: ['たなの しなもの', 'うっている しなものの かずです。からに なると うれません。'], iMuseum: ['てんじ', 'あつめた めずらしい ものの しゅるいと かずです。'],
+    iFacStaff: ['さぎょういん', 'はたらいている ひとの かずです。おおいほど はやく まわります。'], iCellMat: ['マスの しゅるい', 'つち・いし・がんばんの どれかです。'], iCellMix: ['なかみ', 'この マスから でる しげんの わりあいです。「？」は まだ みた ことの ない ものです。'], iVein: ['こうみゃく', 'こうみゃくの マスです。その しげんが おおく でます。'],
+    pwCo: 'かいしゃの レベルを あげる ところです。', pwVeh: 'フォークリフトと トラックの ところです。', pwBatch: 'おなじ しゅるいを まとめて レベルアップ する ところです。', pwPrice: 'しげんの うりねを あげる ところです。',
+    pwCoLv: 'かいしゃの レベルです。あげると ひとの かずと リフトの かずが ふえ、おいた ものの レベルの じょうげんも あがります。', pwCoUp: 'おかねを はらって、かいしゃの レベルを あげます（じむしょと おなじ）。',
+    pwFork: 'ちじょうで しげんを はこぶ くるまです。だいすうの じょうげんは かいしゃの レベルで ふえます。', pwBuy: '1だい かいます。だいすうが ふえるほど たかく なります。', pwForkSell: 'フォークリフトを はんがくで 1だい うります。', pwTruck: 'おきばの しげんを うりに いく トラックを 1だい ふやします。',
+    pwAll: ['まとめて レベルアップ', 'おすたびに、いちばん ひくい レベルの ものが 1つ あがります（ぜんぶ おなじなら ぜんぶ）。'], pwPriceRow: ['○○の うりね', 'その しげんと、それから つくった ものの うりねが あがります（1かいで 1.15ばい）。'],
+    tWatch: 'CMを みると とくてんが もらえます。つづけて みると、こうかの じかんが たされます（じょうげん あり）。', tList: ['とくてん', '6じかんぶん すすめる・うりね 2ばい・きゅうりょう カット・はやさ 10ばい・じあげ（とちを かう だんが 1つ あがる）です。'],
+    skLab: ['けんきゅうじょの え', 'へやを おすと せつめいが でます。'], skNeed: ['けんきゅうじょ', 'けんきゅうじょを おくと けんきゅう できます。'], skRooms: 'いっしょに けんきゅう できる かずです。', skRes: 'いま けんきゅう している かずです。', skStaff: 'けんきゅうじょで はたらいている ひとの かずです。いないと けんきゅうは 4ぶんの1の はやさです。',
+    skProg: ['すすみぐあい', 'けんきゅう している ものの すすみと、のこりの じかんです。'], skSeg: ['まだの もの・ぜんぶ', 'いちらんに だす けんきゅうを きりかえます。'], skFold: ['みだし', 'おすと たたんだり ひらいたり します。'], skStart: 'おかねを はらって けんきゅうを はじめます。かっこは けんきゅうに かかる じかんです。',
+    skNew: ['new', 'まだ みていない けんきゅうです。'], skGot: 'もう けんきゅう した ものです。', skLock: ['かいしゃレベルNで けんきゅう できます', 'かいしゃの レベルを あげると けんきゅう できます。'], skPermit: ['ぎょうせいの きょかまち', 'かいしゃの レベルを あげると、もっと ふかく ほる けんきゅうが できます。'],
+    oView: ['じむしょの え', 'へやを おすと せつめいが でます。'], oSum: ['さぎょういん・きゅうりょう', 'いまの ひとの かず／じょうげんと、まいつきの きゅうりょうの ごうけいです。'], oHire: 'おかねを はらって 1にん やといます。くる ひとの レベルの かくりつも でています。',
+    oTrip: 'しゃいん りょこうの じゅんびの ところです。', oDepart: ['しゅっぱつ', 'みんなを よびもどして、りょこうに しゅっぱつ します。'], oRocket: 'おくじょうの ロケットの かざりを だすか、しまうかです。', oTripMat: ['ざいりょう', 'あつめた かずと、ひつような かずです。'],
+    oCo: 'かいしゃの レベルと ボーナスの ところです。', oCoLv: ['かいしゃ レベル', 'あげると ひとの かずと リフトの かずが ふえ、おいた ものの レベルの じょうげんも あがります。'], oCoUp: 'おかねを はらって、かいしゃの レベルを あげます。', oBonus: '6がつと 12がつに はらう ボーナスです。',
+    oBonusOpt: ['なし・ふつう・はずむ', 'ボーナスの がく（きゅうりょうの 0・1・3かげつぶん）です。おおいほど さぎょういんが げんきに なります。'], oDept: 'じどうで しごとを してくれる ぶしょの ところです。',
+    oDeptHire: 'オンに すると、じどうで ひとを やといます。', oDeptUpg: 'オンに すると、ときどき じどうで つよく します。', oDeptPrice: 'オンに すると、いちばん やすい うりね アップを じどうで かいます。',
+    oBoss: 'しゃちょう（あなた）の ところです。', oBossWork: ['げんばで さぎょう・じむしょに いる', 'しゃちょうが げんばで はたらくか どうかです。'], oBossFind: 'がめんを しゃちょうの ところへ うごかします。', oBossCall: 'しゃちょうを じむしょの まえへ よびます。',
+    oWorkers: 'レベルごとの さぎょういんの ところです。', oWLv: ['Lv さぎょういん', 'その レベルの ひとの かずと ようす、1にんの きゅうりょうです。バーは たいりょくの へいきんです。'], oFire: 'やすんでいる ひとから 1にん やめて もらいます（かんとくは のぞく）。', oSup: ['かんとく', 'かんとくの かずです。おすと かんとくの いちらんを ひらきます。'],
+    inFin: 'おかねの かずです。', inHist: 'これまでの できごとです。', inCat: 'しげんの いちらんと、いまの うりねです。', inRank: 'よく うれている ものの じゅんいです。', inPhoto: 'こうじょう ぜんたいの しゃしんを とります。', inZone: 'ちかを いろで ぬりわけます。',
+    fMoney: 'いまの おかねです。', fMonth: ['こんげつの うりあげ・けいひ・しゅうし', 'こんげつ はいった おかね・でた おかね・その さです（みどりは プラス、あかは マイナス）。'], fLast: 'せんげつの、はいった おかねと でた おかねの さです。',
+    fYear: ['ことしの りえき・うりあげ・けいひ', 'ことしの ごうけいです。したの かっこは きょねんです。'], fLoan: 'かりている おかねです。うりあげから かえします。', fTotal: 'いままでの ごうけいです。', fSite: 'いまの げんばの かずです。', fGMoney: 'おかねの ふえかたの グラフです。', fGMonth: 'さいきん 12かげつの しゅうしの ぼうグラフです。',
+    hRow: ['りれきの ぎょう', 'ねんがつと できごとです。あたらしい じゅんです。'], cRow: ['しげんの ぎょう', 'なまえと、でる ばしょ・つくりかたです。みぎは いまの うりねです。'], rRow: ['うれすじの ぎょう', 'ことしの うりあげの おおい じゅんです（しせつの うりあげも はいります）。'],
+    phShape: ['SNSむけ・せいほうけい・ぜんぶ', 'しゃしんの かたちを えらんで とりなおします。'], phSave: 'しゃしんを がぞうで ほぞん します。', phShare: 'しゃしんを きょうゆう します。', phRe: 'いまの こうじょうで とりなおします。',
+    zShow: 'ぬった いろを がめんに だすか どうかです。', zDraw: 'まどを とじて、マスに いろを ぬります。', zClear: 'ぬった いろを ぜんぶ けします。', zN: ['いろを ぬった マス', 'いろを ぬった マスの かずです。'],
+    mMap: ['ちず', 'ぜんたいの ちいさな ちずです。おしたり なぞったり すると、その ばしょへ うつります。'], mColor: ['いろ', 'あかは ドリル、むらさきは きかい、あおみどりは しわけ、きいろは リフト、だいだいは さぎょういん、わくは いま みている ところです。'],
+    sNow: ['いま ながれている きょく', 'いま かかっている きょくです。'], sOn: 'おと ぜんたいの オン・オフです。', sBgm: 'きょくの おおきさです。', sSe: 'こうかおんの おおきさです。', sPos: 'きょくの どこを ながしているかです。うごかすと、そこから ながれます。',
+    sSongs: 'おすと、その きょくに します。まだの きょくは、けんきゅうや いぬが ほりあてると てに はいります。', sTest: ['サウンドテスト', 'こうかおんと まわりの おとを 1つずつ きけます。'], sBy: ['きょくを つくった ひと', 'きょくを つくった ひとと、その SNSです。'],
+    cCount: ['かず', 'あつめた かず／ぜんぶの かずです。'], cCells: ['いちらん', 'みた ことの ある ものの えです。おすと なまえが でます。はいいろは まだ みていない ものです。'], cName: ['なまえ', 'おした ものの なまえです。'],
+    stLang: 'もじの しゅるい（ひらがな・かんじ・English）を えらびます。', stAdmin: 'かんりの メニューを ひらきます。', stHome: 'ホームがめんから すぐ ひらける ように する やりかたです。', stConv: 'ドリルを おくと、うしろに じどうで コンベアを おきます。',
+    stLite: 'おもい ときに、しげんを いろの てんで かく ところまで かるく します。', stSnd: 'おとの まどを ひらきます。', stRing: 'ろくがの ために、タップした ところに わを だします。', stRocket: 'おくじょうの ロケットの かざりを だすか、しまうかです。', stSec: 'ひしょが、つぎに やると よい ことを おしえて くれます。',
+    ioCard: 'セーブを がぞうに します（いちぶの じょうほうは はぶきます）。', ioFile: 'セーブを ファイルに して ほぞん します。', ioText: 'セーブを もじに して コピー します。', ioLoad: 'ファイルか がぞうの セーブを よみこみます（いまの セーブに うわがき）。',
+    ioPaste: 'コピーした もじの セーブを よみこみます。', ioUndo: 'よみこむ まえの セーブに もどします。', stReset: 'さいしょから やりなおします。', stCredit: ['つくった ひと・おうえん', 'つくった ひとと、おうえんの リンクです。'],
+    vAuto: 'ゲームは じどうで セーブ しています。', vLast: ['さいごに セーブ', 'さいごに セーブ した じこくです。'], vNow: 'すぐに セーブ します。', vUnq: 'たたんだ エラーの らんを、また だします。',
+    fx1: 'しげんを いまの ねだんで ぜんぶ うって、セーブを かるく します。', fx2: 'セーブを かきだして のこします。', fx3: ['たんまつの あき', 'いらない ものを けして、たんまつの あきを ふやします。'], fxBr: ['ブラウザの せってい', 'セーブ できる せっていかを たしかめます。'],
+    fxQ: 'エラーの らんを たたみます。セーブの しるしの あかい てんで しらせます。', fxRetry: 'もう いちど セーブ します。', fxOk: ['OK', 'まどを とじます。'],
+  },
+  en: {
+    pLv: ['Level', 'The level of this {n}.'], pSpd: 'How fast this {n} moves. The value after → is for the next level.', pCap: 'How many resources fit on one tile. Going over slows the belt down.',
+    pMSpd: 'How fast it makes things from materials. The value after → is for the next level.', pMVal: 'The price multiplier for what it makes. It goes up with the level.', pFCap: 'How many resources it carries at once. The value after → is for the next level.',
+    pUp: 'Pay to raise the level by one. The cap depends on the company level.', pMove: 'Leaves this spot and looks for another job.', pView: ['Inside', 'What is happening inside: workers and guests.'],
+    pDir: 'The direction resources on it move.', pDirM: 'The side it sends finished goods out of.', pDirD: 'The direction it digs.', pDirP: 'The direction it will face.', pLo: 'Flow direction of the lower level.', pUpper: 'Flow direction of the upper level. Only the two directions at a right angle to the lower one.',
+    pRec: 'What this machine can make (only with materials you have seen).', pFil: 'Pick the resources sent to the side. Tap again to remove.', pAB: 'Tap port A (left) or B (right), then tap the resources to send there.',
+    pInv: 'Send the picked resources to the side, or everything except them.', pSide: 'The side (left or right) it sends out to.', pPrio: 'Priority for workers. Higher gets staffed first.', pPost: 'Whether the supervisor boosts speed or price.',
+    pSup: 'Promote to supervisor, or step down. Supervisors are paid 3 times as much.', pFire: 'Lets this worker go. This cannot be undone.', pValve: 'Runs or stops the valve.', pHopT: 'How often it releases what it holds.', pHopN: 'How many it releases each time. 0 only stores.',
+    pEject: 'Pushes the materials inside out. Tap again to stop.', pEjectH: 'Releases everything it holds.', pDrillOn: ['Running / Stopped', 'Stops or starts the drill.'], pDepart: 'Sends trucks with any load out now, without waiting until they are full.',
+    pFollow: 'The view follows it.', pLidOff: 'Takes the lid off and turns it back into a spring.', pLidOn: 'Stops the flow so you can build on top.', pDig: 'Pay to dig out this tile. Harder ground costs more.',
+    pPlace: 'Places it facing this way. Items from storage are free.', pDirDo: 'Only turns the placed item (free).', pElevPut: 'Puts an elevator here.', pSeeBelow: 'Opens the window of the thing underneath.',
+    pPick: ['Choices', 'Pick one of the overlapping things to look at.'], pKeep: 'Puts it away in storage.', pRemove: 'Removes it (half the cost comes back).',
+    iOpBelt: ['Operator', 'The worker on it. With a worker it runs faster.'], iOpDrill: ['Operator', 'The worker digging. Without one it stops.'], iOpDrillA: ['Operator', 'The worker digging. Without one it digs slowly in auto mode.'],
+    iRec: 'Materials and what they become.', iOut: 'The side finished goods come out.', iInp: 'Materials inside right now.', iHopIn: 'What it is storing.', iSt: 'What it is doing now (working, waiting for materials, ...).',
+    iOp: 'Level of the worker on it. Higher is faster; without one it stops.', iOpA: 'Level of the worker on it. Higher is faster; without one it runs slowly in auto mode.', iOpV: 'Level of the worker on it. A worker makes it faster.',
+    iZone: 'The depth this post covers.', iStaff: 'How many people work in that zone.', iLoad: 'How many it carries now, and how many it can.', iDrv: ['Driver', 'Level of the driver. Higher drives faster.'],
+    iYard: 'Resources in the yard (most first).', iTruck: ['Truck No.', 'Load / capacity and the value of the load. The face is the driver; without one, trips take twice as long.'], iTSt: ['Status', 'What that truck is doing now.'],
+    iTUp: 'Upgrades that truck so it carries more.', iTSell: 'Sells that truck. Its load goes back to the yard.', iProf: 'A word about who they are.', iStW: 'What they are doing now.', iStDog: 'How it is doing now.', iHp: 'Goes down while working; at zero they take a break.',
+    iItemKind: ['Raw / Product', 'Dug-up things are raw; things made by machines are products. Next to it is the current price of one.'], iItemWhere: ['Found at', 'Which depth it comes from.'], iItemFrom: 'What it is made from, and by which machine.', iItemInto: 'What it can be made into (machine in brackets).',
+    iItemBag: ['Bagging', 'A bagger packs 5 into a bag, worth 1.2 times as much.'], iDecoFlav: ['Note', 'A word about this decoration (line 1).'], iDecoEff: ['Effect', 'Its effect on nearby workers (line 2).'], iDesc: ['About', 'What it does and its rules.'],
+    iWell: ['About', 'What springs out and how much per second.'], iWellOn: ['Connection', 'Whether a pipe connects it to a facility.'], iPipe: ['About', 'How pipes work.'], iPipeFlow: ['Flow', 'What is flowing now. Hot water and oil stop if they mix.'],
+    iFac: ['About', 'What this facility does.'], iTank: ['Tank', 'How full the hot water or oil tank is.'], iGuest: ['Guests', 'How many guests are here.'], iShelf: ['Shelf', 'How many goods are for sale. When empty, nothing sells.'], iMuseum: ['Exhibits', 'Kinds and numbers of rare finds collected.'],
+    iFacStaff: ['Workers', 'How many people work here. More runs faster.'], iCellMat: ['Ground', 'Soil, stone or bedrock.'], iCellMix: ['Contents', 'What this tile yields, in percent. "?" is something you have not seen yet.'], iVein: ['Vein', 'A vein tile. More of that resource comes out.'],
+    pwCo: 'Raise the company level here.', pwVeh: 'Forklifts and trucks.', pwBatch: 'Level up everything of one kind together.', pwPrice: 'Raise resource prices.',
+    pwCoLv: 'The company level. Raising it adds staff slots and forklifts, and raises the level cap of what you place.', pwCoUp: 'Pay to raise the company level (same as the office).',
+    pwFork: 'Vehicles that carry resources on the surface. The company level sets how many you can have.', pwBuy: 'Buys one. Each one costs more.', pwForkSell: 'Sells one forklift for half.', pwTruck: 'Adds a truck that takes yard resources to sell.',
+    pwAll: ['Level up all', 'Each tap raises the lowest-level ones by one (all of them if they are equal).'], pwPriceRow: ['... price', 'Raises the price of that resource and what is made from it (×1.15 each time).'],
+    tWatch: 'Watch an ad to get a bonus. Watching again adds more time (up to a cap).', tList: ['Bonuses', 'Skip 6 hours, double prices, wage cut, 10× speed, land (one more land step).'],
+    skLab: ['Lab view', 'Tap a room to see what it is.'], skNeed: ['Lab', 'Build a lab to start research.'], skRooms: 'How many research projects can run at once.', skRes: 'How many are running now.', skStaff: 'People working in the lab. Without them, research runs at a quarter speed.',
+    skProg: ['Progress', 'Progress and time left for each project.'], skSeg: ['Not yet / All', 'Switches which research is listed.'], skFold: ['Headings', 'Tap to fold or open.'], skStart: 'Pay to start research. The time it takes is shown in brackets.',
+    skNew: ['new', 'Research you have not looked at yet.'], skGot: 'Already researched.', skLock: ['Unlocks at company level N', 'Raise the company level to research it.'], skPermit: ['Waiting for a permit', 'Raise the company level to research digging deeper.'],
+    oView: ['Office view', 'Tap a room to see what it is.'], oSum: ['Workers / Payroll', 'Staff now / slots, and the monthly wage total.'], oHire: 'Pay to hire one person. The odds of their level are shown too.',
+    oTrip: 'Getting ready for the company trip.', oDepart: ['Depart', 'Calls everyone back and sets off on the trip.'], oRocket: 'Shows or hides the rocket parts on the roof.', oTripMat: ['Materials', 'Collected and needed.'],
+    oCo: 'Company level and bonus.', oCoLv: ['Company level', 'Raising it adds staff slots and forklifts, and raises the level cap of what you place.'], oCoUp: 'Pay to raise the company level.', oBonus: 'A bonus paid in June and December.',
+    oBonusOpt: ['None / Normal / Generous', 'How big the bonus is (0, 1 or 3 months of pay). Bigger keeps workers in better shape.'], oDept: 'Departments that do jobs for you.',
+    oDeptHire: 'When on, hires people for you.', oDeptUpg: 'When on, upgrades things from time to time.', oDeptPrice: 'When on, buys the cheapest price upgrade for you.',
+    oBoss: 'You, the boss.', oBossWork: ['Work on site / Stay in office', 'Whether the boss works on site.'], oBossFind: 'Moves the view to the boss.', oBossCall: 'Calls the boss to the front of the office.',
+    oWorkers: 'Workers by level.', oWLv: ['Lv workers', 'How many at that level, what they are doing, and pay per person. The bar is average stamina.'], oFire: 'Lets one resting person go (not supervisors).', oSup: ['Supervisors', 'How many supervisors. Tap to open their list.'],
+    inFin: 'Money figures.', inHist: 'What has happened so far.', inCat: 'All resources and their current prices.', inRank: 'What sells best.', inPhoto: 'Takes a picture of the whole factory.', inZone: 'Color-code areas underground.',
+    fMoney: 'Money you have now.', fMonth: ['This month', 'Money in, money out, and the difference (green is plus, red is minus).'], fLast: 'Money in minus money out last month.',
+    fYear: ['This year', 'Totals for this year. Last year is in brackets below.'], fLoan: 'Money you owe. It is paid back from sales.', fTotal: 'Totals so far.', fSite: 'Numbers for the site now.', fGMoney: 'A graph of your money.', fGMonth: 'Bars for the last 12 months.',
+    hRow: ['History rows', 'Date and what happened, newest first.'], cRow: ['Resource rows', 'Name, where it is found and how it is made. The price is on the right.'], rRow: ['Ranking rows', 'Best sellers by this year’s sales (facility sales too).'],
+    phShape: ['SNS / Square / All', 'Picks the shape and retakes the picture.'], phSave: 'Saves the picture as an image.', phShare: 'Shares the picture.', phRe: 'Takes it again with the factory as it is now.',
+    zShow: 'Whether the colors show on the screen.', zDraw: 'Closes the window so you can paint tiles.', zClear: 'Clears all painted colors.', zN: ['Painted tiles', 'How many tiles are painted.'],
+    mMap: ['Map', 'A small map of everything. Tap or drag to move there.'], mColor: ['Colors', 'Red: drills, purple: machines, teal: sorters, yellow: lifts, orange: workers, frame: what you are viewing.'],
+    sNow: ['Now playing', 'The song playing now.'], sOn: 'Turns all sound on or off.', sBgm: 'Music volume.', sSe: 'Sound effect volume.', sPos: 'Where in the song you are. Drag to play from there.',
+    sSongs: 'Tap to play that song. Locked songs come from research or from what the dog digs up.', sTest: ['Sound test', 'Listen to each sound effect and ambient sound.'], sBy: ['Music by', 'Who made the music, and their SNS.'],
+    cCount: ['Count', 'Collected / total.'], cCells: ['List', 'Pictures of things you have seen. Tap for the name. Gray ones are not found yet.'], cName: ['Name', 'Name of the one you tapped.'],
+    stLang: 'Choose the text style (hiragana, kanji, English).', stAdmin: 'Opens the admin menu.', stHome: 'How to open the game right from your home screen.', stConv: 'When you place a drill, a conveyor is placed behind it.',
+    stLite: 'When things get slow, allow drawing resources as simple dots.', stSnd: 'Opens the sound window.', stRing: 'For recording: shows a ring where you tap.', stRocket: 'Shows or hides the rocket parts on the roof.', stSec: 'The secretary suggests what to do next.',
+    ioCard: 'Turns your save into an image (some details are left out).', ioFile: 'Saves your save as a file.', ioText: 'Copies your save as text.', ioLoad: 'Loads a save file or image (overwrites the current save).',
+    ioPaste: 'Loads a save from copied text.', ioUndo: 'Goes back to the save from before loading.', stReset: 'Starts over from the beginning.', stCredit: ['Author / Support', 'Who made it, and links to support them.'],
+    vAuto: 'The game saves automatically.', vLast: ['Last saved', 'When it last saved.'], vNow: 'Saves right now.', vUnq: 'Shows the folded error bar again.',
+    fx1: 'Sells all resources at current prices to make the save smaller.', fx2: 'Exports your save to keep it safe.', fx3: ['Free space', 'Delete things you do not need to free up space on your device.'], fxBr: ['Browser settings', 'Check that your browser allows saving.'],
+    fxQ: 'Folds the error bar. A red dot on the save mark tells you instead.', fxRetry: 'Tries saving again.', fxOk: ['OK', 'Closes the window.'],
+  },
+};
+function hqText(k) {
+  const pick = H => (H && H[k] !== undefined ? H[k] : undefined), e = pick(HQ_TXT[lang]) !== undefined ? pick(HQ_TXT[lang]) : pick(HQ_TXT.kanji);
+  if (e === undefined) return null; if (Array.isArray(e)) return e;
+  let lb = ''; try { lb = HQ_LAB[k] ? HQ_LAB[k](tx()) : ''; } catch (_) { lb = ''; }
+  return typeof lb === 'string' && lb ? [lb.replace(/[：:]\s*$/, ''), e] : null;
+}
+function hqRows(id) {
+  const w = $(id), ks = [], add = (k, ok = true) => { if (ok) ks.push(k); }, v = i => hqVis($(i)), has = sel => !!w && [...w.querySelectorAll(sel)].some(hqVis);
+  const T = tx();
+  if (id === 'pop') {
+    const t = popTarget; if (!t) return [];
+    const ty = t === 'truck' ? 'truck' : t.type, def = ty === 'machine' ? MACHINES[t.m] : null, belt = ty !== 'truck' && isBelt(t);
+    if (v('popLevel')) { add('pLv'); if (belt) { add('pSpd'); add('pCap'); } else if (def) { add('pMSpd'); add('pMVal', !def.src); } else if (ty === 'fork') add('pFCap'); }
+    if (v('popLvUp')) add(ty === 'worker' ? 'pMove' : 'pUp');
+    add('pView', v('popView'));
+    if (v('popDirs')) add(isCrossT(t) ? 'pLo' : ty === 'pend' ? 'pDirP' : ty === 'drill' ? 'pDirD' : def ? 'pDirM' : 'pDir');
+    add('pUpper', v('popCrossRow')); add('pRec', v('popRecipeRow'));
+    if (v('popFilterRow')) add(ty === 'sort2' || t.tid === 'sort2' ? 'pAB' : 'pFil');
+    add('pInv', v('popInvRow')); add('pSide', v('popSideRow')); add('pPrio', v('popPrioRow')); add('pPost', v('popPostRow'));
+    if (v('popSupRow')) { add('pSup'); add('pFire'); }
+    add('pValve', v('popValveRow')); add('pHopT', v('popHopRow')); add('pHopN', v('popHopNRow'));
+    if (v('popEject')) add(def && def.hop ? 'pEjectH' : 'pEject');
+    if (v('popAction')) add(ty === 'truck' ? 'pDepart' : ty === 'drill' ? 'pDrillOn' : ty === 'lid' ? 'pLidOff' : ty === 'well' ? 'pLidOn' : ty === 'digcell' ? 'pDig' : ty === 'pend' ? (pendOnlyDir(t) ? 'pDirDo' : 'pPlace') : 'pFollow');
+    if (v('popInfo')) {
+      const info = $('popInfo'), txt = info.innerText || '', kl = [...info.querySelectorAll('.k')].map(x => x.textContent);
+      if (ty === 'truck') add('iYard');
+      else if (ty === 'fork') { add('iLoad'); add('iDrv'); }
+      else if (belt && ty !== 'sort' && ty !== 'sort2') add('iOpBelt');
+      else if (ty === 'drill') add(sk('drillAuto') ? 'iOpDrillA' : 'iOpDrill');
+      else if (def) {
+        add('iRec'); if (!def.post) { add('iOut'); add(def.hop ? 'iHopIn' : 'iInp'); } add('iSt');
+        if (isStation(t)) add(def.valve || def.src ? 'iOpV' : unmannedOf(t) > 0 ? 'iOpA' : 'iOp');
+        if (def.post) { add('iZone'); add('iStaff'); }
+      }
+      else if (ty === 'worker' || ty === 'dog') { add('iProf', kl.includes(T.wkKv.prof)); add(ty === 'dog' || t.w.dog ? 'iStDog' : 'iStW'); add('iHp', kl.includes(T.wkKv.hp)); }
+      else if (ty === 'item') { add('iItemKind'); add('iItemWhere', !!RAW_NOTE[t.k]); add('iItemFrom', txt.includes(T.iFrom + '：')); add('iItemInto', txt.includes(T.iInto + '：')); add('iItemBag', t.k !== 'bag' && t.k !== 'crate'); }
+      else if (ty === 'deco') { add('iDecoFlav'); add('iDecoEff'); }
+      else if (ty === 'lamp' || ty === 'elev' || ty === 'lid') add('iDesc');
+      else if (ty === 'elevPlace') { add('pElevPut'); add('pSeeBelow'); }
+      else if (ty === 'pick') add('pPick');
+      else if (ty === 'well') { add('iWell'); add('iWellOn'); }
+      else if (ty === 'pipe') { add('iPipe'); add('iPipeFlow'); }
+      else if (ty === 'fac') { const f = t.f; add('iFac'); add('iTank', !!LIQ_FAC[f]); add('iMuseum', f === 'museum'); add('iShelf', f === 'shop' || f === 'hc' || f === 'spa'); add('iGuest', ['spa', 'shop', 'hc', 'museum'].includes(f)); add('iFacStaff', f !== 'park' && f !== 'vend'); }
+      else if (ty === 'digcell') { add('iVein', ![T.matSoil, T.matStone, T.matRock].includes(txt.split('\n')[0])); add('iCellMat'); add('iCellMix'); }
+    }
+    if (v('popTrucks')) { add('iTruck'); add('iTSt'); add('iTUp'); add('iTSell', S.fleet.length > 1); }
+    add('pKeep', v('popKeep')); add('pRemove', v('popRemove'));
+  } else if (id === 'powerPanel') {
+    const roots = ROOT_ORDER.filter(r => S.sold && S.sold['@' + r]), tabs = ['co', 'veh']; if (S.unlock.batch) tabs.push('batch'); if (roots.length) tabs.push('price');
+    let pt = S.tut2 || S.tut ? 'co' : (S.opts || {}).pTab; if (!tabs.includes(pt)) pt = 'co';
+    for (const tb of tabs) add({ co: 'pwCo', veh: 'pwVeh', batch: 'pwBatch', price: 'pwPrice' }[tb]);
+    if (pt === 'co') { add('pwCoLv'); add('pwCoUp'); }
+    else if (pt === 'veh') { add('pwFork'); add('pwBuy'); add('pwForkSell', S.forks.length > 1); add('pwTruck'); }
+    else if (pt === 'batch') add('pwAll');
+    else add('pwPriceRow');
+  } else if (id === 'tradePanel') { add('tWatch'); add('tList'); }
+  else if (id === 'skillPanel') {
+    add('skLab', v('labView'));
+    if (!S.lab.built) add('skNeed');
+    else { add('skRooms'); add('skRes'); add('skStaff'); add('skProg', S.researches.length > 0); add('skSeg'); add('skFold'); add('skStart'); add('skNew', has('.newtag')); add('skGot'); add('skLock'); add('skPermit', has('button') && [...w.querySelectorAll('button')].some(b => b.disabled && /許可|きょか|permit/i.test(b.textContent))); }
+  } else if (id === 'office') {
+    const open = k => has(`.fold.open[data-fold="${k}"]`);
+    add('oView', v('officeView')); add('oSum'); add('oHire');
+    if (S.trip) { add('oTrip'); if (open('trip')) { add('oDepart', !!sk('depart')); add('oRocket', !!sk('build')); add('oTripMat'); } }
+    add('oCo'); if (open('co')) { add('oCoLv'); add('oCoUp'); add('oBonus'); add('oBonusOpt'); }
+    if (sk('autoHire') || sk('autoUpg') || sk('autoPrice')) { add('oDept'); if (open('dept')) { add('oDeptHire', !!sk('autoHire')); add('oDeptUpg', !!sk('autoUpg')); add('oDeptPrice', !!sk('autoPrice')); } }
+    if (bossOf()) { add('oBoss'); if (open('boss')) { add('oBossWork'); add('oBossFind', !!S.bossWork); add('oBossCall'); } }
+    add('oWorkers'); if (open('workers') && staffN()) { add('oWLv'); add('oFire'); add('oSup'); }
+  } else if (id === 'info') {
+    add('inFin'); add('inHist'); add('inCat'); add('inRank'); add('inPhoto'); add('inZone', has('[data-itab="zone"]'));
+    if (infoTab === 'fin') { add('fMoney'); add('fMonth'); add('fLast'); add('fYear'); add('fLoan'); add('fTotal'); add('fSite'); add('fGMoney'); add('fGMonth'); }
+    else if (infoTab === 'hist') add('hRow'); else if (infoTab === 'cat') add('cRow'); else if (infoTab === 'rank') add('rRow');
+    else if (infoTab === 'photo') { add('phShape'); add('phSave'); add('phShare', has('.pbtn') && [...w.querySelectorAll('.pbtn')].some(b => hqVis(b) && b.textContent === T.photoShare)); add('phRe'); }
+    else if (infoTab === 'zone') { add('zShow'); add('zDraw'); add('zClear'); add('zN'); }
+  } else if (id === 'mapPanel') { add('mMap'); add('mColor'); }
+  else if (id === 'sndPanel') { const on = !!(window.SND && SND.on()); add('sNow'); add('sOn'); add('sBgm', on); add('sSe', on); add('sPos', on && has('#sndSeek')); add('sSongs'); add('sTest', has('.sndTestBtn')); add('sBy'); }
+  else if (id === 'colPanel') { add('cCount'); add('cCells'); add('cName'); }
+  else if (id === 'settings' || id === 'svIO') {
+    if (id === 'settings') {
+      add('stLang');
+      const labs = [...w.querySelectorAll('.prow .lab')].filter(hqVis).map(x => x.textContent), by = { [T.autoConvOpt]: 'stConv', [T.liteOpt]: 'stLite', [T.sndOpt]: 'stSnd', [T.tapRingOpt]: 'stRing', [T.rocketOpt]: 'stRocket', [T.secAdvOpt]: 'stSec', [T.homeAdd]: 'stHome' };
+      add('stAdmin', [...w.querySelectorAll('.prow button')].some(b => hqVis(b) && b.textContent === T.admOpen));
+      for (const l of labs) if (by[l]) add(by[l]);
+    } else { add('vAuto'); add('vLast'); add('vNow'); add('vUnq', [...w.querySelectorAll('button')].some(b => hqVis(b) && b.textContent === T.svUnquietB)); }
+    add('ioCard'); add('ioFile'); add('ioText'); add('ioLoad'); add('ioPaste'); add('ioUndo', [...w.querySelectorAll('button')].some(b => hqVis(b) && b.textContent === T.undoB));
+    if (id === 'settings') { add('stReset'); add('stCredit'); }
+  } else if (id === 'svFix') { add('fx1'); add('fx2'); add('fx3'); add('fxBr', [...w.querySelectorAll('.svStep')].length > 4); add('fxQ'); add('fxRetry'); add('fxOk'); }
+  const nm = id === 'pop' ? ($('popTitle').textContent || '').replace(/[\s　]*\d+$/, '') : '';
+  const out = []; for (const k of ks) { const r = hqText(k); if (r) out.push([r[0], r[1].split('{n}').join(nm)]); }
+  return out;
+}
+const HQ_WINS = ['pop', 'powerPanel', 'tradePanel', 'skillPanel', 'office', 'info', 'mapPanel', 'sndPanel', 'colPanel', 'settings', 'svIO', 'svFix'];
+const hqOn = new Set();
+const hqVis = el => !!el && !el.hidden && !el.closest('[hidden]') && getComputedStyle(el).display !== 'none';
+function hqBtn(id) { const b = document.createElement('button'); b.type = 'button'; b.className = 'hq'; b.textContent = '?'; b.setAttribute('aria-label', 'help'); if (id) b.dataset.hq = id; return b; }
+function hqToggle(id) {
+  if (!id || !$(id)) return;
+  if (hqOn.has(id)) hqOn.delete(id); else hqOn.add(id);
+  try { sfx('tick'); } catch (e) { }
+  hqSync(id, true); hqHandleOn();
+  if (id === 'pop' && popTarget) { popAnchor = null; placePop(); }   // 高さが変わるので置き直す
+}
+function hqInit() {
+  for (const id of HQ_WINS) {
+    const w = $(id); if (!w) continue; const hd = w.querySelector(':scope > .head'); if (!hd) continue;
+    const b = hqBtn(id); hd.insertBefore(b, hd.children[1] || null); b.addEventListener('click', e => { e.stopPropagation(); hqToggle(id); });
+    const box = document.createElement('div'); box.className = 'hqBox'; box.hidden = true; hd.after(box);
+  }
+  const hb = hqBtn(''); $('dHandle').append(hb); hb.addEventListener('click', e => { e.stopPropagation(); hqToggle($('dHandle').dataset.d); });
+}
+function hqHandleOn() { const hd = $('dHandle'), hb = hd && hd.querySelector('.hq'); if (hb) { const d = hd.dataset.d; hb.classList.toggle('on', !!d && hqOn.has(d)); hb.hidden = !d || !HQ_WINS.includes(d); } }
+function hqSync(id, force) {
+  const w = $(id); if (!w) return; const box = w.querySelector(':scope > .hqBox'); if (!box) return;
+  w.querySelectorAll(':scope > .head > .hq').forEach(b => b.classList.toggle('on', hqOn.has(id)));
+  const on = hqOn.has(id) && hqVis(w);
+  if (!on) { if (!box.hidden) { box.hidden = true; box.dataset.sig = ''; } return; }
+  let rows = []; try { rows = hqRows(id); } catch (e) { console.warn('hqRows', e); }
+  const sig = lang + JSON.stringify(rows);
+  if (!force && box.dataset.sig === sig) return;
+  box.dataset.sig = sig; box.innerHTML = '';
+  for (const [k, v] of rows) { const a = document.createElement('b'); a.textContent = k; const c = document.createElement('span'); c.textContent = v; box.append(a, c); }
+  box.hidden = !rows.length;
+  if (id === 'pop' && popTarget) placePop();
+}
+setInterval(() => { for (const id of hqOn) hqSync(id); hqHandleOn(); }, 300);
+hqInit();
 // メッセージをタップ：関係する所へ画面を動かし、そのメニューを開く
 let camGlide = null;   /* v2.55→v2.57：視点の移動（すばやく加速→巡航→すばやく減速。着いてからメニューを開く） */
 function jumpTo(at, instant) {
