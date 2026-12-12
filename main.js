@@ -3311,7 +3311,7 @@ function tutLockEvt(e) {
   if (!S || (!tutGuided() && !lk)) return;
   if (tutPageMode()) return;   /* 2026-12-11：文送りの段では「押せません」を出さず、ぷるぷるもしない（押した所に関係なく文送り。キノメノ「ページ送りが必要なシーンで他の場所を押すとどこを押しても出てしまう」） */
   const el = e.target; if (!el || !el.closest) return;
-  if (el.closest('#tutSkip') || el.closest('#tutMsg') || el.closest('#tutAsk') || el.closest('.modal') || el.closest('#unlockCard') || el === cv) return;
+  if (el.closest('#tutSkip') || el.closest('#tutMsg') || el.closest('#tutAsk') || el.closest('#errMsg') || el.closest('.modal') || el.closest('#unlockCard') || el === cv) return;
   if (el.closest('#hdr') || el.closest('[data-close]') || el.closest('#colPanel, #help, #settings, #info, #sndPanel')) return;   // v1.94：変更を伴わない所（上の帯・閉じる・見るだけの画面）は押せる（詰み予防）   // v1.92：確認・お知らせの窓は押せる（詰まらない）
   const tg = tutTarget(); if (!tg || tg.cell) { if (!tg && !lk) return; }
   else if (tg === el || tg.contains(el) || (tg.dataset && tg.dataset.px && pxOf(tg) === el)) return;   // 下のタブは、裏のボタンを押して開く（それも通す）
@@ -5174,7 +5174,10 @@ function saveRes(r, e) {   // セーブの結果を、ヘッダーの3段目と�
   if (r === 'ok') { SV.okWall = Date.now(); SV.state = ''; SV.err = ''; SV.told = false; SV.quiet = false; if (was) saveBarUI(); return r; }
   SV.state = r; SV.err = (e && (e.name || e.message)) || String(e || '');
   if (was !== r) saveBarUI();
-  if (r === 'fail' && !SV.told && !document.hidden) { SV.told = true; sayErr(tx().svFailMsg); }   // 最初の1回だけ、OK を押すまで消えない知らせも
+  if (r === 'fail' && !SV.told && !document.hidden) {   // 最初の1回だけ、OK を押すまで消えない知らせも
+    if (!SV.retry) { SV.retry = 1; setTimeout(() => { SV.retry = 2; kvDB.reset(); Promise.resolve(autoSave()).finally(() => { SV.retry = 0; }); }, 2000); }   /* 2026-12-12：まず2秒後に黙ってやり直す（戻った直後の一時的な失敗では知らせない）。待っている間の失敗も黙っている */
+    else if (SV.retry === 2) { SV.told = true; sayErr(tx().svFailMsg + (SV.err ? `（${SV.err}）` : '')); }   // やり直しても失敗：理由（エラーの名前）も添える
+  }
   return r;
 }
 function staleOn() { if (SV.stale) return; SV.stale = true; saveBarUI(); }
@@ -7996,9 +7999,14 @@ function checkSave(text) {   // ほりほり工場のセーブの形をしてい
 }
 /* v2.64：読み込む前のゲームを1つ取っておく（IndexedDB：localStorage は大きなセーブ2つで満杯になりうるので使わない） */
 const kvDB = (() => {
-  let p = null; const open = () => p || (p = new Promise((res, rej) => { try { const q = indexedDB.open('horihori', 1); q.onupgradeneeded = () => q.result.createObjectStore('kv'); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); } catch (e) { rej(e); } }));
-  const run = (mode, f) => open().then(db => new Promise((res, rej) => { const t = db.transaction('kv', mode), r = f(t.objectStore('kv')); t.oncomplete = () => res(r.result); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error); }));
-  return { ok: () => open().then(() => true, () => false), get: k => run('readonly', o => o.get(k)).catch(() => undefined), set: (k, v) => run('readwrite', o => o.put(v, k)).catch(() => { }), del: k => run('readwrite', o => o.delete(k)).catch(() => { }),
+  /* 2026-12-12：つながりが切れたら開き直す。iPhone の Safari は、画面を離れて戻ると IndexedDB とのつながりが切れていることがあり（閉じた・UnknownError など）、
+     前は切れたつながりを使い続けて、戻った後のセーブが失敗していた（キノメノ「復帰後に割と出るエラー」）。失敗したら1回だけ開き直してやり直す（容量が足りない時は除く） */
+  let p = null;
+  const open = () => { if (p) return p; const me = p = new Promise((res, rej) => { try { const q = indexedDB.open('horihori', 1); q.onupgradeneeded = () => q.result.createObjectStore('kv'); q.onsuccess = () => { const db = q.result; db.onclose = () => { if (p === me) p = null; }; db.onversionchange = () => { try { db.close(); } catch (e) { } if (p === me) p = null; }; res(db); }; q.onerror = () => rej(q.error); } catch (e) { rej(e); } }); me.catch(() => { if (p === me) p = null; }); return me; };
+  const reset = () => { const o = p; p = null; if (o) o.then(db => { try { db.close(); } catch (e) { } }, () => { }); };
+  const once = (mode, f) => open().then(db => new Promise((res, rej) => { const t = db.transaction('kv', mode), r = f(t.objectStore('kv')); t.oncomplete = () => res(r.result); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error); }));
+  const run = (mode, f) => once(mode, f).catch(e => { if (e && e.name === 'QuotaExceededError') throw e; reset(); return once(mode, f); });
+  return { reset, ok: () => open().then(() => true, () => false), get: k => run('readonly', o => o.get(k)).catch(() => undefined), set: (k, v) => run('readwrite', o => o.put(v, k)).catch(() => { }), del: k => run('readwrite', o => o.delete(k)).catch(() => { }),
     put: (k, v) => run('readwrite', o => o.put(v, k)).then(() => true, e => { SV.dbErr = (e && e.name) || 'idb'; return false; }) };   // v3.22.5：書けたかどうかを返す
 })();
 const preKey = () => 'preload' + curSlot();
@@ -12507,6 +12515,7 @@ window.addEventListener('pagehide', autoSave);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { autoSave(); hiddenAt = Date.now(); return; }
   const gone = hiddenAt ? (Date.now() - hiddenAt) / 1000 : 0; hiddenAt = 0; SV.calmWall = Date.now();
+  if (SV.db === true) kvDB.reset();   // 2026-12-12：戻ったら IndexedDB は開き直す（iPhone で切れていることがある）
   last0 = last = performance.now(); lastWall = Date.now();   // 画面のすき間の検出と、二重に計算しないように
   if (inTitle) storeRefresh().then(() => { if (inTitle) slotUI(); });
   if (!inTitle && S && ownLost(curSlot())) { staleOn(); return; }   // v3.22.5：別の画面で進んでいる → 留守の計算もしない
