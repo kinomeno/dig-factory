@@ -11573,6 +11573,7 @@ function rszFitW(el) {   // 中身が横にはみ出していたら、はみ出�
 function rszPin(el, id, r) {   // 左上を今の位置に留める
   if (id === 'pop') { popDragPos = { x: r.left, y: r.top }; return; }
   if (id === 'hqWin' && !hqDragged) { hqDragged = true; hqUnsplit(); }
+  if (!el.style.width) el.style.width = r.width + 'px';   // 2026-12-12：左右の端で幅が決まる窓（下に出る情報の窓）は、右を外すと幅が縮んで中が伸びていた。つかんだ時の幅で留める
   el.style.left = r.left + 'px'; el.style.top = r.top + 'px'; el.style.right = 'auto'; el.style.bottom = 'auto'; el.style.transform = 'none';
 }
 function rszInit(id) {
@@ -11581,7 +11582,12 @@ function rszInit(id) {
   const place = () => { if (el.hidden) return; g.style.transform = `translate(${el.scrollLeft}px, ${el.scrollTop}px)`; };   // 右下（CSS の right・bottom）に置き、中をスクロールした分だけずらす＝見えている右下の角に残る。幅の計算に入らない
   el.addEventListener('scroll', place, { passive: true });
   try { new ResizeObserver(place).observe(el); } catch (e) { /* 古いブラウザ */ }
-  new MutationObserver(place).observe(el, { attributes: true, attributeFilter: ['hidden'] });
+  const fitH = () => {   // 2026-12-12：開いた時、覚えた高さが下のメニューの後ろにはみ出すなら、入る高さまで縮める（大きい画面で覚えた高さなど）
+    if (el.hidden || !el.style.height) return;
+    const dsh = $('dash'), bot = dsh && hqVis(dsh) ? dsh.getBoundingClientRect().top : window.innerHeight, top = el.offsetTop, bottom = top + el.offsetHeight;   // offsetTop：引き出しがせり上がる動き（transform）を入れない位置
+    if (bottom > bot + 2) { const h = Math.max(120, Math.round(bot - 6 - top)); el.style.height = h + 'px'; el.style.maxHeight = h + 'px'; }   // 下のメニューにぴったり付いている引き出し（情報）は、そのまま
+  };
+  new MutationObserver(() => { place(); fitH(); }).observe(el, { attributes: true, attributeFilter: ['hidden'] });
   let d = null, lastT = 0, mh0 = null;   // mh0：つまみで変える前の max-height（元に戻す時に返す）
   g.addEventListener('pointerdown', e => {
     e.preventDefault(); e.stopPropagation();
@@ -11595,7 +11601,7 @@ function rszInit(id) {
     const dsh = $('dash'), bot = dsh && hqVis(dsh) ? dsh.getBoundingClientRect().top : window.innerHeight, tMin = Math.min(r.top, moneyBot()), room = Math.max(120, bot - 6 - tMin);
     const oy = getComputedStyle(el).overflowY, full = el.scrollHeight + (el.offsetHeight - el.clientHeight);
     d.bot = bot; d.tMin = tMin; d.hMax = oy === 'auto' || oy === 'scroll' ? Math.max(120, Math.min(room, Math.ceil(full))) : room;
-    d.up = bot - 6 - r.bottom < 30 && full > r.height + 2;   // 窓が下の端にくっついていて、まだ中をスクロールする（狭い画面の「？」など）：つまみを上へ引くと上に伸びる（下へは伸ばせないので）。中が全部見えている時は、ふつうに下の端が指についてくる
+    d.up = bot - 6 - r.bottom < 30 && full > r.height + 2 && r.top > tMin + 20;   // 窓が下の端にくっついていて、まだ中をスクロールし、上に空きがある（狭い画面の「？」など）：つまみを上へ引くと上に伸びる（下へは伸ばせないので）。それ以外は、ふつうに下の端が指についてくる（上も下もいっぱいの窓は、上へ引くと下の端が上がって縮む）
     if (mh0 === null) mh0 = el.style.maxHeight; el.style.maxHeight = room + 'px';
     try { g.setPointerCapture(e.pointerId); } catch (err) { /* 無視 */ }
   });
@@ -11615,7 +11621,7 @@ function rszInit(id) {
   g.addEventListener('pointerup', end); g.addEventListener('pointercancel', end);
   g.addEventListener('click', e => e.stopPropagation());
   const v = rszMem()[id];   // 覚えた大きさ（画面に入る大きさまで）
-  if (v && v.w) { el.style.width = Math.min(v.w, window.innerWidth - 16) + 'px'; if (v.h && !RSZ_WONLY[id]) el.style.height = Math.min(v.h, window.innerHeight - 60) + 'px'; }
+  if (v && v.w) { el.style.width = Math.min(v.w, window.innerWidth - 16) + 'px'; if (v.h && !RSZ_WONLY[id]) { const h = Math.min(v.h, window.innerHeight - 60); el.style.height = h + 'px'; el.style.maxHeight = h + 'px'; mh0 = ''; } }   // 2026-12-12：覚えた高さが CSS の max-height で削られないように
 }
 for (const id in RSZ_MIN) rszInit(id);
 /* 2026-12-12：さわった窓を一番前に（キノメノ「タップしたフロートは前面に出るようにしてほしい」）
