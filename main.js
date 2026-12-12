@@ -2758,7 +2758,7 @@ function tutShow() {
   }
   document.body.classList.toggle('tut', !!st && !['buy', 'easy', 'ganbaru'].includes(st));   // ドリルを買うまではメニューを隠す
   document.querySelectorAll('[data-open="build"], #catBar [data-cat="build"]').forEach(el => el.classList.toggle('tutPulse', st === 'buy'));
-  tutBubble = st === 'hello' ? (S.co0 ? T.t3.hello : T.tutHello) : st === 'tired' ? (S.co0 ? T.t3.tired : T.tutTired) : st === 'ganbaru' ? T.tutGanbaru : null; tutBubbleT = 0;
+  tutBubble = st === 'hello' ? (S.co0 ? T.t3.hello : T.tutHello) : st === 'tired' || st === 'yes' ? (S.co0 ? T.t3.tired : T.tutTired) : st === 'ganbaru' ? T.tutGanbaru : null; tutBubbleT = 0;   // 2026-12-12：社長の「しんどい」は、次の「しんどいみたいです」が消えるまで残す（キノメノ）
   const msg = st === 'pick' ? T.tutPick : st === 'yes' ? T.tutYes : st === 'buy' ? T.tutBuy : st === 'easy' ? T.tutEasy : '';
   $('tutMsg').hidden = !msg; setTutText(msg); $('tutX').hidden = true; $('tutOk').hidden = true;   // はじめの手順：× と OK は出さない（スキップはある）
   $('tutNext').hidden = st !== 'easy' && st !== 'yes';   // タップ待ちのメッセージは、端に小さな▼
@@ -3415,7 +3415,7 @@ function drawTutBoss() {
     ctx.beginPath(); ctx.moveTo(tl, by + h - 1.5); ctx.lineTo(x, tip); ctx.lineTo(tr2, by + h - 1.5); ctx.closePath(); ctx.fill();   // 枠の線を消すように少し上から塗る
     ctx.beginPath(); ctx.moveTo(tl, by + h); ctx.lineTo(x, tip); ctx.lineTo(tr2, by + h); ctx.stroke();                            // ▽の両側だけ線
     ctx.fillStyle = '#2b2b2e'; ctx.fillText(tutBubble, x, by + h / 2 + 1);
-    if (tutWait()) {   // タップ待ち：吹き出しの右下に小さな▼（ゆっくり明るさが変わる。小さいので点滅の刺激はない）
+    if (tutWait() && S.tut.step !== 'yes') {   // 2026-12-12：「しんどいみたいです」の間は、▼ は上の枠だけ（吹き出しは残すだけ）。タップ待ち：吹き出しの右下に小さな▼（ゆっくり明るさが変わる。小さいので点滅の刺激はない）
       ctx.globalAlpha = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(performance.now() / 110));
       const tx4 = bx + w - cell * 0.08, ty4 = by + h - cell * 0.07, a4 = cell * 0.05;
       ctx.beginPath(); ctx.moveTo(tx4 - a4, ty4 - a4 * 0.6); ctx.lineTo(tx4 + a4, ty4 - a4 * 0.6); ctx.lineTo(tx4, ty4 + a4 * 0.6); ctx.closePath(); ctx.fill();
