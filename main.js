@@ -2895,10 +2895,30 @@ const tutWait = () => S.tut && (S.tut.step === 'hi' || S.tut.step === 'intro' ||
 function tutGo() { const b = bossOf(); tutEnd(); if (b) b.bub = { text: tx().tutGanbaru, until: performance.now() + 2600 }; }   // v1.90：「がんばるぞ」と言いながら、すぐ動き出す
 let tutTyping = null;   /* v2.54：案内の文を1文字ずつ（0.02秒ずつ。下の絵を見ている人に、新しい文が出たことを動きで知らせる） */
 let tutClearT = 0;
-let tutShown = '';   /* 2026-12-12：今見えている文（残りは見えない字 .tutRest で場所を取るので、textContent は全文になる） */
-function tutPaint(t, i) { const el = $('tutText'); tutShown = t.slice(0, i); el.textContent = tutShown; if (i < t.length) { const sp = document.createElement('span'); sp.className = 'tutRest'; sp.textContent = t.slice(i); el.appendChild(sp); } }
-function setTutText(t) {   /* v2.55：同じ文は打ち直さない。続きの文は続きから。一瞬だけ空になる時はすぐ消さない（段の切り替わりで2回出ていた） */
+let tutShown = '';   /* 2026-12-12：今見えている文（残りは見えない字 .tutRest で場所を取るので、textContent は全文になる。折り返しの改行を足した形なので、元の文はこちらで見る） */
+/* 2026-12-12：枠の文の折り返しは、全文を置いた時に1回だけ決めて改行を入れておく（tutLay）。打っている途中は「見える字＋見えない残り」に分けて描くので、
+   ブラウザによっては分け目で折り返しが変わり、書きながら行が動いていた（キノメノ「位置は最初に決める。書きながら動かない」） */
+let tutLay = null;   // { src：元の文, out：改行を入れた文, map：元の文の何文字目が out の何文字目か }
+function tutLayMake(el, t) {
+  tutLay = null; const tn = el.firstChild; if (!tn || tn.nodeType !== 3 || tn.data !== t || el.childNodes.length !== 1) return;
+  const lh = parseFloat(getComputedStyle(el).lineHeight) || 24, rg = document.createRange(), map = []; let top = null, out = '';
+  for (let i = 0; i < t.length; i++) {
+    const ch = t[i];
+    if (ch === '\n') top = null;
+    else { rg.setStart(tn, i); rg.setEnd(tn, i + 1); const q = [...rg.getClientRects()].find(r => r.width > 0); if (q) { if (top !== null && q.top > top + lh * 0.5 && out[out.length - 1] !== '\n') out += '\n'; top = q.top; } }
+    map.push(out.length); out += ch;
+  }
+  map.push(out.length);
+  if (out !== t) tutLay = { src: t, out, map };
+}
+function tutPaint(t, i) {
+  const el = $('tutText'); tutShown = t.slice(0, i);
+  const L = tutLay && tutLay.src === t ? tutLay : null, s = L ? L.out : t, j = L ? L.map[i] : i;
+  el.textContent = s.slice(0, j); if (j < s.length) { const sp = document.createElement('span'); sp.className = 'tutRest'; sp.textContent = s.slice(j); el.appendChild(sp); }
+}
+function setTutText(t, now) {   /* v2.55：同じ文は打ち直さない。続きの文は続きから。一瞬だけ空になる時はすぐ消さない（段の切り替わりで2回出ていた） */
   const el = $('tutText'); t = t || '';
+  if (!t && now) { if (tutClearT) { clearTimeout(tutClearT); tutClearT = 0; } if (tutTyping) { clearInterval(tutTyping.id); tutTyping = null; } el.textContent = ''; tutShown = ''; tutLay = null; return; }   /* 2026-12-12：わざと文の無い段（▼だけ・「しんどい」）は、すぐ消す。前は0.15秒、前の文が ▼ と一緒に残っていた（キノメノ「▼だけの直前に前の文が一瞬」） */
   if (!t) { if (!tutClearT && (tutShown || tutTyping)) tutClearT = setTimeout(() => { tutClearT = 0; if (tutTyping) { clearInterval(tutTyping.id); tutTyping = null; } el.textContent = ''; tutShown = ''; }, 150); return; }
   if (tutClearT) { clearTimeout(tutClearT); tutClearT = 0; }
   if (tutTyping && tutTyping.full === t) return;
@@ -2912,7 +2932,7 @@ function setTutText(t) {   /* v2.55：同じ文は打ち直さない。続きの
 }
 function tutBigFit(t) {   /* 2026-12-12：枠の文はいつも縦横の中央。入る範囲で大きく（big → mid → ふつう）。キノメノ「中央になっていない文、中央にする。字も大きくする」 */
   const m = $('tutMsg'), el = $('tutText'), body = $('tutBody');
-  m.classList.remove('big', 'mid'); el.style.minWidth = ''; el.style.width = '';
+  m.classList.remove('big', 'mid'); el.style.minWidth = ''; el.style.width = ''; tutLay = null;
   if (!m.classList.contains('frame') || !t) return;
   el.textContent = t;
   const btns = ['tutNext', 'tutOk'].map(id => $(id)).filter(b => b && !b.hidden && b.getClientRects().length);
@@ -2928,9 +2948,10 @@ function tutBigFit(t) {   /* 2026-12-12：枠の文はいつも縦横の中央�
     if (!c || !hit()) break;
     el.style.width = ''; m.classList.remove(c);
   }
-  if (tutTyping) tutPaint(tutTyping.full, tutTyping.i); else el.textContent = tutShown;
+  tutLayMake(el, t);   // 折り返しをここで決める（この後は動かない）
+  if (tutTyping) tutPaint(tutTyping.full, tutTyping.i); else if (tutShown === t) tutPaint(t, t.length); else el.textContent = tutShown;
 }
-addEventListener('resize', () => { try { if (S && $('tutMsg').classList.contains('frame')) { const full = tutTyping ? tutTyping.full : $('tutText').textContent; tutBigFit(full); } } catch (e) { } });
+addEventListener('resize', () => { try { if (S && $('tutMsg').classList.contains('frame')) { const full = tutTyping ? tutTyping.full : tutShown; tutBigFit(full);   /* 2026-12-12：画面の文は改行を足してあるので、元の文（tutShown）で測り直す */ } } catch (e) { } });
 function tutTypeSkip() { if (!tutTyping) return false; clearInterval(tutTyping.id); tutPaint(tutTyping.full, tutTyping.full.length); tutTyping = null; return true; }   /* 出ている途中で押したら、まず全文を出す */
 function tutNext() {   // タップ待ちの段で押した
   sfx('tick');
@@ -3249,7 +3270,7 @@ function t3Render() {   // 案内の枠（上に固定。ヘッダーの上に�
   { const tt = $('tutTitle'); tt.textContent = ''; const bd = document.createElement('span'); bd.className = 'tutBadge'; bd.textContent = X.badge; if (!tutAskOn() && !(S.t3 && !S.tut && S.t3.step === 'noTut')) tt.append(bd); if (sec !== undefined && X.sec[sec]) tt.append(document.createTextNode(`${X.n(sec)}　${X.sec[sec]}`)); }   /* 2026-12-11：チュートリアルの間は、いつも左上に「チュートリアル中」（実況で、案内だと分からずスキップされた） */   /* v3.11：あとどれくらいか（案内 2/7） */   // 0 は題なし（行は残す）
   { const ak = !!(S.tut && S.tut.step === 'ask'); $('tutAsk').hidden = !ak; m.classList.toggle('ask', ak); if (ak) { $('tutAskYes').textContent = X.askYes; $('tutAskNo').textContent = X.askNo; $('tutAskNote').textContent = X.askNote; } }
   $('tutNext').hidden = !next; $('tutOk').hidden = !ok; $('tutX').hidden = true;   // ▼・OK を先に決める（tutBigFit が重なりを見る）
-  setTutText(text); tutBigFit(tutTyping ? tutTyping.full : (text || $('tutText').textContent));
+  setTutText(text, !text && (next || ok)); tutBigFit(tutTyping ? tutTyping.full : (text || tutShown));
   m.hidden = false; $('tutSkip').hidden = tutAskOn() || !!(S.t3 && !S.tut && S.t3.step === 'noTut');   /* はじめの2枚（こんにちは・見ますか）はスキップを出さない（「いいえ」で同じことができる） */
 }
 // v1.90：案内の終わり（スキップも）。目標の行・案内の制限も終わり
