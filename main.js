@@ -2933,9 +2933,9 @@ function setTutText(t, now) {   /* v2.55：同じ文は打ち直さない。続�
 function tutBigFit(t) {   /* 2026-12-12：枠の文はいつも縦横の中央。入る範囲で大きく（big → mid → ふつう）。キノメノ「中央になっていない文、中央にする。字も大きくする」 */
   const m = $('tutMsg'), el = $('tutText'), body = $('tutBody');
   m.classList.remove('big', 'mid'); el.style.minWidth = ''; el.style.width = ''; tutLay = null;
-  if (!m.classList.contains('frame') || !t) return;
+  if (!m.classList.contains('frame') || !t) { tutNextPlace(); return; }
   el.textContent = t;
-  const btns = ['tutNext', 'tutOk'].map(id => $(id)).filter(b => b && !b.hidden && b.getClientRects().length);
+  const btns = ['tutOk'].map(id => $(id)).filter(b => b && !b.hidden && b.getClientRects().length);
   const hit = () => { const rg = document.createRange(); rg.selectNodeContents(el); const rs = [...rg.getClientRects()]; return btns.some(b => { const br = b.getBoundingClientRect(); return rs.some(q => q.width > 0 && q.right > br.left + 1 && q.left < br.right - 1 && q.bottom > br.top + 1 && q.top < br.bottom - 1); }); };   /* 2026-12-12：▼・OK と字が重なるなら一段小さく（スマホで長い行の終わりが OK にかかっていた） */
   const center = () => {   /* 2026-12-12：中央揃えではなく、左揃えの文字の固まりを中央に（キノメノ）。いちばん長い行の幅にする */
     const lh = parseFloat(getComputedStyle(el).lineHeight) || 24, n0 = Math.round(el.getBoundingClientRect().height / lh), x0 = el.getBoundingClientRect().left, rg = document.createRange(); rg.selectNodeContents(el); let w = 0; for (const q of rg.getClientRects()) w = Math.max(w, q.right - x0);
@@ -2950,6 +2950,18 @@ function tutBigFit(t) {   /* 2026-12-12：枠の文はいつも縦横の中央�
   }
   tutLayMake(el, t);   // 折り返しをここで決める（この後は動かない）
   if (tutTyping) tutPaint(tutTyping.full, tutTyping.i); else if (tutShown === t) tutPaint(t, t.length); else el.textContent = tutShown;
+  tutNextPlace();
+}
+function tutNextPlace() {   /* 2026-12-12：枠の▼は、文の終わりのすぐ右に（キノメノ「▼は文字のすぐ近くに出る。横長画面だと端過ぎて気が付かない」）。右に入らなければ最後の行の下。
+   打っている途中の残りは見えない字（.tutRest）で場所を取っているので、全文の終わりの位置が最初から決まる */
+  const m = $('tutMsg'), b = $('tutNext'), el = $('tutText'); if (!b || !m || !el) return;
+  b.style.left = b.style.top = b.style.right = b.style.bottom = '';
+  if (!m.classList.contains('frame') || b.hidden || !el.textContent) return;
+  const rg = document.createRange(); rg.selectNodeContents(el); const rs = [...rg.getClientRects()].filter(q => q.width > 0); if (!rs.length) return;
+  const last = rs[rs.length - 1], mr = m.getBoundingClientRect(), ox = mr.left + m.clientLeft, oy = mr.top + m.clientTop, bw = b.offsetWidth, bh = b.offsetHeight;
+  let x = last.right - ox + 4, y = last.top - oy + (last.height - bh) / 2;
+  if (x + bw > m.clientWidth - 6) { x = last.right - ox - bw; y = last.bottom - oy; }
+  b.style.left = Math.round(x) + 'px'; b.style.top = Math.round(y) + 'px'; b.style.right = 'auto'; b.style.bottom = 'auto';
 }
 addEventListener('resize', () => { try { if (S && $('tutMsg').classList.contains('frame')) { const full = tutTyping ? tutTyping.full : tutShown; tutBigFit(full);   /* 2026-12-12：画面の文は改行を足してあるので、元の文（tutShown）で測り直す */ } } catch (e) { } });
 function tutTypeSkip() { if (!tutTyping) return false; clearInterval(tutTyping.id); tutPaint(tutTyping.full, tutTyping.full.length); tutTyping = null; return true; }   /* 出ている途中で押したら、まず全文を出す */
