@@ -467,12 +467,13 @@ body.tut #dash, body.tut #catBar, body.tut #menuBtn, body.tut #subMenu, body.tut
 #tutText { white-space: pre-line; }
 /* v0.68 英語の時、下のタブの文字を少し小さく（Upgrade などが切れないように） */
 html[lang="en"] #dash .dtab b { font-size: 11.5px; letter-spacing: 0; padding-left: 2px; }
-/* v0.69 撤去は見出しの右（レベルアップから離す）・向きのオート */
-#pop .head #popRemove { margin-left: auto; font-size: 11px; padding: 2px 8px; letter-spacing: 0; }
-#pop .head #popRemove[hidden] { display: none; }
-#pop .head #popKeep { margin-left: auto; font-size: 11px; padding: 2px 8px; letter-spacing: 0; }
-#pop .head #popKeep:not([hidden]) + #popRemove { margin-left: 4px; }
-#pop .head #popKeep[hidden] { display: none; }
+/* v0.69 撤去はレベルアップから離す・向きのオート。2026-12-12：しまう・撤去はレベルの行の右に浮かせる（キノメノ「しまう　撤去　を赤丸部分に移動し、？は×の横へ」）。
+   レベルの1行目だけがよけて、2行目からは幅いっぱい。レベルの行が無い物（ホッパー・ヤード・飾りなど）も同じ高さの右。どれも無ければ行ごと消す */
+#popLvRow { display: flow-root; }
+#popLvRow:has(> #popLevel[hidden]):has(#popKeep[hidden]):has(#popRemove[hidden]) { display: none; }
+#popActs { float: right; display: flex; gap: 4px; margin: 0 0 2px 8px; }
+#popActs > button { font-size: 11px; padding: 2px 8px; letter-spacing: 0; white-space: nowrap; }
+#popActs > button[hidden] { display: none; }
 #dirBar .dir[data-dir="auto"] { font-size: 11px; padding-left: 6px; padding-right: 6px; }
 #dirBar .dir[hidden] { display: none; }
 /* v0.70 放置の計算中は真っ暗にバーだけ */
@@ -539,7 +540,7 @@ html[lang="en"] #dash .dtab b { font-size: 11.5px; letter-spacing: 0; padding-le
 #hdr.c5 button { padding: 4px 4px; font-size: 11px; letter-spacing: 0; } #hdr.c5 button.sq { width: 22px; } #hdr.c5 #timeGroup { gap: 2px; }
 /* v0.96：見出し（×）はスクロールしても上に残る・縦に長い物は中をスクロール */
 .panel:not(.bottom) > .head { position: sticky; top: -10px; z-index: 3; margin: -10px -12px 6px; padding: 10px 12px 6px; background: var(--paper2, #fbfaf7); }
-#pop { overflow-y: auto; overscroll-behavior: contain; }
+#pop { overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; }   /* 2026-12-12：見出しの線が窓の端まで伸びていて、横に1px はみ出し、横のスクロールバーが出ることがあった（キノメノ「横スクロールバー出ないように」）。中身が本当に入らない時は rszFitW が窓を広げる */
 #popFilters { max-height: 34vh; overflow-y: auto; overscroll-behavior: contain; }
 #subMenu { max-height: calc(100% - var(--hdr) - 70px); overflow-y: auto; overscroll-behavior: contain; }
 body.dash #subMenu { max-height: calc(100% - var(--hdr) - var(--dash) - 40px); }
@@ -1476,7 +1477,7 @@ html.kana #tutMsg.frame #tutText { word-break: keep-all; }
 #helpBody .hcard .hol li::before { top: 11px; }
 
 /* 2026-12-12：窓ごとの「？」（見出しの右）と、項目ごとの短い説明の一覧（項目の列はそろえ、説明は右で折り返す） */
-.head > .hq, #dHandle .hq { flex: none; width: 22px; height: 22px; padding: 0; margin-right: auto; border-radius: 50%; border: 1px solid var(--line2, rgba(0,0,0,.18)); background: transparent; color: var(--sub); font-size: 12px; font-weight: 600; line-height: 20px; text-align: center; letter-spacing: 0; cursor: pointer; touch-action: manipulation; }
+.head > .hq, #dHandle .hq { flex: none; width: 22px; height: 22px; padding: 0; margin-left: auto; border-radius: 50%; border: 1px solid var(--line2, rgba(0,0,0,.18)); background: transparent; color: var(--sub); font-size: 12px; font-weight: 600; line-height: 20px; text-align: center; letter-spacing: 0; cursor: pointer; touch-action: manipulation; }
 .head > .hq.on, #dHandle .hq.on { background: #2b2b2b; border-color: #2b2b2b; color: #fff; }
 #dHandle .hq { pointer-events: auto; margin: 0 0 0 2px; width: 18px; height: 18px; line-height: 16px; font-size: 11px; align-self: center; }
 #dHandle .hq[hidden] { display: none; }
@@ -1484,10 +1485,14 @@ html.kana #tutMsg.frame #tutText { word-break: keep-all; }
 #pop > .head { flex-wrap: nowrap; gap: 6px; }
 #pop > .head > #popTitle { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #pop > .head > button { flex: none; white-space: nowrap; }
-#pop .head #popKeep, #pop .head #popRemove { padding: 2px 6px; }
-#pop > .head > .hq { margin-left: -2px; }
 #hqWin { z-index: 27; padding: 8px 12px 10px; overflow: auto; overscroll-behavior: contain; }   /* 窓の「？」の説明（動かせる別の窓）。重なり：下のメニュー #dash・上の帯 #hdr（30）の後ろ、物の窓 #pop（25）・セーブの窓（25・26）・引き出しの窓（20・取っ手21）の上（並べて見る窓なので隠れない）。前は30で、下のメニューにかぶっていた */
 #hqWin > .head { cursor: grab; }
 #hqWinBody { display: grid; grid-template-columns: fit-content(40%) 1fr; gap: 5px 12px; margin-top: 4px; font-size: 12.5px; line-height: 1.55; letter-spacing: .02em; text-align: left; }   /* 項目名の列は幅の4割まで（長い名前は折り返す） */
 #hqWinBody b { font-weight: 600; color: var(--text); min-width: 0; overflow-wrap: anywhere; }
 #hqWinBody span { color: #5a5650; min-width: 0; }
+/* 2026-12-12：窓の右下の大きさを変えるつまみ（キノメノ「各フロートサイズ変更できるように」）。斜めの線2本・目立たない色。
+   右下に置き、中をスクロールした分は JS（rszInit）が transform でずらす（いつも見えている右下の角）。指でつかみやすいよう、押せる所は左上へ少し広い */
+.rsz { position: absolute; right: 0; bottom: 0; width: 15px; height: 15px; z-index: 3; cursor: nwse-resize; touch-action: none; -webkit-tap-highlight-color: transparent;
+  background: linear-gradient(135deg, transparent 0 52%, rgba(0,0,0,.26) 52% 59%, transparent 59% 70%, rgba(0,0,0,.26) 70% 77%, transparent 77%); border-bottom-right-radius: var(--radius); }
+.rsz::before { content: ''; position: absolute; left: -9px; top: -9px; right: 0; bottom: 0; }
+.rsz:hover { background-color: rgba(0,0,0,.05); }

@@ -253,8 +253,9 @@
 
 <!-- 置いた物をタップしたときのメニュー -->
 <div id="pop" class="float" hidden>
-  <div class="head"><span id="popTitle"></span><button id="popKeep" data-t="keepB" hidden>しまう</button><button id="popRemove" data-t="remove">撤去</button><button id="popClose" class="x">✕</button></div>
-  <div id="popLevel" class="sub lvline"></div>
+  <div class="head"><span id="popTitle"></span><button id="popClose" class="x">✕</button></div>
+  <!-- 2026-12-12：しまう・撤去はレベルの行の右（キノメノ「しまう　撤去　を赤丸部分に移動し、？は×の横へ」）。右に浮かせて、レベルの1行目だけがよける -->
+  <div id="popLvRow"><span id="popActs"><button id="popKeep" data-t="keepB" hidden>しまう</button><button id="popRemove" data-t="remove">撤去</button></span><div id="popLevel" class="sub lvline"></div></div>
   <button id="popLvUp" class="wide"></button>
   <canvas id="popView" class="cutaway" hidden></canvas>
   <div id="popDirs" class="prow labeled"><span class="lab" id="popDirLab" data-t="dir">向き</span><span class="opts">

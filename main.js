@@ -6890,7 +6890,7 @@ ${T.pw[g]} ${unit(lvVal(g, lv))}` + (cost !== null ? ` → ${unit(lvVal(g, lv + 
 const popLive = t => !!t && (t === 'truck' || t.type === 'truck' || t.type === 'machine' || t.type === 'drill' || t.type === 'fac' || (t.type === 'lamp' && !!(t.vend || (S.vends || {})[key(t.c, t.r)])));   // v2.21：時間を止めないメニュー（コンベア・資源・重なりの選択などは止める）。v2.42：ヤード（トラック）の窓も止めない（キノメノ）
 let popDragPos = null;   // v2.39：詳細の窓を動かした位置（閉じたら元へ）
 const moneyBot = () => { const b = $('moneyHud') && $('moneyHud').querySelector('b'), r = b && b.getBoundingClientRect(); return r && r.height && !document.body.classList.contains('hideUI') ? Math.round(r.bottom + 4) : hdrH + 4; };   // v2.39：資金の行の下（その下の情報は除く）
-function closePop() { popTarget = null; popDragPos = null; $('pop').hidden = true; if (cutBub && cutBub.kind === 'fac') { cutBub = null; $('cutBub').hidden = true; } }
+function closePop() { popTarget = null; popDragPos = null; $('pop').hidden = true; $('pop').style.height = ''; if (cutBub && cutBub.kind === 'fac') { cutBub = null; $('cutBub').hidden = true; } }
 function placePop() {
   if (!popTarget) return;
   const p = popCell();
@@ -11380,6 +11380,7 @@ function hqRows(id) {
     const t = popTarget; if (!t) return [];
     const ty = t === 'truck' ? 'truck' : t.type, def = ty === 'machine' ? MACHINES[t.m] : null, belt = ty !== 'truck' && isBelt(t);
     if (v('popLevel')) { add('pLv'); if (belt) { add('pSpd'); add('pCap'); } else if (def) { add('pMSpd'); add('pMVal', !def.src); } else if (ty === 'fork') add('pFCap'); }
+    add('pKeep', v('popKeep')); add('pRemove', v('popRemove'));   // 2026-12-12：しまう・撤去はレベルの行の右に移したので、説明もレベルの後に
     if (v('popLvUp')) add(ty === 'worker' ? 'pMove' : 'pUp');
     add('pView', v('popView'));
     if (v('popDirs')) add(isCrossT(t) ? 'pLo' : ty === 'pend' ? 'pDirP' : ty === 'drill' ? 'pDirD' : def ? 'pDirM' : 'pDir');
@@ -11413,7 +11414,6 @@ function hqRows(id) {
       else if (ty === 'digcell') { add('iVein', ![T.matSoil, T.matStone, T.matRock].includes(txt.split('\n')[0])); add('iCellMat'); add('iCellMix'); }
     }
     if (v('popTrucks')) { add('iTruck'); add('iTSt'); add('iTUp'); add('iTSell', S.fleet.length > 1); }
-    add('pKeep', v('popKeep')); add('pRemove', v('popRemove'));
   } else if (id === 'powerPanel') {
     const roots = ROOT_ORDER.filter(r => S.sold && S.sold['@' + r]), tabs = ['co', 'veh']; if (S.unlock.batch) tabs.push('batch'); if (roots.length) tabs.push('price');
     let pt = S.tut2 || S.tut ? 'co' : (S.opts || {}).pTab; if (!tabs.includes(pt)) pt = 'co';
@@ -11474,7 +11474,7 @@ function hqToggle(id) {
   if (hqCur === id) hqClose(); else hqOpen(id);
 }
 function hqOpen(id) { hqUnsplit(); hqCur = id; hqDragged = false; $('hqWin').hidden = false; $('hqWinBody').dataset.sig = ''; hqSync(); hqPlace(); hqMarks(); }
-function hqClose() { hqUnsplit(); hqCur = null; $('hqWin').hidden = true; $('hqWinBody').dataset.sig = ''; hqMarks(); }
+function hqClose() { hqUnsplit(); hqCur = null; $('hqWin').hidden = true; $('hqWin').style.height = ''; $('hqWinBody').dataset.sig = ''; hqMarks(); }
 function hqUnsplit() {   // 狭い画面で縮めた元の窓を戻す
   if (hqSrc) { const w = $(hqSrc.id); if (w) w.style.maxHeight = hqSrc.mh; hqSrc = null; try { syncDash(); } catch (e) { } }
   if (hqLimY !== null) { hqLimY = null; if (popTarget) { popAnchor = null; placePop(); } }
@@ -11497,7 +11497,7 @@ function hqPlace() {   // 元の窓と並べて置く
   const vw = window.innerWidth, mb = moneyBot(), dsh = $('dash'), bot = dsh && hqVis(dsh) ? dsh.getBoundingClientRect().top : window.innerHeight;
   const r = w.getBoundingClientRect(), hd = $('dHandle'), drawer = hd.dataset.d === id && hqVis(hd), topR = drawer ? Math.min(r.top, hd.getBoundingClientRect().top) : r.top;
   hw.style.right = 'auto'; hw.style.bottom = 'auto'; hw.style.transform = 'none';
-  const HQ_W = 280, sideR = vw - r.right - 16, sideL = r.left - 16;   // 幅は物の窓と同じくらい（キノメノ「？ウィンドウ、幅広すぎ」）
+  const HQ_W = rszSavedW('hqWin') || 280, sideR = vw - r.right - 16, sideL = r.left - 16;   // 幅は物の窓と同じくらい（キノメノ「？ウィンドウ、幅広すぎ」）。2026-12-12：つまみで変えた幅があれば、その幅
   if (Math.max(sideR, sideL) >= 240) {   // 横に並べる（右に入れば右、だめなら左）
     const W = Math.min(HQ_W, Math.max(sideR, sideL));
     hw.style.width = W + 'px'; hw.style.left = (sideR >= sideL ? r.right + 8 : r.left - 8 - W) + 'px'; hw.style.top = mb + 'px'; hw.style.maxHeight = Math.max(140, bot - mb - 8) + 'px';
@@ -11553,6 +11553,62 @@ function popTitleFit() {
 { const mo = new MutationObserver(() => popTitleFit()), pop = $('pop');
   mo.observe(pop, { attributes: true, attributeFilter: ['hidden'] });
   mo.observe(pop.querySelector('.head'), { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['hidden'] }); }
+/* 2026-12-12：窓の大きさを変える（キノメノ「各フロートサイズ変更できるように（横スクロールバー出ないように。最低幅を各フロートに設定してもいい）」）
+   ・右下の角のつまみ（.rsz）を引っぱる。指でもマウスでも。左上は動かさない（右寄せの窓は、つかんだ時の位置で左上に留める）
+   ・幅は、窓ごとの最低の幅（RSZ_MIN）と「中身が横にはみ出さない幅」より狭くならない。画面の右の端より先へは広げない
+   ・大きさは窓ごとにこの機械に覚える（localStorage・セーブには入れない）。物の窓と「？」の窓は中身で高さが変わるので、幅だけ覚える（高さは閉じるまで）
+   ・つまみを続けて2回押すと、元の大きさに戻る
+   ・下の引き出し（設置・研究・強化）と地図は対象外（引き出しは下にくっついている・地図は絵の大きさが決まっている） */
+const RSZ_KEY = 'saikutsu.winSize';
+const RSZ_MIN = { pop: 220, hqWin: 220, office: 280, info: 280, help: 320, settings: 260, colPanel: 260, sndPanel: 260, svIO: 280, svFix: 280 };
+const RSZ_WONLY = { pop: 1, hqWin: 1 };
+function rszMem() { try { return JSON.parse(localStorage.getItem(RSZ_KEY) || '{}') || {}; } catch (e) { return {}; } }
+function rszSave(id, v) { try { const m = rszMem(); if (v) m[id] = v; else delete m[id]; localStorage.setItem(RSZ_KEY, JSON.stringify(m)); } catch (e) { /* 覚えられない環境 */ } }
+function rszSavedW(id) { const v = rszMem()[id]; return v && v.w ? Math.min(v.w, window.innerWidth - 16) : 0; }
+function rszFitW(el) {   // 中身が横にはみ出していたら、はみ出さない幅まで広げる（画面の幅まで）
+  const over = el.scrollWidth - el.clientWidth;
+  if (over > 1) el.style.width = Math.min(window.innerWidth - 8, el.offsetWidth + over) + 'px';
+}
+function rszPin(el, id, r) {   // 左上を今の位置に留める
+  if (id === 'pop') { popDragPos = { x: r.left, y: r.top }; return; }
+  if (id === 'hqWin' && !hqDragged) { hqDragged = true; hqUnsplit(); }
+  el.style.left = r.left + 'px'; el.style.top = r.top + 'px'; el.style.right = 'auto'; el.style.bottom = 'auto'; el.style.transform = 'none';
+}
+function rszInit(id) {
+  const el = $(id); if (!el || el.querySelector(':scope > .rsz')) return;
+  const g = document.createElement('div'); g.className = 'rsz'; g.setAttribute('aria-hidden', 'true'); el.append(g);
+  const place = () => { if (el.hidden) return; g.style.transform = `translate(${el.scrollLeft}px, ${el.scrollTop}px)`; };   // 右下（CSS の right・bottom）に置き、中をスクロールした分だけずらす＝見えている右下の角に残る。幅の計算に入らない
+  el.addEventListener('scroll', place, { passive: true });
+  try { new ResizeObserver(place).observe(el); } catch (e) { /* 古いブラウザ */ }
+  new MutationObserver(place).observe(el, { attributes: true, attributeFilter: ['hidden'] });
+  let d = null, lastT = 0;
+  g.addEventListener('pointerdown', e => {
+    e.preventDefault(); e.stopPropagation();
+    const now = performance.now();
+    if (now - lastT < 380) { lastT = 0; d = null; el.style.width = ''; el.style.height = ''; rszSave(id, null); if (id === 'pop') popTitleFit(); place(); return; }   // 2回続けて押す：元の大きさ
+    lastT = now;
+    const r = el.getBoundingClientRect(); rszPin(el, id, r);
+    d = { x: e.clientX, y: e.clientY, w: r.width, h: r.height, left: r.left, top: r.top };
+    try { g.setPointerCapture(e.pointerId); } catch (err) { /* 無視 */ }
+  });
+  g.addEventListener('pointermove', e => {
+    if (!d) return; e.preventDefault();
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const w = clamp(d.w + e.clientX - d.x, Math.min(RSZ_MIN[id] || 220, vw - 16), Math.max(160, vw - d.left - 6));
+    el.style.width = Math.round(w) + 'px'; rszFitW(el);
+    el.style.height = Math.round(clamp(d.h + e.clientY - d.y, 120, Math.max(120, vh - d.top - 6))) + 'px';
+    if (id === 'pop') popTitleFit();
+    place();
+  });
+  const end = () => { if (!d) return; d = null; const v = { w: el.offsetWidth }; if (!RSZ_WONLY[id]) v.h = el.offsetHeight; rszSave(id, v); };
+  g.addEventListener('pointerup', end); g.addEventListener('pointercancel', end);
+  g.addEventListener('click', e => e.stopPropagation());
+  const v = rszMem()[id];   // 覚えた大きさ（画面に入る大きさまで）
+  if (v && v.w) { el.style.width = Math.min(v.w, window.innerWidth - 16) + 'px'; if (v.h && !RSZ_WONLY[id]) el.style.height = Math.min(v.h, window.innerHeight - 60) + 'px'; }
+}
+for (const id in RSZ_MIN) rszInit(id);
+setInterval(() => { for (const id in RSZ_MIN) { const el = $(id); if (el && !el.hidden && el.style.width) rszFitW(el); } }, 700);   // 中身が変わって（タブを替えたなど）横にはみ出したら広げる
+addEventListener('resize', () => { for (const id in RSZ_MIN) { const el = $(id); if (el && el.style.width && el.offsetWidth > window.innerWidth - 8) el.style.width = (window.innerWidth - 16) + 'px'; } });
 // メッセージをタップ：関係する所へ画面を動かし、そのメニューを開く
 let camGlide = null;   /* v2.55→v2.57：視点の移動（すばやく加速→巡航→すばやく減速。着いてからメニューを開く） */
 function jumpTo(at, instant) {
