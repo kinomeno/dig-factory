@@ -1,5 +1,11 @@
 [
  {
+  "v": "3.27",
+  "d": "2026-12-13",
+  "ja": "物の窓を開いたまま別のマスを押した時、「どちらを選ぶ？」などの項目が見出しの裏に隠れて見えないことがあったのを直した（窓が別の物に替わったら、中のスクロールと高さを元に戻す）。これから入る新しいお楽しみの準備の続き",
+  "en": "Fixed choices (such as \"Which one?\") sometimes hiding behind the window title when you tapped another tile while a window was open (the scroll position and height now reset when the window switches to something else). More preparation for an upcoming new feature"
+ },
+ {
   "v": "3.26",
   "d": "2026-12-13",
   "ja": "これから入る新しいお楽しみの準備をした（今は、画面の見た目は変わりません）",
