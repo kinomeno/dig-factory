@@ -11582,22 +11582,32 @@ function rszInit(id) {
   el.addEventListener('scroll', place, { passive: true });
   try { new ResizeObserver(place).observe(el); } catch (e) { /* 古いブラウザ */ }
   new MutationObserver(place).observe(el, { attributes: true, attributeFilter: ['hidden'] });
-  let d = null, lastT = 0;
+  let d = null, lastT = 0, mh0 = null;   // mh0：つまみで変える前の max-height（元に戻す時に返す）
   g.addEventListener('pointerdown', e => {
     e.preventDefault(); e.stopPropagation();
     const now = performance.now();
-    if (now - lastT < 380) { lastT = 0; d = null; el.style.width = ''; el.style.height = ''; rszSave(id, null); if (id === 'pop') popTitleFit(); place(); return; }   // 2回続けて押す：元の大きさ
+    if (now - lastT < 380) { lastT = 0; d = null; el.style.width = ''; el.style.height = ''; if (mh0 !== null) { el.style.maxHeight = mh0; mh0 = null; } rszSave(id, null); if (id === 'pop') popTitleFit(); place(); return; }   // 2回続けて押す：元の大きさ
     lastT = now;
     const r = el.getBoundingClientRect(); rszPin(el, id, r);
     d = { x: e.clientX, y: e.clientY, w: r.width, h: r.height, left: r.left, top: r.top };
+    /* 2026-12-12：高さは、中が全部見える（縦のスクロールが無くなる）高さまで伸ばせる（キノメノ「？フロート、縦スクロールでなくなるまで高さも変えられるように。」）。
+       前は窓の max-height（？の窓は開いた時に画面の半分ほど）で止まっていた。下の端は、下のメニューの上（無い時は画面の下）。中をスクロールしない窓（遊び方）は画面の下まで */
+    const dsh = $('dash'), bot = dsh && hqVis(dsh) ? dsh.getBoundingClientRect().top : window.innerHeight, tMin = Math.min(r.top, moneyBot()), room = Math.max(120, bot - 6 - tMin);
+    const oy = getComputedStyle(el).overflowY, full = el.scrollHeight + (el.offsetHeight - el.clientHeight);
+    d.bot = bot; d.tMin = tMin; d.hMax = oy === 'auto' || oy === 'scroll' ? Math.max(120, Math.min(room, Math.ceil(full))) : room;
+    d.up = bot - 6 - r.bottom < 30 && full > r.height + 2;   // 窓が下の端にくっついていて、まだ中をスクロールする（狭い画面の「？」など）：つまみを上へ引くと上に伸びる（下へは伸ばせないので）。中が全部見えている時は、ふつうに下の端が指についてくる
+    if (mh0 === null) mh0 = el.style.maxHeight; el.style.maxHeight = room + 'px';
     try { g.setPointerCapture(e.pointerId); } catch (err) { /* 無視 */ }
   });
   g.addEventListener('pointermove', e => {
     if (!d) return; e.preventDefault();
-    const vw = window.innerWidth, vh = window.innerHeight;
+    const vw = window.innerWidth;
     const w = clamp(d.w + e.clientX - d.x, Math.min(RSZ_MIN[id] || 220, vw - 16), Math.max(160, vw - d.left - 6));
     el.style.width = Math.round(w) + 'px'; rszFitW(el);
-    el.style.height = Math.round(clamp(d.h + e.clientY - d.y, 120, Math.max(120, vh - d.top - 6))) + 'px';
+    const dy = e.clientY - d.y, h = Math.round(clamp(d.up ? d.h - dy : d.h + dy, 120, d.hMax));
+    const top = Math.round(Math.max(d.tMin, Math.min(d.up ? d.top + d.h - h : d.top, d.bot - 6 - h)));   // 下に入りきらない分は上へずらす（下の端はそのまま）
+    el.style.height = h + 'px';
+    if (Math.abs(top - el.getBoundingClientRect().top) > 0.5) { el.style.top = top + 'px'; if (id === 'pop') popDragPos = { x: d.left, y: top }; }
     if (id === 'pop') popTitleFit();
     place();
   });
