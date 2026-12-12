@@ -11036,7 +11036,7 @@ function truckK(t) {   // 0＝走る大きさ（車道）〜1＝止まった大�
 }
 function drawTruck(road) {   // road：false＝止まっているトラック（建物の並び）・true＝走っているトラック（車道）
   if (photoMode) { const t0 = S.fleet && S.fleet[0]; if (t0 && !road) drawTruck1({ ...t0, phase: 'here', t: 0, load: 0, op: null }); return; }   // v3.16 全景写真：トラックはヤードに1台（空荷）   // ヤードにいるトラックを全部（2台目からは右へ少しずつずらして、後ろに並ぶ）
-  if (!road && dsTitleTruck()) { drawTruck1({ load: 0, lv: S.truck.lv, dsCrate: 1, dsX: dsArriveX() }); dsDrawPile(); return; }   // 2026-12-13：タイトルに木箱を積んだトラック（デザイン室・管理モードだけ）
+  if (!road && dsTitleTruck()) { const xr = ctx.getTransform().inverse().transformPoint(new DOMPoint(ctx.canvas.width, 0)).x; dsInFrom = Math.max(0.5, xr / cp - BED + 0.15); drawTruck1({ load: 0, lv: S.truck.lv, dsCrate: 1, dsX: dsArriveX() }); dsDrawPile(); return; }   /* 2026-12-13：入ってくる所は、見えている画面の右の端のすぐ外（スマホは画面の端がヤードのすぐ横で、前は7マス先から来て1.6秒見えなかった） */   // 2026-12-13：タイトルに木箱を積んだトラック（デザイン室・管理モードだけ）
   const bay = S.fleet.filter(inBay);
   for (let i = bay.length - 1; i >= 0; i--) if ((truckK(bay[i]) >= 0.5) !== !!road) drawTruck1(bay[i]);   // 35：同じ所に重ねる（いちばん手前の1台が見える）。v3.22.3：大きさが半分変わった所で、奥・手前を入れかえる
   if (!road) dsDrawPile();   // 開けていない木箱は、トラックの止まる所の横に積む
@@ -13555,8 +13555,9 @@ function dsTitleShow() {
   dsDay();
 }
 const dsTitleTruck = () => inTitle && dsOn() && !!DS.st.onTruck && !dsHold && BED >= 0 && !!S && !!S.truck;
-const DS_IN = 2400;   // トラックが入ってくる時間（ミリ秒）
-function dsArriveX() { const k = (performance.now() - dsArrive) / DS_IN; return k >= 1 ? 0 : (1 - ease(Math.max(0, k))) * (COLS + 2 - BED); }   // 右の画面の外から
+const DS_IN = 1400;   // トラックが入ってくる時間（ミリ秒）
+let dsInFrom = 7;   // 入ってくる所（ヤードから右へ何マス）。描く時に、見えている画面の右の端から決める
+function dsArriveX() { const k = (performance.now() - dsArrive) / DS_IN; if (k >= 1) return 0; const e = 1 - Math.pow(1 - Math.max(0, k), 3); return (1 - e) * dsInFrom; }   /* 2026-12-13：OK の後すぐ来る（キノメノ「三日目、オッケー押したらトラック即くるように」）。画面の端のすぐ外から、はじめ速く・着く前にゆっくり（前は画面のずっと外から、はじめゆっくり2.4秒） */
 let dsHit = null, dsHitP = null;   // 押せる所（キャンバスの点）：トラックの木箱・積んだ木箱
 function dsRect(x, y, w, h) { const m = ctx.getTransform(), a = m.transformPoint(new DOMPoint(x, y)), b = m.transformPoint(new DOMPoint(x + w, y + h)); return { x0: Math.min(a.x, b.x), y0: Math.min(a.y, b.y), x1: Math.max(a.x, b.x), y1: Math.max(a.y, b.y) }; }
 function dsMark(x, y) {   // ▼（上下にゆれる。光らせない）。y＝▼の先の位置
@@ -13697,28 +13698,28 @@ async function dsCardExport(d) {
   c.toBlob(b => { if (b) cardOutShow(b, { t: T.outT, alt: T.cardT, pre: 'horihori_design' }); }, 'image/png');
 }
 function dsCardTop(g, d) {   // 2026-12-13：キノメノの並び「ほりほり工場／デザインカード／絵／作業着／間／色／説明／URL／間／データ列」。背景も枠もなし
-  const T = dsT(), W = CARD_W, hex = dsHex(d), fr = workerFrames({ ...WORKER_COL, ...hex }), u = 34;
+  const T = dsT(), W = CARD_W, hex = dsHex(d), fr = workerFrames({ ...WORKER_COL, ...hex }), u = 32;   // 2026-12-13：絵の上下の空きを増やす（キノメノ）。絵は少しだけ小さく（34→32）
   const font = (w, px) => `${w} ${px}px "Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif`;
   g.save(); g.textAlign = 'center'; g.textBaseline = 'top';
-  g.fillStyle = '#3c342c'; g.font = font(700, 46); g.fillText(tx().card.game, W / 2, 34);   // ほりほり工場
-  g.fillStyle = '#968770'; g.font = font(500, 26); g.fillText(T.cardName, W / 2, 94);   // デザインカード
+  g.fillStyle = '#3c342c'; g.font = font(700, 46); g.fillText(tx().card.game, W / 2, 30);   // ほりほり工場
+  g.fillStyle = '#968770'; g.font = font(500, 26); g.fillText(T.cardName, W / 2, 88);   // デザインカード
   g.restore();
   const near = Object.values(hex).some(h => Math.abs(parseInt(h.slice(1, 3), 16) - 250) + Math.abs(parseInt(h.slice(3, 5), 16) - 247) + Math.abs(parseInt(h.slice(5, 7), 16) - 240) < 70);   // カードの地の色と近い色がある時だけ光彩
   g.save(); g.imageSmoothingEnabled = false; if (near) { g.shadowColor = 'rgba(90,70,40,.55)'; g.shadowBlur = 22; }
-  [[0, -230], [1, 0], [0, 230]].forEach(([f, dx]) => g.drawImage(fr[f], W / 2 - 4 * u + dx, 140, 8 * u, 8 * u));   // 絵（140〜412）：そのものだけを大きく
+  [[0, -224], [1, 0], [0, 224]].forEach(([f, dx]) => g.drawImage(fr[f], W / 2 - 4 * u + dx, 156, 8 * u, 8 * u));   // 絵（156〜412）：そのものだけを大きく。上（デザインカードの字）と下（作業着）は約40あける
   g.restore();
   g.save(); g.textAlign = 'center'; g.textBaseline = 'top';
-  g.fillStyle = '#3c342c'; g.font = font(700, 44); g.fillText(T.grpCard, W / 2, 426);   // 作業着
+  g.fillStyle = '#3c342c'; g.font = font(700, 44); g.fillText(T.grpCard, W / 2, 452);   // 作業着
   let fs = 28, it, tot;   // 色（丸い札）。長い時は字を小さく。作業着との間をあける
   for (;;) { g.font = font(600, fs); it = DS_PARTS.map(k => { const t = T.parts[k] + '　' + dsName(d[k]); return { k, t, w: g.measureText(t).width + 54 }; }); tot = it.reduce((a, b) => a + b.w, 0) + (it.length - 1) * 20; if (tot <= W - 120 || fs <= 18) break; fs -= 2; }
-  let x = (W - tot) / 2; const cy = 520;
+  let x = (W - tot) / 2; const cy = 540;
   for (const o of it) {
     g.fillStyle = '#ffffff'; g.strokeStyle = '#ddd5bf'; g.lineWidth = 2; g.beginPath(); if (g.roundRect) g.roundRect(x, cy, o.w, 52, 26); else g.rect(x, cy, o.w, 52); g.fill(); g.stroke();
     g.fillStyle = hex[o.k]; g.fillRect(x + 15, cy + 13, 26, 26); g.strokeStyle = 'rgba(0,0,0,.25)'; g.strokeRect(x + 15, cy + 13, 26, 26);
     g.fillStyle = '#322c26'; g.textAlign = 'left'; g.fillText(o.t, x + 49, cy + 26 - fs / 2); g.textAlign = 'center'; x += o.w + 20;
   }
-  g.fillStyle = '#5a5248'; g.font = font(500, 22); g.fillText(T.cardHow, W / 2, 590);   // 説明
-  g.fillStyle = '#d0661f'; g.font = font(700, 30); g.fillText('horihori.kinomeno.com', W / 2, 624);   // URL（下は間をあけて、720 からデータの帯）
+  g.fillStyle = '#5a5248'; g.font = font(500, 22); g.fillText(T.cardHow, W / 2, 608);   // 説明
+  g.fillStyle = '#d0661f'; g.font = font(700, 30); g.fillText('horihori.kinomeno.com', W / 2, 642);   // URL（下は間をあけて、720 からデータの帯）
   g.restore();
 }
 function dsImport(text) {   // デザインカードを読んだ：部品は手持ちへ（「いいえ」でももらえる）→「このデザインに変えますか？」
