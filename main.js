@@ -11599,8 +11599,8 @@ function rszInit(id) {
     /* 2026-12-12：高さは、中が全部見える（縦のスクロールが無くなる）高さまで伸ばせる（キノメノ「？フロート、縦スクロールでなくなるまで高さも変えられるように。」）。
        前は窓の max-height（？の窓は開いた時に画面の半分ほど）で止まっていた。下の端は、下のメニューの上（無い時は画面の下）。中をスクロールしない窓（遊び方）は画面の下まで */
     const dsh = $('dash'), bot = dsh && hqVis(dsh) ? dsh.getBoundingClientRect().top : window.innerHeight, tMin = Math.min(r.top, moneyBot()), room = Math.max(120, bot - 6 - tMin);
-    const oy = getComputedStyle(el).overflowY, full = el.scrollHeight + (el.offsetHeight - el.clientHeight);
-    d.bot = bot; d.tMin = tMin; d.hMax = oy === 'auto' || oy === 'scroll' ? Math.max(120, Math.min(room, Math.ceil(full))) : room;
+    const full = el.scrollHeight + (el.offsetHeight - el.clientHeight);
+    d.bot = bot; d.tMin = tMin; d.hMax = room;   // 2026-12-12：中が全部見えていても、画面の下まで伸ばせる（キノメノ「初回、事務所を開くと、メニューの縦サイズ変えられなかった。畳んだ項目を展開したあと、縦が広げられるようになった」＝畳める項目のある窓は、中の高さが変わる）
     d.up = bot - 6 - r.bottom < 30 && full > r.height + 2 && r.top > tMin + 20;   // 窓が下の端にくっついていて、まだ中をスクロールし、上に空きがある（狭い画面の「？」など）：つまみを上へ引くと上に伸びる（下へは伸ばせないので）。それ以外は、ふつうに下の端が指についてくる（上も下もいっぱいの窓は、上へ引くと下の端が上がって縮む）
     if (mh0 === null) mh0 = el.style.maxHeight; el.style.maxHeight = room + 'px';
     try { g.setPointerCapture(e.pointerId); } catch (err) { /* 無視 */ }
